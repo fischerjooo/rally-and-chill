@@ -1,0 +1,18 @@
+{
+  "name": "Rally Rama",
+  "short_name": "Rally Rama",
+  "description": "A self-driving 3D rally at sunset. Steer, explore, tune in and repair your car.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#110f13",
+  "background_color": "#110f13",
+  "categories": ["games", "music"],
+  "icons": [
+    {"src": "icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

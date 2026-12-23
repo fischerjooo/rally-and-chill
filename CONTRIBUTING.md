@@ -1,0 +1,52 @@
+# Developing Rally Rama
+
+## From idea to playable beta
+
+1. Open a [feature or bug issue](https://github.com/fischerjooo/rally-rama/issues/new/choose). Describe what a player does and what they should see. Give each acceptance criterion a reproducible input and expected state.
+2. Sketch the interaction and its failure cases. For example, a short tap on the car starts a burst, a drag steers, and lifting a finger after a drag should never trigger a burst. Include what happens on cancellation, screen rotation, a background tab and a restored save.
+3. Branch from the current `main`. Add a regression test that fails for the reported behavior, then implement the change. Keep generated builds, screenshots, saved games and browser profiles out of Git.
+4. Open a PR against `main`. Link each criterion to an assertion, screenshot or manual observation. Review the current beta on desktop and a phone. Record anything untested. Prefer a squash merge for one release increment per PR.
+
+Keep the drive readable at a glance. Give gestures room for small movements and keep failed repairs retryable. Check whether an unattended player can still progress. When adding an asset, list it in `dist/sw.js` so offline restarts still work.
+
+## Work locally
+
+Use a full Git checkout, Node.js 22, npm and Python 3. Edit `dist/` directly. `npm start` serves raw files at <http://127.0.0.1:8000/> without registering a service worker. Use a separate port for the built PWA so its service worker does not control the development URL.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install --with-deps chromium
+npm run verify
+python3 -m http.server 8001 --bind 127.0.0.1 --directory _site
+```
+
+For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. Rebuild without the variable to return to main. The build replaces `_site/`.
+
+| Check | Coverage |
+| --- | --- |
+| `npm run check` | Syntax, assets, manifest and cache inventory, stable and beta builds, publishing fixtures |
+| `npm test` | Node simulations of credit accrual, save migrations, steering, events, radio settings, repair gestures, car meshes and PWA lifecycle |
+| `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-Rama.html` |
+| `npm run budget` | App up to 2 MiB excluding screenshots, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
+| `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
+
+`npm run verify` runs the five steps in order. Review `artifacts/budget.json`, `artifacts/browser.json` and `_site/screenshots/index.html`. Simulation time measures game logic. Inspect the screenshots for clipping and legibility. Check sustained frame rate and touch feel on hardware.
+
+## Manual Android acceptance
+
+Record the build version, phone, Android and Chrome versions, orientation and results in the PR.
+
+- Open the HTTPS beta, install to the home screen, launch standalone and rotate both ways. Check fullscreen exit, safe areas, HUD reachability and text.
+- Tap once for the 2.4 s burst, try again during cooldown, then repeat after four seconds. Drag and release the car, pinch to zoom and check that canceling a gesture leaves no stuck controls.
+- Pull one plug, background the app and reopen it. Complete the repair, verify its color and income recovery, then reload to check the reward was paid once.
+- Launch offline after the first online visit. Reconnect, apply a newer build when available and confirm progress survives. Open main separately to check beta isolation.
+
+## Release flow
+
+In repository settings, choose **Pages → Source → GitHub Actions**. The **Validate** workflow runs on main pushes and PR updates. It keeps reports for 14 days and a successful `tested-site` artifact for 90 days. The **Publish Pages** workflow assembles tested files using scripts from main. It publishes the latest successful main build at the project root and matching open same-repository PR builds at `beta/pr-N/`. Fork PRs can run checks but receive no public beta. Closing a PR triggers a refreshed index.
+
+Treat previews as public. They share the Pages origin with main even though the game uses separate storage keys and caches. Keep secrets and personal data out of builds. A failed validation can leave an older deployment visible. Check the revision before reviewing a beta.
+
+`version.json` sets major and minor. Starting at **v1.3.0**, each first-parent commit after the latest change to that file increments the patch. A beta appends `-beta.PR.shortSHA` using the tested revision. The generated `version.json` also records the PR head separately. Full history is required.
+
+After merging, check both workflows and compare [deployed metadata](https://fischerjooo.github.io/rally-rama/version.json) with main. For an expired artifact, rerun **Validate** on main. Retry a transient deployment failure with **Publish Pages**. For a regression, revert through a reviewed PR to retain release history.

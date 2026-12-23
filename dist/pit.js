@@ -58,6 +58,7 @@ const Pit=(()=>{
   const idle=()=>!S.available(S.state.selected)&&!S.record().paid;
   const variant=()=>S.variant(S.state.selected);
   const target=()=>[.48,.65,.56,.71][variant()];
+  const greenZone=.24,perfectZone=.075;
   const cursor=n=>rev?clamp((n-rev.t-130)/1540):0;
   const rpmTime=()=>130+target()*1540;
   function miss(text){
@@ -87,8 +88,8 @@ const Pit=(()=>{
       stopRev();dirty=true;
       if(!commit||menu!=='pit')return;
       b.used=true;
-      if(delta>.145){miss(rpm<target()?'too early • hold longer':'too late • release sooner');return}
-      if(S.test(delta<=.052)){
+      if(delta>greenZone){miss(rpm<target()?'too early • hold longer':'too late • release sooner');return}
+      if(S.test(delta<=perfectZone)){
         effect={kind:'test',start:time()};sound('test');updateMenu()
       }
     }
@@ -131,13 +132,19 @@ const Pit=(()=>{
   const turning=a=>['tap','star','turn','twist'].includes(a.mode);
   const fromTray=a=>a.mode==='fit'||a.mode==='pour';
   const actions={
-    pull:'pull up to arrow',push:'push down to arrow',fit:'drag spare into slot',
+    pull:'pull up',push:'push down',fit:'drag spare to slot',
     open:'slide clips apart',close:'slide clips inward',tap:'turn wrench left',
     star:'turn right • star order',turn:'turn cap left',twist:'turn cap right',pour:'drag bottle • hold'
   };
   const how={pull:'drag up',push:'drag down',fit:'drag to fit',open:'pull apart',close:'push in',
-    tap:'trace arc',star:'trace arc',turn:'trace arc',twist:'trace arc',pour:'hold to fill'};
-  const visible=(L,a)=>turning(a)||a.part==='plug'&&k*L.z*36<28?S.targets().slice(0,1):S.targets();
+    tap:'swipe left',star:'swipe right',turn:'swipe left',twist:'swipe right',pour:'hold to fill'};
+  function visible(L,a){
+    // With a side tray, the path to the far plug runs right through
+    // the other three. Light one fit socket at a time on wide screens.
+    const single=a.part==='plug'&&(k*L.z*36<28||L.wide&&fromTray(a));
+    const sockets=S.targets();
+    return turning(a)||single?sockets.slice(0,1):sockets
+  }
   // One definition supplies the drawing, pointer test and keyboard tool.
   function path(i=S.targets()[0],L=layout(),a=S.task()){
     if(!a)return;
@@ -164,20 +171,29 @@ const Pit=(()=>{
   function hitbox(L,a,i){
     const {x,y}=path(i,L,a);
     const part=a.part;
-    const side=part==='plug'?max(24/k,min(35*L.z,44/k)):min(74/k,max(40/k,
+    const side=part==='plug'?max(44/k,min(35*L.z,54/k)):min(74/k,max(48/k,
        (part==='tyre'?96:part==='battery'||part==='filter'?58:29)*L.z));
-    const width=a.mode==='open'||a.mode==='close'?min(side,59*L.z):side;
+    const width=part==='plug'&&k*L.z*36>=28?min(side,35*L.z):
+      a.mode==='open'||a.mode==='close'?min(side,59*L.z):side;
     return [x-width/2,y-side/2,width,side]
   }
-  function docking(L,a,g){
+  // A fast swipe can cross a whole socket between input samples. Give a
+  // direct landing priority, then look for the closest point on the swipe.
+  function docking(L,a,px,py,x,y){
+    const plug=a.part==='plug';
+    const radius=max(28/k,L.z*({tyre:59,battery:36,filter:36}[a.part]||26));
+    const rx=plug?min(radius,17.9*L.z):radius;
+    const dx=(x-px)/rx,dy=(y-py)/radius,length2=dx*dx+dy*dy;
     let best=-1,dist=Infinity;
-    for(const i of S.targets()){
+    for(const i of visible(L,a)){
       const {ex,ey}=path(i,L,a);
-      const space=Math.hypot(g.x-ex,g.y-ey);
-      if(space<dist){dist=space;best=i}
+      const u=(ex-px)/rx,v=(ey-py)/radius;
+      if(Math.hypot(u-dx,v-dy)<=1)return i;
+      const t=length2?clamp((u*dx+v*dy)/length2):0;
+      const space=Math.hypot(u-dx*t,v-dy*t);
+      if(space<=1&&space<dist){dist=space;best=i}
     }
-    const limit=a.part==='plug'?min(17*L.z,21/k):max(17/k,L.z*(a.part==='tyre'?32:a.part==='cap'||a.part==='bottle'?19:23));
-    return dist<=limit?best:-1
+    return best
   }
   function fill(now){
     if(!drag||drag.mode!=='pour'||drag.index<0)return 0;
@@ -189,39 +205,43 @@ const Pit=(()=>{
     const pos=e=>[(e.clientX-hudBounds.left)/k,(e.clientY-hudBounds.top)/k];
     const begin=(id,x,y)=>{
       if(drag||rev||a!==S.task()||menu!=='pit')return;
-      const [gx,gy,gw,gh]=L.gallery;
-      if(tray&&(Math.abs(x-gx-gw/2)>gw*.46||Math.abs(y-gy-gh/2)>gh*.46))return;
       badUntil=0;dirty=true;
-      drag={i,id,x:track.x,y:track.y,x0:x,y0:y,mode:a.mode,tray,moved:false,
-        track,progress:0,index:-1,since:0,failed:false,mid:false};
+      drag={i,id,x:tray?x:track.x,y:tray?y:track.y,x0:x,y0:y,mode:a.mode,tray,
+        moved:false,sampled:false,progress:0,index:-1,since:0};
     };
     function move(id,x,y,release=false){
-      const g=drag;if(!g||id!==g.id)return;
+      // Once the part clicks into place, keep it there until release.
+      // Pointer cancellation still discards the entire gesture.
+      const g=drag;if(!g||id!==g.id||g.index>=0)return;
       const dx=x-g.x0,dy=y-g.y0,p=track;
-      if(!release&&Math.hypot(dx,dy)*k>4)g.moved=true;
-      // Preserve the grab offset on the wrench. A spare follows the
-      // pointer itself so a large tray still permits an exact drop.
-      g.x=tray?x:p.x+dx;g.y=tray?y:p.y+dy;
+      if(!release)g.sampled=true;
+      if(!g.sampled)return;
+      const travel=Math.hypot(dx,dy)*k;
+      if(travel>4)g.moved=true;
+      dirty=true;
       if(tray){
-        const index=docking(L,a,g);
-        if(index!==g.index){g.index=index;g.since=time()}
-      }else if(p.dir){
-        const relX=g.x-p.cx,relY=g.y-p.cy;
-        const radius=Math.hypot(relX,relY),delta=Math.atan2(relX*p.dir,-relY);
-        const ratio=delta/(Math.PI/2);
-        if(Math.abs(radius-p.r)>max(12/k,p.r*.32)||ratio<-.2||ratio>1.3||ratio<g.progress-.29)g.failed=true;
-        if(!release&&ratio>.27&&ratio<.73&&radius>p.r*.83)g.mid=true;
-        g.progress=max(g.progress,ratio);
-        g.index=!g.failed&&g.mid&&ratio>.8&&Math.hypot(g.x-p.ex,g.y-p.ey)<max(13/k,p.r*.31)?i:-1
+        const index=travel>=12?docking(L,a,g.x,g.y,x,y):-1;
+        g.x=x;g.y=y;
+        if(index<0)return;
+        const {ex,ey}=path(index,L,a);
+        g.x=ex;g.y=ey;g.index=index;g.since=time();
+        return
+      }
+      g.x=p.x+dx;g.y=p.y+dy;
+      if(p.dir){
+        // The handle starts above the pivot. Count travel along its
+        // tangent so a quick flick and a full quarter turn both work.
+        const turn=dx*p.dir,minimum=min(p.r*.42,16/k);
+        g.progress=clamp(turn/minimum);
+        if(turn<minimum||dy< -turn-8/k||dy>turn*3+12/k)return
       }else{
         const vx=p.ex-p.x,vy=p.ey-p.y,len=Math.hypot(vx,vy);
         const along=(vx*dx+vy*dy)/len,off=Math.abs(vx*dy-vy*dx)/len;
-        const tolerance=max(10/k,min(17/k,len*.31));
-        if(off>tolerance*1.3||along<-8/k||along>len+tolerance*1.7||along<g.progress*len-tolerance)g.failed=true;
-        g.progress=max(g.progress,along/len);
-        g.index=!g.failed&&along>len*.69&&Math.hypot(g.x-p.ex,g.y-p.ey)<tolerance?i:-1
+        const minimum=min(15/k,max(7/k,len*.33));
+        g.progress=clamp(along/minimum);
+        if(along<minimum||off>along*1.35+8/k)return
       }
-      dirty=true
+      g.index=i;g.x=p.ex;g.y=p.ey
     }
     function end(id,commit){
       if(!drag||id!==drag.id)return;
@@ -230,7 +250,7 @@ const Pit=(()=>{
       if(!commit||a!==S.task()||menu!=='pit')return;
       b.used=true;
       if(!g.moved||g.index<0||a.mode==='pour'&&!full){
-        miss(a.mode==='pour'&&g.index>=0?'hold until full':tray?'drop inside brackets':track.dir?'follow the curved arrow':'drag along the arrow')
+        miss(a.mode==='pour'&&g.index>=0?'hold until full':tray?'drag to brackets':how[a.mode])
       }else perform(g.index);
       updateMenu()
     }
@@ -314,7 +334,7 @@ const Pit=(()=>{
     for(const i of visible(L,a)){
       if(!tray&&drag&&drag.i!==i)continue;
       const p=path(i,L,a),{x,y,cx,cy,ex,ey,r,dir}=p;
-      const good=drag?.index===i,fail=drag?.failed||(!drag&&now<badUntil);
+      const good=drag?.index===i,fail=!drag&&now<badUntil;
       const c=fail?pink:good?green:hot==='target'+i?white:gold;
       const active=drag&&drag.i===i;
       ui.save();shadow();
@@ -453,14 +473,14 @@ const Pit=(()=>{
       if(tall){
         const dial=cursor(now);
         for(let i=0;i<25;i++){
-          const fill=i/25<target()-.145?lavender:i/25<=target()+.145?green:pink;
+          const fill=i/25<target()-greenZone?lavender:i/25<=target()+greenZone?green:pink;
           rect(x+10+i*(w-20)/25,cy-26-i*.84,(w-20)/25-3,12+i*.84,i<=dial*25?fill:'#342b47')
         }
         if(h>157)type('RPM',cx,cy-72,14,muted,w-14,.5)
       }
       const sy=tall?cy+12:cy-5;
-      rect(x+8,sy,w-16,9,edge);rect(x+8+(w-16)*(target()-.145),sy,(w-16)*.29,9,green);
-      rect(x+8+(w-16)*(target()-.052),sy,(w-16)*.104,9,white);
+      rect(x+8,sy,w-16,9,edge);rect(x+8+(w-16)*(target()-greenZone),sy,(w-16)*greenZone*2,9,green);
+      rect(x+8+(w-16)*(target()-perfectZone),sy,(w-16)*perfectZone*2,9,white);
       rect(x+5+cursor(now)*(w-16),sy-7,6,23,ink);rect(x+7+cursor(now)*(w-16),sy-6,2,21,gold);
       if(tall&&h>125)type('center  +1 bolt',cx,sy+28,13,green,w-14,.5)
     }else{
@@ -559,9 +579,9 @@ const Pit=(()=>{
       const sub=r.paid?('+'+T.fmt(r.prize)+' CR  +'+(r.perfect?2:1)+' bolt'+(r.perfect?'s':'')):
         !live?'healthy • keep driving':bad?warning:testing?rev?'release in green':'hold • release in green':
         drag?.mode==='pour'&&drag.index>=0?(fill(now)>=1?'full • release':'hold steady'):
-        drag?.failed?'off track • retry':drag?.index>=0?'aligned • release':
+        drag?.index>=0?'ready • release':
         a.part==='lead'?a.title:actions[a.mode];
-      type(sub,X,sy+(compact?h*.38:bh*.138),compact?min(14,h*.157):min(17,bh*.041),bad||drag?.failed?pink:drag?.index>=0?green:white,w);
+      type(sub,X,sy+(compact?h*.38:bh*.138),compact?min(14,h*.157):min(17,bh*.041),bad?pink:drag?.index>=0?green:white,w);
       const v=sy+(compact?h*.695:bh*.667),hh=compact?min(13,h*.145):min(16,bh*.04);
       let msg='+'+T.fmt(S.pay())+' CR  +1 kit';
       if(!live)msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':next>=0?S.jobs[next].short+' • service due':drive.pause?'drive paused':estimate;
@@ -593,10 +613,10 @@ const Pit=(()=>{
       if(!turning(a)&&!(g.mode==='pour'&&g.index>=0)){
         ui.save();shadow();
         if(g.mode==='open'||g.mode==='close'||which==='lead'){
-          const c=g.failed?pink:g.index>=0?green:gold;
+          const c=g.index>=0?green:gold;
           stripe(g.x-7,g.y-9,14,18,c);rect(g.x-4,g.y-3,8,2,ink);rect(g.x-4,g.y+2,8,2,ink)
         }else component(which,g.x,g.y-(g.tray?size*.51:0),size,g.mode!=='pull');
-        const c=g.failed?pink:g.index>=0?green:gold;
+        const c=g.index>=0?green:gold;
         stripe(g.x-4,g.y-4,9,9,c);ui.restore()
       }
     }

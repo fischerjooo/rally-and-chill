@@ -1,0 +1,13 @@
+name: Preview closed
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Request a fresh index without checking out PR code
+        run: echo "Refresh the beta directory from the remaining open PRs."

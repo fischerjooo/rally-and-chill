@@ -11,6 +11,7 @@ const art={}, props=[], assets={source:'rally.webp',valley:'valley.webp',pano:'h
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const drive={
   time:0, speed:92, distance:518.7, meters:0, pause:false, pace:0, style:reduce?0:1, timer:0, remaining:0,
+  burst:0, burstCooldown:0,
   auto:true, scene:0, age:0, from:null, fade:0, duration:0, weights:[1,0,0,0,0,0,0,0,0,0],
   places:['sunset valley','pine forest','red canyon','high desert','night city','violet tunnel','coral coast','frost pass','sakura ridge','aurora fjord'],
   paceNames:['relax','cruise','rally'], cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver']
@@ -89,7 +90,9 @@ function advance(dt){
   d.time+=dt;
   advanceSteer(dt);
   const t=d.time;
-  d.speed=mix(d.speed,[92,106,129][d.pace]+(Trip.data.boost>0?16:0)+sin(t*.29)*3+sin(t*.152)*4-sin(t*.82)*.8-d.weights[1]*6-d.weights[5]*3,1-Math.exp(-dt*1.6));
+  d.burst=max(0,d.burst-dt);d.burstCooldown=max(0,d.burstCooldown-dt);
+  const kick=24*smooth(d.burst/.9);
+  d.speed=mix(d.speed,[92,106,129][d.pace]+kick+(Trip.data.boost>0?16:0)+sin(t*.29)*3+sin(t*.152)*4-sin(t*.82)*.8-d.weights[1]*6-d.weights[5]*3,1-Math.exp(-dt*(kick?3.5:1.6)));
   d.distance+=d.speed*dt/3600;
   Trip.tick(dt,d.speed*dt/3600);
   d.meters+=d.speed*dt*(reduce?.055:.115);
@@ -108,12 +111,14 @@ function advance(dt){
   Radio.setDrive(d.speed,d.weights[5])
 }
 let resolution=1,framesObserved=0,frameWindow=0;
-function resize(){
+function resize(buffersOnly=false){
   const width=max(1,innerWidth),height=max(1,innerHeight);
   const sampling=resolution*min(1.7,devicePixelRatio||1,Math.sqrt(956000/(width*height)),1824/max(width,height));
   view.width=sky.width=Math.round(width*sampling);
   view.height=sky.height=Math.round(height*sampling);
-  layoutHUD(); skyStamp=-Infinity;
+  // Adaptive resolution changes must leave captured fingers and tools intact.
+  if(!buffersOnly)layoutHUD();
+  skyStamp=-Infinity;
 }
 let render3D,carModel,atlas;
 function fitCar(paint=false){
@@ -315,6 +320,7 @@ function setupOrbit(){
       pointer=anchor(p);didDrag=false;
       if(onCar(p.x,p.y)){
         pointer.car=steer.x;
+        pointer.start=performance.now();
         pointer.sign=direction();
         pointer.scale=min(innerWidth*.142,lastView.focal/lastView.uni[2][3]*innerWidth/lastView.W*.72);
         pointer.side=sin(look.yaw)*smooth(1-Math.abs(cos(look.yaw))/.6)
@@ -356,6 +362,14 @@ function setupOrbit(){
   });
   function release(e,flick=false){
     if(!touches.delete(e.pointerId))return;
+    // A quick tap gives a free burst of speed, separate from the charged
+    // boost. No spent energy, additional CR multiplier or automatic prize.
+    if(flick&&pointer?.car!==undefined&&pointer.id===e.pointerId&&!didDrag&&driving()&&
+       !hidden&&!screenMode&&drive.burstCooldown<=0&&performance.now()-pointer.start<450&&
+       Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8){
+      drive.burst=2.4;drive.burstCooldown=4;
+      Service.challenge('boost')
+    }
     releaseCar(flick);
     pinch=null;pointer=touches.size?anchor(touches.values().next().value):null;
     if(didDrag){
@@ -454,6 +468,7 @@ function lens(dt,now,instant=false){
   const classicFit=mix(.923,1,smooth((ratio-1.37)/.34));
   const freeFit=mix(.944,1,smooth((ratio-.96)/.36));
   let focal=unit*radius*mix(178*freeFit,198.61*classicFit,look.classic)*look.scale;
+  if(drive.burst&&!reduce)focal*=1-.045*smooth((2.4-drive.burst)/.25)*smooth(drive.burst/1.3);
   // Follow the seat in camera space. Blend position and magnification about
   // that same point, keeping the driver visible throughout the lens change.
   const close=smooth(look.close);
@@ -683,6 +698,9 @@ function drawFrame(dt=0,now=0,instant=false){
   carModel.pose(t,cam.steering,cam.gaze,event);
   opaque.add(carModel.car);glazing.add(carModel.glass);lights.add(carModel.lights);
   if(event?.gain)roadSpray(event,cam,glazing,lights);
+  if(drive.burst&&!reduce&&event?.kind!=='sprint'){
+    roadSpray({kind:'sprint',gain:smooth(drive.burst/.85)},cam,glazing,lights)
+  }
   render3D(cam.uni,opaque,glazing,lights);
   Trip.photograph(cam);
   return cam
@@ -706,7 +724,7 @@ function frame(stamp){
         let newScale=resolution;
         if(fps<26)newScale=max(.65,resolution-.145);
         else if(fps>52&&resolution<1)newScale=min(1,resolution+.07);
-        if(newScale!==resolution){resolution=newScale;resize()}
+        if(newScale!==resolution){resolution=newScale;resize(true)}
         frameWindow=framesObserved=0
       }
     }

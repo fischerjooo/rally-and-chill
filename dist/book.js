@@ -43,8 +43,9 @@ const Book=(()=>{
     if(!Radio.playing)await toggleRadio();
     updateMenu()
   }
+  const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
-    return [tab,d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,
+    return [tab,tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -339,7 +340,10 @@ const Book=(()=>{
       press('out','-',()=>zoomCamera(-1),[ix+w0,zy,zw-3,zh],white,false,'Zoom out');
       press('resetZoom',Math.round(look.zoom*100)+'%',()=>zoomCamera(0),[ix+w0+zw,zy,iw-w0-zw*2-3,zh],white,false,'Reset zoom');
       press('in','+',()=>zoomCamera(1),[ix+iw-zw,zy,zw,zh],white,false,'Zoom in');
-      action('back','back to drive',go)
+      const app=appAction(),update=app==='update';
+      const install=app?[app,update?'update':'install',RallyApp.apply,update?green:cyan,update,
+        update?'Update and reload Rally Rama':'Install Rally Rama']:null;
+      action('back','back to drive',go,true,install)
     }
     if(draw){
       const gapTop=portrait?y-36:hh-50;

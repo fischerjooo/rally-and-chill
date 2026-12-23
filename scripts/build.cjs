@@ -1,0 +1,62 @@
+'use strict';
+const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const git = (...args) => execFileSync('git', args, {encoding:'utf8'}).trim();
+
+function metadata(env) {
+  const {major,minor} = require('../version.json');
+  for (const n of [major,minor]) assert(Number.isSafeInteger(n) && n >= 0);
+  const number = env.PR_NUMBER || '';
+  if (number && !/^[1-9]\d{0,8}$/.test(number)) throw Error('Invalid PR_NUMBER');
+  const pr = number ? Number(number) : null;
+  let revision = 'local', patch = 0;
+  if (fs.existsSync('.git') || env.GITHUB_ACTIONS === 'true') {
+    assert.equal(git('rev-parse','--is-shallow-repository'), 'false', 'Fetch the entire git history');
+    revision = git('rev-parse','HEAD');
+    const base = git('log','--first-parent','-1','--format=%H','--','version.json');
+    if (base) patch = Number(git('rev-list','--first-parent','--count',base+'..HEAD'));
+  }
+  const head = env.PR_HEAD_SHA || revision;
+  if (head !== 'local') assert.match(head,/^[0-9a-f]{40}$/);
+  if (env.GITHUB_ACTIONS === 'true') {
+    assert.equal(revision, env.GITHUB_SHA, 'Build must match the checkout');
+    if (pr) assert(env.PR_HEAD_SHA, 'Missing PR head');
+  }
+  const release = [major,minor,patch].join('.');
+  const version = 'v'+release+(pr ? '-beta.'+pr+'.'+revision.slice(0,7) : '');
+  return {version, revision, head, channel:pr?'beta':'main', pr};
+}
+
+function build(out = '_site', env = process.env) {
+  const m = metadata(env);
+  const {pr,revision,version} = m;
+  fs.rmSync(out, {force:true,recursive:true});
+  fs.cpSync('dist',out,{recursive:true});
+  function change(file, before, after) {
+    const name = path.join(out,file);
+    const original = fs.readFileSync(name,'utf8');
+    assert(original.includes(before), 'Missing build marker in '+file);
+    fs.writeFileSync(name,original.replaceAll(before,after));
+  }
+  const raw = fs.readFileSync('dist/hud.js','utf8').match(/const RELEASE='([\d.]+)'/)[1];
+  const short = version.slice(1).split('-')[0] + (pr?' b'+pr:'');
+  change('index.html',' data-development','');
+  change('hud.js',"const RELEASE='"+raw+"'","const RELEASE='"+short+"'");
+  change('index.html','Rally Rama · v'+raw,'Rally Rama · '+version);
+  change('sw.js','BUILD_REVISION',revision);
+  if (pr) {
+    change('journey.js','watchorama.roadbook.v1','rally-rama.beta.'+pr+'.roadbook.v1');
+    change('index.html','<head>', '<head>\n<meta name="robots" content="noindex">');
+    const file = path.join(out,'manifest.webmanifest');
+    const manifest = JSON.parse(fs.readFileSync(file));
+    manifest.name = 'Rally Rama • Beta '+pr;
+    manifest.short_name = 'Rally β'+pr;
+    fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
+  }
+  fs.writeFileSync(path.join(out,'version.json'), JSON.stringify(m,null,2)+'\n');
+  return m;
+}
+if (require.main === module) console.log(build());
+module.exports = {build,metadata};

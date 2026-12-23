@@ -1,0 +1,262 @@
+'use strict'
+// Exercise the built package, with no testing code shipped in the game.
+// Run with npm run build && npm run e2e. Optional CHROMIUM_PATH selects
+// a local browser instead of the Chromium version installed by Playwright.
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const {chromium, devices} = require('playwright')
+const fixture = require('./fixture.cjs')
+const gallery = require('./gallery.cjs')
+const views = [], errors = [], metrics = {views, errors}
+const button = (page, name) => page.getByRole('button', {name, exact:true})
+
+async function ready(page) {
+  await page.waitForFunction(() => window.document.querySelector('#msg').textContent ||
+    typeof loaded !== 'undefined' && loaded && lastView)
+  assert.equal(await page.locator('#msg').textContent(), '')
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+}
+
+async function start(page, site) {
+  page.setDefaultTimeout(30000)
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()) })
+  page.on('console', msg => {
+    if (msg.type() === 'error') errors.push(msg.text().slice(-800))
+  })
+  await page.goto(site.url)
+  await ready(page)
+  assert((await page.title()).includes(site.build.version), 'Title lacks published version')
+  const info = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready
+    const manifest = await (await fetch(document.querySelector('link[rel=manifest]').href)).json()
+    const icons = []
+    for (const {src, purpose} of manifest.icons) {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      icons.push([img.naturalWidth, img.naturalHeight, purpose])
+    }
+    const nav = performance.getEntriesByType('navigation')[0]
+    const resources = performance.getEntriesByType('resource')
+    setDirector(false)
+    return {
+      scope:reg.scope, caches:await caches.keys(), start:new URL(manifest.start_url, location.href).href,
+      display:manifest.display, icons, loadMs:nav.loadEventEnd, resources:resources.length,
+      transferBytes:resources.reduce((n, r) => n + r.transferSize, nav.transferSize)
+    }
+  })
+  assert.equal(info.scope, site.url)
+  assert.equal(info.start, site.url)
+  assert.equal(info.display, 'standalone')
+  assert(info.caches.some(key => key.startsWith('rally-rama:' + site.url + '@')))
+  for (const [size, role] of [[192,'any'], [512,'any'], [512,'maskable']]) {
+    assert(info.icons.some(([w,h,p]) => w === size && h === size && p === role))
+  }
+  assert(info.loadMs > 0 && info.loadMs < 10000, 'Loopback load budget exceeded')
+  return info
+}
+
+async function capture(page, site, group, name, title) {
+  const {width, height} = page.viewportSize()
+  // Match the HUD backing store as well as the viewport. The game's
+  // resize listener runs after Chromium acknowledges a rotation.
+  await page.waitForFunction(([w,h]) => innerWidth === w && innerHeight === h &&
+    hud.width === Math.round(w * pxRatio) && hud.height === Math.round(h * pxRatio), [width,height])
+  const check = await page.evaluate(() => {
+    // Read before the compositor clears the non-preserved drawing buffer.
+    drawFrame(0, performance.now(), true)
+    renderHUD(performance.now(), true)
+    const gl = view.getContext('webgl')
+    if (!gl || gl.isContextLost()) throw Error('A real WebGL context is required')
+    const pixels = new Uint8Array(view.width * view.height * 4)
+    gl.readPixels(0, 0, view.width, view.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+    let opaque = 0
+    const tones = new Set()
+    for (let i=0; i<pixels.length; i+=68) {
+      if (pixels[i+3] < 128) continue
+      opaque++
+      tones.add((pixels[i] >> 3) * 1024 + (pixels[i+1] >> 3) * 32 + (pixels[i+2] >> 3))
+    }
+    const outside = Array.from(document.querySelectorAll('#controls button')).filter(el => {
+      const r = el.getBoundingClientRect()
+      return r.left < -1 || r.right > innerWidth+1 || r.top < -1 || r.bottom > innerHeight+1
+    }).map(el => el.title)
+    const doc = document.documentElement
+    return {outside, overflow:doc.scrollWidth > innerWidth+1 || doc.scrollHeight > innerHeight+1,
+      colors:tones.size, coverage:opaque * 68 / pixels.length, glError:gl.getError()}
+  })
+  assert.deepEqual(check.outside, [], name + ' controls outside viewport')
+  assert.equal(check.overflow, false, name + ' overflow')
+  assert.equal(check.glError, 0, name + ' WebGL error')
+  assert(check.coverage > .05 && check.colors > 32, name + ' blank WebGL frame')
+  const file = path.join(site.root, 'screenshots', name + '.jpg')
+  const image = await page.screenshot({path:file, type:'jpeg', quality:87, timeout:30000})
+  assert(image.length > 5000, name + ' capture empty')
+  views.push({name, title, group, width, height, bytes:image.length, ...check})
+  console.log('Captured', name, width, height)
+}
+
+async function desktop(browser, site) {
+  const page = await browser.newPage({viewport:{width:1280, height:720}})
+  metrics.desktop = await start(page, site)
+  await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
+  const km = await page.evaluate(() => Trip.data.km)
+  await page.keyboard.down('l')
+  await page.waitForFunction(() => Math.abs(steer.x) > .25)
+  await page.keyboard.up('l')
+  await page.waitForFunction(() => !steer.keys && Math.abs(steer.x) < .02)
+  assert(await page.evaluate(() => Trip.data.km) > km)
+  await button(page, 'Full screen').click()
+  await page.waitForFunction(() => !!document.fullscreenElement)
+  await button(page, 'Exit full screen').click()
+  await page.waitForFunction(() => !document.fullscreenElement)
+  await page.keyboard.press('m')
+  await page.waitForFunction(() => Radio.playing && Radio.phase > 0)
+  await button(page, 'Radio stations').click()
+  await capture(page, site, 'Workshop', 'radio', 'Radio and tempo')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('m')
+  await page.waitForFunction(() => !Radio.playing)
+  await button(page, 'Drive settings').click()
+  await button(page, 'Install Rally Rama').waitFor({state:'visible'})
+  await capture(page, site, 'Workshop', 'settings', 'Drive settings')
+  await page.keyboard.press('Escape')
+
+  // Seed the late-game wallet rather than waiting overnight. Purchase real
+  // upgrades and let the normal road transition complete for each location.
+  await page.evaluate(() => {
+    Trip.credit(2000000, true)
+    Service.state.event = null
+    Service.state.next = 145
+    Trip.pin(0)
+  })
+  await button(page, 'Garage').click()
+  await button(page, 'Buy engine').click()
+  assert.equal(await page.evaluate(() => Trip.data.level[0]), 1)
+  await capture(page, site, 'Workshop', 'garage', 'First engine upgrade')
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    if (![1,3,4,5,6].every(i => Trip.buy(i))) throw Error('Upgrade did not unlock')
+    nextCamera(4)
+  })
+  await capture(page, site, 'Drive', 'driver', 'Driver camera')
+  const roads = await page.evaluate(() => drive.places.slice(1))
+  for (const [i, title] of roads.entries()) {
+    await page.evaluate(index => {
+      nextCamera(index === 5 || index === 8 ? 2 : 0)
+      if (!Trip.pin(index)) throw Error('Scene still locked')
+      for (let n=0; n<42; n++) advance(.1)
+      if (drive.weights[index] < .99) throw Error('Scene transition incomplete')
+      Service.state.next = 145
+      Trip.notice.until = 0
+    }, i + 1)
+    await capture(page, site, 'Routes', 'stage-' + (i+1), title)
+  }
+  await page.close()
+}
+
+async function mobile(browser, site) {
+  const context = await browser.newContext({...devices['Pixel 5'], deviceScaleFactor:1,
+    viewport:{width:390,height:844}, hasTouch:true, isMobile:true})
+  const page = await context.newPage()
+  metrics.androidEmulation = await start(page, site)
+  const session = await context.newCDPSession(page)
+  const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints:x === undefined ? [] : [{x,y,id:1}]
+  })
+  await capture(page, site, 'Mobile', 'portrait', 'Phone · portrait')
+  const point = await page.evaluate(() => {
+    const x = innerWidth * lastView.focusX, y = innerHeight * lastView.focusY
+    if (!onCar(x,y)) throw Error('Car hit test missed')
+    return {x,y}
+  })
+  await page.touchscreen.tap(22,210)
+  await button(page, 'Pit stop').waitFor({state:'visible'})
+  await page.touchscreen.tap(point.x,point.y)
+  await page.waitForFunction(() => drive.burstCooldown > 0 && !hidden)
+  await touch('touchStart', point.x, point.y)
+  await touch('touchMove', point.x + 82, point.y)
+  await page.waitForFunction(() => steer.held && Math.abs(steer.x) > .25)
+  await touch('touchCancel')
+  await page.waitForFunction(() => !steer.held && Math.abs(steer.x) < .02)
+  await page.setViewportSize({width:844,height:390})
+  await capture(page, site, 'Mobile', 'landscape', 'Phone · landscape')
+  await page.setViewportSize({width:320,height:568})
+  await page.evaluate(() => {
+    if (!Service.available(0)) Service.tick(Service.state.next + .01)
+    renderHUD(performance.now(), true)
+  })
+  await button(page, 'Pit stop').tap()
+  await button(page, 'Repair spark plugs').tap()
+  await capture(page, site, 'Mobile', 'plugs', 'Spark plugs · small phone')
+  const {x,y,ex,ey} = await page.evaluate(() => {
+    const p = Pit.path(0)
+    return {x:hudBounds.left+p.x*k, y:hudBounds.top+p.y*k,
+      ex:hudBounds.left+p.ex*k, ey:hudBounds.top+p.ey*k}
+  })
+  const bits = () => page.evaluate(() => Service.state.records[0].bits)
+  await page.touchscreen.tap(x,y)
+  assert.equal(await bits(), 0, 'Tap bypassed drag')
+  await touch('touchStart', x,y)
+  await touch('touchMove', ex,ey)
+  await touch('touchCancel')
+  assert.equal(await bits(), 0, 'Cancelled drag completed')
+  await touch('touchStart', x,y)
+  // A fast diagonal pull may deliver just one sample far beyond the arrow.
+  await touch('touchMove', ex+16, y+(ey-y)*2.6)
+  await touch('touchEnd')
+  assert.equal(await bits(), 1, 'Overshooting the arrow should remove exactly one plug')
+  await page.setViewportSize({width:844,height:390})
+  await page.evaluate(() => { Service.tick(1000); renderHUD(performance.now(),true) })
+  await button(page, 'Repair rally wheel').tap()
+  await capture(page, site, 'Mobile', 'wheel', 'Wheel service')
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    for (let i=0;i<8;i++) {
+      Service.tick(Service.state.next + 2)
+      if (Service.event()?.kind === 'rain') { Trip.save(); return }
+    }
+    throw Error('No rain event')
+  })
+  await capture(page, site, 'Mobile', 'rain', 'Wet stage · full wear')
+  await context.setOffline(true)
+  const reload = await page.reload({waitUntil:'domcontentloaded'})
+  assert(reload?.fromServiceWorker(), 'Offline document missed app cache')
+  await ready(page)
+  assert.equal(await bits(), 1, 'Offline reload lost repair')
+  assert.equal(await page.evaluate(() => navigator.onLine), false)
+  await capture(page, site, 'Mobile', 'offline', 'Offline restart')
+  await context.close()
+}
+
+async function run() {
+  const site = await fixture()
+  metrics.build = site.build
+  const shots = path.join(site.root, 'screenshots')
+  fs.mkdirSync(shots,{recursive:true})
+  let browser
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,
+      args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+    metrics.chromium = browser.version()
+    await desktop(browser, site)
+    await mobile(browser, site)
+    assert.deepEqual(errors, [])
+    assert(views.reduce((sum,v) => sum + v.bytes, 0) < 20*1024*1024, 'Gallery exceeds 20 MiB')
+    fs.writeFileSync(path.join(shots,'index.html'), gallery(site.build, views))
+    console.log('WebGL, gameplay, audio, mobile input and offline reload passed')
+  } finally {
+    site.close()
+    await browser?.close()
+  }
+}
+run().catch(e => {
+  metrics.failure = e.message
+  console.error(e)
+  process.exitCode = 1
+}).finally(() => {
+  fs.mkdirSync('artifacts', {recursive:true})
+  fs.writeFileSync('artifacts/browser.json', JSON.stringify(metrics,null,2) + '\n')
+})

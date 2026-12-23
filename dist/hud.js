@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.2.0';
+const RELEASE='1.3.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -389,7 +389,7 @@ function home(now){
   ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
   const versionY=mt+sw*.181-1;
   type('v'+RELEASE,margin+2,versionY,small?10:12,lavender);
-  if(Radio.playing&&hw>=720)type('•  '+Trip.stations[d.station],margin+76,versionY,12,cyan,sw-53);
+  if(Radio.playing&&hw>=720){const dx=16+10*(RELEASE.length+1);if(sw-dx>50)type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)}
   if(hot==='title')icon('settings',margin+sw+3,mt+4,14,lavender);
   const r=hw-margin;
   for(let i=0;i<4;i++){
@@ -417,7 +417,7 @@ function home(now){
   const [,x,y,w,h]=a[4],cy=y+h*.5;
   const active=d.boost>0,charged=d.charge>=100,sz=small?21:32;
   const speed=drive.pause?'pause':Math.round(drive.speed)+'';
-  const col=active?gold:hot==='boost'?white:cyan;
+  const col=drive.burst?green:active?gold:hot==='boost'?white:cyan;
   const call=Trip.pace.turn&&!charged&&!drive.pause;
   icon(drive.pause?'play':call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
   type(speed,x+(small?22:30),cy-sz*.5-5,sz,col,small?37:67);
@@ -451,7 +451,9 @@ function initHUD(){
     if(ignoreTap())return;
     if(screenMode){fullScreen();return}
     keyboard=false;
-    if(menu!=='home')switchMenu('home');else if(drive.pause)setPause(false);else toggleHUD()
+    if(menu!=='home')switchMenu('home');
+    else if(drive.pause)setPause(false);
+    else if(hidden)toggleHUD()
   });
   document.addEventListener('fullscreenchange',updateMenu);document.addEventListener('webkitfullscreenchange',updateMenu);
   window.addEventListener('keydown',e=>{

@@ -1,0 +1,19 @@
+{
+  "name": "rally-rama",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1 --directory dist",
+    "check": "node scripts/check.cjs && python3 -B tests/publishing.py",
+    "test": "node --test tests/*.test.cjs",
+    "build": "node scripts/build.cjs && node scripts/offline.cjs",
+    "budget": "node scripts/budget.cjs",
+    "e2e": "node e2e/capture.cjs",
+    "verify": "npm run check && npm test && npm run build && npm run budget && npm run e2e"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

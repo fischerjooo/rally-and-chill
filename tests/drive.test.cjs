@@ -1,0 +1,185 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {game, near} = require('./fixtures/game.cjs');
+
+for (const [width, height] of [[390, 844], [844, 390], [1280, 720]]) {
+  test(width + 'x' + height + ': drag the car, bound the turn and coast back to center', () => {
+    const {view, steer, play, camera} = game({width, height});
+    const {focusX, focusY} = camera();
+    const move = (event, x) => view.emit(event, {
+      pointerId: 2, button: 0, clientX: x * width, clientY: focusY * height
+    });
+    move('pointerdown', focusX);
+    move('pointermove', focusX + .4);
+    play(.2);
+    assert.ok(steer.held && steer.wheel > .4 && steer.heading > .05);
+    play(.9);
+    assert.ok(steer.x > 1.8 && steer.x <= 3.21);
+    move('pointerup', focusX + .4);
+    const previous = steer.x;
+    play(.8);
+    assert.ok(!steer.held && steer.x < previous && steer.x > 0);
+    play(5);
+    near(steer.x, 0);
+    near(steer.wheel, 0);
+  });
+}
+
+test('menus and background tabs clear held controls and cannot steer', () => {
+  const {window, Pit, steer, play, hide, switchMenu} = game();
+  const turn = () => window.emit('keydown', {key: 'l'});
+  turn();
+  play(.5);
+  assert.ok(steer.x > .5);
+  Pit.open();
+  play(.1);
+  turn();
+  assert.equal(steer.keys, 0);
+  switchMenu('home');
+  turn();
+  hide(true);
+  turn();
+  assert.equal(steer.keys, 0);
+  hide(false);
+  play(5);
+  near(steer.x, 0);
+});
+
+for (const reversed of [false, true]) {
+  test('six challenges in ' + (reversed ? 'chase' : 'front') + ' view give six prizes and two kits', () => {
+    const tab = game();
+    const {Service, Trip, look, play, window} = tab;
+    const kinds = new Set();
+    const outward = reversed ? 'j' : 'l';
+    const inward = reversed ? 'l' : 'j';
+    const down = key => window.emit('keydown', {key});
+    const up = key => window.emit('keyup', {key});
+    look.yaw = reversed ? Math.PI : 0;
+    for (let i = 1; i <= 6; i++) {
+      Service.tick(Service.state.next);
+      const event = Service.event();
+      kinds.add(event.kind);
+      tab.placeButtons();
+      if (event.kind === 'sprint') {
+        tab.button('Sprint boost').emit('click');
+      } else if (event.kind === 'night') {
+        tab.button('Night photo').emit('click');
+      } else {
+        down(outward);
+        if (event.kind === 'gravel' || event.kind === 'heat') {
+          for (let frame = 0; frame < 90 && !event.phase; frame++) play(.05);
+          assert.equal(event.phase, 1, event.kind);
+          up(outward);
+          if (event.kind === 'gravel') down(inward);
+        }
+        play(4);
+        up(inward);
+        up(outward);
+      }
+      assert.equal(event.won, true, event.kind);
+      assert.ok(event.prize > 0);
+      assert.equal(Trip.data.bolts, i);
+      assert.equal(Service.state.kits, Math.floor(i / 3));
+      const action = event.kind === 'night' ? 'photo' : event.kind === 'sprint' ? 'boost' : 'line';
+      assert.equal(Service.challenge(action), false);
+      play(6);
+    }
+    assert.deepEqual([...kinds].sort(), ['dust', 'gravel', 'heat', 'night', 'rain', 'sprint']);
+    assert.equal(Service.pending(), 5);
+  });
+}
+
+test('neither automatic boosts nor automatic photos collect a manual prize', () => {
+  const {Service, Trip} = game();
+  Service.tick(15);
+  assert.ok(Trip.boost(true));
+  assert.equal(Service.event().won, false);
+  for (let i = 0; i < 5 && Service.event().kind !== 'night'; i++) Service.tick(Service.state.next);
+  assert.equal(Service.event().kind, 'night');
+  assert.ok(Trip.snap(true));
+  Service.tick(21);
+  assert.equal(Service.event(), null);
+  assert.equal(Service.state.wins, 0);
+  assert.equal(Service.challenge('photo'), false);
+});
+
+test('ten landscapes blend continuously through a full automatic loop', () => {
+  const {drive, play} = game({data: {earned: 2000000}});
+  const visited = new Set();
+  for (let i = 0; i < 3600; i++) {
+    const previous = drive.weights.slice();
+    play(.1, 10);
+    near(drive.weights.reduce((a, b) => a + b), 1);
+    assert.ok(drive.weights.every((n, j) => n >= 0 && n <= 1 && Math.abs(previous[j] - n) < .04));
+    if (drive.weights[drive.scene] === 1) visited.add(drive.scene);
+  }
+  assert.equal(visited.size, 10);
+});
+
+test('camera tour yields to manual zoom, then rejoins after a 14s idle window', () => {
+  const {tourShot, zoomCamera, nextCamera, look, drive} = game();
+  assert.ok(tourShot(.1));
+  assert.equal(zoomCamera(20), 2.3);
+  assert.equal(tourShot(13), null);
+  assert.ok(tourShot(1.1));
+  assert.equal(look.zoom, 1);
+  nextCamera(4, true);
+  assert.equal(drive.cam, 4);
+  assert.equal(look.reader, false);
+  assert.equal(zoomCamera(-20), .7);
+  assert.equal(game({reducedMotion: true}).tourShot(60), null);
+});
+
+test('each station saves separate house and relaxed tempos within the preset bounds', () => {
+  const tab = game({data: {earned: 3000000}});
+  const {Radio, Trip} = tab;
+  assert.equal(Trip.stations.length, 16);
+  for (let i = 0; i < Trip.stations.length; i++) {
+    assert.ok(Trip.tune(i));
+    assert.equal(Radio.station, i);
+    for (const mix of [false, true]) {
+      const base = Radio.preset(i, mix);
+      assert.equal(Radio.setTempo(i, mix, 999), base + 24);
+      assert.equal(Radio.setTempo(i, mix, 1), Math.max(base - 24, 48));
+      assert.equal(Radio.setTempo(i, mix, 0), base);
+      Radio.setTempo(i, mix, base + (mix ? 4 : 7));
+    }
+  }
+  Radio.setHouse(false);
+  Trip.save();
+  const restored = tab.reload().Radio;
+  assert.equal(restored.house, false);
+  assert.deepEqual([...restored.bpms], [...Radio.bpms]);
+  assert.equal(restored.bpm, restored.preset(15, false) + 7);
+});
+
+test('tapping the car gives a short, rate-limited kick without using the charged boost', () => {
+  const {view,camera,drive,Trip,play,Service} = game();
+  const tap = (offset = 0, end = 'pointerup') => {
+    const {focusX,focusY} = camera();
+    const point = {pointerId:1,button:0,clientX:focusX*390+offset,clientY:focusY*844};
+    view.emit('pointerdown',point);
+    view.emit(end,point);
+  };
+  tap(-390);
+  tap(0,'pointercancel');
+  assert.equal(drive.burst,0);
+  tap();
+  near(drive.burst,2.4);
+  play(.7);
+  assert(drive.speed>109);
+  tap();
+  near(drive.burst,1.7);
+  assert.equal(Trip.data.boost,0);
+  assert.equal(Trip.data.progress[2],0);
+  play(4);
+  near(drive.burst,0);
+  assert(drive.speed<103);
+  Service.tick(Service.state.next);
+  tap();
+  assert.equal(Service.state.wins,1);
+  assert.equal(Trip.data.charge,100);
+  assert.equal(Trip.data.boost,0);
+});
