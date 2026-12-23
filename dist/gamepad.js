@@ -3,7 +3,7 @@
 // stopped. Browser Gamepad and GamepadButton objects can mutate in place.
 const GamepadInput=(()=>{
   let owner=null,active=false,blocked=false,blurred=false,unavailable=false;
-  let lastFrame=0;
+  let lastFrame=0,navClock=0;
   let previous=0,repeat='',next=0,focus=null,screen='',grab=null;
   let announced=false,waitForCenter=false;
   const seen=new Set();
@@ -218,7 +218,9 @@ const GamepadInput=(()=>{
         if(idle||pointer||steer.keys||steer.held)return;
         active=true;dirty=true;layout()
       }
-      handle(p,stamp,dt);
+      // A stalled render must not count as a long D-pad hold.
+      navClock+=dt*1000;
+      handle(p,navClock,dt);
       break
     }
     if(owner!==null&&!found)disconnect()

@@ -242,3 +242,15 @@ test('revoking Gamepad API access mid-race releases the controls and protects th
   frames(10);
   assert(Rally.state.paused && !Rally.control.push && !Rally.control.turn);
 });
+
+test('a single stalled frame cannot turn a short D-pad tap into a second move',()=>{
+  const {input,hold,frames,focus,wait}=session();
+  hold(15);frames();
+  assert.equal(focus(),'Rally');
+  wait(.7);
+  frames();
+  assert.equal(focus(),'Rally');
+  frames(6);
+  assert.equal(focus(),'Garage');
+  assert(input.active);
+});

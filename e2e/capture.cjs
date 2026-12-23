@@ -299,6 +299,14 @@ async function controller(browser, site) {
     window.virtualPad = {device,polls:0}
     Object.defineProperty(navigator,'getGamepads',{value:()=>{
       virtualPad.polls++
+      // A tap spans exactly one poll, regardless of software GPU latency.
+      const key=virtualPad.pulse
+      if(key!==undefined){
+        delete virtualPad.pulse
+        const b=device.buttons[key]
+        b.value=1;b.pressed=true
+        queueMicrotask(()=>{b.value=0;b.pressed=false})
+      }
       return [null,device.connected ? device : null]
     }})
   })
@@ -315,7 +323,10 @@ async function controller(browser, site) {
     },{buttons,axes})
     await page.waitForFunction(before=>virtualPad.polls>before,last)
   }
-  const tap = async i => {await send({[i]:1});await send()}
+  const tap = async i => {
+    const n=await page.evaluate(key=>{virtualPad.pulse=key;return virtualPad.polls},i)
+    await page.waitForFunction(n=>virtualPad.polls>=n+2,n)
+  }
   const focus = name => page.waitForFunction(name=>document.activeElement?.title===name &&
     document.activeElement.hasAttribute('data-pad'),name)
   await send()
@@ -354,10 +365,10 @@ async function controller(browser, site) {
   await page.evaluate(()=>{
     if(!Service.available(0))Service.tick(Service.state.next+.02)
   })
-  await tap(15)
-  await tap(15)
-  await tap(15)
-  await focus('Pit stop')
+  for(const name of ['Rally','Garage','Pit stop']){
+    await tap(15)
+    await focus(name)
+  }
   await tap(0)
   await page.waitForFunction(()=>menu==='pit' && document.activeElement?.padGrab!=null)
   await send({0:1,12:1})
