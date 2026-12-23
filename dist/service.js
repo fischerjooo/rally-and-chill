@@ -159,7 +159,7 @@ const Service=(()=>{
     e.prize=Math.ceil(T.baseRate()*T.payout()*12);
     e.kit=++s.wins%3===0;
     if(e.kit)s.kits++;
-    d.bolts++;T.credit(e.prize,true);
+    d.bolts++;T.credit(e.prize,true);T.stages.advance(2);
     T.save();return true
   }
   // Targets are measured across the tarmac in the same units as steering.
@@ -260,7 +260,7 @@ const Service=(()=>{
     const r=record();if(!available()||r.paid||r.step!==job().tasks.length)return false;
     r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
     s.levels[s.selected]++;s.kits++;d.bolts+=perfect?2:1;
-    T.credit(r.prize,true);T.save();return true
+    T.credit(r.prize,true);T.stages.advance(3);T.save();return true
   }
   const cost=i=>1+Math.floor(d.level[i]/3)+Math.floor(Math.max(0,d.level[i]-7)**1.4);
   const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&d.earned>=T.at[i];

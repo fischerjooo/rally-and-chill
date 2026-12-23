@@ -13,7 +13,7 @@ const Trip=(()=>{
   const albumSize=stations.length*10;
   const routeAt=[0,42,260,850,4600,2500,14300,56000,255000,1150000];
   const upgrades=['engine','navigator','dash cam','spotlights','rally tyres','FM aerial','aero wing','roof rack','suspension','livery'];
-  const paints=['works','azure','sakura','ember','midnight'];
+  const paints=['factory','azure','sakura','ember','midnight'];
   const at=[0,32,90,160,265,430,700,1100,1800,2750];
   const prices=[12,32,65,110,155,240,395,620,985,1550];
   const growth=[1.54,1.58,2.25,1.93,1.87,1.86,1.99,2.05,1.95,2.15];
@@ -35,13 +35,15 @@ const Trip=(()=>{
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
+  const season=createSeason(data);
+  const {stages,legacy,requiredCups,canPrestige}=season;
   const fmt=v=>{
     if(v<10000)return String(int(v));
     const i=Math.min(5,Math.floor(Math.log10(v)/3)),q=v/1000**i;
     return (q>=100?Math.floor(q):(Math.floor(q*10)/10).toFixed(1))+['','k','m','b','t','q'][i]
   };
   const dec=n=>n>=100?fmt(n):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
-  const tier=()=>Math.floor(data.km/5);
+  const tier=()=>Math.min(60,Math.floor(data.km/5));
   const gallery=()=>data.cards.reduce((s,n)=>s+ +(n>0),0);
   const stars=()=>data.cards.reduce((s,n)=>s+ +(n===2),0);
   const setCount=i=>data.cards.slice(i*10,i*10+10).filter(Boolean).length;
@@ -51,20 +53,20 @@ const Trip=(()=>{
   const visible=()=>drive.weights.indexOf(Math.max(...drive.weights));
   const jobsDone=()=>data.jobs.reduce((s,n)=>s+n,0);
   // One crew point for each credit milestone, plus exploration and jobs.
-  const rank=()=>data.earned<50?0:Math.floor(Math.log(data.earned/50)/Math.log(2.04))+1;
+  const rank=()=>data.tourCR<50?0:Math.floor(Math.log(data.tourCR/50)/Math.log(2.04))+1;
   const skillTotal=()=>rank()+Math.floor(jobsDone()/3)+Math.floor(gallery()/5)+Math.floor(data.trips/5);
   const spare=()=>skillTotal()-data.tree.reduce((a,b)=>a+b,0);
   const needed=i=>i>=3&&data.tree[i-3]===0;
   const nextPoint=()=>Math.ceil(50*2.04**rank());
-  const cap=()=>Math.min(24,8+data.level[7]+data.tree[2]);
-  const awayRate=()=>Math.min(1,.35+.03*data.level[7]+.07*data.tree[2]+.025*data.shop[2]);
+  const cap=()=>Math.min(24,8+data.level[7]+data.tree[2]+data.perks[1]);
+  const awayRate=()=>Math.min(1,.35+.03*data.level[7]+.07*data.tree[2]+.025*data.shop[2]+.04*data.perks[1]+(data.model===2?.2:0));
   const duration=()=>15+3*data.tree[3];
-  const surge=()=>2+.12*data.level[6];
+  const surge=()=>2+.12*data.level[6]+(data.model===3?.8:0);
   const recharge=()=>100/(48-5*data.tree[6]);
   const period=()=>data.level[2]?28-4*data.level[2]:0;
-  const photoFactor=()=>1+.13*data.level[3]+.25*data.shop[1];
+  const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
   const payout=()=>1+.14*data.level[8]+.2*data.shop[3];
-  const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5]);
+  const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*data.perks[2]);
   const cost=i=>Math.ceil(prices[i]*growth[i]**data.level[i]);
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
   const next=()=>steps.find(s=>s.at>data.earned);
@@ -84,16 +86,16 @@ const Trip=(()=>{
     const radio=1+l[5]*(.09+.01*tierFM)+.075*s[4]*(1+tierFM/5);
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*(1+.16*s[0]);
     const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery();
-    return car*radio*journal*(1+.22*data.shop[0])*(1+.02*Math.max(0,skillTotal()-31))*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
+    return car*radio*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+.02*Math.max(0,skillTotal()-31))*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
-  // The rally series is permanent. A promotion fits a new race plate and
+  // A cup lasts for the season. A promotion fits a new race plate and
   // leaves the crew, car, radio and album intact.
   const series=['rookie','club','touring','sport','pro','expert','elite','legend'];
   function targets(){
     const i=Math.min(7,data.cup);
     return [
-      ['km',data.km,[4,10,20,40,75,125,235,500][i]],
-      ['prints',gallery(),[3,7,14,24,38,53,75,100][i]],
+      ['km',data.km,[4,10,20,36,60,95,145,210][i]],
+      ['unique prints',gallery(),[3,7,14,24,38,53,75,100][i]],
       ['trips',data.trips,[0,1,2,4,7,12,16,24][i]],
       ['bolts',data.bolts,[1,3,6,9,16,24,36,60][i]],
       ['CR',data.wallet,[1000,25000,180000,1000000,7500000,50000000,330000000,1500000000][i]]
@@ -114,7 +116,7 @@ const Trip=(()=>{
   }
   function credit(value,quiet=false){
     const was=data.earned;
-    data.earned=number(data.earned+value);data.wallet=number(data.wallet+value);
+    data.tourCR=number(data.tourCR+value);data.earned=number(data.earned+value);data.wallet=number(data.wallet+value);
     let unlocked;
     for(const s of steps)if(was<s.at&&s.at<=data.earned)unlocked=s;
     if(unlocked&&!quiet)show('+ '+unlocked.name,'#ffe09e');
@@ -231,6 +233,7 @@ const Trip=(()=>{
     const sharp=automatic?!!data.tree[10]:perfect();
     const fresh=!data.cards[id],best=sharp&&data.cards[id]<2;
     if(!automatic){
+      if(sharp)stages.advance(1);
       data.streak=sharp?Math.min(data.streak+1,5):0;data.chain=12;
       data.charge=Math.min(100,data.charge+(sharp?12:5))
     }
@@ -271,9 +274,13 @@ const Trip=(()=>{
     img.onload=()=>{images.set(id,img);dirty=true};
     img.src=src
   }
+  function travel(dt,km,away=false){
+    data.tourTime+=dt;data.km+=km;data.progress[0]+=km;
+    stages.advance(0,km,away)
+  }
   function tick(dt,km){
     if(document.hidden||drive.pause)return;
-    data.km+=km;data.progress[0]+=km;readBend(dt);
+    travel(dt,km);readBend(dt);
     data.visits[visible()]+=dt;data.air[data.station]+=dt;
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over);
@@ -293,13 +300,46 @@ const Trip=(()=>{
     }
     if((saveAt+=dt)>5){saveAt=0;save()}
   }
-  function save(now=Date.now()){
-    if(!loadedAt||document.hidden&&stamp)return;
+  function snapshot(now){
     now=Math.max(now,number(state.time));
     data.builds[data.build]=data.tree.slice();
-    state={...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
+    return {...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
       repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,house:Radio.house,bpms:Radio.bpms,director:drive.director};
-    try{window.localStorage.setItem(key,JSON.stringify(state));storage=true}catch{storage=false}
+  }
+  let lastWrite=null;
+  function persist(candidate){
+    try{
+      // Do not let an old background tab resurrect a retired season. Only
+      // parse the (potentially large) postcard archive after another writer.
+      const current=window.localStorage.getItem(key);
+      if(current&&current!==lastWrite){
+        let other;
+        try{other=JSON.parse(current)}catch{}
+        if(other&&(other.season>data.season||other.revision>state.revision)){
+          storage=false;show('newer save  •  reload first','#ffb18e');return false
+        }
+      }
+      const payload=JSON.stringify(candidate);
+      window.localStorage.setItem(key,payload);lastWrite=payload;storage=true
+    }catch{storage=false}
+    return storage
+  }
+  function save(now=Date.now()){
+    if(!loadedAt||document.hidden&&stamp)return;
+    const candidate=snapshot(now);
+    if(persist(candidate))state=candidate;
+    else state.time=candidate.time
+  }
+  function prestige(){
+    if(!canPrestige()||document.hidden||!loadedAt)return false;
+    const medals=legacy.award();
+    const next=season.restart(snapshot(Date.now()));
+    if(!persist(next)){show('save failed  •  season kept','#ffb18e');return false}
+    pending=null;saveAt=0;loadedAt=0;pace.turn=pace.window=pace.last=0;
+    drive.burst=drive.burstCooldown=drive.age=0;drive.from=null;
+    restore(next);fitCar(true);
+    show(legacy.models[data.model]+'  •  +'+medals+(medals===1?' medal':' medals'),'#ffda89',4);
+    return true
   }
   function settle(now){
     const elapsed=Number.isFinite(state.time)&&state.time>0?Math.max(0,(now-state.time)/1000):0;
@@ -312,24 +352,31 @@ const Trip=(()=>{
       const startWallet=data.wallet,boosted=Math.min(active,data.boost);
       // A returning driver from before wear was introduced keeps all
       // earnings from that absence. Begin the new schedule on return.
-      const legacy=typeof Service!=='undefined'&&state.repairs?.format!==2;
-      const income=legacy?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true);
+      const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
+      const km=preWear?0:active*[92,106,129][drive.pace]/10800;
+      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true);
       credit(income,true);dispatch(active);
-      if(legacy)Service.accrueKits(active);
+      if(preWear)Service.accrueKits(active);
+      // Distance is awarded after payout so an absence cannot retroactively
+      // raise its own CR multiplier. Pre-wear saves start at the next drive.
+      else{
+        travel(active,km,true);drive.distance+=km
+      }
       data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
       data.boost-=boosted;data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
-      if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR','#ffdf95',4.2);
+      if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':''),'#ffdf95',4.2);
       data.shot=Math.max(0,data.shot-active)
     }
     stamp=0;save(now)
   }
-  function restore(){
+  function restore(candidate){
     if(loadedAt)return;
     const now=loadedAt=Date.now();
-    try{state=JSON.parse(window.localStorage.getItem(key))||{}}catch{state={};storage=false}
+    try{state=candidate||JSON.parse(window.localStorage.getItem(key))||{}}catch{state={};storage=false}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
+    season.restore(state,int,number);
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,24);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
@@ -373,7 +420,7 @@ const Trip=(()=>{
       drive.auto=false;data.pin=drive.scene=state.pin
     }
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
-    settle(now)
+    if(!candidate)settle(now)
   }
   function leave(){
     if(stamp||!loadedAt)return;
@@ -383,7 +430,7 @@ const Trip=(()=>{
     if(!stamp)return;
     let other;
     try{other=JSON.parse(window.localStorage.getItem(key))}catch{}
-    if(other&&(number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
+    if(other&&(number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
       loadedAt=stamp=saveAt=0;pending=null;drive.from=null;drive.age=0;
       restore();if(typeof fitCar==='function')fitCar(true)
     }else settle(Date.now());
@@ -394,5 +441,5 @@ const Trip=(()=>{
   return {data,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige}
 })();

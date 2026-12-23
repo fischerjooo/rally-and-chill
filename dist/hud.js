@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.3.0';
+const RELEASE='1.4.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -70,6 +70,9 @@ function glyph(id,c){
     case 'album':case 'camera':
       box(0,3,14,9);box(4,1,6,3);cut(2,5,10,6);box(10,4,2,1,inky);
       ring(6,7,3,1);box(5,6);break;
+    case 'cockpit':
+      ring(6,6,6,2);box(1,5,11,2);box(5,6,3,6);box(4,5,5,4);
+      box(6,6,1,2,inky);box(5,0,3,2,'#ffdb93');break;
     case 'full': case 'exit':
       for(let x of [0,9])for(let y of [0,9]){
         box(x,(id==='full'?!y:!!y)?y:y+3,5,2);box((id==='full'?!x:!!x)?x:x+3,y,2,5)
@@ -190,20 +193,21 @@ function button(label,x,y,w,h,action,id){
   buttons.push(b);nav.appendChild(b)
 }
 function homeBoxes(){
-  const small=hw<600,sz=small?44:54,bw=small?47:118;
+  const small=hw<600,sz=small?44:54,bw=small?min(47,hw*.115):118;
   const l=margin-8,y=hh-mb-sz+4;
   const w=min(small?hw*.426:242,hh<440?154:242);
   const speed=small?86:151,space=hw-margin*2-speed-bw;
-  const fw=small?min(70,space-3*34):134,col=min(sz,(space-fw)/3);
+  const fw=small?max(38,min(70,space-4*42)):min(134,space-4*44),col=min(sz,(space-fw)/4);
   const a=[
     ['Garage',l,y,bw,sz,()=>Book.open(0),'garage'],
     ['Radio stations',l+bw+fw,y,col,sz,()=>Book.open(5),'fm'],
     ['Take postcard',l+bw+fw+col,y,col,sz,()=>{Trip.snap();dirty=true},'shot'],
-    [isFull()?'Exit full screen':'Full screen',l+bw+fw+2*col,y,col,sz,fullScreen,'full'],
+    [isFull()?'Exit full screen':'Full screen',l+bw+fw+3*col,y,col,sz,fullScreen,'full'],
     [drive.pause?'Resume drive':'Boost',hw-margin-speed,y,speed+6,sz,()=>{if(drive.pause)setPause(false);else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')},'boost'],
     ['Drive settings',margin-5,mt-6,w+10,max(44,w*.18+20),()=>Book.open(7),'title'],
     ['Jobs and earnings',max(hw*.502,hw-margin-260),mt-6,hw-margin-max(hw*.502,hw-margin-260)+6,57,()=>Book.open(2),'cash'],
-    ['Pit stop',l+bw,y,fw,sz,()=>Pit.open(),'pit']
+    ['Pit stop',l+bw,y,fw,sz,()=>Pit.open(),'pit'],
+    [drive.cam===5?'Exterior view':'Cockpit view',l+bw+fw+2*col,y,col,sz,toggleCockpit,'cockpit']
   ];
   return a
 }
@@ -234,6 +238,7 @@ function money(r,y,maxW,mini=false){
   const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
+  if(!mini&&(Trip.stages.ready()||Trip.canPrestige()))rect(x-2,y-3,6,6,gold);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
   const total='TOTAL '+Trip.fmt(d.earned),ht=small?10:12;
   const gap=max(0,min(maxW*.36,(r-x)-total.length*ht*.82-10)),ty=y+h+9;
@@ -393,14 +398,14 @@ function home(now){
   if(Radio.playing&&hw>=720){const dx=16+10*(RELEASE.length+1);if(sw-dx>50)type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)}
   if(hot==='title')icon('settings',margin+sw+3,mt+4,14,lavender);
   const r=hw-margin;
-  for(let i=0;i<4;i++){
+  for(const i of [0,1,2,8,3]){
     const [,x,y,w,h,,key]=a[i],hover=hot===key,cx=x+w/2,cy=y+h/2;
-    const size=small?23:27,top=cy-size/2-2;
-    const c=hover?white:[green,lavender,d.shot>.01?ash:white,white][i];
+    const size=small?min(23,w-9):27,top=cy-size/2-2;
+    const c=hover?white:i===8?(drive.cam===5?green:cyan):[green,lavender,d.shot>.01?ash:white,white][i];
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
     const xx=i===0&&!small?x+9:cx-size/2;
-    icon([key,'FM','camera',isFull()?'exit':'full'][i],xx,top,size,c);
-    if(!i&&!small)type('garage',xx+size+9,cy-9,15,c);
+    icon(i===8?'cockpit':[key,'FM','camera',isFull()?'exit':'full'][i],xx,top,size,c);
+    if(!i&&!small)type('garage',xx+size+9,cy-9,15,c,w-size-24);
     if(!i&&(Trip.ready()||Trip.spare()>0||[0,1,2].some(Trip.claimable)||d.crate))rect(xx+size-2,top-5,6,6,gold);
     if(i===1&&Radio.playing)for(let j=0;j<4;j++){
       let v=2+Math.round(4*(.5+.5*sin(j*2.7+drive.time*7)));
@@ -494,6 +499,7 @@ function initHUD(){
       case 'a':setDirector(!drive.director);Trip.save();Trip.show(drive.director?'director on':'director off');break;
       case '=':case '+':case '-':case '0':zoomCamera(key==='0'?0:key==='-'?-1:1);break;
       case 'c':changeCamera();break;
+      case 'v':toggleCockpit();break;
       case 'd':nextCamera(drive.cam===4?look.previous:4);updateMenu();break;
       case 's':Book.open(4);break;
       case 'x':Trip.boost()||Trip.follow();break;

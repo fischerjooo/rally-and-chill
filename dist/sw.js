@@ -9,8 +9,8 @@ const files = [
   'icons/180.png', 'icons/192.png', 'icons/512.png', 'icons/maskable-512.png',
   'valley.webp', 'rally.webp', 'horizons.webp',
   'radio.js', 'type.js', 'motor.js', 'soft.js', 'inside.js', 'celica.js',
-  'botany.js', 'route.js', 'terrain.js', 'skyline.js', 'drive.js',
-  'journey.js', 'service.js', 'bay.js', 'wheelbay.js', 'pit.js', 'book.js', 'hud.js'
+  'botany.js', 'route.js', 'terrain.js', 'skyline.js', 'cockpit.js', 'drive.js',
+  'season.js', 'journey.js', 'service.js', 'bay.js', 'wheelbay.js', 'pit.js', 'league.js', 'book.js', 'hud.js'
 ];
 const shell = new Set(files.map(path => new URL(path, scope).href));
 

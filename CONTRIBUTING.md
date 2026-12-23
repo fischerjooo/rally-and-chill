@@ -28,9 +28,10 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | `npm test` | Node simulations of credit accrual, save migrations, steering, events, radio settings, repair gestures, car meshes and PWA lifecycle |
 | `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-Rama.html` |
 | `npm run budget` | App up to 2 MiB excluding screenshots, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
+| `npm run playtest` | [Career simulations](docs/gameplay.md) covering an active player, short visits, unattended and offline driving, and three New Game+ resets |
 | `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
 
-`npm run verify` runs the five steps in order. Review `artifacts/budget.json`, `artifacts/browser.json` and `_site/screenshots/index.html`. Simulation time measures game logic. Inspect the screenshots for clipping and legibility. Check sustained frame rate and touch feel on hardware.
+`npm run verify` runs the six steps in order. Review the CI reports in `artifacts/playtest.json`, `artifacts/budget.json`, `artifacts/browser.json` and `_site/screenshots/index.html`. Simulation time measures game logic. Inspect the screenshots for clipping and legibility. Check sustained frame rate and touch feel on hardware.
 
 ## Manual Android acceptance
 
@@ -38,6 +39,8 @@ Record the build version, phone, Android and Chrome versions, orientation and re
 
 - Open the HTTPS beta, install to the home screen, launch standalone and rotate both ways. Check fullscreen exit, safe areas, HUD reachability and text.
 - Tap once for the 2.4 s burst, try again during cooldown, then repeat after four seconds. Drag and release the car, pinch to zoom and check that canceling a gesture leaves no stuck controls.
+- Enter the cockpit via the wheel icon, turn, let go, and return to the same exterior shot. Test both orientations. Check the horizon, wheel and gauges during a turn.
+- Collect a stage, check cup requirements and cancel the season review. On a disposable beta save, confirm the reset, fit another model and relaunch. Check the album, selected model and medals.
 - Pull one plug, background the app and reopen it. Complete the repair, verify its color and income recovery, then reload to check the reward was paid once.
 - Launch offline after the first online visit. Reconnect, apply a newer build when available and confirm progress survives. Open main separately to check beta isolation.
 
