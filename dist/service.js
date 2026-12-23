@@ -1,0 +1,287 @@
+'use strict';
+// Each stage has its own set of fasteners or sockets. Saving the completed
+// targets rather than the animation lets a job continue after a restart.
+const Service=(()=>{
+  const T=Trip,d=T.data;
+  const plugs=[0,1,2,3].map(i=>[126+36*i,106]);
+  const tyre=[[180,122]],battery=[[65,125]],filter=[[300,126]],cap=[[236,193]];
+  const red=[[47,106]],black=[[83,106]],clips=[[270,126],[330,126]];
+  const nuts=Array.from({length:5},(_,i)=>[180+24*Math.sin(i*Math.PI*.4),122-24*Math.cos(i*Math.PI*.4)]);
+  const stage=(title,mode,points,part='')=>({title,mode,points,part});
+  const jobs=[
+    {name:'spark plugs',short:'plugs',part:0,symbol:'plug',tasks:[
+      stage('pull the plugs up','pull',plugs,'plug'),
+      stage('fit new plugs','fit',plugs,'plug'),
+      stage('push plugs down','push',plugs,'plug')]},
+    {name:'battery',short:'battery',part:3,symbol:'battery',tasks:[
+      stage('lift black cable','pull',black,'lead'),
+      stage('lift red cable','pull',red,'lead'),
+      stage('pull battery up','pull',battery,'battery'),
+      stage('fit new battery','fit',battery,'battery'),
+      stage('press red cable','push',red,'lead'),
+      stage('press black cable','push',black,'lead')]},
+    {name:'air filter',short:'filter',part:0,symbol:'filter',tasks:[
+      stage('release clips','open',clips),
+      stage('pull filter up','pull',filter,'filter'),
+      stage('fit new filter','fit',filter,'filter'),
+      stage('close clips','close',clips)]},
+    {name:'coolant',short:'coolant',part:8,symbol:'drop',tasks:[
+      stage('turn cap left','turn',cap,'cap'),
+      stage('hold to refill','pour',cap,'bottle'),
+      stage('replace cap','fit',cap,'cap'),
+      stage('turn cap right','twist',cap,'cap')]},
+    {name:'rally wheel',short:'wheel',part:4,symbol:'grip',tasks:[
+      stage('undo wheel nuts','tap',nuts,'nut'),
+      stage('pull wheel off','pull',tyre,'tyre'),
+      stage('fit new wheel','fit',tyre,'tyre'),
+      stage('tighten in a star','star',nuts,'nut')]}
+  ];
+  const reset=()=>({active:false,wear:0,variant:0,ticket:0,step:0,bits:0,fluid:.18,paid:false,prize:0,perfect:false,installed:-1});
+  const initial=()=>({format:2,next:15,trips:0,wins:0,event:null,selected:0,levels:[0,0,0,0,0],legacy:0,kits:0,clock:0,records:jobs.map(reset),sound:true});
+  let s=initial();
+  const safe=(n,cap=1e9)=>Number.isFinite(n)?Math.min(cap,Math.max(0,Math.floor(n))):0;
+  function load(v,old){
+    s=initial();
+    if(v&&Array.isArray(v.records)){
+      s.selected=safe(v.selected,4);s.kits=safe(v.kits);s.sound=v.sound!==false;
+      s.legacy=safe(v.legacy,60);
+      if(v.format===2){
+        s.next=Number.isFinite(v.next)?Math.max(.001,Math.min(v.next,150)):15;
+        s.trips=safe(v.trips);s.wins=safe(v.wins);
+        const e=v.event;
+        if(e&&Object.hasOwn(names,e.kind)&&Number.isFinite(e.left)&&e.left>0){
+          s.event={kind:e.kind,job:Number.isInteger(e.job)&&jobs[e.job]?e.job:-1,
+            duration:20,left:Math.min(20,e.left),won:!!e.won,phase:safe(e.phase,1),
+            hold:0,prize:safe(e.prize,1e15),kit:!!e.kit,
+            wonAt:Number.isFinite(e.wonAt)?Math.min(20,e.wonAt):e.left}
+        }
+      }
+      s.clock=Number.isFinite(v.clock)?Math.max(0,Math.min(v.clock,240)):0;
+      for(let j=0;j<5;j++){
+        s.levels[j]=safe(v.levels?.[j]);
+        const p=v.records[j];if(!p)continue;
+        const r=s.records[j],n=jobs[j].tasks;
+        r.step=safe(p.step,n.length);
+        if(n[r.step])r.bits=safe(p.bits,(1<<n[r.step].points.length)-2);
+        r.fluid=Number.isFinite(p.fluid)?Math.min(1,Math.max(.18,p.fluid)):.18;
+        r.variant=safe(p.variant,3);r.ticket=safe(p.ticket);
+        if(r.step===n.length&&p.paid&&s.levels[j]){
+          r.paid=true;r.prize=safe(p.prize,1e15);r.perfect=!!p.perfect;
+          r.installed=Number.isInteger(p.installed)&&T.upgrades[p.installed]?p.installed:-1
+        }else if(p.active===true||r.step||r.bits||j===3&&r.fluid>.18){
+          // An unfinished job from 1.1 remains playable without waiting.
+          r.active=true;r.wear=Number.isFinite(p.wear)?Math.max(.2,Math.min(1,p.wear)):.2
+        }
+      }
+    }else if(old&&Array.isArray(old.grid)){
+      // Carry completed order bonuses and turn spare stock, spare machines
+      // and tuning levels into immediately usable upgrade kits once.
+      s.legacy=safe(old.orders,60);
+      const machines=old.grid.concat(Array.isArray(old.shelf)?old.shelf:[]).filter(Boolean);
+      const salvage=machines.reduce((sum,v)=>sum+safe(v.lv,8),0);
+      const spare=[1,1,3].reduce((sum,w,i)=>sum+w*safe(old.stock?.[i]),0);
+      s.kits=Math.ceil(spare/6)+Math.max(0,salvage-2)
+    }
+  }
+  const total=()=>s.levels.reduce((a,b)=>a+b,s.legacy);
+  const bonus=()=>1+.025*Math.min(60,total());
+  const crew=()=>Math.min(...s.levels);
+  const period=()=>Math.max(90,240-15*Math.max(0,crew()-1));
+  // Road time is the only source of new service orders. Keep unfinished
+  // work (including its timing test) across trips, upgrades and reloads.
+  const available=(j=s.selected)=>!!s.records[j]?.active;
+  const variant=(j=s.selected)=>s.records[j]?.variant||0;
+  const faults=[
+    ['misfire','cold start','plug fouling','weak spark'],
+    ['dim lamps','low voltage','loose lead','power drain'],
+    ['dust clog','mud spray','sand build-up','blocked intake'],
+    ['hot radiator','low coolant','air pocket','heat soak'],
+    ['rough tread','slow leak','flat spot','rim impact']
+  ];
+  const reason=(j=s.selected)=>available(j)?faults[j][variant(j)]:'';
+  const health=(j=s.selected)=>available(j)?1-s.records[j].wear:1;
+  const condition=()=>jobs.reduce((a,_,j)=>a+health(j),0)/jobs.length;
+  // A continuous green to yellow to red ramp, quantized for the pixel HUD.
+  const colors=Array.from({length:101},(_,i)=>{
+    const stops=[[255,78,78],[255,208,75],[109,244,154]];
+    const k=i<50?0:1,f=i/50-k;
+    return '#'+stops[k].map((v,n)=>Math.round(v+(stops[k+1][n]-v)*f).toString(16).padStart(2,'0')).join('')
+  });
+  const color=j=>colors[Math.round(100*health(j))];
+  const pending=()=>s.records.filter(r=>r.active).length;
+  function recommend(part=-1){
+    let best=-1,score=-1;
+    s.records.forEach((r,j)=>{
+      if(!r.active)return;
+      const weight=(part===jobs[j].part?8:0)+(r.step||r.bits||j===3&&r.fluid>.18?2:0)+r.wear;
+      if(weight>score){best=j;score=weight}
+    });
+    return best
+  }
+  const wait=()=>Math.ceil(s.next);
+  const event=()=>s.event;
+  const names={sprint:'sprint',night:'night run',rain:'rain line',dust:'dust cloud',heat:'heat wave',gravel:'loose gravel'};
+  const roadOrder=[0,3,4,1,2],weather=['sprint','night','dust','heat','gravel'];
+  const favoured=[0,2,4,3,1,1,3,4,2,1];
+  function incident(away){
+    const n=s.trips++;
+    // Prefer untried repairs, then rotate the queue. Route conditions
+    // influence the tie break. A full board never replaces partial work.
+    let j=-1,score=Infinity;
+    for(let i=0;i<5;i++){
+      const id=roadOrder[(i+n)%5],r=s.records[id];
+      if(r.active)continue;
+      const cost=s.levels[id]*9+i+(r.paid&&s.trips-r.ticket<3?10:0)
+        -(n&&id===favoured[T.visible()]?2.5:0);
+      if(cost<score){score=cost;j=id}
+    }
+    let kind=n%6===5?'rain':j>=0?weather[j]:weather[n%5];
+    // A long boost already in progress could occupy the entire sprint.
+    if(kind==='sprint'&&d.boost>10&&!away)kind='gravel';
+    if(j>=0){
+      const r=s.records[j]={...reset(),active:true,wear:.2,ticket:n+1,variant:s.levels[j]%4};
+      if(s.records.every((item,i)=>i===j||!item.active))s.selected=j
+    }
+    const duration=20;
+    s.event={kind,job:j,left:duration,duration,won:false,hold:0,phase:0,prize:0,kit:false};
+    if(kind==='sprint'&&!away)d.charge=100;
+    if(!away&&j>=0)T.show(jobs[j].short+'  •  pit open','#ffdb93',2.4);
+    s.next=n<4?[49,68,82,95][n]:[120,98,145,116,132,108][n%6]
+  }
+  // Action bonuses are extra. Missing a challenge has no cost. Automatic
+  // photos or boost never spend a manual challenge on the player's behalf.
+  function challenge(action){
+    const e=s.event;
+    if(!e||e.won||e.left<=0||drive.pause)return false;
+    const goal=e.kind==='sprint'?'boost':e.kind==='night'?'photo':['rain','dust','gravel','heat'].includes(e.kind)?'line':'';
+    if(goal!==action)return false;
+    e.won=true;e.wonAt=e.left;
+    e.prize=Math.ceil(T.baseRate()*T.payout()*12);
+    e.kit=++s.wins%3===0;
+    if(e.kit)s.kits++;
+    d.bolts++;T.credit(e.prize,true);
+    T.save();return true
+  }
+  // Targets are measured across the tarmac in the same units as steering.
+  function gate(e){
+    switch(e.kind){
+      case 'dust':return [1.94,2.95];
+      case 'rain':return [.46,1.31];
+      case 'gravel':return e.phase?[.33,1.14]:[1.9,2.88];
+      case 'heat':return e.phase?[-.21,.21]:[1.22,2.38];
+    }
+  }
+  function line(dt){
+    const e=s.event;
+    if(!e||e.won||typeof steer==='undefined')return;
+    const target=gate(e);if(!target)return;
+    const coast=e.kind==='heat'&&e.phase;
+    const manual=steer.held||steer.keys;
+    if((coast?!manual:manual)&&steer.x>=target[0]&&steer.x<=target[1]){
+      e.hold+=dt/(e.kind==='gravel'||e.kind==='heat'?.55:1.55);
+    }else e.hold=Math.max(0,e.hold-dt*1.6);
+    if(e.hold>=1){
+      if(!e.phase&&(e.kind==='gravel'||e.kind==='heat')){e.phase=1;e.hold=0}
+      else challenge('line')
+    }
+  }
+  const defence=i=>1+.09*Math.min(10,d.level[i])+.08*Math.min(5,crew());
+  const output=()=>1-s.records.reduce((sum,r)=>sum+(r.active?Math.max(0,r.wear-.2)*.1:0),0);
+  const loss=()=>Math.round((1-output())*100);
+  // Integrate each linear wear ramp up to saturation. Foreground and
+  // offline CR use the same area, even when a session crosses many faults.
+  function wearFor(seconds){
+    let earnedTime=seconds;
+    for(let j=0;j<5;j++){
+      const r=s.records[j];if(!r.active)continue;
+      const before=r.wear,span=900*defence(jobs[j].part);
+      const rising=Math.min(seconds,(1-before)*span);
+      r.wear=Math.min(1,before+rising/span);
+      earnedTime-=.1*((before+r.wear-.4)*.5*rising+.8*(seconds-rising))
+    }
+    return earnedTime
+  }
+  function accrueKits(dt){
+    if(crew()>=1){
+      const t=period();s.clock+=dt;
+      const count=Math.floor(s.clock/t);
+      if(count){s.clock-=count*t;s.kits+=count}
+    }
+  }
+  function tick(dt,away=false){
+    if(!Number.isFinite(dt)||dt<=0)return 0;
+    accrueKits(dt);
+    let creditTime=0;
+    while(dt>0){
+      const block=Math.min(s.next,dt);
+      creditTime+=wearFor(block);
+      if(s.event){
+        if(!away)line(Math.min(s.event.left,block));
+        s.event.left-=block;
+        if(s.event.left<=0)s.event=null
+      }
+      dt-=block;s.next-=block;
+      if(s.next<1e-8)incident(away)
+    }
+    // Return from a short absence with enough charge to play the event.
+    if(away&&s.event?.kind==='sprint'&&!s.event.won)d.charge=100;
+    return creditTime
+  }
+  const record=()=>s.records[s.selected],job=()=>jobs[s.selected],task=()=>available()?job().tasks[record().step]:undefined;
+  const count=()=>record().bits.toString(2).split('1').length-1;
+  const star=[0,2,4,1,3];
+  const cylinderOrder=[null,[0,2,3,1],[3,0,2,1],[1,3,0,2]];
+  function targets(){
+    const a=task();if(!a)return [];
+    const todo=i=>!(record().bits&(1<<i)),v=variant();
+    // Later faults reveal one socket at a time. Follow the lit cylinders
+    // in firing order or undo the clips starting on the marked side.
+    let order;
+    if(a.mode==='star')order=star.map(k=>(k+v)%5);
+    if(v&&a.part==='plug')order=a.mode==='pull'?cylinderOrder[v].slice().reverse():cylinderOrder[v];
+    if(v&&(a.mode==='open'||a.mode==='close'))order=(v%2===1)===(a.mode==='open')?[1,0]:[0,1];
+    if(order)return order.filter(todo).slice(0,1);
+    return a.points.map((_,i)=>i).filter(todo)
+  }
+  function select(i){
+    if(!jobs[i])return;
+    s.selected=i;T.save()
+  }
+  function act(i){
+    const a=task(),r=record();
+    if(!a||!targets().includes(i))return false;
+    if(a.mode==='pour')r.fluid=1;
+    r.bits|=1<<i;
+    if(r.bits===(1<<a.points.length)-1){r.step++;r.bits=0}
+    T.save();return true
+  }
+  const pay=()=>Math.ceil(T.baseRate()*T.payout()*[26,21,17,14,30][s.selected]);
+  function test(perfect=false){
+    const r=record();if(!available()||r.paid||r.step!==job().tasks.length)return false;
+    r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
+    s.levels[s.selected]++;s.kits++;d.bolts+=perfect?2:1;
+    T.credit(r.prize,true);T.save();return true
+  }
+  const cost=i=>1+Math.floor(d.level[i]/3)+Math.floor(Math.max(0,d.level[i]-7)**1.4);
+  const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&d.earned>=T.at[i];
+  const can=i=>unlocked(i)&&cost(i)<=s.kits;
+  function fit(i){
+    if(!can(i))return false;
+    s.kits-=cost(i);T.install(i);
+    if(record().paid)record().installed=i;
+    T.show(T.upgrades[i]+'  Lv '+d.level[i]+' fitted','#9bf5b5',2.2);T.save();return true
+  }
+  const suggested=()=>{
+    const order=[job().part,0,4,3,2,8,6,9,5,7,1];
+    return order.find(can)??order.find(unlocked)??-1
+  };
+  function parts(){
+    const f=(j,k,i=0)=>{const a=s.records[j];return !a.active||a.step>k||a.step===k&&!!(a.bits&(1<<i))};
+    const item=(j,k,i=0)=>+f(j,k,i)+ +f(j,k+1,i);
+    return {seated:plugs.map((p,i)=>f(0,2,i)),plugs:plugs.map((p,i)=>item(0,0,i)),battery:item(1,2),cables:[!f(1,1)||f(1,4),!f(1,0)||f(1,5)],
+      filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)?s.records[3].fluid:1,
+      tyre:item(4,1),nuts:nuts.map((p,i)=>!f(4,0,i)||f(4,3,i)),paint:d.paint}
+  }
+  return {available,variant,reason,health,color,condition,pending,recommend,wait,event,gate,names,challenge,defence,output,loss,
+    jobs,load,bonus,crew,period,tick,accrueKits,select,record,job,task,targets,count,act,test,pay,cost,can,fit,suggested,parts,total,get state(){return s}}
+})();

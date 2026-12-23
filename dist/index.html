@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110f13">
+<title>Rally Rama · v1.2.0</title>
+<meta name="description" content="An idle 3D rally through ten landscapes. Steer through road events, earn pit jobs, repair worn parts by hand and tune into 16 radio stations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23191420' d='M0 0H32V32H0Z'/%3E%3Cpath fill='%23fbc380' d='M10 5h12v3h4v4h2v3H4v-3h2V8h4zM4 17h24v3H4zM8 22h16v3H8zM12 27h8v2h-8z'/%3E%3C/svg%3E">
+<link rel="preload" href="valley.webp" as="image"><link rel="preload" href="rally.webp" as="image">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0;background:#100f12;color:white;overscroll-behavior:none;user-select:none;touch-action:manipulation}
+#sky,#view,#hud,#controls,#fx{position:absolute;inset:0;width:100%;height:100%}
+#view,#sky{display:block;image-rendering:pixelated;touch-action:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,transparent 42%,#04030838 73%,#050309af 100%),linear-gradient(#06050950,transparent 16%,transparent 75%,#06060994)}
+#hud{pointer-events:none;transition:opacity .45s}
+#controls{pointer-events:none}
+#controls button{position:absolute;background:transparent;color:transparent;font-size:0;cursor:pointer;min-width:24px;min-height:20px;pointer-events:auto;border:0;padding:0;outline:none}
+#controls button:focus-visible{outline:2px dashed #c3ecedac;outline-offset:3px}
+#fx{pointer-events:none;background:repeating-linear-gradient(0deg,#07000b0a 0 1px,transparent 1px 3px);opacity:.85}
+.hidden #hud{opacity:0}.hidden #controls{visibility:hidden}.hidden{cursor:none}
+#msg{position:absolute;font:16px monospace;left:50%;top:50%;transform:translate(-50%,-50%);color:#ede2ec}
+@media (prefers-reduced-motion: reduce){#hud{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="view" aria-label="Self-driving rally car. Drag the car or hold J or L to steer. Drag elsewhere to orbit, pinch or scroll to zoom. The color-coded car shows part wear. W opens the pit stop, B the garage, R the radio, C the cameras and F fullscreen."></canvas>
+<div id="shade"></div>
+<canvas id="hud" aria-hidden="true"></canvas>
+<nav id="controls" aria-label="Drive controls"></nav>
+<div id="fx"></div><div id="msg" role="status"></div>
+<script src="radio.js"></script>
+<script src="type.js"></script>
+<script src="motor.js"></script>
+<script src="soft.js"></script>
+<script src="inside.js"></script>
+<script src="celica.js"></script>
+<script src="botany.js"></script>
+<script src="route.js"></script>
+<script src="terrain.js"></script>
+<script src="skyline.js"></script>
+<script src="drive.js"></script>
+<script src="journey.js"></script>
+<script src="service.js"></script>
+<script src="bay.js"></script>
+<script src="wheelbay.js"></script>
+<script src="pit.js"></script>
+<script src="book.js"></script>
+<script src="hud.js"></script>
+</body>
+</html>
