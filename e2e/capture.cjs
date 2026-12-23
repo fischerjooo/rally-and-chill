@@ -58,12 +58,23 @@ async function start(page, site) {
   return info
 }
 
+async function settleViewport(page) {
+  const {width, height} = page.viewportSize()
+  // Mobile Chromium can round its CSS viewport out by a pixel after
+  // rotation. The backing store must exactly match the actual viewport.
+  await page.waitForFunction(([w,h]) => Math.abs(innerWidth-w)<=1 && Math.abs(innerHeight-h)<=1 &&
+    hud.width === Math.round(innerWidth * pxRatio) && hud.height === Math.round(innerHeight * pxRatio),
+    [width,height]).catch(async error => {
+    console.error('Viewport mismatch', {width,height}, await page.evaluate(() => ({
+      innerWidth,innerHeight,pxRatio,canvas:[hud.width,hud.height],scale:visualViewport?.scale
+    })))
+    throw error
+  })
+}
+
 async function capture(page, site, group, name, title) {
   const {width, height} = page.viewportSize()
-  // Match the HUD backing store as well as the viewport. The game's
-  // resize listener runs after Chromium acknowledges a rotation.
-  await page.waitForFunction(([w,h]) => innerWidth === w && innerHeight === h &&
-    hud.width === Math.round(w * pxRatio) && hud.height === Math.round(h * pxRatio), [width,height])
+  await settleViewport(page)
   const check = await page.evaluate(() => {
     // Read before the compositor clears the non-preserved drawing buffer.
     drawFrame(0, performance.now(), true)
@@ -184,6 +195,11 @@ async function mobile(browser, site) {
   await page.setViewportSize({width:844,height:390})
   await capture(page, site, 'Mobile', 'landscape', 'Phone · landscape')
   await page.setViewportSize({width:320,height:568})
+  // The next pass represents a smaller device. Reopen the app so Chrome
+  // resets its previous landscape page scale before we measure hit areas.
+  await page.reload()
+  await ready(page)
+  await settleViewport(page)
   await page.evaluate(() => {
     if (!Service.available(0)) Service.tick(Service.state.next + .01)
     renderHUD(performance.now(), true)
@@ -209,6 +225,7 @@ async function mobile(browser, site) {
   await touch('touchEnd')
   assert.equal(await bits(), 1, 'Overshooting the arrow should remove exactly one plug')
   await page.setViewportSize({width:844,height:390})
+  await settleViewport(page)
   await page.evaluate(() => { Service.tick(1000); renderHUD(performance.now(),true) })
   await button(page, 'Repair rally wheel').tap()
   await capture(page, site, 'Mobile', 'wheel', 'Wheel service')
