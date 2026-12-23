@@ -1,6 +1,6 @@
 # Rally Rama
 
-An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instrumental radio stations. Let the car drive through ten landscapes, take the wheel for a road event or pull into the pit for a repair.
+An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instrumental radio stations. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for a one-minute Rally.
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
@@ -16,22 +16,31 @@ After about 15 seconds, the first repair becomes available. Tap the **small car 
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.
 
+## Take the wheel
+
+Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, then Frost Run.
+
+A first clearance in practice earns one bolt. Paid entries cost 1–3 bolts up front. Win for CR and 4–10 bolts, with an extra 25% CR and a kit for staying on the road. Losing, retiring or reloading costs the entry. Your records stay with you through New Game+. See the [course guide and 450 simulated runs](docs/rally.md).
+
+In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
+
 ## From the first cup to New Game+
 
-Tap **CR** or the checkered flag. **Jobs** pay for everyday driving. Under **Stages**, track a distance, photography, road event or repair challenge. Switching saves partial progress. Collect a completed stage for CR, bolts and a repair kit.
+Tap **CR** or the clipboard in the garage. **Jobs** pay for everyday driving. Under **Stages**, track a distance, photography, road event or repair challenge. Switching saves partial progress. Collect a completed stage for CR, bolts and a repair kit.
 
 For a relaxed first season, leave **Long Road** selected, fit a **dash cam** at 90 total CR and send a **recon** crew at 220. Keep the route tour moving and change stations to collect different postcards. Each station and route pair counts once toward the album. A closed game earns reduced income and mileage, and your crew can finish a trip. The camera needs the game open.
 
 Open **Cups** to see what you still need and buy a new race plate. Each cup adds 25 percentage points to the season income bonus. After the third cup, either keep racing for more medals or choose **NG+ → Review NG+**. Nothing resets until you press **Start NG+**.
 
-A new season clears the wallet, car upgrades, wear, workshop, jobs, stage progress, skill builds, crew trips, unclaimed crates, bolts, kits, cups and distance. Keep lifetime CR, routes, FM, postcards, mastery, repair experience and legacy upgrades. Your first three resets unlock **Club**, **Alpine** and **Evolution** at three, four and five cups respectively. Switch unlocked cars for free under **NG+**. Spend medals under **Tune** to boost income, extend offline trips or speed up the crew.
+A new season clears the wallet, car upgrades, wear, workshop, jobs, stage progress, skill builds, crew trips, unclaimed crates, bolts, kits, cups and distance. Keep lifetime CR, routes, FM, postcards, mastery, repair experience, Rally records and legacy upgrades. Your first three resets unlock **Club**, **Alpine** and **Evolution** at three, four and five cups respectively. Switch unlocked cars for free under **NG+**. Spend medals under **Tune** to boost income, extend offline trips or speed up the crew.
 
 ## Controls
 
 | Intent | Touch or mouse | Keyboard |
 | --- | --- | --- |
 | First person | Tap the steering wheel to enter the cockpit or return to your last exterior shot | V |
-| Steer | Drag the car sideways or steer directly in the cockpit. Release to ease back. | Hold J or L |
+| Rally | Tap the gold flag, drag to steer or hold the arrow buttons. Use the pedals with a second finger. | G opens Rally, arrows or WASD drive, Space brakes, P or Esc pauses |
+| Steer while touring | Drag the car sideways or drag the lower windscreen in the cockpit. Release to ease back. | Hold J or L |
 | Quick burst | Tap the moving car or dashboard for 2.4 seconds of extra speed. The cooldown is four seconds. | — |
 | Charged boost | Tap the speed display when charged | X |
 | Frame a shot | Drag the scenery to orbit. Pinch or scroll to zoom. | C cycles cameras, D selects the driver, + / − zoom, 0 resets zoom |

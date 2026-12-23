@@ -85,8 +85,10 @@ function advanceSteer(dt){
   }
 }
 function advance(dt){
+  if(Rally.state?.paused)return;
   const d=drive;
-  if(d.timer>0 && (d.remaining-=dt)<=0){d.remaining=d.timer=0;setPause(true);return}
+  if(d.timer>0 && (d.remaining-=dt)<=0){d.remaining=d.timer=0;if(Rally.running())Rally.pause();setPause(true);return}
+  if(Rally.running()){Rally.advance(dt);return}
   d.time+=dt;
   advanceSteer(dt);
   const t=d.time;
@@ -362,6 +364,7 @@ function setupOrbit(){
     const dx=p.x-pointer.x,dy=p.y-pointer.y;
     if(!didDrag&&Math.abs(dx)+Math.abs(dy)<5)return;
     didDrag=true;interruptShot(true);
+    if(drive.cam===5&&pointer.y<innerHeight*.30){Cockpit.glance(dx/innerWidth,dy/innerHeight);return}
     if(pointer.car!==undefined){
       steer.held=true;steer.sign=pointer.sign;
       steer.target=laneLimit(pointer.car+(dx*pointer.sign+dy*pointer.side*.84)/pointer.scale);
@@ -437,6 +440,7 @@ function tourShot(dt){
 const carOutline=[[.58,2.26,1.31],[.84,2.16,1.31],[.91,1.72,.87],[1,-.55,.97],
   [.92,-1.65,.78],[.81,-2.08,.77],[.71,-2.24,.75],[.17,-2.28,.78]];
 function lens(dt,now,instant=false){
+  if(Rally.running())return drive.cam===5?Cockpit.lens(dt,instant):Rally.chase();
   const inMenu=typeof menu!=='undefined'&&menu!=='home';
   film.parkedAt=inMenu?(film.parkedAt??t):null;
   const shot=tourShot(dt),mode=drive.cam,phase=film.parkedAt??t;
@@ -726,6 +730,7 @@ function drawFrame(dt=0,now=0,instant=false){
     opaque.add(carModel.car);glazing.add(carModel.glass);lights.add(carModel.lights)
   }
   if(event?.gain)roadSpray(event,cam,glazing,lights);
+  if(Rally.state?.off&&!cam.cockpit)roadSpray({kind:'gravel',gain:.84},cam,glazing,lights);
   if(drive.burst&&!reduce&&event?.kind!=='sprint'){
     roadSpray({kind:'sprint',gain:smooth(drive.burst/.85)},cam,glazing,lights)
   }
@@ -741,7 +746,9 @@ function frame(stamp){
   last=stamp;
   if(!drive.pause&&!document.hidden){
     // Expensive frames should never reduce the player's income or extend a sleep timer.
-    let budget=min(elapsed,10);
+    // A throttled frame must never spend seconds of a manual stage with
+    // stale steering. The ordinary drive catches up with wall time.
+    let budget=Rally.running()?min(elapsed,.12):min(elapsed,10);
     while(budget>0&&!drive.pause){
       const seconds=min(.12,budget);advance(seconds);budget-=seconds
     }
@@ -772,12 +779,12 @@ function startGame(){
     setupOrbit();initHUD();loaded=true;requestAnimationFrame(frame)
   }).catch(e=>{console.error(e);$('msg').textContent='Unable to load the drive. Reload to try again.'})
 }
-view.addEventListener('webglcontextlost',e=>{e.preventDefault();validContext=false;asleep=true});
+view.addEventListener('webglcontextlost',e=>{e.preventDefault();validContext=false;asleep=true;Rally.pause()});
 view.addEventListener('webglcontextrestored',()=>{render3D=createRenderer(view,atlas);validContext=true;asleep=false;skyStamp=-Infinity});
 window.addEventListener('resize',()=>{resize();if(loaded){drawFrame();renderHUD(0,true)}});
 window.addEventListener('hashchange',()=>{
-  if(!loaded)return;
+  if(!loaded||Rally.running())return;
   const target=window.location.hash==='#driver'?4:0;
   if(drive.cam!==target){nextCamera(target);updateMenu()}
 });
-document.addEventListener('visibilitychange',()=>{last=0;clearCameraGesture();Radio.setPaused(document.hidden||drive.pause)});
+document.addEventListener('visibilitychange',()=>{last=0;clearCameraGesture();Radio.setPaused(document.hidden||drive.pause||Rally.state?.paused)});

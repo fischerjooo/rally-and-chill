@@ -1,0 +1,190 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {game, near} = require('./fixtures/game.cjs');
+
+const tap = (tab,name) => tab.button(name).emit('click');
+const key = (tab,key) => tab.RallyUI.key({key,preventDefault(){}});
+
+// Stay near the centre with short left / right taps and default throttle.
+// Drive the real career clock so jobs, wear and the save system run too.
+function finish(tab) {
+  const {Rally,Special} = tab;
+  for(let n=0;n<230 && Rally.running();n++){
+    const s=Rally.state,d=s.distance,l=s.speed*.55;
+    const aim=Special.line(s.i,d+l)-Special.line(s.i,d)-Special.slope(s.i,d)*l-s.x-s.heading*l;
+    Rally.control.turn=Math.abs(aim)>.55?Math.sign(aim):0;
+    tab.play(.3);
+  }
+  assert(!Rally.running());
+  return Rally.receipt;
+}
+
+test('old saves get Pine, each new course needs a finish and practice pays only once',()=>{
+  const tab=game({data:{km:17,earned:320}}),{Trip:t,Rally:r}=tab;
+  assert.deepEqual([...t.data.records],[0,0,0]);
+  assert(!r.start(0,true) && !r.start(1,false) && !r.start(3,false));
+  tab.placeButtons();
+  tap(tab,'Rally');
+  tap(tab,'Free practice');
+  const first=finish(tab);
+  assert(first.win && first.unlocked && first.clean);
+  assert.equal(first.cr+first.kit,0);
+  assert.equal(first.bolts,1);
+  assert.equal(t.data.records[0],first.time);
+  assert.equal(t.data.rallyWins[0],0);
+  assert(t.data.km>=18.07 && t.data.wallet>0);
+  tap(tab,'Next course');
+  tap(tab,'Free practice');
+  assert.equal(r.state.i,1);
+  assert(finish(tab).unlocked && r.unlocked(2));
+  assert.equal(t.data.bolts,2);
+  assert(r.start(0,false));
+  const repeat=finish(tab);
+  assert(!repeat.unlocked && !repeat.bolts && !repeat.cr && !repeat.kit);
+  assert.equal(tab.reload().Trip.data.bolts,2);
+});
+
+test('the stake commits once at entry even if abandoned, reloaded or out of time',()=>{
+  const tab=game({data:{bolts:3}}),r=tab.Rally;
+  assert(r.start(0,true));
+  assert(!r.start(0,true));
+  assert.equal(tab.saved().bolts,2);
+  const retry=tab.reload();
+  assert(!retry.Rally.running() && !retry.Rally.receipt);
+  assert(retry.Rally.start(0,true));
+  retry.play(56);
+  const result=retry.Rally.receipt;
+  assert(!result.win && result.remaining>0 && result.hits>0);
+  assert.equal(result.bolts+result.kit+result.cr,0);
+  assert.equal(retry.Trip.data.bolts,1);
+  assert(retry.Rally.start(0,true));
+  retry.Rally.pause();
+  tap(retry,'Retire from Rally');
+  assert.equal(retry.saved().bolts,0);
+  assert(!retry.Rally.unlocked(1));
+});
+
+test('a blocked or older save can never commit a paid start',()=>{
+  const tab=game({denied:true});
+  tab.Trip.data.bolts=1;
+  assert(!tab.Rally.start(0,true));
+  assert.equal(tab.Trip.data.bolts,1);
+  assert(tab.Rally.start(0,false));
+  const old=game({data:{bolts:1}}),fresh=old.reload();
+  assert(!old.Rally.start(0,true));
+  assert.equal(fresh.saved().bolts,1);
+  assert(fresh.Rally.start(0,true));
+  fresh.hide(true);
+  const newer=fresh.reload();
+  newer.play(10);
+  fresh.hide(false);
+  assert(!fresh.Rally.running());
+  assert.equal(fresh.Trip.data.bolts,0);
+  assert(!fresh.Rally.receipt);
+});
+
+test('clean payout locks at the start, pays once, advances Pace Setter and keeps PBs through NG+',()=>{
+  const tab=game({data:{bolts:1,cup:3,level:[0,1,1,0,6]}}),{Trip:t,Rally:r}=tab;
+  t.stages.choose(2);
+  const prize=r.prize(0);
+  assert(r.start(0,true));
+  assert.equal(r.state.grip,1);
+  // A mechanic purchase or wear changes the drive rate mid-run.
+  t.install(0);
+  assert.notEqual(prize.cr,r.prize(0).cr);
+  const result=finish(tab);
+  assert(result.clean && result.record);
+  assert.equal(result.cr,Math.ceil(prize.cr*1.25));
+  assert.equal(tab.Service.state.kits,1);
+  assert.equal(t.gallery(),0);
+  assert.equal(t.data.stageProgress[2],1);
+  assert.deepEqual([...t.data.rallyWins],[1,0,0]);
+  r.advance(60);
+  assert.equal(t.data.bolts,4);
+  assert(t.prestige());
+  const next=tab.reload();
+  assert.equal(next.Trip.data.bolts,0);
+  assert.equal(next.Trip.data.records[0],result.time);
+  assert.equal(next.Trip.data.rallyWins[0],1);
+  assert(next.Rally.unlocked(1));
+});
+
+test('a shoulder contact forfeits the kit and 25% premium, not the race',()=>{
+  const tab=game({data:{bolts:1}}),r=tab.Rally;
+  const prize=r.prize(0);
+  assert(r.start(0,true));
+  key(tab,'ArrowRight');
+  tab.play(3.6);
+  tab.window.emit('keyup',{key:'ArrowRight'});
+  const result=finish(tab);
+  assert(result.win && !result.clean && result.hits>0);
+  assert.equal(result.cr,prize.cr);
+  assert.equal(result.kit,0);
+  assert.equal(tab.Trip.data.stageProgress[2],0);
+});
+
+test('brake, gas and steering are independent and cancellation cannot leave stuck controls',()=>{
+  const tab=game(),{Rally:r}=tab;
+  r.start(0,false);
+  const press=(name,id)=>tab.button(name).emit('pointerdown',{button:0,pointerId:id,clientX:25});
+  press('Steer left',1);
+  press('Accelerate',2);
+  tab.play(2.85);
+  assert(r.state.x<0 && r.control.push);
+  tab.button('Steer left').emit('pointercancel',{pointerId:1});
+  assert.equal(r.control.turn,0);
+  assert(r.control.push);
+  tab.button('Accelerate').emit('lostpointercapture',{pointerId:2});
+  key(tab,' ');
+  key(tab,'ArrowRight');
+  assert(!r.control.push && r.control.brake && r.control.turn===1);
+  tab.window.emit('blur');
+  assert(r.state.paused);
+  assert(!r.control.brake && !r.control.turn);
+  key(tab,'Escape');
+  assert(!r.state.paused);
+  tab.hide(true);
+  const before=r.state.distance;
+  tab.wait(90);
+  tab.hide(false);
+  assert(r.state.paused && tab.Trip.data.wallet>0);
+  assert.equal(r.state.distance,before);
+});
+
+test('losing graphics pauses the run and blocks entry or resume until restored',()=>{
+  const tab=game({data:{bolts:1}}),r=tab.Rally;
+  r.start(0,true);
+  tab.play(4);
+  const before=r.state.time;
+  tab.view.emit('webglcontextlost');
+  r.pause(false);
+  tab.play(60);
+  assert(r.state.paused);
+  assert.equal(r.state.time,before);
+  r.retire();
+  assert(!r.start(0,false));
+});
+
+test('Rally borrows the camera and road without changing the saved route, zoom or pause setting',()=>{
+  const tab=game({data:{pin:3,station:2,earned:900,paused:true,timer:60,remaining:50}});
+  const {drive,Trip:t,Rally:r}=tab;
+  tab.nextCamera(4);tab.zoomCamera(1);
+  const zoom=tab.look.zoom;
+  r.start(0,false);
+  assert.equal(drive.cam,2);
+  key(tab,'v');
+  assert.equal(drive.cam,5);
+  tab.play(4);
+  r.pause();tab.play(12);
+  near(drive.remaining,46);
+  r.retire();
+  assert.equal(drive.cam,4);
+  assert.equal(tab.look.zoom,zoom);
+  assert.equal(drive.scene,3);
+  assert.equal(t.data.station,2);
+  assert.equal(tab.saved().pin,3);
+  assert(tab.saved().paused && drive.pause);
+  assert(!tab.steer.held && !tab.steer.x);
+});

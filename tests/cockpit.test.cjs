@@ -89,3 +89,68 @@ test('manual cameras stay inside with reduced motion and can zoom independently'
   assert.equal(g.tourShot(120),null);
   assert.equal(g.drive.cam,5);
 });
+
+test('the 3D cabin keeps its physical geometry across zoom and aspect ratios', () => {
+  function mesh(tab){
+    const cam=tab.camera(), batch=vm.runInContext('new Mesh()',tab.window);
+    vm.runInContext('Cockpit',tab.window).draw(cam,batch);
+    return Float32Array.from(batch.vertices.subarray(0,batch.length));
+  }
+  const landscape=game({width:1280,height:720}),portrait=game({width:390,height:844});
+  landscape.nextCamera(5);
+  portrait.nextCamera(5);
+  const car=mesh(landscape);
+  assert.deepEqual(car,mesh(portrait),'a narrow display crops the same scene');
+  const before=landscape.camera().focal;
+  landscape.zoomCamera(1);
+  assert.ok(landscape.camera().focal>before);
+  assert.deepEqual(car,mesh(landscape),'zoom only changes the lens');
+  const depth=new Set();
+  for(let i=2;i<car.length;i+=10)depth.add(Math.round((.352-car[i])*100));
+  assert.ok(depth.size>60 && Math.max(...depth)>200,'dashboard, seat, controls, glass and bonnet occupy distinct depths');
+});
+
+test('a top-window drag turns the eye without steering, then smoothly returns to the road', () => {
+  const tab=game({width:844,height:390});
+  tab.nextCamera(5);
+  const base=tab.camera();
+  const finger=(type,x,y)=>tab.view.emit(type,{pointerId:6,button:0,clientX:x,clientY:y});
+  finger('pointerdown',423,63);
+  finger('pointermove',188,20);
+  const side=tab.camera();
+  assert.ok(side.yaw<base.yaw-.35 && side.st>.08);
+  assert.ok(!tab.steer.held);
+  // A real head movement changes the viewing angle between points that
+  // used to line up, with larger motion at the wheel than on the bonnet.
+  const projected=(cam,d)=>{
+    const rel=[-cam.x,1.145-cam.eye,.352-d-cam.z];
+    const along=axis=>rel.reduce((sum,v,i)=>sum+axis[i]*v,0);
+    return along(cam.uni[0])/along(cam.uni[2]);
+  };
+  near(projected(base,.51),projected(base,2.38));
+  assert.ok(Math.abs(projected(side,.51)-projected(side,2.38))>.12);
+  finger('pointerup',188,20);
+  const easing=vm.runInContext('Cockpit.lens(.05,false)',tab.window);
+  assert.ok(easing.yaw>side.yaw && easing.yaw<base.yaw);
+  near(tab.camera().yaw,base.yaw);
+  assert.equal(tab.drive.burst,0);
+});
+
+test('rally steering drives the column and the camera while the windshield stays forward', () => {
+  const tab=game();
+  tab.nextCamera(5);
+  assert.equal(vm.runInContext('Rally.start(0,false)',tab.window),true);
+  const mesh=()=>{
+    const cam=tab.camera(),batch=vm.runInContext('new Mesh()',tab.window);
+    vm.runInContext('Cockpit',tab.window).draw(cam,batch);
+    return {cam,vertices:batch.vertices.slice(0,batch.length)};
+  };
+  const still=mesh();
+  vm.runInContext('Rally.control.turn=1',tab.window);
+  tab.play(2.95);
+  const turn=mesh();
+  assert.ok(turn.cam.yaw<Math.PI && turn.cam.yaw>Math.PI-.07);
+  assert.ok(turn.vertices.every(Number.isFinite));
+  assert.ok(turn.vertices.some((v,i)=>v!==still.vertices[i]));
+  assert.equal(tab.drive.cam,5);
+});

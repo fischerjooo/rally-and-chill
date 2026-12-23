@@ -33,6 +33,8 @@ jobs:
       - run: npm run budget
       - name: Simulate active play, check-ins, offline returns and New Game+
         run: node scripts/playtest.cjs > artifacts/playtest.json
+      - name: Simulate timed Rally runs and compare careers
+        run: node scripts/sprint-playtest.cjs > artifacts/rally.json
       - run: node e2e/fixture.cjs
       - name: Install browser test runner
         run: |

@@ -8,6 +8,7 @@ The car should still be pleasant to watch after twenty minutes without touching 
 | --- | --- | --- | --- |
 | Seconds | Switch to the cockpit, steer a bend, time a postcard or tap for a burst | The wheel follows input, the car recenters and a well-timed shot fills boost | A print, a star or progress on a job |
 | A minute | Spend on engine power, save for the dash cam or repair a worn part | The model, health indicator and income rate change | New earning power or automatic photos |
+| Under a minute | Practice or spend 1–3 bolts in [Rally](rally.md) | Split gates, shoulder penalties and a finish time | Course unlocks, personal bests, paid prizes and clean kits |
 | Several minutes | Track a stage, dispatch a crew, bank bolts for a cup or improve the workshop | Requirement bars, a crate and a new race plate | Skills, automation and a season bonus |
 | An evening | Retire as soon as the car unlocks or push for Legend | A review shows the next car, medals, losses and keepsakes | Permanent tuning, a new model and a harder next season |
 | Overnight | Leave a distance stage active, send a long trip and fit Alpine | Return message shows CR and distance, stage and crate stay ready | Spend on the next visit, with no deadline to claim |
@@ -32,7 +33,7 @@ Track one through **CR → Stages**. Partial progress stays with each stage when
 | --- | --- | --- | --- | --- |
 | Long Road | 4 km driven, including away | 8 km | 55 | 3 |
 | Golden Hour | 5 perfect manual shots | 9 | 30 | 2 |
-| Pace Setter | 2 road event wins | 4 | 85 | 5 |
+| Pace Setter | 2 road event or paid Rally wins | 4 | 85 | 5 |
 | Service Park | 2 completed repair tests | 4 | 65 | 4 |
 
 ### Idle and away play

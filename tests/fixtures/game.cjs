@@ -75,7 +75,7 @@ function game(options = {}) {
   const api = vm.runInContext(`
     Trip.restore(); resize(); setupOrbit();
     ({
-      drive, Trip, Service, Pit, Radio, look, film, steer, advance, tourShot,
+      drive, Trip, Service, Pit, Radio, Rally, RallyUI, Special, look, film, steer, advance, tourShot,
       setPause, nextCamera, zoomCamera, buildCelica, switchMenu, placeButtons,
       scale: k, camera: () => lastView = lens(0, performance.now(), true)
     })
