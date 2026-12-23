@@ -53,6 +53,28 @@ Single taps on the scenery leave the HUD visible. Use **H** or Drive settings to
 
 For keyboard repairs, focus a tool with Tab, hold Space or Enter, use the arrows to move it, then release. Left and right turn a wrench. A tap alone cannot complete a repair.
 
+## Gamepad
+
+Connect a controller, focus the game and press and release a button. Press **R3** (click the right stick) while touring to see the in-game guide. **View / Select** opens Rally. You can also tap the D-pad once to highlight the flag, then press **A**.
+
+The game uses the browser's standard controller mapping. Names below follow the Xbox layout. On PlayStation-style pads the four face positions are Cross, Circle, Square and Triangle respectively for A, B, X and Y.
+
+| Control | Touring | Rally |
+| --- | --- | --- |
+| Left stick | Steer and release to recenter | Steer manually |
+| Right stick | Orbit or look around the cockpit | View stays on the road |
+| RT / LT | RT gives a quick burst | Accelerate / brake with variable pressure |
+| A / B | Charged boost or pace note / open garage | Full gas / brake |
+| X / Y | Postcard / cockpit | Y switches between chase and cockpit |
+| LB / RB | Previous / next camera | Browse courses before starting |
+| Start / Options | Pause or resume | Pause or resume |
+
+Use the **D-pad** to highlight an action, **A** to select and **B** to go back. In panels the left stick also navigates, the triggers step through controls and the bumpers switch tabs or repair jobs. On the road, B clears a highlight first. During a race the D-pad can steer and use the pedals.
+
+For repairs, **hold A** on a tool, move with the D-pad or left stick, then release when ready. Turn a wrench left or right. Bring coolant to the opening and wait for the fill signal. Hold A to rev and release in the green band. B cancels a held tool.
+
+If the active controller disconnects during Rally, the clock stops. Center the sticks, release all buttons and reconnect or use the on-screen controls. Use Start to resume. A browser that doesn't expose a standard gamepad still supports touch, mouse and keyboard. Some browser actions, including starting audio, installing or entering fullscreen, may require a tap or keypress.
+
 ## Install on Android
 
 1. Open the [main game](https://fischerjooo.github.io/rally-rama/) in Chrome while online. Wait for the road to appear and the app to finish caching.

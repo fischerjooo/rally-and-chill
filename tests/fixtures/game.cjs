@@ -30,11 +30,24 @@ function target(fields = {}) {
   });
 }
 
-function element() {
+function element(doc) {
   return target({
     style: {}, children: [],
     replaceChildren() { this.children.length = 0; },
     appendChild(child) { this.children.push(child); },
+    focus() {
+      if (doc.activeElement === this) return;
+      doc.activeElement?.blur();
+      doc.activeElement = this;
+      this.emit('focus');
+    },
+    blur() {
+      if (doc.activeElement !== this) return;
+      doc.activeElement = null;
+      this.emit('blur');
+    },
+    click() { this.emit('click'); },
+    removeAttribute(key) { delete this[key]; },
     setAttribute(key, value) { this[key] = value; },
     getContext() { return {drawImage() {}, fillRect() {}}; },
     toDataURL() { return 'data:image/jpeg;base64,ZmFrZQ=='; }
@@ -49,8 +62,8 @@ function game(options = {}) {
   const elements = {};
   const document = target({
     hidden: false,
-    createElement: element,
-    getElementById(id) { return elements[id] ??= element(); }
+    createElement() { return element(document); },
+    getElementById(id) { return elements[id] ??= element(document); }
   });
   const window = target({
     console, document, innerWidth: width, innerHeight: height, devicePixelRatio: 1,
@@ -75,7 +88,7 @@ function game(options = {}) {
   const api = vm.runInContext(`
     Trip.restore(); resize(); setupOrbit();
     ({
-      drive, Trip, Service, Pit, Radio, Rally, RallyUI, Special, look, film, steer, advance, tourShot,
+      drive, Trip, Service, Pit, Radio, Rally, RallyUI, Special, GamepadInput, look, film, steer, advance, tourShot,
       setPause, nextCamera, zoomCamera, buildCelica, switchMenu, placeButtons,
       scale: k, camera: () => lastView = lens(0, performance.now(), true)
     })

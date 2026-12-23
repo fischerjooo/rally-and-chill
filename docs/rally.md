@@ -26,6 +26,12 @@ Each win quotes CR at the starting line. Multiply the listed seconds by the base
 - Each second of manual driving still advances income, service, distance jobs and crew trips. The automatic camera waits for touring. This gives drivers a reason to return to the open road for new prints. Ordinary road prompts stay off the race HUD. The previous camera, zoom, route and pause preference return after the run. Course access, personal bests and paid win counts survive a season reset.
 - The stake is saved before the light sequence starts. A failed write blocks paid entry. A live race and a claimable reward are never stored. Losing focus, hiding the page or losing the graphics context freezes the race and releases held inputs. Normal away rules apply to the career. Returning to the page never advances the race clock in the background.
 
+## Controller play
+
+The [gamepad guide](../README.md#gamepad) covers touring, tools and Rally. A 16% stick dead zone suppresses small offsets. The rest of the travel maps continuously to full steering. Trigger travel after the first 4% blends the target speed from the rolling pace toward 119 km/h on gas or 47 km/h under braking. The brake wins if both are pressed. The display shows current steering and pedal travel on desktop. Touch layouts keep the buttons in reach.
+
+A held wheel on the way into pause cannot move the selection to Retire. A held accelerator cannot confirm a finish or purchase another entry. Losing the controlling gamepad stops the race and cancels unfinished tool gestures.
+
 ## Reproducible tests
 
 Run `SPRINT_TRIALS=50 npm run playtest:rally` for the larger sample. CI defaults to three seeds per policy per course. The script runs the shipped game at 20 updates per second, operates the actual controls and reloads the save between attempts. Drivers look 0.6 seconds ahead, estimate their lateral error and choose left, right or release. The simulated drivers have access to the course line. These results measure reachability and sensitivity to errors. They cannot predict human pass rates or enjoyment.

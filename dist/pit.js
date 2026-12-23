@@ -99,28 +99,43 @@ const Pit=(()=>{
     });
     b.addEventListener('pointerup',e=>end(e.pointerId,true));
     for(const ev of ['pointercancel','lostpointercapture'])b.addEventListener(ev,e=>end(e.pointerId,false));
-    keyboardGrab(b,()=>begin('keys'),null,commit=>end('keys',commit))
+    bindGrab(b,begin,null,end)
   }
   function stopRev(){rev?.stop?.();rev=null}
-  // Keyboard play uses the same path, drop and timing tests. There is
-  // deliberately no click-to-complete handler, including on the tray.
-  function keyboardGrab(b,begin,move,end){
+  // Give each device and button its own identity so a late release from
+  // another device or a removed button can never commit the current tool.
+  function bindGrab(b,begin,move,end){
+    function source(pad){
+      const id=Symbol();
+      const owns=()=>drag?.id===id||rev?.id===id;
+      return {
+        begin(){
+          if(!buttons.includes(b)||drag||rev)return false;
+          begin(id);
+          return owns()
+        },
+        move(dir){if(owns())move?.(id,dir,pad)},
+        end(commit){if(owns())end(id,commit)}
+      }
+    }
+    const keys=source(false);
+    b.padGrab=source(true);
     const grab=e=>e.key===' '||e.key==='Enter';
     let held=false;
     b.addEventListener('keydown',e=>{
       if(grab(e)){
         e.preventDefault();e.stopPropagation();
-        if(!held&&!e.repeat){held=true;begin()}
+        if(!held&&!e.repeat)held=keys.begin()
       }else if(held&&move&&e.key.startsWith('Arrow')){
-        e.preventDefault();e.stopPropagation();move(e.key.slice(5))
-      }else if(held&&e.key==='Escape'){held=false;end(false)}
+        e.preventDefault();e.stopPropagation();keys.move(e.key.slice(5))
+      }else if(held&&e.key==='Escape'){held=false;keys.end(false)}
     });
     b.addEventListener('keyup',e=>{
       if(held&&grab(e)){
-        e.preventDefault();e.stopPropagation();held=false;end(true)
+        e.preventDefault();e.stopPropagation();held=false;keys.end(true)
       }
     });
-    b.addEventListener('blur',()=>{if(held){held=false;end(false)}})
+    b.addEventListener('blur',()=>{held=false;keys.end(false);b.padGrab.end(false)})
   }
   function perform(i){
     const a=S.task();if(!a)return;
@@ -263,17 +278,22 @@ const Pit=(()=>{
       move(e.pointerId,...pos(e),true);end(e.pointerId,true)
     });
     for(const ev of ['pointercancel','lostpointercapture'])b.addEventListener(ev,e=>end(e.pointerId,false));
-    keyboardGrab(b,()=>begin('keys',track.x,track.y),key=>{
-      const g=drag;if(g?.id!=='keys')return;
+    bindGrab(b,id=>begin(id,track.x,track.y),(id,key,pad)=>{
+      const g=drag;
       const p=track,dx=+(key==='Right')- +(key==='Left'),dy=+(key==='Down')- +(key==='Up');
       if(p.dir){
         const angle=Math.atan2(g.x-p.cx,p.cy-g.y)+dx*Math.PI/12;
-        move('keys',p.cx+Math.sin(angle)*p.r,p.cy-Math.cos(angle)*p.r)
+        move(id,p.cx+Math.sin(angle)*p.r,p.cy-Math.cos(angle)*p.r)
       }else{
-        const step=(tray?12:6)/k;
-        move('keys',g.x+step*dx,g.y+step*dy)
+        // Keep D-pad travel proportional to the tray, including on a TV.
+        // Each step stays narrower than a single spark plug socket.
+        const step=tray?(pad?24*L.z:12/k):6/k;
+        const x=g.x+step*dx,y=g.y+step*dy;
+        // A held direction can keep repeating beyond the work surface.
+        if(pad)move(id,max(L.l,min(L.l+L.sw,x)),max(L.t,min(L.t+L.h,y)));
+        else move(id,x,y)
       }
-    },ok=>end('keys',ok))
+    },end)
   }
   function frame(x,y,w,h,c,n=1){
     rect(x,y,w,n,c);rect(x,y+h-n,w,n,c);rect(x,y,n,h,c);rect(x+w-n,y,n,h,c)
@@ -595,6 +615,7 @@ const Pit=(()=>{
       const v=sy+(compact?h*.695:bh*.667),hh=compact?min(13,h*.145):min(16,bh*.04);
       let msg='+'+T.fmt(S.pay())+' CR  +1 kit';
       if(!live)msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':next>=0?S.jobs[next].short+' • service due':drive.pause?'drive paused':estimate;
+      else if(typeof GamepadInput!=='undefined'&&GamepadInput.active)msg=testing?'hold A • center +1 bolt':'hold A + D-pad';
       else if(testing&&compact)msg='center  +1 bolt';
       else if(keyboard&&a)msg='space + arrows';
       type(msg,X,v,hh,r.paid&&fitted?green:cyan,w);

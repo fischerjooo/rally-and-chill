@@ -39,12 +39,17 @@ const Special=(()=>{
     const {length,limit,traction}=tracks[s.i];
     const tyre=clamp(s.grip,0,1);
     turn=clamp(turn,-1,1);
+    // Both triggers blend away from the rolling speed. The brake wins
+    // when the pedals overlap. Digital buttons are the endpoints.
+    brake=clamp(brake,0,1);
+    push=brake?0:clamp(push,0,1);
+    const cruise=23.5,target=cruise-10.5*brake+9.5*push;
     while(dt>1e-8 && s.distance<length && s.time<limit){
       const h=Math.min(dt,1/120,limit-s.time);
       dt-=h;
       s.input+=(turn-s.input)*(1-Math.exp(-h*12));
-      const target=s.off?10+2*tyre:brake?13:push?33:23.5;
-      const acc=clamp((target-s.speed)*2.5,s.off?-13:brake?-12:-5,5.5);
+      const desired=s.off?10+2*tyre:target;
+      const acc=clamp((desired-s.speed)*2.5,s.off?-13:-5-7*brake,s.speed<cruise?5.5:5.5*push);
       s.speed+=h*(acc-5*s.slip);
       // Tyres limit lateral acceleration. At speed, a tighter steering
       // angle adds scrub and understeer rather than extra turning force.

@@ -37,14 +37,32 @@ function transition(index,duration=2.2){
 }
 // Distances are measured across the tarmac from the normal cruising line.
 // The front wheels turn into a correction before the body takes its set.
-const steer={x:0,v:0,heading:0,lean:0,wheel:0,target:0,held:false,keys:0,sign:1,coast:0};
+const steer={x:0,v:0,heading:0,lean:0,wheel:0,target:0,held:false,pad:false,keys:0,sign:1,coast:0};
 const laneLimit=x=>max(-.69,min(3.21,x));
 const driving=()=>!drive.pause&&!document.hidden&&(typeof menu==='undefined'||menu==='home');
 function releaseCar(flick=false){
   // Carry a quick swipe through at least one display frame on slow screens.
   if(flick&&steer.held)steer.coast=.09;
   else steer.target=steer.coast=0;
-  steer.held=false;steer.keys=0
+  steer.held=steer.pad=false;steer.keys=0
+}
+function steerPad(axis){
+  if(!axis||!driving()){
+    if(steer.pad)releaseCar();
+    return
+  }
+  if(steer.keys||pointer||steer.held&&!steer.pad)return;
+  if(!steer.pad){
+    interruptShot(true);steer.sign=cos(look.yaw)<0?-1:1;
+    steer.held=steer.pad=true;steer.coast=0
+  }
+  const pull=axis*steer.sign;
+  steer.target=pull*(pull<0?.69:3.21)
+}
+function quickBurst(){
+  if(!driving()||drive.burstCooldown>0)return;
+  drive.burst=2.4;drive.burstCooldown=4;
+  Service.challenge('boost')
 }
 function advanceSteer(dt){
   if((steer.keys||steer.held)&&!driving())releaseCar();
@@ -306,6 +324,18 @@ function onCar(px,py){
   }
   return box([-.93,0,-2.24],[.93,.84,2.24])||box([-.78,.8,-.81],[.78,1.43,1.43])
 }
+// Normalized pointer displacement and right-stick travel share limits.
+function rotateView(base,dx,dy){
+  if(drive.cam===4){
+    const side=look.reader?-1:1;
+    look.yaw=side*max(.615,min(1.46,side*(wraps(base.yaw)+dx*1.25)));
+    look.tilt=max(-.035,min(.073,base.tilt-dy*.22))
+  }else{
+    film.rotate=true;look.yaw=base.yaw+dx*TAU/max(460/innerWidth,1.12);
+    look.tilt=max(-.05,min(.47,base.tilt-dy*.72))
+  }
+  look.orbit=look.yaw;manualUntil=performance.now()+800
+}
 function setupOrbit(){
   window.addEventListener('blur',clearCameraGesture);
   const direction=()=>cos(look.yaw)<0?-1:1;
@@ -372,26 +402,16 @@ function setupOrbit(){
       return
     }
     if(drive.cam===5)return;
-    if(drive.cam===4){
-      // Keep the seat framed between the real window pillars.
-      const side=look.reader?-1:1;
-      look.yaw=side*max(.615,min(1.46,side*(wraps(pointer.yaw)+dx/innerWidth*1.25)));
-      look.tilt=max(-.035,min(.073,pointer.tilt-dy/innerHeight*.22));
-    }else{
-      film.rotate=true;look.yaw=pointer.yaw+dx*TAU/max(460,innerWidth*1.12);
-      look.tilt=max(-.05,min(.47,pointer.tilt-dy/innerHeight*.72))
-    }
-    look.orbit=look.yaw;manualUntil=performance.now()+800
+    rotateView(pointer,dx/innerWidth,dy/innerHeight)
   });
   function release(e,flick=false){
     if(!touches.delete(e.pointerId))return;
     // A quick tap gives a free burst of speed, separate from the charged
     // boost. No spent energy, additional CR multiplier or automatic prize.
     if(flick&&pointer?.car!==undefined&&pointer.id===e.pointerId&&!didDrag&&driving()&&
-       (drive.cam!==5||pointer.y>innerHeight*.61)&&!hidden&&!screenMode&&drive.burstCooldown<=0&&performance.now()-pointer.start<450&&
+       (drive.cam!==5||pointer.y>innerHeight*.61)&&!hidden&&!screenMode&&performance.now()-pointer.start<450&&
        Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8){
-      drive.burst=2.4;drive.burstCooldown=4;
-      Service.challenge('boost')
+      quickBurst()
     }
     releaseCar(flick);
     pinch=null;pointer=touches.size?anchor(touches.values().next().value):null;
@@ -740,6 +760,7 @@ function drawFrame(dt=0,now=0,instant=false){
 }
 let asleep=false,validContext=true;
 function frame(stamp){
+  GamepadInput.poll(stamp);
   const elapsed=last?max(0,(stamp-last)/1000):0;
   const dt=min(.12,elapsed);
   if(last&&dt<1/65){requestAnimationFrame(frame);return}

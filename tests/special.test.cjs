@@ -118,3 +118,58 @@ test('a slower display yields the same steering response and released offset', (
     assert.ok(slow.x > .25 && slow.input < .001);
   }
 });
+
+test('triggers modulate both the response and target speed, and the brake takes priority', () => {
+  function speed(dt,brake,push) {
+    const s = create(0);
+    s.speed=23.5;
+    step(s,dt,0,brake,push);
+    assert(!s.off);
+    return s.speed;
+  }
+  for (const dt of [.1,1.5]) {
+    const levels = [0,.25,.5,.75,1];
+    const incoming = levels.map(n=>speed(dt,n,0));
+    const outgoing = levels.map(n=>speed(dt,0,n));
+    for (let i=1; i<levels.length; i++) {
+      assert(incoming[i]<incoming[i-1]);
+      assert(outgoing[i]>outgoing[i-1]);
+    }
+    assert.equal(speed(dt,.5,1),incoming[2]);
+    assert.equal(speed(dt,true,false),incoming[4]);
+    assert.equal(speed(dt,false,true),outgoing[4]);
+    assert.equal(speed(dt,false,false),23.5);
+  }
+});
+
+test('keyboard and touch take precedence on the corresponding gamepad axis, then release it', () => {
+  const {game} = require('./fixtures/game.cjs');
+  const tab=game(), {Rally,RallyUI}=tab;
+  const state=()=>({...Rally.control});
+  const neutral={turn:0,brake:false,push:false};
+  Rally.start(0,false);
+  RallyUI.pad(.42,.35,0);
+  assert.deepEqual(state(),{turn:.42,brake:.35,push:false});
+  RallyUI.key({key:'ArrowLeft',preventDefault(){}});
+  assert.deepEqual(state(),{turn:-1,brake:.35,push:false});
+  const gas=tab.button('Accelerate');
+  gas.emit('pointerdown',{button:0,pointerId:22,clientX:240});
+  RallyUI.pad(.62,.44,0);
+  assert.deepEqual(state(),{turn:-1,brake:false,push:true});
+  tab.window.emit('keyup',{key:'ArrowLeft'});
+  gas.emit('pointerup',{pointerId:22});
+  assert.deepEqual(state(),{turn:.62,brake:.44,push:false});
+  RallyUI.pad();
+  assert.deepEqual(state(),neutral);
+  RallyUI.pad(-.8,0,.7);
+  tab.play(2.8);
+  assert(Rally.state.x<0);
+  Rally.pause();
+  RallyUI.pad(1,1,1);
+  assert.deepEqual(state(),neutral);
+  Rally.pause(false);
+  assert.deepEqual(state(),neutral);
+  RallyUI.pad(1,0,1);
+  Rally.retire();
+  assert.deepEqual(state(),neutral);
+});

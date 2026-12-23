@@ -1,0 +1,256 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {game,near} = require('./fixtures/game.cjs');
+
+// Mutate one persistent Gamepad in a sparse array, just like a browser
+// with its first controller unplugged. Use only the public poll path.
+function session(options={}, connected=true) {
+  const tab=game(options);
+  const {window,GamepadInput:input}=tab;
+  const device={index:1,connected:true,mapping:'standard',axes:[0,0,0,0],
+    buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  const devices=[null,connected?device:null];
+  window.navigator={getGamepads:()=>devices};
+  function frames(n=1) {
+    for(let i=0;i<n;i++){
+      input.poll(window.performance.now());
+      tab.play(.05);
+    }
+  }
+  function hold(i,value=1){
+    Object.assign(device.buttons[i],{pressed:value>.5,value});
+  }
+  function press(i){
+    hold(i);frames();hold(i,0);frames();
+  }
+  const focus=()=>window.document.activeElement?.title;
+  tab.placeButtons();frames();
+  return {...tab,input,frames,hold,press,focus,device,devices};
+}
+
+test('drift does not claim control, sticks work in both cameras and release recenters',()=>{
+  const {device,input,frames,steer,press,drive,camera}=session();
+  device.axes=[.13,.14,-.12,.1];
+  frames(10);
+  assert(!input.active && !steer.held);
+  device.axes[0]=.58;
+  frames(22);
+  near(steer.target,3.21*.5);
+  assert(steer.x>1.5 && steer.pad);
+  device.axes[0]=0;
+  frames(100);
+  near(steer.x,0,.001);
+  press(3);
+  assert.equal(drive.cam,5);
+  device.axes[0]=.58;device.axes[2]=1;
+  frames(10);
+  near(steer.target,-.69*.5);
+  assert(camera().yaw < Math.PI-.6);
+  device.axes.fill(0);
+  frames(5);
+  assert(Math.abs(camera().yaw-Math.PI)<.18);
+  press(3);
+  assert.equal(drive.cam,0);
+  press(4);
+  assert.equal(drive.cam,5);
+  press(5);
+  assert.equal(drive.cam,0);
+});
+
+test('the touring stick can earn a manual road challenge, and RT has a real cooldown',()=>{
+  const {frames,hold,Service,Trip,drive,device}=session();
+  Service.state.event={kind:'rain',left:20,duration:20,hold:0,phase:0,won:false};
+  device.axes[0]=.4;
+  frames(48);
+  assert(Service.event().won && Trip.data.bolts===1);
+  hold(7);frames(100);
+  assert.equal(drive.burstCooldown,0,'held trigger must not repeat a burst');
+  hold(7,0);frames();hold(7,.85);frames();
+  assert(drive.burst>2 && drive.burstCooldown>3);
+});
+
+test('help, garage, tab cycling and a purchase use the same live buttons as the HUD',()=>{
+  const {frames,hold,focus,Trip,press,placeButtons,drive}=session({data:{earned:800,wallet:800}});
+  press(11);
+  assert.equal(focus(),'Back to drive');
+  press(1);
+  assert.equal(focus(),undefined);
+  press(15);
+  assert.equal(focus(),'Rally');
+  press(15);
+  assert.equal(focus(),'Garage');
+  press(0);
+  press(5);
+  assert.equal(focus(),'Build 1');
+  press(4);
+  for(let i=0;i<30 && focus()!=='Buy engine';i++)press(7);
+  assert.equal(focus(),'Buy engine');
+  hold(0);frames(20);
+  assert.equal(Trip.data.level[0],1);
+  placeButtons();
+  assert.equal(focus(),'Buy engine');
+  frames(12);
+  assert.equal(Trip.data.level[0],1);
+  hold(0,0);frames();press(1);
+  press(9);assert(drive.pause);
+});
+
+test('paid run responds to separate triggers and stops safely on controller loss',()=>{
+  const {press,hold,frames,focus,device,devices,Rally,drive,Trip}=session({data:{bolts:3}});
+  press(8);
+  assert.equal(focus(),'Free practice');
+  press(5);
+  assert.equal(focus(),'Previous Rally');
+  press(4);
+  press(15);
+  assert.equal(focus(),'Enter Rally for 1 bolt');
+  press(0);
+  assert(Rally.running());
+  assert.equal(Trip.data.bolts,2);
+  assert.equal(focus(),undefined);
+  frames(50);
+  hold(7,.52);device.axes[0]=-.58;
+  frames(5);
+  near(Rally.control.turn,-.5);
+  near(Rally.control.push,.5);
+  assert(Rally.state.x<0);
+  hold(7,0);hold(6,.28);frames();
+  near(Rally.control.brake,.25);
+  press(3);assert.equal(drive.cam,5);
+  devices[1]=null;
+  frames();
+  assert(Rally.state.paused);
+  assert(!Rally.control.turn && !Rally.control.brake && !Rally.control.push);
+  const clock=Rally.state.time;
+  devices[1]=device;hold(9);frames(12);
+  assert.equal(Rally.state.time,clock);
+  hold(9,0);hold(6,0);device.axes.fill(0);frames();
+  press(9);
+  assert(!Rally.state.paused);
+  device.axes[0]=-1;
+  press(9);frames(16);
+  assert.equal(focus(),'Resume Rally');
+  device.axes[0]=0;frames();
+  press(0);
+  assert(!Rally.state.paused);
+  hold(14);press(9);frames(10);
+  assert.equal(focus(),'Resume Rally');
+  hold(14,0);frames();
+  press(14);assert.equal(focus(),'Retire from Rally');
+  press(0);
+  assert(!Rally.running());
+  assert.equal(Trip.data.bolts,2);
+});
+
+test('one continuous gamepad save can earn, stake and win on all three roads',()=>{
+  const {press,frames,hold,device,Rally,Special,focus,Trip,Service}=session();
+  press(8);
+  for(const i of [-1,0,1,2]){
+    if(i>0)press(5);
+    if(i>=0)press(15);
+    assert.equal(focus(),i<0?'Free practice':'Enter Rally for '+(i+1)+(i?' bolts':' bolt'));
+    press(0);
+    const course=Math.max(i,0);
+    assert.equal(Rally.state.i,course);
+    for(let n=0;n<230 && Rally.running();n++){
+      // Update the analog aim every 300 ms. Lift through medium bends.
+      const s=Rally.state,d=s.distance,l=s.speed*.6;
+      const aim=Special.line(course,d+l)-Special.line(course,d)-Special.slope(course,d)*l-s.x-s.heading*l;
+      const curve=Math.abs(Special.slope(course,d+22)-Special.slope(course,d+4));
+      device.axes[0]=Math.abs(aim)<.2?0:Math.sign(aim)*(.16+.84*Math.min(1,Math.abs(aim)));
+      hold(7,curve<.17?.85:0);
+      hold(6,curve>.22&&s.speed>26?.85:0);
+      if(d>Rally.tracks[course].length-50)hold(0);
+      frames(6);
+    }
+    frames(12);
+    assert(Rally.receipt?.win && Rally.receipt.clean);
+    assert.equal(focus(),'Back to Rally','holding gas must not dismiss the receipt');
+    device.axes[0]=0;
+    for(const key of [0,6,7])hold(key,0);
+    frames();press(0);
+  }
+  assert.deepEqual([...Trip.data.rallyWins],[1,1,1]);
+  assert.equal(Trip.data.bolts,16);
+  assert.equal(Service.state.kits,3);
+});
+
+test('tool holds need movement, cancel safely, and advance to the next tool after release',()=>{
+  const {Pit,frames,hold,press,focus,Service,window,device}=session();
+  frames(330);
+  press(15);press(15);press(15);
+  assert.equal(focus(),'Pit stop');
+  press(0);
+  assert.equal(Service.state.selected,0);
+  assert(Pit.path().ey<Pit.path().y);
+  const label=focus();
+  press(0);
+  assert.equal(Service.record().bits,0);
+  hold(0);hold(12);frames(10);
+  window.emit('gamepaddisconnected',{gamepad:device});
+  hold(12,0);hold(0,0);frames();
+  assert.equal(Service.record().bits,0);
+  hold(0);frames();hold(12);frames(12);
+  assert.equal(Service.record().bits,0);
+  hold(12,0);hold(0,0);frames();
+  assert.equal(Service.record().bits,1);
+  assert.notEqual(focus(),label);
+  assert(window.document.activeElement.padGrab);
+});
+
+test('hidden pages, stale presses and local input never leak into a later action',()=>{
+  const {window,press,hold,frames,drive,steer,input,device,hide,devices,Rally}=session({},false);
+  devices[1]=device;
+  hold(9);frames(5);assert(!drive.pause);
+  hold(9,0);frames();press(9);
+  assert(drive.pause);press(9);assert(!drive.pause);
+  hold(9);hide(true);frames();hide(false);frames(8);
+  assert(!drive.pause);
+  hold(9,0);frames();
+  device.axes[0]=.8;frames();
+  assert(steer.pad);
+  window.emit('pointerdown');frames(6);
+  assert(!input.active && !steer.held);
+  device.axes[0]=0;frames();
+  press(8);press(0);
+  hold(7);frames();
+  window.emit('keydown',{key:'ArrowRight'});
+  assert(!input.active && !Rally.control.push);
+});
+
+test('unmapped or unavailable gamepads leave normal driving alone',()=>{
+  const {device,window,frames,input,drive}=session();
+  device.mapping='';
+  device.axes[0]=1;
+  frames(5);
+  assert(!input.active);
+  let queries=0;
+  window.navigator.getGamepads=()=>{queries++;throw new Error('Access denied')};
+  frames(20);
+  assert.equal(queries,1);assert(!drive.pause);
+  delete window.navigator.getGamepads;
+  frames();
+});
+
+test('revoking Gamepad API access mid-race releases the controls and protects the entry',()=>{
+  const {press,frames,hold,window,Rally}=session();
+  press(8);press(0);hold(7);frames(70);
+  assert(Rally.control.push);
+  Object.defineProperty(window.navigator,'getGamepads',{get(){throw new Error('Access revoked')}});
+  frames(10);
+  assert(Rally.state.paused && !Rally.control.push && !Rally.control.turn);
+});
+
+test('a single stalled frame cannot turn a short D-pad tap into a second move',()=>{
+  const {input,hold,frames,focus,wait}=session();
+  hold(15);frames();
+  assert.equal(focus(),'Rally');
+  wait(.7);
+  frames();
+  assert.equal(focus(),'Rally');
+  frames(6);
+  assert.equal(focus(),'Garage');
+  assert(input.active);
+});

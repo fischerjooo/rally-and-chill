@@ -15,14 +15,16 @@ const Cockpit=(()=>{
   function lens(dt,instant){
     const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.68)/.97);
     const race=racing(),moving=!reduce&&!drive.pause&&!Rally.state?.paused,held=drag&&pointer===drag&&!race;
-    const rate=instant||reduce?1:1-Math.exp(-dt*(held?18:7));
+    const stick=GamepadInput.gaze;
+    const glancing=!race&&driving()&&(stick.x||stick.y);
+    const rate=instant||reduce?1:1-Math.exp(-dt*(held||glancing?18:7));
     const lock=race?-Rally.state.input:steer.wheel;
     // The head stays over the seat on straights. It counter-leans as the
     // chassis turns, then glances into the bend. No screen-space deformation.
     const bend=race?0:trackFrame(m).yaw-trackFrame(m+21).yaw;
     const gaze=moving?lock*(race?.043:.093)+smooth(t)*bend*.9+.009*sin(t*1.14):0;
-    pan=mix(pan,held?dx:gaze,rate);
-    tilt=mix(tilt,held?dy:moving?.004*sin(t*4.8):0,rate);
+    pan=mix(pan,held?dx:glancing?-.78*stick.x:gaze,rate);
+    tilt=mix(tilt,held?dy:glancing?.34*stick.y:moving?.004*sin(t*4.8):0,rate);
     const yaw=look.yaw=Math.PI+pan,ct=cos(tilt),st=sin(tilt),c=cos(yaw),s=sin(yaw);
     look.tilt=tilt;
     look.magnification=mix(look.magnification,look.zoom,instant||!moving?1:1-Math.exp(-dt*12));

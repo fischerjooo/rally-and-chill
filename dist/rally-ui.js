@@ -4,6 +4,7 @@
 const RallyUI=(()=>{
   let selected=0,invalid=false;
   const held=new Map(),keys=new Set();
+  const stick={turn:0,brake:0,push:0};
   const colors=['#8de6bd','#ffb47c','#8edaf4'];
   const lap=ms=>(ms/1000).toFixed(2)+'s';
   const unit=n=>n+(n===1?' bolt':' bolts');
@@ -21,16 +22,29 @@ const RallyUI=(()=>{
   }
   function sample(){
     const down=(...codes)=>codes.some(k=>keys.has(k));
-    let turn=+down('arrowright','d','l')-down('arrowleft','a','j');
+    const right=down('arrowright','d','l'),left=down('arrowleft','a','j');
+    let turn=+right-left,steering=left||right;
     let brake=down('arrowdown','s',' '),push=down('arrowup','w');
     for(const src of held.values()){
-      if(src.axis!==undefined)turn+=src.axis;
+      if(src.axis!==undefined){turn+=src.axis;steering=true}
       if(src.id==='brake')brake=true;
       if(src.id==='gas')push=true
     }
+    // Keep a deliberate touch or key press in control of that axis.
+    if(!steering)turn=stick.turn;
+    if(!brake&&!push){brake=stick.brake||false;push=stick.push||false}
     Object.assign(Rally.control,{turn:min(1,max(-1,turn)),brake,push});dirty=true
   }
-  function release(){held.clear();keys.clear();sample()}
+  function pad(turn=0,brake=0,push=0){
+    if(!Rally.running()||Rally.state.paused||document.hidden)return;
+    if(turn===stick.turn&&brake===stick.brake&&push===stick.push)return;
+    Object.assign(stick,{turn,brake,push});sample()
+  }
+  function release(){
+    held.clear();keys.clear();
+    stick.turn=stick.brake=stick.push=0;
+    sample()
+  }
   function hold(el,id){
     el.style.touchAction='none';
     el.addEventListener('pointerdown',e=>{
@@ -50,7 +64,7 @@ const RallyUI=(()=>{
         sample()
       }else if(src.id==='left'||src.id==='right'){
         const x=(e.clientX-hudBounds.left)/k;
-        src.axis=x<pad().middle?-1:1;
+        src.axis=x<controls().middle?-1:1;
         sample()
       }
     });
@@ -84,14 +98,14 @@ const RallyUI=(()=>{
   const freeze=()=>{if(Rally.running())Rally.pause()};
   window.addEventListener('blur',freeze);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()});
-  const pad=()=>{
+  const controls=()=>{
     const size=min(82,hw*.18,hh*.175),x=min(44,hw*.04);
     return {size,x,y:hh-min(42,hh*.049)-size,middle:x+size+4}
   };
   function driveHUD(ink,s){
-    const {size,x,y}=pad(),track=Rally.tracks[s.i],c=colors[s.i];
+    const {size,x,y}=controls(),track=Rally.tracks[s.i],c=colors[s.i];
     const top=min(32,hh*.039),h=min(52,max(42,hh*.088));
-    const input=Rally.control;
+    const input=Rally.control,controller=typeof GamepadInput!=='undefined'&&GamepadInput.active;
     if(!ink){
       held.clear();sample();
       // The glass is also an analogue touch surface. Place it before the
@@ -114,10 +128,25 @@ const RallyUI=(()=>{
       else icon(id,a+(w-u)/2,b+(v-u)/2,u,shade)
     }
     if(ink)shadow(false);
-    padButton('left','Steer left',input.turn<-.05,white,[x,y,size,size]);
-    padButton('right','Steer right',input.turn>.05,white,[x+size+8,y,size,size]);
-    padButton('brake','Brake',input.brake,pink,[hw-x-2*size-8,y,size,size]);
-    padButton('gas','Accelerate',input.push,green,[hw-x-size,y,size,size]);
+    if(ink&&controller&&!hudBounds.touch){
+      // Keep the touch hit areas in place when switching inputs mid-run.
+      const base=y+size-8,mid=x+size+4;
+      rect(x,base,2*size+8,5,'#272139');
+      rect(mid-1,base-2,2,9,ash);
+      rect(mid+size*input.turn-3,base-4,6,13,cyan);
+      const pedal=(left,name,amount,color)=>{
+        type(name,left,base-20,12,color);
+        rect(left,base,size,5,'#272139');
+        rect(left,base,size*amount,5,color)
+      };
+      pedal(hw-x-2*size-8,'LT',input.brake,pink);
+      pedal(hw-x-size,'RT',input.push,green)
+    }else{
+      padButton('left','Steer left',input.turn<-.05,white,[x,y,size,size]);
+      padButton('right','Steer right',input.turn>.05,white,[x+size+8,y,size,size]);
+      padButton('brake','Brake',input.brake,pink,[hw-x-2*size-8,y,size,size]);
+      padButton('gas','Accelerate',input.push,green,[hw-x-size,y,size,size])
+    }
     padButton('pause','Pause Rally',false,white,[hw-x-h,top,h,h],()=>Rally.pause());
     padButton('cockpit','Switch Rally camera',drive.cam===5,cyan,[hw-x-2*h-6,top,h,h],Rally.camera);
     if(!ink)return;
@@ -137,7 +166,8 @@ const RallyUI=(()=>{
     if(s.countdown>0||s.time<.72){
       const go=s.countdown<=0;
       type(go?'GO':Math.ceil(s.countdown),cx,hh*.31,hh<400?35:53,go?green:gold,130,.5);
-      if(!go)type(hudBounds.touch?'drag to steer':'steer  < >   •   gas W   brake S',cx,hh*.31+(hh<400?46:68),13,white,hw*.85,.5)
+      const hint=controller?'L steer  •  LT brake  RT gas':hudBounds.touch?'drag to steer':'steer  < >   •   gas W   brake S';
+      if(!go)type(hint,cx,hh*.31+(hh<400?46:68),13,white,hw*.85,.5)
     }else{
       // The navigator looks farther ahead. The sign follows the upcoming
       // bend, not the car's current direction or the player's steering.
@@ -262,5 +292,5 @@ const RallyUI=(()=>{
       touch('locked','Previous Rally',x,foot,inner,46,()=>choose(-1),'#332c45','previous course')
     }
   }
-  return {open,draw,key,release}
+  return {open,draw,key,release,pad}
 })();
