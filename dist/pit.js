@@ -446,6 +446,16 @@ const Pit=(()=>{
         for(let i=1;i<5;i++)rect(x+7,y+h*i/5,w-14,1,'#211d2b')
       }
       const pic=a.part||'clip';
+      // The finger can hide the actual socket on a small phone. Echo
+      // acceptance in the tool tray, away from the contact point.
+      if(drag?.index>=0){
+        const done=a.mode!=='pour'||fill(now)>=1;
+        const color=done?green:cyan;
+        rect(x+2,y+2,w-4,h-4,done?'#98efa921':'#79e4ee1a');
+        brackets(x+1,y+1,w-2,h-2,color,3);
+        const mark=min(24,h*.28,w*.28);
+        icon(done?'check':'drop',x+w-mark-5,y+5,mark,color)
+      }
       if(drag?.tray)ui.globalAlpha=.35;
       if(a.mode==='star'){
         // Tightening skips one lug at a time. Show the actual pattern
