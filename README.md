@@ -4,7 +4,7 @@ An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instr
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
-These Pages links are the deployment targets. They become available after the first successful publication.
+See the [career design and simulated playtests](docs/gameplay.md) for all eight cups, permanent upgrades and timing estimates.
 
 ## Your first drive
 
@@ -16,12 +16,23 @@ After about 15 seconds, the first repair becomes available. Tap the **small car 
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.
 
+## From the first cup to New Game+
+
+Tap **CR** or the checkered flag. **Jobs** pay for everyday driving. Under **Stages**, track a distance, photography, road event or repair challenge. Switching saves partial progress. Collect a completed stage for CR, bolts and a repair kit.
+
+For a relaxed first season, leave **Long Road** selected, fit a **dash cam** at 90 total CR and send a **recon** crew at 220. Keep the route tour moving and change stations to collect different postcards. Each station and route pair counts once toward the album. A closed game earns reduced income and mileage, and your crew can finish a trip. The camera needs the game open.
+
+Open **Cups** to see what you still need and buy a new race plate. Each cup adds 25 percentage points to the season income bonus. After the third cup, either keep racing for more medals or choose **NG+ → Review NG+**. Nothing resets until you press **Start NG+**.
+
+A new season clears the wallet, car upgrades, wear, workshop, jobs, stage progress, skill builds, crew trips, unclaimed crates, bolts, kits, cups and distance. Keep lifetime CR, routes, FM, postcards, mastery, repair experience and legacy upgrades. Your first three resets unlock **Club**, **Alpine** and **Evolution** at three, four and five cups respectively. Switch unlocked cars for free under **NG+**. Spend medals under **Tune** to boost income, extend offline trips or speed up the crew.
+
 ## Controls
 
 | Intent | Touch or mouse | Keyboard |
 | --- | --- | --- |
-| Steer | Hold and drag the car sideways. Release to ease back. | Hold J or L |
-| Quick burst | Tap the moving car for 2.4 seconds of extra speed. The cooldown is four seconds. | — |
+| First person | Tap the steering wheel to enter the cockpit or return to your last exterior shot | V |
+| Steer | Drag the car sideways or steer directly in the cockpit. Release to ease back. | Hold J or L |
+| Quick burst | Tap the moving car or dashboard for 2.4 seconds of extra speed. The cooldown is four seconds. | — |
 | Charged boost | Tap the speed display when charged | X |
 | Frame a shot | Drag the scenery to orbit. Pinch or scroll to zoom. | C cycles cameras, D selects the driver, + / − zoom, 0 resets zoom |
 | Take a postcard | Tap the camera as the marker crosses green | P |
@@ -29,7 +40,7 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 | Tune the radio | Tap the music note | R opens stations, M toggles audio |
 | Settings and fullscreen | Tap the title for settings or the corner brackets for fullscreen | F toggles fullscreen, Space pauses, Esc returns to the road |
 
-Single taps on the scenery leave the HUD visible. Use **H** or Drive settings to hide the controls and tap to bring them back. A quick burst leaves the charged boost available. During a steering event, you can also drag the meter into the green band. The camera tour resumes after a short idle period when enabled. Press A to toggle it.
+Single taps on the scenery leave the HUD visible. Use **H** or Drive settings to hide the controls and tap to bring them back. A quick burst leaves the charged boost available. During a steering event, you can also drag the meter into the green band. The camera tour resumes after 30 seconds of inactivity in the cockpit. Press **A** or switch off the tour in settings to keep your view.
 
 For keyboard repairs, focus a tool with Tab, hold Space or Enter, use the arrows to move it, then release. Left and right turn a wrench. A tap alone cannot complete a repair.
 

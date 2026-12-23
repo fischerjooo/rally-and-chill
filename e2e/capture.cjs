@@ -121,6 +121,11 @@ async function desktop(browser, site) {
   metrics.desktop = await start(page, site)
   await hearRadio(page)
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
+  await button(page, 'Cockpit view').click()
+  await page.waitForFunction(() => drive.cam===5 && lastView.cockpit && !view.getAnimations().length)
+  await capture(page, site, 'Drive', 'cockpit', 'Cabin · live steering and gauges')
+  await page.keyboard.press('v')
+  await page.waitForFunction(() => drive.cam===0 && !lastView.cockpit)
   const km = await page.evaluate(() => Trip.data.km)
   await page.keyboard.down('l')
   await page.waitForFunction(() => Math.abs(steer.x) > .25)
@@ -171,6 +176,53 @@ async function desktop(browser, site) {
     }, i + 1)
     await capture(page, site, 'Routes', 'stage-' + (i+1), title)
   }
+  // The simulation earns all eight cups without a seed. Here we exercise
+  // each control around a season boundary without driving for hours.
+  await page.evaluate(() => {
+    const d=Trip.data
+    d.km=21; d.trips=2; d.bolts=12
+    d.cards.fill(1,0,14)
+    Trip.stages.advance(0,4)
+    nextCamera(0)
+    Trip.save()
+  })
+  const click = label => button(page,label).click()
+  await click('Jobs and earnings')
+  await click('Rally stages')
+  await capture(page, site, 'Career', 'stages', 'Choose a rally stage')
+  await click('Claim stage')
+  await page.waitForFunction(() => Trip.stages.count()===1)
+  await click('Rally cups')
+  for(let n=1;n<=3;n++){
+    await click('Buy cup')
+    assert.equal(await page.evaluate(()=>Trip.data.cup),n)
+  }
+  await click('New Game+')
+  await click('Review New Game+')
+  await capture(page, site, 'Career', 'review', 'Check the reset before committing')
+  await click('Cancel New Game+')
+  assert.equal(await page.evaluate(()=>Trip.data.season),0)
+  await click('Review New Game+')
+  await click('Start New Game+')
+  await page.waitForFunction(() => Trip.data.model===1 && Trip.data.cup===0 && menu==='home')
+  await capture(page, site, 'Career', 'club', 'Season 2 · Club')
+  await click('Jobs and earnings')
+  await click('New Game+')
+  await click('Legacy tuning')
+  await click('Upgrade power')
+  await page.reload()
+  await ready(page)
+  assert.deepEqual(await page.evaluate(()=>[Trip.data.season,Trip.data.model,Trip.data.perks[0],Trip.data.medals,Radio.playing]),[1,1,1,0,false])
+  for (const [id,name] of [[2,'alpine'],[3,'evolution']]){
+    await page.evaluate(()=>{
+      Trip.data.cup=Trip.requiredCups()
+      if(!Trip.prestige())throw Error('Failed to advance season')
+      setDirector(false);nextCamera(0)
+      Trip.notice.until=0
+    })
+    await page.waitForFunction(i=>Trip.data.model===i,id)
+    await capture(page, site, 'Career', name, 'Season '+(id+1)+' · '+name)
+  }
   await page.close()
 }
 
@@ -188,6 +240,15 @@ async function mobile(browser, site) {
   // An ordinary tap should unlock audio without opening the station menu.
   await page.touchscreen.tap(22,210)
   await hearRadio(page)
+  await button(page, 'Cockpit view').tap()
+  await page.waitForFunction(() => lastView.cockpit && !view.getAnimations().length)
+  await capture(page, site, 'Mobile', 'inside', 'First person · portrait')
+  await touch('touchStart',195,530)
+  await touch('touchMove',122,530)
+  await page.waitForFunction(()=>steer.held && Math.abs(steer.x)>.2)
+  await touch('touchEnd')
+  await button(page, 'Exterior view').tap()
+  await page.waitForFunction(() => !lastView.cockpit && Math.abs(steer.x)<.02 && film.change>=1.55)
   await button(page, 'Pit stop').waitFor({state:'visible'})
   const point = await page.evaluate(() => {
     const x = innerWidth * lastView.focusX, y = innerHeight * lastView.focusY
@@ -203,6 +264,10 @@ async function mobile(browser, site) {
   await page.waitForFunction(() => !steer.held && Math.abs(steer.x) < .02)
   await page.setViewportSize({width:844,height:390})
   await capture(page, site, 'Mobile', 'landscape', 'Phone · landscape')
+  await button(page,'Jobs and earnings').tap()
+  await button(page,'New Game+').tap()
+  await capture(page, site, 'Mobile', 'season', 'Car unlocks · landscape')
+  await button(page,'Back to drive').tap()
   await page.setViewportSize({width:320,height:568})
   // The next pass represents a smaller device. Reopen the app so Chrome
   // resets its previous landscape page scale before we measure hit areas.

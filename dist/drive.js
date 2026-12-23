@@ -14,7 +14,7 @@ const drive={
   burst:0, burstCooldown:0,
   auto:true, scene:0, age:0, from:null, fade:0, duration:0, weights:[1,0,0,0,0,0,0,0,0,0],
   places:['sunset valley','pine forest','red canyon','high desert','night city','violet tunnel','coral coast','frost pass','sakura ridge','aurora fjord'],
-  paceNames:['relax','cruise','rally'], cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver']
+  paceNames:['relax','cruise','rally'], cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
 };
 const route=[0,1,2,3,5,4,6,7,8,9], lengths=[26,26,24,24,29,15,31,26,31,32];
 function nextRoad(dir=1){
@@ -138,6 +138,7 @@ function buildAtlas(){
   ctx.drawImage(art.pano,5,367,227,169,0,0,742,630);
   ctx.drawImage(art.pano,974,366,273,201,760,0,742,630);
   paintLivery(ctx);
+  Cockpit.dials(ctx);
   // Individual lit window bays are baked once into the high-rise facade atlas.
   ctx.fillStyle='#211c34';ctx.fillRect(1779,1156,269,840);
   for(let i=0;i<42;i++)for(let j=0;j<30;j++){
@@ -228,7 +229,7 @@ const touches=new Map();
 let pinch=null;
 function ignoreTap(){const skip=didDrag;didDrag=false;return skip}
 function interruptShot(hold=film.playing||film.hold){
-  film.playing=false;film.idle=14;film.hold=hold;
+  film.playing=false;film.idle=drive.cam===5?30:14;film.hold=hold;
   look.orbit=look.yaw;
   asleep=false
 }
@@ -239,7 +240,24 @@ function setDirector(on){
   asleep=false;return drive.director
 }
 function clearCameraGesture(){pointer=null;pinch=null;touches.clear();releaseCar()}
+let exterior=null;
+function toggleCockpit(){
+  if(drive.cam===5&&exterior){
+    // V returns to the original inspection angle, including the navigator.
+    const {index,pose}=exterior;
+    nextCamera(index,pose.reader);
+    Object.assign(look,pose)
+  }else nextCamera(drive.cam===5?0:5);
+  updateMenu()
+}
 function nextCamera(index=(drive.cam+1)%drive.cameras.length,reader=false){
+  if((drive.cam===5)!==(index===5)){
+    // Cut through a short exposure dip. Interpolating through the shell
+    // would send the lens straight through the driver's face.
+    exterior=index===5?{index:drive.cam,pose:{...look}}:null;
+    look.yaw=Math.PI;look.close=0;look.magnification=1;
+    if(!reduce)view.animate?.([{opacity:.18},{opacity:1}],{duration:285,easing:'ease-out'});
+  }
   if(index===4){
     if(drive.cam!==4)look.previous=drive.cam;
     look.reader=reader&&Trip.data.level[1]>0
@@ -265,6 +283,7 @@ function zoomCamera(step){
 let lastView=null;
 function onCar(px,py){
   if(!lastView||look.close>.15||drive.cam===4||!driving())return false;
+  if(drive.cam===5)return true;
   const {W,H,cx,cy,focal,uni,x,z,eye}=lastView;
   const dx=(px*W/innerWidth-cx)/focal,dy=(cy-py*H/innerHeight)/focal;
   const start=[x-.034*sin(.039*uni[3][3]),eye-uni[5][3],z];
@@ -301,7 +320,7 @@ function setupOrbit(){
     const bit=keyBit(e);
     if(steer.keys&bit){
       steer.keys&=~bit;if(!steer.keys)releaseCar();
-      film.idle=14
+      film.idle=drive.cam===5?30:14
     }
   });
   const span=()=>{
@@ -322,7 +341,7 @@ function setupOrbit(){
         pointer.car=steer.x;
         pointer.start=performance.now();
         pointer.sign=direction();
-        pointer.scale=min(innerWidth*.142,lastView.focal/lastView.uni[2][3]*innerWidth/lastView.W*.72);
+        pointer.scale=drive.cam===5?min(innerWidth*.142,130):min(innerWidth*.142,lastView.focal/lastView.uni[2][3]*innerWidth/lastView.W*.72);
         pointer.side=sin(look.yaw)*smooth(1-Math.abs(cos(look.yaw))/.6)
       }
     }else{
@@ -349,6 +368,7 @@ function setupOrbit(){
       manualUntil=performance.now()+800;
       return
     }
+    if(drive.cam===5)return;
     if(drive.cam===4){
       // Keep the seat framed between the real window pillars.
       const side=look.reader?-1:1;
@@ -365,7 +385,7 @@ function setupOrbit(){
     // A quick tap gives a free burst of speed, separate from the charged
     // boost. No spent energy, additional CR multiplier or automatic prize.
     if(flick&&pointer?.car!==undefined&&pointer.id===e.pointerId&&!didDrag&&driving()&&
-       !hidden&&!screenMode&&drive.burstCooldown<=0&&performance.now()-pointer.start<450&&
+       (drive.cam!==5||pointer.y>innerHeight*.61)&&!hidden&&!screenMode&&drive.burstCooldown<=0&&performance.now()-pointer.start<450&&
        Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8){
       drive.burst=2.4;drive.burstCooldown=4;
       Service.challenge('boost')
@@ -373,7 +393,7 @@ function setupOrbit(){
     releaseCar(flick);
     pinch=null;pointer=touches.size?anchor(touches.values().next().value):null;
     if(didDrag){
-      film.idle=14;if(film.hold)manualUntil=performance.now()+800
+      film.idle=drive.cam===5?30:14;if(film.hold)manualUntil=performance.now()+800
     }
   }
   view.addEventListener('pointerup',e=>release(e,true));
@@ -391,6 +411,9 @@ function tourShot(dt){
   if(!parked&&dt>0){
     film.idle=max(0,film.idle-dt);
     if(!film.idle){
+      if(drive.cam===5){
+        nextCamera(2);film.idle=0;updateMenu()
+      }
       if(!film.playing){
         // Rejoin a nearby point on the moving rail after an inspection.
         // Pull out of a window view before panning back across the road.
@@ -417,6 +440,7 @@ function lens(dt,now,instant=false){
   const inMenu=typeof menu!=='undefined'&&menu!=='home';
   film.parkedAt=inMenu?(film.parkedAt??t):null;
   const shot=tourShot(dt),mode=drive.cam,phase=film.parkedAt??t;
+  if(mode===5)return Cockpit.lens(dt,instant);
   const swing=reduce?.25:1,cruise=sin(phase*.193)*.014+sin(phase*.093)*.011;
   const hold=!shot&&(film.hold||(pointer&&didDrag&&!pinch)||now<manualUntil);
   if(!shot&&!hold&&mode===1&&!inMenu&&!pointer&&!drive.pause)look.orbit+=dt*.144*swing;
@@ -548,7 +572,8 @@ function lens(dt,now,instant=false){
 }
 // Use the road frame for culling and the car frame for projection. This
 // keeps the horizon steady and attaches the shadow to the moving chassis.
-function trackShift(x=steer.x){return 1.49-x}
+// In first person the origin moves from the car centre to the driver's seat.
+function trackShift(){return 1.49-steer.x-(drive.cam===5?.455:0)}
 function courseCamera(cam){
   const {ct,st,uni}=cam,yaw=cam.yaw+steer.heading,cs=cos(yaw),sn=sin(yaw),radius=uni[2][3];
   return {...cam,yaw,x:sn*ct*radius-trackShift(),z:-cs*ct*radius,
@@ -599,7 +624,7 @@ function driveWeather(cam,opaque){
 // roadCourse. The two outer tips denote the edges of the steering gate.
 function racingLine(event,mesh){
   const [lo,hi]=event.target,half=(hi-lo)*.5;
-  const x=-trackShift((lo+hi)*.5),frame=trackFrame(m);
+  const x=(lo+hi)*.5-1.49,frame=trackFrame(m);
   const a=frame.yaw-steer.heading,c=cos(a),s=sin(a);
   const x0=trackShift()*cos(steer.heading),z0=-trackShift()*sin(steer.heading);
   const inside=steer.x>=lo&&steer.x<=hi;
@@ -695,8 +720,11 @@ function drawFrame(dt=0,now=0,instant=false){
   cam.steering=course.steering;cam.gaze=course.gaze;
   const event=driveWeather(cam,opaque);
   if(event?.target)racingLine(event,glazing);
-  carModel.pose(t,cam.steering,cam.gaze,event);
-  opaque.add(carModel.car);glazing.add(carModel.glass);lights.add(carModel.lights);
+  if(cam.cockpit)Cockpit.draw(cam,opaque);
+  else{
+    carModel.pose(t,cam.steering,cam.gaze,event);
+    opaque.add(carModel.car);glazing.add(carModel.glass);lights.add(carModel.lights)
+  }
   if(event?.gain)roadSpray(event,cam,glazing,lights);
   if(drive.burst&&!reduce&&event?.kind!=='sprint'){
     roadSpray({kind:'sprint',gain:smooth(drive.burst/.85)},cam,glazing,lights)

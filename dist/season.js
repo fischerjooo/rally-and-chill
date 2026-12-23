@@ -1,0 +1,99 @@
+'use strict';
+// Career progress lives in the same save as the car. Never award anything
+// for opening a panel or for looking at a New Game+ preview.
+function createSeason(d) {
+  const models = ['works','club','alpine','evolution'];
+  const traits = ['+15% drive CR in NG+','+50% photo CR','+20% away rate','+0.8x boost'];
+  const perks = ['power','endurance','pit crew'];
+  const effects = ['+15% income','+1h and +4% away','-4% trip time'];
+  const limits = [20,8,10];
+  const requiredCups = () => Math.min(8,3+d.season);
+  const canPrestige = () => d.cup>=requiredCups();
+  const unlocked = () => Math.min(d.season,models.length-1);
+  const stageCount = () => d.finishes.reduce((n,x)=>n+x,0);
+  const extra = () => Math.min(3,Math.floor(stageCount()/3));
+  // After the last model unlock, rotate a bonus stage each season. The
+  // finish counters are already saved and are cleared on retirement.
+  const featured = () => d.season<3 ? -1 : [2,0,1,3][(d.season-3)%4];
+  const sponsor = () => featured()>=0 && d.finishes[featured()]>=2 ? 2 : 0;
+  const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+(d.cup===8?2:0) : 0;
+  const bonus = () => (1+.35*Math.sqrt(d.season)+.15*d.perks[0])*(d.season&&d.model===0?1.15:1);
+  const cost = i => 1+Math.floor(d.perks[i]/3);
+  function train(i) {
+    if (!Number.isInteger(i)||!perks[i]||d.perks[i]>=limits[i]||d.medals<cost(i)) return false;
+    d.medals-=cost(i);
+    d.perks[i]++;
+    Trip.save();
+    return true;
+  }
+  function select(i) {
+    if (!Number.isInteger(i)||i<0||i>unlocked()||i===d.model) return false;
+    d.model=i;
+    fitCar(true);
+    Trip.save();
+    Trip.show(models[i]+'  •  '+traits[i]);
+    return true;
+  }
+  const names = ['long road','golden hour','pace setter','service park'];
+  const tasks = ['drive km','perfect shots','win road events','finish repairs'];
+  const goal = i => [4,5,2,2][i]+Math.min(4,Math.floor(d.finishes[i]/2))*(i<2?1:.5);
+  const target = i => Math.ceil(goal(i));
+  const ready = (i=d.stage) => d.stageProgress[i]>=target(i);
+  const reward = i => Math.ceil(Trip.baseRate()*[55,30,85,65][i]*Trip.payout());
+  const bolts = [3,2,5,4];
+  function choose(i) {
+    if (!Number.isInteger(i)||!names[i]) return false;
+    d.stage=i;
+    Trip.save();
+    return true;
+  }
+  // One live contract. Changing focus banks partial work. No deadline.
+  function advance(i,amount=1,quiet=false) {
+    if (i!==d.stage||ready(i)||!Number.isFinite(amount)||amount<=0) return;
+    d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
+    if (!quiet&&ready(i)) Trip.show('stage ready  •  tap CR','#ffda89');
+  }
+  function claim() {
+    const i=d.stage;
+    if (!ready(i)) return false;
+    const pay=reward(i);
+    d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts[i];
+    Service.state.kits++;
+    Trip.credit(pay,true);
+    Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts[i]+' bolts  +1 kit','#ffda89');
+    Trip.save();
+    return true;
+  }
+  function restore(s,int,num) {
+    d.season=int(s.season,1e6);
+    d.model=int(s.model,unlocked());
+    d.medals=int(s.medals,d.season*11);
+    d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
+    d.trophies=int(s.trophies,d.season*8);
+    d.best=num(s.best);
+    d.tourTime=num(s.tourTime??s.seconds);
+    d.tourCR=Math.min(d.earned,num(s.tourCR??d.earned));
+    d.stage=int(s.stage,names.length-1);
+    d.finishes=names.map((_,i)=>int(s.finishes?.[i],1e8));
+    d.stageProgress=names.map((_,i)=>num(s.stageProgress?.[i],target(i)));
+  }
+  // Build a detached candidate. The live game only adopts it once the full
+  // save, including permanent unlocks and postcards, has been written.
+  function restart(s) {
+    const season=d.season+1;
+    return {
+      format:2,revision:s.revision,time:s.time,season,model:Math.min(3,season),
+      medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
+      best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
+      earned:d.earned,tourCR:0,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
+      station:d.station,pin:d.pin,house:s.house,music:s.music,bpms:s.bpms,
+      pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
+      repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}
+    };
+  }
+  return {
+    restore,restart,requiredCups,canPrestige,
+    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor},
+    stages:{names,tasks,target,ready,bolts,reward,choose,advance,claim,count:stageCount}
+  };
+}

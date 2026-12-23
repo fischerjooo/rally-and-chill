@@ -2,7 +2,7 @@
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
 const Book=(()=>{
-  let tab=0,part=0,skill=0,road=0,tape=0,page=0,card=0,confirm='',lastKey='',cups=false;
+  let tab=0,part=0,skill=0,road=0,tape=0,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','jobs','crew','routes','radio','album','drive'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
@@ -31,7 +31,7 @@ const Book=(()=>{
     return {flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
   function open(i=0){
-    cups=false;
+    League.open();
     if(i===4)road=drive.scene;
     if(i===5)tape=d.station;
     if(i===6){page=d.station;card=T.visible()}
@@ -45,7 +45,7 @@ const Book=(()=>{
   }
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
-    return [tab,tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,
+    return [tab,tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),d.earned>=T.at[2],d.earned>=220,
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -114,7 +114,7 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);box(x+5,y+1,W*.19,2,color);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-        text(cups?'cups':titles[tab],X,y+head*.5-8,W<354?15:19,color,W*.30);
+      text(tab===2?League.title():titles[tab],X,y+head*.5-8,W<354?15:19,color,W*.30);
       money(x+W-53,y+head*.5-16,min(236,W*.63-40),true);
       if(!flat)box(X,iy-5,w,1,edge);else box(ix-7,top,1,h,edge)
     }
@@ -126,7 +126,7 @@ const Book=(()=>{
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
       const side=min(23,nav*.54);
       pic(names[i],tx+(tw-side)/2-1,ty+(nav-side)/2-1,side,i===tab?color:on?white:'#c7bcd6');
-      if((!i&&T.ready())||(i===1&&T.spare()>0&&d.tree.some((n,k)=>n<T.caps[k]))||(i===2&&([0,1,2].some(T.claimable)||T.eligible()))||(i===3&&d.crate))
+      if((!i&&T.ready())||(i===1&&T.spare()>0&&d.tree.some((n,k)=>n<T.caps[k]))||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-10,ty+4,5,5,gold)
     }
     if(tab===0){
@@ -181,41 +181,12 @@ const Book=(()=>{
       }
       const i=selected;
       const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM pay, more on late stations','10% faster crew trips','5 seconds less to charge','change station every 44s','choose one auto buy in garage','use boost when charged','dash cam takes star photos','repeat crew trips while away'];
-      const tip=extra?'veteran bonus  +'+extra*2+'%':T.needed(i)?'needs '+T.skills[i-3]:'next point  '+T.fmt(T.nextPoint())+' total CR';
+      const tip=extra?'veteran bonus  +'+extra*2+'%':T.needed(i)?'needs '+T.skills[i-3]:'next point  '+T.fmt(T.nextPoint())+(d.season?' season CR':' total CR');
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+T.spare()+' pt',descs[i],tip,tags[i%3]);
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i],null,'Learn '+T.skills[i])
-    }else if(tab===2&&cups){
-      const done=d.cup>=T.series.length,targets=T.targets();
-      targets.forEach(([label,have,need],i)=>{
-        const [u,v,a,b]=rows(i,5,1),ok=have>=need||done;
-        box(u,v,a,b,low);
-        pic(ok?'check':['flag','camera','crew','nut','coin'][i],u+10,v+b/2-9,18,ok?green:gold);
-        text(label,u+38,v+b*.5-7,14,white,a*.33);
-        text(T.fmt(have)+' / '+T.fmt(need),u+a-10,v+b*.5-7,14,ok?green:mute,a*.51,1);
-        bar(u,v+b-3,a,ok?1:have/need,ok?green:gold)
-      });
-      desc(done?'legend  8/8':T.series[d.cup]+' cup  '+(d.cup+1)+'/8',
-        done?'series complete':'+25% drive income and race plate',
-        done?'all plates earned':'pay '+T.fmt(targets[4][2])+' CR + '+targets[3][2]+' bolts');
-      action('cup',done?'champion':T.eligible()?'buy cup':'locked',T.promote,T.eligible(),['jobs','jobs',()=>open(2),white],'Buy cup')
     }else if(tab===2){
-      for(let i=0;i<3;i++){
-        const R=rows(i,3,1),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);
-        const amount=i?floor(min(num,d.progress[i])):min(num,d.progress[i]).toFixed(2);
-        const name=['distance','postcards','boost'][i];
-        tile(R,'job'+i,'Claim '+name,()=>T.claim(i),done,gold);
-        const split=a*.65;
-        text(name,u+12,v+b*.22,min(15,b*.24),white,split-14);
-        text(amount+' / '+num+(i?'':' km'),u+12,v+b*.59,min(13,b*.205),mute,split-14);
-        text(done?'claim':'+'+T.fmt(T.reward(i))+' CR',u+a-11,v+b*.22,min(14,b*.23),done?green:gold,a*.35,1);
-        text('+1 bolt',u+a-11,v+b*.59,min(12,b*.205),mute,a*.35,1);
-        bar(u+3,v+b-3,a-3,d.progress[i]/num)
-      }
-      const n=T.next(),a=T.surge(),ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      desc(n?'next  '+n.name+'  '+T.fmt(n.at)+' CR':'all routes and FM open',
-        '3 jobs = 1 pt  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3',
-        'tap speed for '+T.dec(a)+'x CR  •  '+T.duration()+'s');
-      action('boost',d.boost?'boost '+Math.ceil(d.boost)+'s':ready?'boost':'charging '+floor(d.charge)+'%',()=>T.boost(),ready,['cups','cups '+d.cup,()=>{cups=true},gold,T.eligible(),'Rally cups'])
+      League.draw(L,{rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
+        visit(i,j){if(i===0)part=j;open(i)}})
     }else if(tab===3){
       const lock=d.earned<220;
       const section=min(mh*.33,85),line=section+gap,curr=d.run;

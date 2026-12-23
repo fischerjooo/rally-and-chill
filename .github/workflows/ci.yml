@@ -31,6 +31,8 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       - run: npm run budget
+      - name: Simulate active play, check-ins, offline returns and New Game+
+        run: node scripts/playtest.cjs > artifacts/playtest.json
       - run: node e2e/fixture.cjs
       - name: Install browser test runner
         run: |

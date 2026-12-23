@@ -1,0 +1,204 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {game, near} = require('./fixtures/game.cjs');
+
+const click = (game, ...labels) => {
+  for (const label of labels) game.button(label).emit('click');
+};
+
+test('a pre-season save keeps its progress and locked cars cannot be selected', () => {
+  const tab = game({data:{earned:8000, wallet:72, cup:2, level:[4], km:11, seconds:472, builds:[[2]]}});
+  const t = tab.Trip;
+  assert.equal(t.data.season, 0);
+  assert.equal(t.data.tourCR, 8000);
+  assert.equal(t.data.tourTime, 472);
+  assert.equal(t.data.tree[0], 2);
+  assert.equal(t.data.level[0], 4);
+  assert.equal(t.requiredCups(), 3);
+  assert.equal(t.canPrestige(), false);
+  assert.equal(t.prestige(), false);
+  assert.equal(t.legacy.award(), 0);
+  assert.equal(t.legacy.select(1), false);
+  assert.equal(t.legacy.train(0), false);
+  assert.equal(tab.reload().Trip.data.km, 11);
+});
+
+test('reviewing and cancelling New Game+ does nothing, then retirement banks only career progress', () => {
+  const tab = game({data:{
+    earned:1e6, wallet:2e5, km:29, bolts:10, cup:3, jobs:[3], builds:[[1]],
+    level:[5,2], shop:[4], trips:3, run:0, left:11, charge:60, boost:5,
+    cards:[2,1], prints:{0:'data:image/jpeg;base64,ZmFrZQ=='}, air:[430], visits:[240],
+    station:2, house:false, pin:1, music:false, pace:1, tourTime:1234,
+    finishes:[1,1,1], stage:2, stageProgress:[2,3,1],
+    repairs:{format:2, records:[{active:true,wear:.66}], levels:[1,2,1,1,1], kits:3}
+  }});
+  tab.placeButtons();
+  const t = tab.Trip, d = t.data;
+  const before = tab.saved();
+  click(tab, 'Jobs and earnings','New Game+','Review New Game+','Cancel New Game+');
+  assert.deepEqual(tab.saved(), before);
+  assert.equal(t.legacy.award(), 2);
+  click(tab, 'Review New Game+', 'Start New Game+');
+  assert.equal(t.data, d, 'UI and service references must keep pointing to the same object');
+  assert.equal(d.model, 1);
+  assert.equal(t.prestige(), false);
+  const next = tab.reload();
+  const {Trip, Service} = next;
+  const s = Trip.data;
+  assert.equal(s.season, 1);
+  assert.equal(Trip.requiredCups(), 4);
+  assert.equal(s.trophies, 3);
+  assert.equal(s.best, 1234);
+  assert.equal(s.medals, 2);
+  assert.equal(s.earned, 1e6);
+  assert.equal(Trip.gallery(), 2);
+  assert.equal(s.prints[0], before.prints[0]);
+  assert.equal(s.air[0], 430);
+  assert.equal(s.visits[0], 240);
+  assert.equal(s.pin, 1);
+  assert.equal(next.drive.pace, 1);
+  assert.equal(next.Radio.playing, false);
+  assert.equal(next.Radio.house, false);
+  assert.equal(next.Radio.station, 2);
+  assert.equal(Service.crew(), 1);
+  assert.equal(Service.pending(), 0);
+  assert.equal(Service.state.kits, 0);
+  assert.equal(s.run, -1);
+  for (const key of ['km','cup','bolts','trips','charge','boost','wallet','tourCR','tourTime'])
+    assert.equal(s[key], 0, key);
+  for (const key of ['stageProgress','finishes','level','tree','jobs','shop'])
+    assert.ok(s[key].every(n => n===0), key);
+  assert.equal(Trip.prestige(), false);
+  near(Trip.photoFactor(), 1.5);
+  next.placeButtons();
+  click(next,'Jobs and earnings','New Game+','Legacy tuning','Upgrade power');
+  assert.equal(next.saved().medals, 1);
+  assert.equal(next.saved().perks[0], 1);
+  assert.equal(Trip.legacy.select(2), false);
+  assert.equal(Trip.legacy.select(0), true);
+  near(Trip.photoFactor(), 1);
+  near(Trip.legacy.bonus(), 1.5 * 1.15);
+  assert.equal(next.reload().Trip.data.model, 0);
+});
+
+test('a full series rewards extra medals and models have distinct play styles', () => {
+  const {Trip:t} = game({data:{cup:8, season:2, finishes:[9], perks:[1], medals:2}});
+  assert.equal(t.requiredCups(), 5);
+  assert.equal(t.legacy.award(), 1 + 3 + 3 + 2);
+  assert.equal(t.prestige(), true);
+  assert.equal(t.data.medals, 11);
+  assert.equal(t.data.perks[0], 1);
+  assert.equal(t.data.model, 3);
+  near(t.surge(), 2.8);
+  assert(t.legacy.select(2));
+  near(t.surge(), 2);
+  near(t.awayRate(), .55);
+  assert(t.legacy.train(1));
+  assert.equal(t.cap(), 9);
+  near(t.awayRate(), .59);
+  assert(t.legacy.train(2));
+  near(t.journeyTime(0), 120 * .96);
+  assert.equal(t.legacy.select(4), false);
+  assert.equal(t.legacy.train(-1), false);
+  assert.equal(game({data:{season:12}}).Trip.requiredCups(), 8);
+});
+
+test('a failed save cannot consume a season or mint medals', () => {
+  const tab = game({data:{earned:2e5, wallet:100, cup:3}});
+  const before = tab.saved();
+  tab.window.localStorage.setItem = () => { throw Error('QuotaExceededError'); };
+  assert.equal(tab.Trip.prestige(), false);
+  assert.equal(tab.Trip.data.wallet, 100);
+  assert.equal(tab.Trip.data.cup, 3);
+  assert.equal(tab.Trip.data.season, 0);
+  assert.equal(tab.Trip.data.medals, 0);
+  assert.deepEqual(tab.saved(), before);
+});
+
+test('an old tab cannot save over a later season, even after its own autosave', () => {
+  const old = game({data:{earned:2e5, wallet:600, cup:3}});
+  const active = old.reload();
+  assert(active.Trip.prestige());
+  const retired = active.saved();
+  old.play(6, 5);
+  old.Trip.save();
+  assert.equal(active.saved().season, retired.season);
+  assert.equal(active.saved().medals, retired.medals);
+  old.hide(true);
+  old.hide(false);
+  assert.equal(old.Trip.data.season, 1);
+  assert.equal(old.Trip.data.model, 1);
+});
+
+test('offline distance counts toward one tracked stage with a single payout across restarts', () => {
+  const tab = game();
+  tab.play(5, 5);
+  tab.Trip.save();
+  const returning = tab.reload(9*3600);
+  const {Trip:t, Service:s} = returning;
+  near(t.data.km, tab.Trip.data.km + 8*92/3);
+  near(t.data.progress[0], t.data.km);
+  assert(t.stages.ready());
+  const before=t.data.wallet, prize=t.stages.reward(0);
+  returning.placeButtons();
+  click(returning,'Jobs and earnings','Rally stages','Claim stage');
+  near(t.data.wallet, before+prize);
+  assert.equal(t.data.bolts, 3);
+  assert.equal(s.state.kits, 1);
+  assert.equal(t.stages.count(), 1);
+  const reloaded = returning.reload();
+  assert.equal(reloaded.Trip.stages.claim(), false);
+  reloaded.setPause(true);
+  near(reloaded.reload(1e4).Trip.data.km, t.data.km);
+});
+
+test('changing contracts keeps partial work and only matching, manual objectives score', () => {
+  const tab = game();
+  const {Trip:t, Service:s} = tab;
+  tab.play(15, 5);
+  const km = t.data.stageProgress[0];
+  assert(t.stages.choose(2));
+  assert.equal(s.challenge('photo'), false);
+  assert(s.challenge('boost'));
+  assert.equal(s.challenge('boost'), false);
+  assert(t.stages.choose(1));
+  assert(t.snap(true));
+  t.photograph();
+  assert.equal(t.data.stageProgress[1], 0);
+  for (let i=0; i<30 && !t.perfect(); i++) tab.play(.1,10);
+  assert(t.perfect());
+  assert(t.snap());
+  t.photograph();
+  assert(t.stages.choose(3));
+  assert.equal(s.test(), false);
+  while (s.task()) assert(s.act(s.targets()[0]));
+  assert(s.test());
+  assert.equal(s.test(), false);
+  const restored = tab.reload().Trip;
+  assert.deepEqual([...restored.data.stageProgress],[km,1,1,1]);
+  assert.equal(restored.stages.claim(), false);
+  assert.equal(restored.stages.choose(9), false);
+  assert.equal(restored.data.stage, 3);
+});
+
+test('after Evolution the two-clear sponsor rotates without blocking retirement', () => {
+  const tab = game({data:{season:3,cup:6,finishes:[0,0,1],stage:2,stageProgress:[0,0,2]}});
+  const t = tab.Trip, L = t.legacy;
+  assert.equal(L.featured(), 2);
+  assert(t.canPrestige());
+  assert.equal(L.award(), 1);
+  assert(t.stages.claim());
+  assert.equal(L.sponsor(), 2);
+  assert.equal(L.award(), 3);
+  const next=tab.reload().Trip;
+  assert.equal(next.legacy.award(), 3);
+  assert(next.prestige());
+  assert.equal(next.data.medals, 3);
+  assert.equal(next.legacy.featured(), 0);
+  assert.equal(next.legacy.sponsor(), 0);
+  assert.equal(next.legacy.award(), 0);
+  for(const [season,stage] of [[2,-1],[5,1],[6,3],[7,2]])
+    assert.equal(game({data:{season}}).Trip.legacy.featured(),stage);
+});

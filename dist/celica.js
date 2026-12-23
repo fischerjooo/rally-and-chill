@@ -7,27 +7,59 @@ const paintShop=[
   ['#4585ba','#336ba5','#23437e','#1c2a51','#e2b654','#b1d6e5','#376294','#ffe3aa','#3978ac'],
   ['#d58a93','#b7517d','#8a4066','#542940','#eab5aa','#3b224a','#b46179','#391e41','#c87592'],
   ['#db7036','#b84d24','#892f1b','#512522','#2e2430','#dfa04c','#bc512b','#341e27','#ce5c29'],
-  ['#514970','#353459','#24203d','#111327','#8c5bab','#41c6bb','#37345c','#61d9c2','#3b365b']
+  ['#514970','#353459','#24203d','#111327','#8c5bab','#41c6bb','#37345c','#61d9c2','#3b365b'],
+  // Each homologation has its own factory colours. An unlocked paint
+  // overrides the palette but keeps the chassis-specific striping.
+  ['#f4c368','#d99a45','#b76134','#723931','#c32e27','#3d2932','#db9848','#59212c','#e3a04d'],
+  ['#5b87b4','#27578c','#1d3b6a','#17223c','#d2e7da','#72c7ec','#397bae','#d5ecfa','#3766a3'],
+  ['#485463','#282438','#1a1825','#0b0c1a','#22c6bc','#ba4674','#302e45','#90efe1','#363648']
 ];
+function chassisId(state){
+  return [1,2,3].includes(state?.model)?state.model:0
+}
+const factoryPaint=(state,model)=>state?.paint||(model?model+4:0);
+const typeNames=['CELICA','CLUB','ALPINE','EVOLUTION'];
 function paintLivery(c){
   c.save();c.translate(0,875);
   let fill=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
   function patch(col,pts){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fillStyle=col;c.fill()}
-  const paint=typeof Trip!=='undefined'?Trip.data.paint||0:0;
+  const state=typeof Trip!=='undefined'?Trip.data:null;
+  const model=chassisId(state),paint=factoryPaint(state,model);
   const [sun,body,shade,sill,red,grn,deck,ink,bonnet]=paintShop[paint]||paintShop[0];
   const one='#716964',shadow='#241b1e';
   const base=c.createLinearGradient(0,0,0,250);
   base.addColorStop(0,sun);base.addColorStop(.28,body);base.addColorStop(.66,shade);base.addColorStop(1,sill);
   fill(0,0,1240,260,base);
-  patch(grn,[0,0,215,0,150,44,114,101,0,90]);
-  patch(red,[145,0,248,0,171,24,90,51]);
-  patch(red,[347,256,393,133,461,100,419,163,398,256]);
-  patch(grn,[174,179,340,104,436,74,398,106,354,125,325,216]);
-  patch(red,[364,0,447,0,563,70,451,56]);
-  patch(red,[792,243,850,98,956,72,886,155,865,242]);
-  patch(grn,[819,257,912,131,1029,97,1236,74,1236,251]);
-  patch(red,[829,0,1062,0,1216,60,1060,82,1015,38,952,26]);
-  patch(grn,[740,0,899,0,965,16,853,24]);
+  if(!model){
+    patch(grn,[0,0,215,0,150,44,114,101,0,90]);
+    patch(red,[145,0,248,0,171,24,90,51]);
+    patch(red,[347,256,393,133,461,100,419,163,398,256]);
+    patch(grn,[174,179,340,104,436,74,398,106,354,125,325,216]);
+    patch(red,[364,0,447,0,563,70,451,56]);
+    patch(red,[792,243,850,98,956,72,886,155,865,242]);
+    patch(grn,[819,257,912,131,1029,97,1236,74,1236,251]);
+    patch(red,[829,0,1062,0,1216,60,1060,82,1015,38,952,26]);
+    patch(grn,[740,0,899,0,965,16,853,24]);
+  }else{
+    if(model===1){
+      for(const [x,w] of [[0,515],[728,512]]){
+        fill(x,67,w,47,red);fill(x,118,w,16,grn);
+        fill(x,60,w,4,'#ffe8b7');
+      }
+      patch(red,[865,0,992,0,890,69,758,69]);
+    }else if(model===2){
+      patch(grn,[0,88,212,26,364,81,484,20,556,130,0,169]);
+      patch(red,[0,127,221,69,344,112,476,61,534,157,0,183]);
+      patch(red,[689,175,858,41,987,107,1166,34,1240,63,1240,145]);
+      patch(grn,[685,188,865,83,994,143,1160,87,1240,105,1240,135]);
+    }else{
+      for(let x of [-120,689]){
+        patch(red,[x,205,x+306,52,x+516,52,x+181,182]);
+        patch(grn,[x+41,208,x+359,109,x+514,109,x+145,201]);
+      }
+      fill(0,214,1240,8,red);
+    }
+  }
   fill(0,132,1240,4,'#ecd2b239');fill(0,136,1240,3,'#21161c54');
   fill(0,223,1240,5,'#352f2f');
   function text(str,x,y,sz,col,sw,italic=true){
@@ -63,7 +95,7 @@ function paintLivery(c){
   patch(grn,[1714,86,1779,86,1779,217]);
   text('Castrol',1517,170,74,ink,302);
   fill(1790,0,243,80,'#807674');text('27-91',1912,47,51,'#251e25',176,false);
-  fill(1790,85,245,80,'#16161a');text('CELICA',1910,128,40,'#b4a09a',209,false);
+  fill(1790,85,245,80,'#16161a');text(typeNames[model],1910,128,40,['#b4a09a','#edbb70','#c5e8ff','#90efe1'][model],209,false);
   fill(1790,168,242,80,'#782519');text('RALLY',1911,209,46,'#dbcfc1',192);
   c.restore();
   // Paint the bonnet in its own orthogonal UV island so there is no baked-in lamp or perspective.
@@ -75,7 +107,7 @@ function paintLivery(c){
   patch(paint?red:'#731c1c',[426,79,504,144,504,313,452,199]);
   patch('#243127',[457,92,504,122,504,201]);
   text('TOYOTA',252,51,42,paint?ink:'#293127',236,false);
-  text('GT FOUR',252,93,30,paint?ink:'#751b20',176,false);
+  text(model?typeNames[model]:'GT FOUR',252,93,30,paint?ink:'#751b20',176,false);
   text('Castrol',252,254,64,ink,267);
   fill(223,306,58,8,grn);fill(285,306,23,8,red);
   c.restore()
@@ -85,7 +117,8 @@ function buildCelica(){
   car.joint=glass.joint=lights.joint=1;
   const state=typeof Trip!=='undefined'?Trip.data:{};
   const [engine,nav,dash,lamps,wheels,radio,wing,rack,lift,team]=state.level||[];
-  const paint=state.paint||0;
+  const model=chassisId(state),paint=factoryPaint(state,model);
+  const club=model===1,alpine=model===2,evo=model===3;
   const [sun,body,shade,sill,stripe,flash,deck,ink,bonnet]=paintShop[paint]||paintShop[0];
   const black='#100e14',trim='#231b1c',shell=paint?body:'#8c7970';
   const tx=(a,b,c,d,uv,gain=1)=>car.quad(a,b,c,d,'rally',uv,gain);
@@ -106,6 +139,7 @@ function buildCelica(){
   box(0,.42,-1.827,1.50,.408,.34,black);
   box(0,.42,1.83,1.50,.43,.36,black);
   const top=z=>z<-.72?.867+(z+.72)*.148:z>1.31?.855-(z-1.31)*.126:.867-.005*(z+.72);
+  const roofEnd=alpine?1.39:.94,tail=alpine?1.79:1.495;
   for(const s of [-1,1]){
     let arch=[];
     for(const zc of [-1.27,1.27]){
@@ -123,7 +157,10 @@ function buildCelica(){
     for(const [z,y,x] of contour){
       const inarch=y>.19;
       const waist=Math.min(.823,.822-Math.max(0,Math.abs(z)-1.81)*.24);
-      const points=[[s*x,y,z],[s*(x+.004),mix(y,top(z),.16),z],[s*(waist+.015),mix(y,top(z),.73),z],[s*waist,top(z),z],[s*.696,top(z)+.014,z]];
+      // Square shoulders on the Club, deeper flares on the widebody.
+      // Both end at the stock door cut so repairs stay on the same skin.
+      const shoulder=clamp((.59-Math.abs(Math.abs(z)-1.27))/.19)*(club?.061:evo?.093:0);
+      const points=[[s*(x+shoulder*.56),y,z],[s*(x+.004+shoulder),mix(y,top(z),.16),z],[s*(waist+.015+shoulder),mix(y,top(z),.73),z],[s*waist,top(z),z],[s*.696,top(z)+.014,z]];
       if(lastRow){
         for(let l=0;l<4;l++)panel(lastRow[l],points[l],points[l+1],lastRow[l+1],[.80,.91,1,1.17][l]);
         let a=lastRow[0],b=points[0];
@@ -135,20 +172,24 @@ function buildCelica(){
     box(.802*s,.158,0,.048,.048,1.75,'#423b3d');
     box(s*.792,.19,0,.028,.018,1.73,'#776866');
     // Cabin, tapered window frames and rear quarter glass.
-    const A=[s*.72,.88,-.73],B=[s*.567,1.293,-.055],C=[s*.572,1.28,.94],D=[s*.727,.879,1.495];
+    const A=[s*.72,.88,-.73],B=[s*.567,1.293,-.055],C=[s*.572,1.28,roofEnd],D=[s*.727,.879,tail];
     const E=[s*.755,.868,.72],F=[s*.58,1.29,.657];
     rod(A,B,.019,shell);rod(B,C,.026,paint?body:'#83726b');rod(A,E,.015,black);rod(E,D,.017,black);
     rod(interp(F,E,.044),E,.031,black);
     rod(interp(C,D,.076),D,.047,paint?flash:s===1?'#27402b':'#812825');
     // Inside the cabin, dark liners cover the painted flanks and the C pillars.
-    rod([s*.53,1.249,1.01],[s*.667,.88,1.464],.046,'#19171e');
-    rod([s*.59,1.301,-.03],[s*.59,1.287,.926],.006,paint?sun:'#aa8b7b');
-    rod([s*.564,1.264,-.027],[s*.569,1.254,.96],.011,'#121216');
-    car.quad([s*.698,.864,-.696],[s*.694,.872,1.492],[s*.667,.706,1.49],[s*.667,.704,-.68],'#17161b');
-    car.quad([s*.692,.87,-.697],[s*.691,.876,1.492],[s*.749,.886,1.492],[s*.743,.88,-.697],'#221f25');
+    rod([s*.53,1.249,roofEnd+.07],[s*.667,.88,tail-.031],.046,'#19171e');
+    rod([s*.59,1.301,-.03],[s*.59,1.287,roofEnd-.014],.006,paint?sun:'#aa8b7b');
+    rod([s*.564,1.264,-.027],[s*.569,1.254,roofEnd+.02],.011,'#121216');
+    car.quad([s*.698,.864,-.696],[s*.694,.872,tail-.003],[s*.667,.706,tail-.005],[s*.667,.704,-.68],'#17161b');
+    car.quad([s*.692,.87,-.697],[s*.691,.876,tail-.003],[s*.749,.886,tail-.003],[s*.743,.88,-.697],'#221f25');
     for(let j=0;j<4;j++)rod(interp(A,B,j*.25),interp(A,B,j*.25+.112),.0225,j%2?flash:stripe);
-    car.quad([s*.69,.88,-.73],[s*.698,.864,1.5],D,A,shell);
-    car.quad(A,D,[s*.817,.859,1.495],[s*.82,.864,-.73],s<0?'#532221':'#604944');
+    car.quad([s*.69,.88,-.73],[s*.698,.864,tail+.005],D,A,shell);
+    car.quad(A,D,[s*.817,.859,tail],[s*.82,.864,-.73],s<0?'#532221':'#604944');
+    if(alpine){
+      car.quad([s*.817,.859,1.495],[s*.817,.859,tail],[s*.823,.772,tail],[s*.823,.828,1.495],body);
+      rod([s*.59,1.293,1.148],[s*.737,.875,1.215],.016,trim)
+    }
     glass.quad(A,B,F,E,'#0c0b0c6b',null,1,6);glass.quad(E,F,C,D,'#100f1ab0',null,1,6);
     // Bevelled door mirror with a narrow seal, a raked back and inset glass.
     rod([s*.77,.837,-.584],[s*.888,.89,-.588],.019,black);
@@ -190,6 +231,37 @@ function buildCelica(){
     box(s*.55,.4,-2.192,.241,.043,.009,'#60401f');
     box(s*.575,.579,-2.108,.339,.073,.017,'#472d22');
     box(s*.695,.579,-2.12,.074,.056,.016,'#835431');
+    // Alternative headlamp pods share the voltage and halo rig. Keep the
+    // centre of the valance free for all three auxiliary lamp packages.
+    if(club){
+      box(s*.549,.607,-2.116,.434,.148,.086,black);
+      box(s*.715,.596,-2.163,.086,.105,.017,'#c24d1e');
+      car.mode=8;
+      for(let x of [.43,.577])box(s*x,.608,-2.163,.132,.093,.017,'#ffecb6');
+      car.mode=0;
+      lights.halo(s*.51,.608,-2.186,.322,'#ffb747');
+      continue
+    }
+    if(alpine){
+      box(s*.525,.65,-2.098,.447,.212,.077,black);
+      for(const x of [.432,.638]){
+        const p=(j,r,z)=>[s*x+r*cos(j*TAU/10),.654+r*sin(j*TAU/10),z];
+        for(let j=0;j<10;j++){
+          car.quad(p(j,.1,-2.145),p(j+1,.1,-2.145),p(j+1,.078,-2.157),p(j,.078,-2.157),'#9895a0',null,1+.32*sin(j*.628));
+          car.tri(p(j,.078,-2.157),p(j+1,.078,-2.157),[s*x,.654,-2.172],x>.5?'#fff5ce':'#ffb847',null,1,8)
+        }
+        lights.halo(s*x,.654,-2.193,.235,x>.5?'#ffe9b2':'#ff9b2e')
+      }
+      continue
+    }
+    if(evo){
+      box(s*.54,.599,-2.122,.44,.121,.07,'#161528');
+      const strip=(x,y)=>[x*s,y,-2.171+max(0,x-.613)*.089];
+      car.quad(strip(.366,.588),strip(.72,.639),strip(.713,.597),strip(.405,.556),'#c3f6ff',null,1,8);
+      car.quad(strip(.713,.597),strip(.72,.639),strip(.759,.553),strip(.733,.518),stripe,null,1.3,8);
+      lights.halo(s*.55,.6,-2.184,.237,'#6fceff');
+      continue
+    }
     // Hinge housings, lamp glass and warm emissive filaments.
     let x=s*.48;
     box(x,.706,-1.998,.251,.193,.18,'#21191a');
@@ -222,9 +294,9 @@ function buildCelica(){
   const wiperStart=car.length;
   rod([-.57,.896,-.709],[.021,.909,-.681],.008,black);
   rod([.071,.896,-.709],[.58,.908,-.683],.008,black);
-  const c=[-.577,1.291,.947],d=[.577,1.291,.947];
+  const c=[-.577,1.291,roofEnd+.007],d=[.577,1.291,roofEnd+.007];
   tx(a,b,d,c,rect(1253,1124,1776,962),1.08);
-  const rl=[-.696,.87,1.534],rr=[.696,.87,1.534];
+  const rl=[-.696,.87,tail+.039],rr=[.696,.87,tail+.039];
   glass.quad(c,d,rr,rl,'#110f18cd',null,1,6);rod(rl,rr,.02,trim);rod(c,d,.021,shell);
   car.quad([-.686,.831,.935],[.686,.831,.935],[.687,.866,1.518],[-.687,.866,1.518],'#18161b');
   tx(rl,rr,[.697,.763,2.1],[-.697,.763,2.1],rect(1776,1124,1253,962),.84);
@@ -251,7 +323,61 @@ function buildCelica(){
   const metal='#767581',rubber='#17171f',aluminium='#bba68f',carbon='#292632';
   const accent=paint?flash:'#af3326';
   const trimColor=paint?stripe:'#d4b674';
-  const height=lift>=6?.045:lift>=3?.033:lift?.021:0;
+  const height=(alpine?.051:0)+(lift>=6?.045:lift>=3?.033:lift?.021:0);
+  if(club||evo){
+    // A folded chin with swept endplates follows the bumper corners.
+    const tip=evo?-2.253:-2.216;
+    for(const s of [-1,1]){
+      const edge=[[0,tip],[.664,tip],[.867,-2.077],[.893,-1.685]];
+      for(let i=1;i<edge.length;i++){
+        const at=(k,y,f=1)=>[s*edge[k][0]*f,y,edge[k][1]*f];
+        car.quad(at(i-1,.159),at(i,.159),at(i,.296,.936),at(i-1,.296,.936),sill);
+        car.quad(at(i-1,.109),at(i,.109),at(i,.159),at(i-1,.159),carbon);
+        car.quad(at(i-1,.12,1.002),at(i,.12,1.002),at(i,.142,1.002),at(i-1,.142,1.002),stripe)
+      }
+      box(.843*s,.152,0,.115,.074,1.69,carbon);
+      box(.904*s,.147,0,.009,.025,1.682,stripe);
+      if(club){
+        rod([s*.875,.179,-.86],[s*.901,.202,.803],.018,body);
+        box(s*.533,.25,-2.166,.152,.064,.029,'#d7a455')
+      }else{
+        // Buttresses form the upper plane of the rear brake ducts.
+        const duct=(x,y,z)=>[s*x,y,z];
+        const points=[duct(.842,.204,.137),duct(.85,.536,.585),duct(.916,.595,.799),duct(.933,.201,.844)];
+        car.quad(...points,carbon);
+        for(const y of [.29,.362,.432]){
+          const rise=(y-.29)*1.22;
+          rod(duct(.863,y,.309+rise),duct(.938,y+.033,.765),.013,stripe)
+        }
+        for(const y of [.27,.337])
+          rod([s*.646,y,-2.165],[s*.894,y+.026,-1.915],.018,carbon);
+        for(const x of [.15,.3,.668])box(x*s,.163,2.088,.023,.117,.263,carbon);
+        box(.431*s,.218,2.165,.544,.022,.021,stripe);
+        box(.483*s,.534,2.154,.427,.019,.013,'#e34559')
+      }
+    }
+    if(club){
+      car.quad([-.679,.927,1.93],[.679,.927,1.93],[.742,.978,2.126],[-.742,.978,2.126],body);
+      box(0,.965,2.126,1.486,.033,.031,stripe)
+    }
+  }
+  if(alpine){
+    // Protective rails and a roof-edge lip flank the tall gravel hatch.
+    for(const s of [-1,1]){
+      const bar=[[.73,.226,-2.11],[.735,.511,-2.232],[.561,.503,-2.236],[.431,.418,-2.228],[.373,.201,-2.197]];
+      for(let i=1;i<bar.length;i++){
+        const p=j=>[s*bar[j][0],...bar[j].slice(1)];
+        rod(p(i-1),p(i),.025,'#66616a')
+      }
+      box(.691*s,.308,2.124,.133,.182,.113,rubber);
+      box(.691*s,.338,2.188,.104,.04,.019,'#cd6134');
+      box(.576*s,1.298,1.355,.086,.058,.176,body)
+    }
+    box(0,1.323,1.397,1.248,.038,.153,sun);
+    box(0,1.301,1.475,.529,.022,.025,'#b2332f');
+    box(0,.195,-2.117,.739,.095,.191,'#726f75');
+    for(let i=-2;i<=2;i++)box(.123*i,.196,-2.219,.071,.032,.015,rubber)
+  }
   if(engine){
     // Wedge scoop with a dark intake and two metal vanes.
     const w=engine>=6?.296:engine>=3?.272:.265;
@@ -334,10 +460,10 @@ function buildCelica(){
       if(lamps>=6)bulb(s*.548,.253,.061,-2.196,false)
     }
   }
-  if(wheels){
+  if(wheels||alpine){
     for(let s of [-1,1])for(let z of [-.895,1.65]){
       const flap=(x,y)=>[s*x,y,z+(.348-y)*.23];
-      car.quad(flap(.63,.336),flap(.882,.336),flap(.898,.048),flap(.63,.048),wheels>=3?accent:'#662322',null,.65);
+      car.quad(flap(.63,.336),flap(.882,.336),flap(.898,.048),flap(.63,.048),wheels>=3?accent:alpine?stripe:'#662322',null,.65);
       const rear=(x,y)=>{const a=flap(x,y);a[2]+=.004;return a};
       car.quad(rear(.646,.094),rear(.885,.094),rear(.885,.069),rear(.646,.069),aluminium);
       car.quad(flap(.882,.336),rear(.882,.336),rear(.898,.048),flap(.898,.048),rubber)
@@ -359,8 +485,8 @@ function buildCelica(){
     mast(.423,.858,radio>=3?.462:.303);
     if(radio>=6)mast(-.423,.858,.301)
   }
-  if(wing){
-    const h=wing>=6?1.163:wing>=3?1.077:1.009,w=wing>=6?.823:.763;
+  if(wing||evo){
+    const h=evo?1.207+min(6,wing||0)*.019:wing>=6?1.163:wing>=3?1.077:1.009,w=evo?.905:wing>=6?.823:.763;
     const blade=(x,t,y)=>[x,h+.061*t+y,1.877+.256*t];
     car.quad(blade(-w,0,0),blade(w,0,0),blade(w,1,0),blade(-w,1,0),carbon);
     car.quad(blade(-w,1,-.027),blade(w,1,-.027),blade(w,1,0),blade(-w,1,0),accent);
@@ -369,6 +495,11 @@ function buildCelica(){
     for(let s of [-1,1]){
       rod([s*.584,.922,1.921],blade(s*.619,.5,-.025),.029,carbon);
       const x=s*w;
+      if(evo){
+        car.quad(blade(x,-.29,-.115),blade(x,1.18,-.086),blade(x,1.18,.094),blade(x,-.29,.032),carbon);
+        rod(blade(x,-.29,.034),blade(x,1.18,.094),.012,stripe);
+        rod([s*.703,.915,2.017],blade(s*.619,.66,-.021),.021,stripe)
+      }
       car.quad(blade(x,-.06,-.061),blade(x,1.09,-.066),blade(x,1.09,.056),blade(x,.19,.021),body);
       rod(blade(x,-.047,-.021),blade(x,1.074,.014),.012,accent)
     }
@@ -438,7 +569,7 @@ function buildCelica(){
     const intensity=Math.min(1,state.boost*2.7);
     const wave=typeof reduce!=='undefined'&&reduce?0:sin(time*10.2)*.018+sin(time*6.13)*.02;
     for(let s of [-1,1]){
-      lights.halo(s*.48,.724,-2.163,.467*intensity,'#84d1ff');
+      lights.halo(s*.48,alpine?.654:model?.603:.724,model?-2.196:-2.163,.467*intensity,'#84d1ff');
       lights.halo(s*.461,.565,2.184,.384*intensity,'#fe4c3b');
       lights.quad([s*.859,.141,-.78],[s*.859,.141,.78],[s*.859,.16,.78],[s*.859,.16,-.78],[.23*intensity,.86*intensity,.97*intensity,.83],null,1,8);
       if(s>0&&!(engine>=3))continue;
