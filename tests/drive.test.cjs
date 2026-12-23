@@ -132,6 +132,42 @@ test('camera tour yields to manual zoom, then rejoins after a 14s idle window', 
   assert.equal(game({reducedMotion: true}).tourShot(60), null);
 });
 
+test('new and existing drives default to music on, then remember an explicit mute', async () => {
+  assert.equal(game().Radio.playing, true);
+  const drive = game({data:{station:10, house:false}});
+  assert.equal(drive.Radio.playing, true);
+  assert.equal(drive.Radio.station, 10);
+  assert.equal(drive.Radio.house, false);
+  await drive.window.toggleRadio();
+  assert.equal(drive.saved().music, false);
+  const next = drive.reload();
+  next.hide(true);
+  next.hide(false);
+  next.window.emit('pointerup');
+  assert.equal(next.Radio.playing, false);
+  assert.equal(next.saved().music, false);
+});
+
+test('a blocked audio start can retry on input without overriding pause or mute', async () => {
+  const drive = game({data:{paused:true}});
+  let attempts = 0;
+  drive.window.AudioContext = class {
+    constructor() { attempts++; throw Error('Playback blocked'); }
+  };
+  drive.window.emit('pointerdown');
+  assert.equal(attempts, 0);
+  drive.setPause(false);
+  assert.equal(attempts, 1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(drive.Radio.playing, true);
+  drive.window.emit('keydown', {key:'l'});
+  assert.equal(attempts, 2);
+  await drive.window.toggleRadio();
+  drive.window.emit('touchend');
+  assert.equal(attempts, 2);
+  assert.equal(drive.Radio.playing, false);
+});
+
 test('each station saves separate house and relaxed tempos within the preset bounds', () => {
   const tab = game({data: {earned: 3000000}});
   const {Radio, Trip} = tab;

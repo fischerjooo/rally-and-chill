@@ -162,8 +162,9 @@ function toggleHUD(){
 }
 async function toggleRadio(){
   if(drive.pause&&!Radio.playing)setPause(false);
-  try{await Radio.toggle()}catch{Trip.show('audio unavailable')}
-  updateMenu()
+  const playback=Radio.toggle();
+  Trip.save();updateMenu();
+  try{await playback}catch{Trip.show('audio unavailable')}
 }
 let screenMode=false;
 function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement||screenMode)}

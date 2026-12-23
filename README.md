@@ -10,6 +10,8 @@ These Pages links are the deployment targets. They become available after the fi
 
 The car starts on its own. Spend credits (CR) in the garage to improve your income. The lifetime total unlocks new routes, stations and parts even after you spend your balance.
 
+Music starts automatically where the browser allows it. Otherwise, tap the road or press a driving key to start the radio. Tap the music note and choose **Mute**, or press **M**. The game remembers your choice, even offline.
+
 After about 15 seconds, the first repair becomes available. Tap the **small car on the dashboard** to inspect the five color-coded regions. Green means healthy. Yellow and red show increasing wear. Ignored repairs gradually reduce passive income by up to 40% across all five parts.
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.

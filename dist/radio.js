@@ -35,7 +35,9 @@
     H: [[[2,69,2],[5,73,2],[8,76,6]], [[0,74,5],[10,69,5]]]
   };
   let ctx, output, bus, echo, padBus, road, motor, rumble, filter, samples, waves;
-  let enabled = false, paused = false, suspendTimer, scheduler;
+  // Keep the listener's choice separate from the browser's playback state.
+  // Wait for the saved station, mix and pause state before starting audio.
+  let enabled = true, paused = true, suspendTimer, scheduler;
   let speed = 92, tunnel = 0, lastDrive = -1, step = 0, when = 0;
   const tau = Math.PI * 2;
   const pitch = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -1227,11 +1229,12 @@
     if (echo) echo.gain.setTargetAtTime(program.send + .09 * tunnel, lastDrive, .33);
   }
   async function sync() {
+    if (!ctx && enabled && !paused) setup();
     if (!ctx) return;
     clearTimeout(suspendTimer);
     if (enabled && !paused) {
       if (ctx.state !== 'running') await ctx.resume();
-      if (!enabled || paused) return;
+      if (!enabled || paused || ctx.state !== 'running') return;
       if (!scheduler) {
         schedule();
         scheduler = setInterval(schedule, 92);
@@ -1247,6 +1250,19 @@
       }, 245);
     }
   }
+  // Autoplay may reject or leave resume() pending until a user gesture.
+  // Retry inside the gesture itself, without consuming the driving input.
+  function autoplay() {
+    if (ctx || window.AudioContext || window.webkitAudioContext)
+      sync().catch(() => {});
+  }
+  function unlock(event) {
+    if (!enabled || paused || document.hidden || (ctx?.state === 'running' && scheduler)) return;
+    if (event.key?.toLowerCase() === 'm' || event.repeat) return;
+    autoplay();
+  }
+  for (const name of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'])
+    window.addEventListener(name, unlock, {capture:true, passive:true});
   window.Radio = {
     select(index) {
       const n = Number(index);
@@ -1271,16 +1287,19 @@
         : Math.max(0,now-downbeat)/beat;
       return elapsed - Math.floor(elapsed);
     },
-    async toggle() {
-      if (!ctx) setup();
+    restorePlayback(on, hold) {
+      enabled = on;
+      paused = hold;
+      autoplay();
+    },
+    toggle() {
       enabled = !enabled;
-      try { await sync(); } catch { enabled = false; }
-      return enabled;
+      return sync();
     },
     setPaused(value) {
       if (paused === !!value) return;
       paused = !!value;
-      sync().catch(() => { enabled = false; });
+      autoplay();
     },
     setDrive(kmh, fraction = 0) {
       speed = Math.max(0, Math.min(250, Number(kmh) || 0));

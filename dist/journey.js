@@ -298,7 +298,7 @@ const Trip=(()=>{
     now=Math.max(now,number(state.time));
     data.builds[data.build]=data.tree.slice();
     state={...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
-      repairs:typeof Service!=='undefined'?Service.state:null,house:Radio.house,bpms:Radio.bpms,director:drive.director};
+      repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,house:Radio.house,bpms:Radio.bpms,director:drive.director};
     try{window.localStorage.setItem(key,JSON.stringify(state));storage=true}catch{storage=false}
   }
   function settle(now){
@@ -361,13 +361,13 @@ const Trip=(()=>{
     drive.portal=null;drive.pace=int(state.pace,2);drive.pause=state.paused===true;
     if(Number.isFinite(state.style)&&!reduce)drive.style=int(state.style,2);
     drive.timer=number(state.timer,3600);drive.remaining=number(state.remaining,drive.timer);
-    Radio.setPaused(drive.pause);
     Radio.setHouse?.(state.house!==false);
     Radio.restoreTempos?.(state.bpms);
     if(typeof state.director==='boolean'&&!reduce)drive.director=state.director;
     if(typeof Service!=='undefined')Service.load(state.repairs,state.yard);
     data.station=Number.isInteger(state.station)&&musicAt[state.station]<=data.earned?state.station:0;
     Radio.select(data.station);
+    Radio.restorePlayback(state.music!==false,drive.pause||document.hidden);
     drive.auto=true;data.pin=-1;drive.scene=0;
     if(Number.isInteger(state.pin)&&routeAt[state.pin]<=data.earned){
       drive.auto=false;data.pin=drive.scene=state.pin
