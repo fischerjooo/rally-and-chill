@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#110f13">
-<title>Rally Rama · v1.5.0</title>
+<title>Rally Rama · v1.6.0</title>
 <meta name="description" content="An idle 3D rally through ten landscapes. Drive three timed Rally courses, repair parts by hand and tune into 16 radio stations.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +21,8 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0;backgrou
 #hud{pointer-events:none;transition:opacity .45s}
 #controls{pointer-events:none;overflow:hidden}
 #controls button{position:absolute;background:transparent;color:transparent;font-size:0;cursor:pointer;min-width:24px;min-height:20px;pointer-events:auto;border:0;padding:0;outline:none}
-#controls button:focus-visible{outline:2px dashed #c3ecedac;outline-offset:3px}
+#controls button[data-pad]{outline:2px solid #ffdc8d;outline-offset:1px;box-shadow:0 0 0 4px #150f22;z-index:1}
+#controls button:focus-visible:not([data-pad]){outline:2px dashed #c3ecedac;outline-offset:3px}
 #fx{pointer-events:none;background:repeating-linear-gradient(0deg,#07000b0a 0 1px,transparent 1px 3px);opacity:.85}
 .hidden #hud{opacity:0}.hidden #controls{visibility:hidden}.hidden{cursor:none}
 #msg{position:absolute;font:16px monospace;left:50%;top:50%;transform:translate(-50%,-50%);color:#ede2ec}
@@ -30,7 +31,7 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0;backgrou
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<canvas id="view" aria-label="Self-driving rally car. Tap the car or dashboard for a short boost. Drag the car or steering wheel or hold J or L to steer. Pinch or scroll to zoom. The color-coded car shows part wear. V toggles cockpit view, C cycles cameras, W opens the pit stop, B the garage, R the radio and F fullscreen. G opens Rally. Use left and right to steer, down to brake, up for gas and Escape to pause."></canvas>
+<canvas id="view" aria-label="Self-driving rally car. Tap the car or dashboard for a short boost. Drag the car or steering wheel or hold J or L to steer. Pinch or scroll to zoom. The color-coded car shows part wear. V toggles cockpit view, C cycles cameras, W opens the pit stop, B the garage, R the radio and F fullscreen. G opens Rally. Use left and right to steer, down to brake, up for gas and Escape to pause. On a standard gamepad press the right stick for controls or View for Rally."></canvas>
 <div id="shade"></div>
 <canvas id="hud" aria-hidden="true"></canvas>
 <nav id="controls" aria-label="Drive controls"></nav>
@@ -59,6 +60,7 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;margin:0;backgrou
 <script src="rally-ui.js"></script>
 <script src="league.js"></script>
 <script src="book.js"></script>
+<script src="gamepad.js"></script>
 <script src="hud.js"></script>
 </body>
 </html>

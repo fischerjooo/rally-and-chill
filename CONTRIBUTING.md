@@ -30,7 +30,7 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | `npm run budget` | App up to 2 MiB excluding screenshots, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
 | `npm run playtest` | [Career simulations](docs/gameplay.md) covering an active player, short visits, unattended and offline driving, and three New Game+ resets |
 | `npm run playtest:rally` | [Rally simulations](docs/rally.md) with steering delays, clean bonuses, practice unlocks, a failed entry and two matched careers |
-| `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
+| `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, virtual gamepad input, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
 
 `npm run verify` runs the seven steps in order. Review the CI reports in `artifacts/playtest.json`, `artifacts/rally.json`, `artifacts/budget.json`, `artifacts/browser.json` and `_site/screenshots/index.html`. Simulation time measures game logic. Inspect the screenshots for clipping and legibility. Check sustained frame rate and touch feel on hardware.
 
@@ -45,6 +45,16 @@ Record the build version, phone, Android and Chrome versions, orientation and re
 - Collect a stage, check cup requirements and cancel the season review. On a disposable beta save, confirm the reset, fit another model and relaunch. Check the album, selected model and medals.
 - Pull one plug, background the app and reopen it. Complete the repair, verify its color and income recovery, then reload to check the reward was paid once.
 - Launch offline after the first online visit. Reconnect, apply a newer build when available and confirm progress survives. Open main separately to check beta isolation.
+
+## Controller acceptance
+
+The controller browser test replaces only the gamepad hardware input. The live render loop polls a mutable device at slot 2. Node tests drive a full career from practice through three paid wins, check partial triggers, and complete each repair with the normal movement rules. The controller guide, course focus and steering meters appear in the screenshot gallery.
+
+For hardware checks, record the browser, device, operating system, controller and connection type. Test both wired and Bluetooth if available.
+
+- Press a button to reveal the pad. Leave the sticks neutral and check for drift. Open the guide with the right stick, then use both sticks together in the cockpit.
+- Choose Rally with View or the flag, test partial braking and steering together, then hold left and pause. Resume should stay selected. Disconnect during practice and reconnect with the throttle held. The clock must stay stopped until resume.
+- Hold A on a tool, follow its arrow, cancel with B and repeat through release. Use the bumpers to change jobs and the triggers to traverse all controls. Verify keyboard and touch still work after unplugging.
 
 ## Release flow
 

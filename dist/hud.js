@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.5.0';
+const RELEASE='1.6.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -186,10 +186,11 @@ async function fullScreen(){
   updateMenu()
 }
 function button(label,x,y,w,h,action,id){
-  const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
+  const b=document.createElement('button');
+  b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
   b.style.cssText='left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+w*k+'px;height:'+h*k+'px;min-height:0';
-  b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='touch')return;keyboard=false;hot=id;dirty=true});
-  b.addEventListener('pointerleave',()=>{if(!keyboard&&hot===id){hot='';dirty=true}});
+  b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='touch'||GamepadInput.active)return;keyboard=false;hot=id;dirty=true});
+  b.addEventListener('pointerleave',()=>{if(!GamepadInput.active&&!keyboard&&hot===id){hot='';dirty=true}});
   b.addEventListener('click',ev=>{ev.stopPropagation();hot='';action();dirty=true});
   b.addEventListener('focus',()=>{if(keyboard){hot=id;cursor=buttons.indexOf(b);dirty=true}});
   b.addEventListener('blur',()=>{if(hot===id){hot='';dirty=true}});
@@ -240,13 +241,15 @@ function placeButtons(){
     Pit.attach(backing)
   }else if(menu==='book')Book.buttons();
   else if(menu==='rally')RallyUI.draw(false);
+  else if(menu==='pad')GamepadInput.guide(false);
   else if(screenMode)button('Exit cinema view',hw-56,hh-56,50,50,fullScreen,'full');
   else if(!hidden){
     homeBoxes().forEach(b=>button(...b));
     const e=Service.event();
     if(e&&!e.won)eventControl(e)
   }
-  if(old>=0&&buttons[old])buttons[old].focus({preventScroll:true})
+  if(GamepadInput.active)GamepadInput.layout();
+  else if(old>=0&&buttons[old])buttons[old].focus({preventScroll:true})
 }
 function money(r,y,maxW,mini=false){
   const d=Trip.data,small=mini||maxW<202;
@@ -418,7 +421,10 @@ function home(now){
   ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
   const versionY=mt+sw*.181-1;
   type('v'+RELEASE,margin+2,versionY,small?10:12,lavender);
-  if(Radio.playing&&sw>200){
+  if(GamepadInput.active){
+    const offset=(small?65:86)+max(0,RELEASE.length-5)*(small?8:10);
+    type('R3 help',margin+offset,versionY,small?10:12,cyan,sw-offset)
+  }else if(Radio.playing&&sw>200){
     const dx=16+10*(RELEASE.length+1);
     type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
   }
@@ -487,6 +493,7 @@ function renderHUD(now,force=false){
   if(menu==='pit')Pit.draw(now);
   else if(menu==='book')Book.draw(now);
   else if(menu==='rally')RallyUI.draw(true);
+  else if(menu==='pad')GamepadInput.guide(true);
   else home(now)
 }
 function initHUD(){

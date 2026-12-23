@@ -289,6 +289,87 @@ async function rally(browser, site) {
   await page.close()
 }
 
+async function controller(browser, site) {
+  const page = await browser.newPage({viewport:{width:1024,height:576}})
+  // Supply a standard pad in slot 2. Only the browser hardware boundary
+  // is substituted. The real animation loop handles every button change.
+  await page.addInitScript(() => {
+    const device = {index:1, connected:true, mapping:'standard', axes:[0,0,0,0],
+      buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
+    window.virtualPad = {device,polls:0}
+    Object.defineProperty(navigator,'getGamepads',{value:()=>{
+      virtualPad.polls++
+      return [null,device.connected ? device : null]
+    }})
+  })
+  await start(page, site)
+  const send = async (buttons={},axes=[0,0,0,0]) => {
+    const last = await page.evaluate(({buttons,axes})=>{
+      const {device,polls}=virtualPad
+      device.axes=axes
+      device.buttons.forEach((b,i)=>{
+        b.value=buttons[i]||0
+        b.pressed=b.value>.5
+      })
+      return polls
+    },{buttons,axes})
+    await page.waitForFunction(before=>virtualPad.polls>before,last)
+  }
+  const tap = async i => {await send({[i]:1});await send()}
+  const focus = name => page.waitForFunction(name=>document.activeElement?.title===name &&
+    document.activeElement.hasAttribute('data-pad'),name)
+  await send()
+  await tap(11)
+  await focus('Back to drive')
+  await capture(page, site, 'Gamepad', 'controls', 'Controller guide · right stick click')
+  await tap(1)
+  await tap(3)
+  await send({},[-.72,0,.8,0])
+  await page.waitForFunction(()=>lastView.cockpit && lastView.yaw<Math.PI-.4 && steer.x>.2)
+  await send()
+  await tap(3)
+  await tap(8)
+  await focus('Free practice')
+  await capture(page, site, 'Gamepad', 'focus', 'D-pad selection · free practice')
+  await tap(0)
+  await page.waitForFunction(()=>Rally.state?.distance>12)
+  await send({7:.72},[.48,0,0,0])
+  await page.waitForFunction(()=>Rally.control.push>.65 && Rally.control.push<.8 &&
+    Rally.control.turn>.3 && Rally.state.x>.04)
+  await capture(page, site, 'Gamepad', 'triggers', 'Analog throttle and steering')
+  await page.evaluate(()=>{virtualPad.device.connected=false})
+  await page.waitForFunction(()=>Rally.state.paused && !Rally.control.turn && !Rally.control.push)
+  await page.evaluate(()=>{virtualPad.device.connected=true})
+  await send()
+  await tap(9)
+  await page.waitForFunction(()=>!Rally.state.paused)
+  await send({9:1},[-1,0,0,0])
+  await send({},[-1,0,0,0])
+  await focus('Resume Rally')
+  await send()
+  await tap(14)
+  await focus('Retire from Rally')
+  await tap(0)
+  await page.waitForFunction(()=>menu==='home')
+  await page.evaluate(()=>{
+    if(!Service.available(0))Service.tick(Service.state.next+.02)
+  })
+  await tap(15)
+  await tap(15)
+  await tap(15)
+  await focus('Pit stop')
+  await tap(0)
+  await page.waitForFunction(()=>menu==='pit' && document.activeElement?.padGrab!=null)
+  await send({0:1,12:1})
+  const held = await page.evaluate(()=>performance.now())
+  await page.waitForFunction(t=>performance.now()-t>550,held)
+  await send()
+  await page.waitForFunction(()=>Service.state.records[0].bits===1)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>menu==='home' && !GamepadInput.active)
+  await page.close()
+}
+
 async function mobile(browser, site) {
   const context = await browser.newContext({...devices['Pixel 5'], deviceScaleFactor:1,
     viewport:{width:390,height:844}, hasTouch:true, isMobile:true})
@@ -439,6 +520,7 @@ async function run() {
     metrics.chromium = browser.version()
     await desktop(browser, site)
     await rally(browser, site)
+    await controller(browser, site)
     await browser.close()
     browser = await launch('document-user-activation-required')
     await mobile(browser, site)
