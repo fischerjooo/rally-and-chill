@@ -18,6 +18,13 @@ async function ready(page) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
 }
 
+async function hearRadio(page) {
+  // The preference can be on while the browser is still suspending audio.
+  // Verify a moving Web Audio clock as well as the requested setting.
+  const phase = await page.evaluate(() => Radio.phase)
+  await page.waitForFunction(before => Radio.playing && Radio.phase > 0 && Radio.phase !== before, phase)
+}
+
 async function start(page, site) {
   page.setDefaultTimeout(30000)
   page.on('pageerror', e => errors.push(e.message))
@@ -112,6 +119,7 @@ async function capture(page, site, group, name, title) {
 async function desktop(browser, site) {
   const page = await browser.newPage({viewport:{width:1280, height:720}})
   metrics.desktop = await start(page, site)
+  await hearRadio(page)
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
   const km = await page.evaluate(() => Trip.data.km)
   await page.keyboard.down('l')
@@ -123,8 +131,6 @@ async function desktop(browser, site) {
   await page.waitForFunction(() => !!document.fullscreenElement)
   await button(page, 'Exit full screen').click()
   await page.waitForFunction(() => !document.fullscreenElement)
-  await page.keyboard.press('m')
-  await page.waitForFunction(() => Radio.playing && Radio.phase > 0)
   await button(page, 'Radio stations').click()
   await capture(page, site, 'Workshop', 'radio', 'Radio and tempo')
   await page.keyboard.press('Escape')
@@ -178,13 +184,16 @@ async function mobile(browser, site) {
     type, touchPoints:x === undefined ? [] : [{x,y,id:1}]
   })
   await capture(page, site, 'Mobile', 'portrait', 'Phone · portrait')
+  assert.equal(await page.evaluate(() => Radio.playing), true, 'Music should default to on')
+  // An ordinary tap should unlock audio without opening the station menu.
+  await page.touchscreen.tap(22,210)
+  await hearRadio(page)
+  await button(page, 'Pit stop').waitFor({state:'visible'})
   const point = await page.evaluate(() => {
     const x = innerWidth * lastView.focusX, y = innerHeight * lastView.focusY
     if (!onCar(x,y)) throw Error('Car hit test missed')
     return {x,y}
   })
-  await page.touchscreen.tap(22,210)
-  await button(page, 'Pit stop').waitFor({state:'visible'})
   await page.touchscreen.tap(point.x,point.y)
   await page.waitForFunction(() => drive.burstCooldown > 0 && !hidden)
   await touch('touchStart', point.x, point.y)
@@ -240,12 +249,19 @@ async function mobile(browser, site) {
     throw Error('No rain event')
   })
   await capture(page, site, 'Mobile', 'rain', 'Wet stage · full wear')
+  await page.keyboard.press('m')
+  await page.waitForFunction(() => !Radio.playing)
   await context.setOffline(true)
   const reload = await page.reload({waitUntil:'domcontentloaded'})
   assert(reload?.fromServiceWorker(), 'Offline document missed app cache')
   await ready(page)
   assert.equal(await bits(), 1, 'Offline reload lost repair')
   assert.equal(await page.evaluate(() => navigator.onLine), false)
+  assert.equal(await page.evaluate(() => Radio.playing), false, 'Offline reload lost mute')
+  await page.touchscreen.tap(22,210)
+  assert.equal(await page.evaluate(() => Radio.playing), false, 'Tap overrode mute')
+  await page.keyboard.press('m')
+  await hearRadio(page)
   await capture(page, site, 'Mobile', 'offline', 'Offline restart')
   await context.close()
 }
@@ -255,12 +271,15 @@ async function run() {
   metrics.build = site.build
   const shots = path.join(site.root, 'screenshots')
   fs.mkdirSync(shots,{recursive:true})
+  const launch = policy => chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,
+    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--autoplay-policy=' + policy]})
   let browser
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,
-      args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+    browser = await launch('no-user-gesture-required')
     metrics.chromium = browser.version()
     await desktop(browser, site)
+    await browser.close()
+    browser = await launch('document-user-activation-required')
     await mobile(browser, site)
     assert.deepEqual(errors, [])
     assert(views.reduce((sum,v) => sum + v.bytes, 0) < 20*1024*1024, 'Gallery exceeds 20 MiB')
