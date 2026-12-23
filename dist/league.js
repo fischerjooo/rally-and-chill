@@ -1,5 +1,5 @@
 'use strict';
-// The flag tab shares the roadbook's grid, touch targets and text renderer.
+// The jobs tab shares the roadbook's grid, touch targets and text renderer.
 // Preview and confirmation are separate views with different button positions.
 const League=(()=>{
   let page=0,perk=0;
@@ -118,7 +118,7 @@ const League=(()=>{
         ['back','back',()=>open(3),white],'Upgrade '+L.perks[perk])
     }else{
       const brief=[
-        ['keep','album, FM, routes, total CR',green],
+        ['keep','album, FM, routes, CR total, PBs',green],
         ['keep','mastery, repair skills, legacy',green],
         ['reset','wallet, bolts, kits, cups, km',pink],
         ['reset','parts, jobs, skill tree, stages',pink],

@@ -280,7 +280,9 @@ const Trip=(()=>{
   }
   function tick(dt,km){
     if(document.hidden||drive.pause)return;
-    travel(dt,km);readBend(dt);
+    travel(dt,km);
+    const rally=Rally.running();
+    if(!rally)readBend(dt);
     data.visits[visible()]+=dt;data.air[data.station]+=dt;
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over);
@@ -290,7 +292,7 @@ const Trip=(()=>{
     if(data.tree[9]&&data.charge>=100&&!(typeof Service!=='undefined'&&Service.event()?.kind==='sprint'&&!Service.event().won))boost(true);
     data.chain=Math.max(0,data.chain-dt);if(!data.chain)data.streak=0;
     data.shot=Math.max(0,data.shot-dt);
-    if(period()&&(data.auto+=dt)>=period()&&data.shot<.1)snap(true);
+    if(!rally&&period()&&(data.auto+=dt)>=period()&&data.shot<.1)snap(true);
     if(data.tree[7]&&(data.dj+=dt)>44){
       const onAir=dial.filter(i=>musicAt[i]<=data.earned);
       tune(onAir[(onAir.indexOf(data.station)+1)%onAir.length])
@@ -327,8 +329,8 @@ const Trip=(()=>{
   function save(now=Date.now()){
     if(!loadedAt||document.hidden&&stamp)return;
     const candidate=snapshot(now);
-    if(persist(candidate))state=candidate;
-    else state.time=candidate.time
+    if(persist(candidate)){state=candidate;return true}
+    state.time=candidate.time;return false
   }
   function prestige(){
     if(!canPrestige()||document.hidden||!loadedAt)return false;
@@ -377,6 +379,8 @@ const Trip=(()=>{
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
     season.restore(state,int,number);
+    data.records=arr('records',3,1e6).map(Math.floor);
+    data.rallyWins=arr('rallyWins',3,1e9).map(Math.floor);
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,24);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
@@ -431,6 +435,7 @@ const Trip=(()=>{
     let other;
     try{other=JSON.parse(window.localStorage.getItem(key))}catch{}
     if(other&&(number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
+      if(Rally.running())Rally.retire(false);
       loadedAt=stamp=saveAt=0;pending=null;drive.from=null;drive.age=0;
       restore();if(typeof fitCar==='function')fitCar(true)
     }else settle(Date.now());

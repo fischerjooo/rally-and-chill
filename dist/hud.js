@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.4.0';
+const RELEASE='1.5.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -86,8 +86,11 @@ function glyph(id,c){
     case 'check':line(1,6,5,10,2);line(5,10,11,2,2);break;
     case 'skills':case 'stars':
       line(2,10,7,6);line(7,6,7,2);line(7,6,11,11);box(5,0,4,4);box(0,9,4,4);box(10,9,4,4);box(6,5,3,3);break;
-    case 'jobs':case 'flag':
-      box(1,1,2,12);for(let i=0;i<5;i++)for(let j=0;j<4;j++)box(3+i*2,1+j*2,2,2,(i+j)%2?inky:c);break;
+    case 'jobs':
+      box(2,2,10,12);cut(3,3,8,10);box(5,0,4,4);
+      for(let y of [5,8,11]){box(4,y);box(6,y,4,1)}break;
+    case 'flag':
+      box(1,1,2,12);for(let i=0;i<5;i++)for(let j=0;j<4;j++)if(!((i+j)%2))box(3+i*2,1+j*2,2,2);break;
     case 'crew':case 'notes':
       for(const [x,y] of [[7,1],[1,3]]){box(x+1,y,4,5);box(x,y+1,6,2);box(x-1,y+7,8,3);box(x,y+6,6,2)}box(6,8,1,5,inky);break;
     case 'map':
@@ -166,7 +169,7 @@ function toggleHUD(){
 async function toggleRadio(){
   if(drive.pause&&!Radio.playing)setPause(false);
   const playback=Radio.toggle();
-  Trip.save();updateMenu();
+  Trip.save();if(!Rally.running())updateMenu();
   try{await playback}catch{Trip.show('audio unavailable')}
 }
 let screenMode=false;
@@ -193,23 +196,37 @@ function button(label,x,y,w,h,action,id){
   buttons.push(b);nav.appendChild(b)
 }
 function homeBoxes(){
-  const small=hw<600,sz=small?44:54,bw=small?min(47,hw*.115):118;
-  const l=margin-8,y=hh-mb-sz+4;
-  const w=min(small?hw*.426:242,hh<440?154:242);
-  const speed=small?86:151,space=hw-margin*2-speed-bw;
-  const fw=small?max(38,min(70,space-4*42)):min(134,space-4*44),col=min(sz,(space-fw)/4);
-  const a=[
-    ['Garage',l,y,bw,sz,()=>Book.open(0),'garage'],
-    ['Radio stations',l+bw+fw,y,col,sz,()=>Book.open(5),'fm'],
-    ['Take postcard',l+bw+fw+col,y,col,sz,()=>{Trip.snap();dirty=true},'shot'],
-    [isFull()?'Exit full screen':'Full screen',l+bw+fw+3*col,y,col,sz,fullScreen,'full'],
-    [drive.pause?'Resume drive':'Boost',hw-margin-speed,y,speed+6,sz,()=>{if(drive.pause)setPause(false);else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')},'boost'],
-    ['Drive settings',margin-5,mt-6,w+10,max(44,w*.18+20),()=>Book.open(7),'title'],
-    ['Jobs and earnings',max(hw*.502,hw-margin-260),mt-6,hw-margin-max(hw*.502,hw-margin-260)+6,57,()=>Book.open(2),'cash'],
-    ['Pit stop',l+bw,y,fw,sz,()=>Pit.open(),'pit'],
-    [drive.cam===5?'Exterior view':'Cockpit view',l+bw+fw+2*col,y,col,sz,toggleCockpit,'cockpit']
-  ];
-  return a
+  // Keep the flag, workshop and condition car together. The same rectangles
+  // drive tab order, touch hit tests, hover feedback and the pixel artwork.
+  const small=hw<600,sz=small?46:54;
+  const left=margin-8,y=hh-mb-sz+4,right=hw-margin;
+  const title=min(small?hw*.426:242,hh<440?154:242);
+  const speed=small?min(88,hw*.227):145;
+  const space=right-speed-left;
+  const wide=space>=385;
+  const flag=wide?110:min(56,space*.15),pit=wide?74:min(66,space*.171);
+  const col=min(sz,(space-flag-pit)/5),seat=max(32/k,col);
+  const slot=col-(seat-col)/4;
+  const cashX=max(hw*.502,right-260);
+  const items=[];
+  let x=left;
+  function add(label,id,w,action){
+    items.push([label,x,y,w,sz,action,id]);x+=w
+  }
+  add('Rally','rally',flag,()=>RallyUI.open());
+  add('Garage','garage',slot,()=>Book.open(0));
+  add('Pit stop','pit',pit,()=>Pit.open());
+  add('Radio stations','fm',slot,()=>Book.open(5));
+  add('Take postcard','shot',slot,()=>{Trip.snap();dirty=true});
+  add(drive.cam===5?'Exterior view':'Cockpit view','cockpit',seat,toggleCockpit);
+  add(isFull()?'Exit full screen':'Full screen','full',slot,fullScreen);
+  items.push([drive.pause?'Resume drive':'Boost',right-speed,y,speed+6,sz,()=>{
+    if(drive.pause)setPause(false);
+    else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
+  },'boost']);
+  items.push(['Drive settings',margin-5,mt-6,title+10,max(44,title*.18+20),()=>Book.open(7),'title']);
+  items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,57,()=>Book.open(2),'cash']);
+  return items
 }
 function placeButtons(){
   const old=keyboard?buttons.indexOf(document.activeElement):-1;
@@ -222,6 +239,7 @@ function placeButtons(){
     nav.appendChild(backing);
     Pit.attach(backing)
   }else if(menu==='book')Book.buttons();
+  else if(menu==='rally')RallyUI.draw(false);
   else if(screenMode)button('Exit cinema view',hw-56,hh-56,50,50,fullScreen,'full');
   else if(!hidden){
     homeBoxes().forEach(b=>button(...b));
@@ -238,15 +256,16 @@ function money(r,y,maxW,mini=false){
   const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
-  if(!mini&&(Trip.stages.ready()||Trip.canPrestige()))rect(x-2,y-3,6,6,gold);
+  if(!mini&&(Trip.stages.ready()||Trip.canPrestige()||Trip.eligible()||[0,1,2].some(Trip.claimable)))rect(x-2,y-3,6,6,gold);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
   const total='TOTAL '+Trip.fmt(d.earned),ht=small?10:12;
   const gap=max(0,min(maxW*.36,(r-x)-total.length*ht*.82-10)),ty=y+h+9;
+  if(mini){type(total,r,ty,ht,white,maxW,1);return}
   const seg=(gap-10)/6;
   let a=0,b=Trip.next()?.at||d.earned;
   for(const s of Trip.steps)if(s.at<=d.earned)a=s.at;
   const f=b===a?1:(d.earned-a)/(b-a);
-  if(seg>1)for(let i=0;i<6;i++)rect(x+i*(seg+2),ty,seg,ht,f*6>i?['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i]:'#544960');
+  if(seg>1&&b!==a)for(let i=0;i<6;i++)rect(x+i*(seg+2),ty,seg,ht,f*6>i?['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i]:'#544960');
   type(total,r,ty,ht,white,r-x-gap-6,1)
 }
 function toast(now,x,y,w){
@@ -293,22 +312,25 @@ const statusCar=(()=>{
     ui.imageSmoothingEnabled=aa
   }
 })();
-function conditionButton(x,y,w,h,small,now){
-  const n=Service.pending(),loss=Service.loss(),hover=hot==='pit',tint=n?gold:green;
-  const cw=small?min(65,w-3):66,cx=x+(small?(w-cw)/2:5),cy=y+h*.5;
-  if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
-  statusCar(cx,cy-cw*.224-(small?2:3),cw);
-  if(!small){
-    const textX=cx+cw+8;
-    type(n?'pit '+n:'pit',textX,cy-(loss?16:9),15,hover?white:tint,w-cw-16);
-    if(loss)type('-'+loss+'% CR',textX,cy+4,11,pink,w-cw-16)
-  }else if(loss)type('-'+loss+'%',x+w*.5,cy+11,10,pink,w-3,.5);
-  if(n){
-    const hue=hover?white:loss>=20?pink:gold;
-    const t=small?cx+cw-12:cx+cw-10;
-    rect(t-2,cy-24,16,15,'#151226');
-    icon('garage',t,cy-23,13,hue)
-  }else if(Service.state.kits)rect(cx+cw-4,cy-16,6,6,cyan)
+function conditionButton(x,y,w,h,small){
+  const n=Service.pending(),loss=Service.loss(),cw=min(w-3,small?58:64);
+  const cx=x+w/2,cy=y+h/2;
+  statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
+  if(loss)type('-'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
+  if(n||Service.state.kits)rect(cx+cw*.35,cy-cw*.224-4,5,5,n?gold:cyan)
+}
+function rallyButton(x,y,w,h,hover){
+  const wide=w>70,W=w-(wide?8:4),H=min(W,36),X=x+(w-W)/2,Y=y+(h-H)/2-1;
+  const tint=hover?white:gold;
+  // A cut-corner brass start plate, the one solid control on the road.
+  shadow(false);
+  rect(X+3,Y,W-6,H,tint);rect(X,Y+3,W,H-6,tint);
+  rect(X+3,Y,W-6,2,'#fff0c8');rect(X+3,Y+H-2,W-6,2,'#c38352');
+  const side=min(24,H-7);
+  const u=wide?X+8:X+(W-side)/2,v=Y+(H-side)/2+1;
+  icon('flag',u,v,side,'#23172a');
+  if(wide)type('rally',u+side+6,Y+H/2-9,15,'#23172a',W-44);
+  shadow()
 }
 let controlEvent=null,clearEventControl=null;
 function roadBox(){
@@ -388,45 +410,46 @@ function roadPrompt(e){
   ui.restore()
 }
 function home(now){
-  const a=homeBoxes(),small=hw<600,d=Trip.data;
+  const boxes=homeBoxes(),small=hw<600,d=Trip.data;
+  const box=id=>boxes.find(item=>item[6]===id);
   shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
-  const sw=a[5][3]-10;
+  const sw=box('title')[3]-10;
   ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
   const versionY=mt+sw*.181-1;
   type('v'+RELEASE,margin+2,versionY,small?10:12,lavender);
-  if(Radio.playing&&hw>=720){const dx=16+10*(RELEASE.length+1);if(sw-dx>50)type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)}
-  if(hot==='title')icon('settings',margin+sw+3,mt+4,14,lavender);
+  if(Radio.playing&&sw>200){
+    const dx=16+10*(RELEASE.length+1);
+    type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
+  }
+  if(hot==='title'&&sw+margin+20<box('cash')[1])icon('settings',margin+sw+3,mt+4,14,lavender);
   const r=hw-margin;
-  for(const i of [0,1,2,8,3]){
-    const [,x,y,w,h,,key]=a[i],hover=hot===key,cx=x+w/2,cy=y+h/2;
-    const size=small?min(23,w-9):27,top=cy-size/2-2;
-    const c=hover?white:i===8?(drive.cam===5?green:cyan):[green,lavender,d.shot>.01?ash:white,white][i];
+  const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
+  const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};
+  for(const [,x,y,w,h,,key] of boxes){
+    const hover=hot===key,cx=x+w/2,cy=y+h/2;
+    if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
+    if(key!=='pit'&&!icons[key])continue;
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
-    const xx=i===0&&!small?x+9:cx-size/2;
-    icon(i===8?'cockpit':[key,'FM','camera',isFull()?'exit':'full'][i],xx,top,size,c);
-    if(!i&&!small)type('garage',xx+size+9,cy-9,15,c,w-size-24);
-    if(!i&&(Trip.ready()||Trip.spare()>0||[0,1,2].some(Trip.claimable)||d.crate))rect(xx+size-2,top-5,6,6,gold);
-    if(i===1&&Radio.playing)for(let j=0;j<4;j++){
-      let v=2+Math.round(4*(.5+.5*sin(j*2.7+drive.time*7)));
-      rect(cx-8+5*j,top+size+8-v,3,v,aqua)
-    }
-    if(i===2){
-      const ty=top+size+5,band=Trip.band();
-      rect(cx-18,ty,36,3,'#635976');
-      if(d.shot>.01)rect(cx-18,ty,36*(1-d.shot/5),3,lavender);
-      else{rect(cx-36*band,ty,72*band,3,green);rect(cx-19+36*Trip.sweep(),ty-2,2,7,white)}
+    if(key==='pit'){conditionButton(x,y,w,h,small);continue}
+    const size=min(27,w-9,small?23:27),top=cy-size/2-2;
+    const xx=cx-size/2;
+    icon(icons[key],xx,top,size,hover?white:colors[key]);
+    if(key==='garage'&&(Trip.ready()||Trip.spare()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
+    if(key==='shot'){
+      const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
+      rect(left,ty,width,3,'#635976');
+      if(d.shot>.01)rect(left,ty,width*(1-d.shot/5),3,lavender);
+      else{rect(cx-width*band,ty,2*width*band,3,green);rect(left-1+width*Trip.sweep(),ty-2,2,7,white)}
     }
   }
-  const [,fx,pitY,fw,fh]=a[7];
-  conditionButton(fx,pitY,fw,fh,small,now);
-  const [,x,y,w,h]=a[4],cy=y+h*.5;
+  const [,x,y,w,h]=box('boost'),cy=y+h*.5;
   const active=d.boost>0,charged=d.charge>=100,sz=small?21:32;
   const speed=drive.pause?'pause':Math.round(drive.speed)+'';
   const col=drive.burst?green:active?gold:hot==='boost'?white:cyan;
   const call=Trip.pace.turn&&!charged&&!drive.pause;
   icon(drive.pause?'play':call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
-  type(speed,x+(small?22:30),cy-sz*.5-5,sz,col,small?37:67);
+  type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-(drive.pause?23:51):67);
   if(!drive.pause)type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
   const fy=cy+sz*.5+3;
   rect(x,fy,w-5,3,'#453c52');rect(x,fy,(w-5)*clamp(active?d.boost/Trip.duration():d.charge/100),3,charged||active?gold:lavender);
@@ -446,25 +469,30 @@ function home(now){
   if(e){
     roadPrompt(e);
     if(!e.won&&!Service.gate(e)){
-      const [,ux,uy,uw,uh]=a[e.kind==='sprint'?4:2];
+      const [,ux,uy,uw]=box(e.kind==='sprint'?'boost':'shot');
       rect(ux+4,uy+3,uw-8,2,e.kind==='sprint'?gold:cyan)
     }
   }
+  // A new fault is already marked on the car while the road prompt is live.
+  if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
   const row=hw>=1230?hh-mb-31:e?hh-mb-77:mt+74;
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
-  if(!force&&!dirty&&now-lastHUD<(menu==='pit'?33:drive.pause?150:menu==='home'?50:76))return;
+  if(!force&&!dirty&&now-lastHUD<(menu==='pit'||menu==='rally'?33:drive.pause?150:menu==='home'?50:76))return;
   lastHUD=now;dirty=false;
   ui.setTransform(1,0,0,1,0,0);ui.clearRect(0,0,hud.width,hud.height);
   ui.setTransform(k*pxRatio,0,0,k*pxRatio,hudBounds.left*pxRatio,hudBounds.top*pxRatio);
-  if(menu==='pit')Pit.draw(now);else if(menu==='book')Book.draw(now);else home(now)
+  if(menu==='pit')Pit.draw(now);
+  else if(menu==='book')Book.draw(now);
+  else if(menu==='rally')RallyUI.draw(true);
+  else home(now)
 }
 function initHUD(){
   logo=makeWordmark();placeButtons();renderHUD(0,true);
   view.addEventListener('click',()=>{
-    if(ignoreTap())return;
+    if(menu==='rally'||ignoreTap())return;
     if(screenMode){fullScreen();return}
     keyboard=false;
     if(menu!=='home')switchMenu('home');
@@ -475,6 +503,11 @@ function initHUD(){
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     const key=e.key.toLowerCase();
+    if(menu==='rally'){
+      if(key==='tab')keyboard=true;
+      RallyUI.key(e);
+      return
+    }
     if(screenMode){if(!e.repeat&&['f','escape','h','enter'].includes(key)){e.preventDefault();fullScreen()}return}
     if(key==='tab'){keyboard=true;if(hidden)toggleHUD();return}
     if(key==='escape'){switchMenu('home');return}
@@ -494,7 +527,7 @@ function initHUD(){
       case 'p':Trip.snap();break;
       case 'r':Book.open(5);break;
       case 'h': toggleHUD();break;
-      case 'g':toggleStyle();break;
+      case 'g':if(menu==='home')RallyUI.open();break;
       case 'w':if(menu==='pit')switchMenu('home');else Pit.open();break;
       case 'a':setDirector(!drive.director);Trip.save();Trip.show(drive.director?'director on':'director off');break;
       case '=':case '+':case '-':case '0':zoomCamera(key==='0'?0:key==='-'?-1:1);break;

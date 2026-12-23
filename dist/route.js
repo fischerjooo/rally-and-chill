@@ -5,11 +5,15 @@ const models=new Map();
 const plantWidth=[.33,.37,.27,.39,.96,.85,1.1,.92,.3,.69,1.5,1.12];
 // The world is sampled at a fixed track coordinate. Every instance keeps
 // the same 3D position in that world independently of the camera or scene.
-function pathX(q){return 9.1*(cos(.014*q)-1)+1.63*(cos(.027*q)-1)}
+function pathX(q){
+  if(Rally.running())return -Special.line(Rally.state.i,-q);
+  return 9.1*(cos(.014*q)-1)+1.63*(cos(.027*q)-1)
+}
 function pathY(q){return .245*(1-cos(.018*q))+.115*sin(.035*q)}
 function trackFrame(metres){
   const q=-metres;
-  const yaw=Math.atan(-.1274*sin(.014*q)-.04401*sin(.027*q));
+  const yaw=Math.atan(Rally.running()?Special.slope(Rally.state.i,metres):
+    -.1274*sin(.014*q)-.04401*sin(.027*q));
   return {yaw,cs:cos(yaw),sn:sin(yaw),x:pathX(q),y:pathY(q)}
 }
 function roadCourse(B,T,L,cam){
@@ -27,9 +31,10 @@ function roadCourse(B,T,L,cam){
   // Evaluate the forward curve in the car's frame for the driver animation.
   const lateral=z=>cs*centre(z)-sn*z;
   const bend=Math.tanh(lateral(-17)*1.14);
-  cam.steering=max(-1.6,min(1.6,bend+1.44*steer.wheel));
+  const race=Rally.state;
+  cam.steering=race?1.38*steer.wheel:max(-1.6,min(1.6,bend+1.44*steer.wheel));
   cam.gaze=Math.tanh(lateral(-27)*.62+steer.wheel*.75);
-  cam.uni[4][3]=bend*.127/11+steer.wheel*.188;
+  cam.uni[4][3]=(race?0:bend*.127/11)+steer.wheel*.188;
   function at(x,y,z){return [centre(z)+x,hill(z)+y,z]}
   function runEvery(step,off,cb){
     const from=Math.ceil((z0-m-off)/step),to=Math.floor((z1-m-off)/step);
@@ -91,7 +96,7 @@ function roadCourse(B,T,L,cam){
         }
         B.cover=dir>0?city+red:1;
         if(B.cover>.001){
-          const ox=e+.37*dir;
+          const ox=e+(race?.66:.37)*dir;
           sheet(a,b,ox,.39,ox,.51,rail);
           sheet(a,b,ox,.49,ox-dir*.034,.535,top);
           sheet(a,b,ox,.386,ox-dir*.033,.405,fill);
@@ -180,13 +185,73 @@ function roadCourse(B,T,L,cam){
     for(let dir of [-1,1]){
       B.cover=dir===1?city+red:1;
       if(B.cover<.001)continue;
-      let x=dir<0?leftEdge-.427:rightEdge+.427;
+      let x=dir<0?leftEdge-(race?.717:.427):rightEdge+(race?.717:.427);
       box(x,.285,z,.092,.567,.084,rail);
       if(i%2===0)box(x-dir*.095,.465,z,.032,.039,.071,dir<0?'#d6976f':'#e5be81')
     }
     B.cover=1;
   });
-  runEvery(14.5,1.8,(z,i)=>{
+  if(race){
+    // Stakes and rumble strips are anchored to the same spline used for
+    // tyre contact. The chevrons face the driver on the outside of a bend.
+    const id=race.i,course=Special.tracks[id],accent=['#9ceecd','#ffbd6d','#91d7ff'][id];
+    runEvery(12,0,(z,j)=>{
+      const d=m-z;
+      if(d<6||d>course.length-8)return;
+      const curve=Special.slope(id,d+10)-Special.slope(id,d-10);
+      const side=Math.sign(curve);
+      for(const dir of [-1,1]){
+        const x=lane+dir*3.59;
+        box(x,.34,z,.067,.68,.079,'#181926');
+        box(x,.59,z,.084,.3,.085,dir<0?'#ec6750':'#eedbb5');
+        box(x,.64,z,.089,.056,.09,'#fff6b8');
+        if(dir!==side||Math.abs(curve)<.089)continue;
+        if(j%2===0){
+          const a=lane+dir*3.88;
+          box(a,.69,z,.08,1.38,.086,'#383142');
+          box(a,1.25,z,.87,.70,.053,'#191821');
+          for(const dy of [-1,1]){
+            const p=(u,v)=>at(a-dir*u,1.25+v*dy,z+.032);
+            B.quad(p(-.29,.29),p(-.025,.29),p(.28,0),p(.01,0),'#ffd774')
+          }
+        }
+      }
+    });
+    runEvery(1.8,0,(z,j)=>{
+      const d=m-z,turn=Special.slope(id,d+10)-Special.slope(id,d-10);
+      if(Math.abs(turn)<.073)return;
+      const e=-Math.sign(turn);
+      sheet(z,z+1.8,lane+3.06*e,.017,lane+3.32*e,.041,j%2?'#ee543d':'#fff1c8');
+    });
+    for(let gate=0;gate<=3;gate++){
+      const z=m-course.length*gate/3-(gate?0:8);
+      if(z<z0||z>z1)continue;
+      const finish=gate===3,col=finish?'#ffcd70':accent;
+      for(const dir of [-1,1]){
+        const x=lane+3.65*dir;
+        box(x,2.24,z,.19,4.48,.21,'#262437');
+        box(x,.91,z,.23,1.82,.38,'#b53447');
+        box(x,2.83,z,.205,1.75,.224,col);
+        for(let i=0;i<3;i++)box(x,.44+i*.39,z,.245,.144,.39,'#eee4c5');
+        glow(x,3.8,z+.06,.74,col)
+      }
+      box(lane,4.34,z,7.63,.88,.36,'#1b172b');
+      box(lane,4.78,z,7.72,.083,.4,col);
+      for(let j=0;j<20;j++)for(let row=0;row<2;row++){
+        if((j+row)%2)continue;
+        if(!finish&&j>4&&j<15)continue;
+        const x=lane-3.8+j*.38,y=3.96+.38*row;
+        quad([x,y,z+.2],[x+.38,y,z+.2],[x+.38,y+.38,z+.2],[x,y+.38,z+.2],finish?'#fff5df':accent)
+      }
+      if(!finish)for(let j=0;j<3;j++){
+        const x=lane+(1-j)*.66;
+        const color=gate?(j<gate?accent:'#533d52'):(race.countdown<=0?'#7eff95':race.countdown<3-j?'#ff4635':'#482940');
+        box(x,4.34,z+.22,.36,.33,.09,color);
+        glow(x,4.34,z+.3,.77,color)
+      }
+      sheet(z-.16,z+.16,leftEdge,.021,rightEdge,.021,col)
+    }
+  }else runEvery(14.5,1.8,(z,i)=>{
     if(inVault(z)||city>.999||mod(i,5)<3)return;
     B.cover=1-city;
     const x=leftEdge-.53,size=.205;

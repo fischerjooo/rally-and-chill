@@ -150,7 +150,9 @@ const Book=(()=>{
       const changes=['intake and exhaust','co-driver with pace notes','windscreen camera','auxiliary rally lights','new rims and mudflaps','roof aerial','rear spoiler','luggage carrier','raised chassis','team colours'][j];
       const model=l<1?1:l<3?3:l<6?6:0;
       const linked=Service.jobs.some(o=>o.part===j);
-      const detail=linked&&l?'wear time +'+Math.round(100*(Service.defence(j)-1))+'%':j===1&&l?'tap bend arrows for CR':(model?'Lv '+model+'  ':'')+changes;
+      const detail=j===1?'co-driver  •  earlier Rally calls':
+        j===4&&l<6?'rims  •  better Rally recovery':
+        linked&&l?'wear time +'+Math.round(100*(Service.defence(j)-1))+'%':(model?'Lv '+model+'  ':'')+changes;
       desc(T.upgrades[j]+'  '+l+'/'+T.limit[j],effect,detail,locked?mute:color);
       const nextName=()=>T.paints[(d.paint+1)%(min(l,4)+1)];
       const alt=j===1&&l&&(!d.tree[8]||maxed)?['reader','view',()=>{nextCamera(4,true);go()},cyan,true,'View navigator']:j===9&&l&&d.target!==9?['paint',nextName(),()=>T.paint((d.paint+1)%(min(l,4)+1)),swatches[(d.paint+1)%(min(l,4)+1)],true,'Change paint']:
@@ -306,7 +308,7 @@ const Book=(()=>{
       for(let i=0;i<10;i++)entry(rows(i,5),'setting'+i,names[i]+' '+values[i],names[i],
         ['power','camera','star','FM','timer',drive.pause?'play':'pause','full','settings','map','crew'][i],values[i],fns[i],false);
       const zh=min(44,by-iy-9),zy=by-zh-5,w0=iw*.44,zw=(iw-w0)*.30;
-      if(zy-iy>19)text('drag car to steer  •  pinch to zoom',ix,iy+2,12,mute,iw);
+      if(zy-iy>19)text(drive.cam===5?'drag high to look  •  low to steer':'drag car to steer  •  pinch to zoom',ix,iy+2,12,mute,iw);
       press('director',drive.director?'auto cam':'manual',()=>{setDirector(!drive.director);T.save()},[ix,zy,w0-4,zh],gold,drive.director,'Toggle camera tour');
       press('out','-',()=>zoomCamera(-1),[ix+w0,zy,zw-3,zh],white,false,'Zoom out');
       press('resetZoom',Math.round(look.zoom*100)+'%',()=>zoomCamera(0),[ix+w0+zw,zy,iw-w0-zw*2-3,zh],white,false,'Reset zoom');

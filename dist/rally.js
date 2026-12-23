@@ -1,0 +1,146 @@
+'use strict';
+// The career owns records and currency. A run owns its steering, time and
+// camera. Never serialize a live lap or a claimable end screen.
+const Rally=(()=>{
+  let run=null,receipt=null;
+  const running=()=>!!run;
+  const tracks=Special.tracks;
+  const unlocked=i=>!!tracks[i]&&Number.isInteger(i)&&(i===0||Trip.data.records[i-1]>0);
+  const fee=i=>i+1;
+  const prize=i=>({
+    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360][i]),
+    bolts:[4,7,10][i]
+  });
+  const control={turn:0,brake:false,push:false};
+  function clear(){
+    control.turn=0;control.brake=control.push=false;
+    RallyUI.release()
+  }
+  function position(s){
+    // Body space faces -Z, so screen right is -X when viewed from behind.
+    drive.speed=s.speed*3.6;drive.meters=s.distance;
+    steer.x=1.275-s.x;steer.wheel=-s.input;steer.heading=-s.heading;
+    steer.lean=reduce?0:-.065*s.yaw;
+    Radio.setDrive(drive.speed,0)
+  }
+  function cut(){
+    skyStamp=-Infinity;last=0;asleep=false;dirty=true;
+    if(!reduce)view.animate?.([{opacity:.3},{opacity:1}],{duration:280,easing:'ease-out'})
+  }
+  function start(i,paid){
+    if(run||!validContext||!unlocked(i)||document.hidden)return false;
+    const d=Trip.data,entry=paid?fee(i):0;
+    if(d.bolts<entry)return false;
+    if(entry){
+      d.bolts-=entry;
+      if(!Trip.save()){d.bolts+=entry;return false}
+    }
+    receipt=null;
+    const s=Special.create(i);
+    const previous={};
+    for(const key of ['speed','meters','weights','scene','cam','age','portal','from','fade','burst','burstCooldown'])
+      previous[key]=drive[key];
+    run=Object.assign(s,{entry,prize:prize(i),previous,wasPaused:drive.pause,look:{...look},exterior,film:{...film},
+      countdown:2.5,paused:false,grip:min(1,d.level[4]/6),gate:0,split:0,flash:0});
+    clearCameraGesture();clear();
+    if(drive.pause)setPause(false);
+    drive.scene=tracks[i].scene;
+    drive.from=null;drive.portal=null;drive.age=drive.burst=drive.burstCooldown=0;
+    drive.weights=drive.places.map((_,j)=>+(j===drive.scene));
+    drive.cam=drive.cam===5?5:2;
+    look.yaw=Math.PI;look.magnification=look.zoom=1;
+    cut();position(s);
+    switchMenu('rally');
+    return true
+  }
+  function camera(){
+    if(!run||run.paused)return;
+    drive.cam=drive.cam===5?2:5;
+    skyStamp=-Infinity;asleep=false;dirty=true
+  }
+  function pause(on=true){
+    if(!run||run.paused===on||!on&&(!validContext||document.hidden))return;
+    clear();run.paused=on;last=0;
+    if(!on&&drive.pause)setPause(false);
+    Radio.setPaused(on||drive.pause||document.hidden);
+    updateMenu()
+  }
+  function leave(){
+    const s=run;
+    clear();run=null;
+    Object.assign(drive,s.previous);
+    if(s.wasPaused)drive.pause=true;
+    Radio.setPaused(drive.pause||document.hidden);
+    Object.assign(look,s.look);Object.assign(film,s.film);exterior=s.exterior;
+    Object.assign(steer,{x:0,v:0,wheel:0,heading:0,lean:0});
+    clearCameraGesture();
+    cut();
+    Trip.notice.until=0;
+    Radio.setDrive(drive.speed,drive.weights[5])
+  }
+  function retire(save=true){
+    if(!run)return;
+    leave();receipt=null;
+    if(save)Trip.save();
+    switchMenu('home')
+  }
+  function finish(){
+    const s=run,i=s.i,track=tracks[i],d=Trip.data;
+    const win=s.distance>=track.length&&s.time<=track.limit;
+    const clean=win&&!s.hits;
+    const time=Math.round(s.time*1000),old=d.records[i];
+    const record=win&&(!old||time<old);
+    const ranked=win&&!!s.entry;
+    // A first practice pass earns the bolt that funds Pine Bend. Repeating
+    // practice never farms parts. The official prize is locked at the grid.
+    const cr=ranked?Math.ceil(s.prize.cr*(clean?1.25:1)):0;
+    const bolts=ranked?s.prize.bolts:win&&!old?1:0;
+    const kit=ranked&&clean?1:0;
+    if(record)d.records[i]=time;
+    if(ranked){
+      d.rallyWins[i]++;d.bolts+=bolts;
+      Service.state.kits+=kit;Trip.credit(cr,true);Trip.stages.advance(2,1,true)
+    }else d.bolts+=bolts;
+    receipt={i,win,clean,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
+      remaining:Math.ceil(track.length-s.distance),unlocked:win&&!old&&i+1<tracks.length};
+    leave();
+    Trip.save();updateMenu()
+  }
+  function advance(dt){
+    const s=run;
+    if(!s||s.paused)return;
+    if(s.countdown>0){
+      const wait=min(s.countdown,dt);
+      s.countdown-=wait;dt-=wait;
+      if(dt<=0)return
+    }
+    const before=s.distance,hits=s.hits;
+    Special.step(s,dt,control.turn,control.brake,control.push);
+    const track=tracks[s.i],km=(s.distance-before)/1000;
+    s.flash=hits<s.hits?1:max(0,s.flash-dt);
+    if(s.gate<2&&s.distance>=track.length*(s.gate+1)/3){
+      s.gate++;s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6
+    }
+    s.showSplit=max(0,(s.showSplit||0)-dt);
+    position(s);
+    drive.time+=dt;drive.distance+=km;
+    Trip.tick(dt,km);
+    if(s.distance>=track.length||s.time>=track.limit)finish()
+  }
+  // High chase camera with room to see the apex. A little camera lag lets
+  // the car rotate under the player without yawing the whole landscape.
+  function chase(){
+    const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.68)/.97);
+    const tilt=.229,ct=cos(tilt),st=sin(tilt),radius=7.6;
+    const yaw=Math.PI-.66*steer.heading,c=cos(yaw),s=sin(yaw);
+    const focal=min(H*1.08,W*1.26)*(1-(reduce?0:.05*clamp((run.speed-24)/9)));
+    const cx=W*(.5+.027*run.x),cy=H*mix(.579,.55,landscape);
+    const lift=(carModel?.lift||0)+.003*sin(t*4.8);
+    const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],
+      [2*focal/W,2*focal/H,1.04,m],[0,0,drive.weights[1],0],[t,reduce?0:drive.style,steer.lean,lift]];
+    return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
+      x:s*ct*radius,z:-c*ct*radius,eye:1.04+st*radius,focusX:cx/W,focusY:cy/H}
+  }
+  return {running,tracks,prize,fee,unlocked,start,retire,pause,camera,advance,chase,control,
+    get state(){return run},get receipt(){return receipt},dismiss(){receipt=null}}
+})();

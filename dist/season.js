@@ -35,7 +35,7 @@ function createSeason(d) {
     return true;
   }
   const names = ['long road','golden hour','pace setter','service park'];
-  const tasks = ['drive km','perfect shots','win road events','finish repairs'];
+  const tasks = ['drive km','perfect shots','win events or paid Rally','finish repairs'];
   const goal = i => [4,5,2,2][i]+Math.min(4,Math.floor(d.finishes[i]/2))*(i<2?1:.5);
   const target = i => Math.ceil(goal(i));
   const ready = (i=d.stage) => d.stageProgress[i]>=target(i);
@@ -85,7 +85,7 @@ function createSeason(d) {
       format:2,revision:s.revision,time:s.time,season,model:Math.min(3,season),
       medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
-      earned:d.earned,tourCR:0,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
+      earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
       station:d.station,pin:d.pin,house:s.house,music:s.music,bpms:s.bpms,
       pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
       repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}

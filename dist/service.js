@@ -119,7 +119,7 @@ const Service=(()=>{
     return best
   }
   const wait=()=>Math.ceil(s.next);
-  const event=()=>s.event;
+  const event=()=>Rally.running()?null:s.event;
   const names={sprint:'sprint',night:'night run',rain:'rain line',dust:'dust cloud',heat:'heat wave',gravel:'loose gravel'};
   const roadOrder=[0,3,4,1,2],weather=['sprint','night','dust','heat','gravel'];
   const favoured=[0,2,4,3,1,1,3,4,2,1];
@@ -216,7 +216,7 @@ const Service=(()=>{
       const block=Math.min(s.next,dt);
       creditTime+=wearFor(block);
       if(s.event){
-        if(!away)line(Math.min(s.event.left,block));
+        if(!away&&!Rally.running())line(Math.min(s.event.left,block));
         s.event.left-=block;
         if(s.event.left<=0)s.event=null
       }

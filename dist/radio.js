@@ -1222,9 +1222,16 @@
   }
   function updateDrive() {
     lastDrive = ctx.currentTime;
-    motor.frequency.setTargetAtTime(24 + speed * .37, lastDrive, .33);
-    road.gain.setTargetAtTime(.014 + speed * .00016 + tunnel * .014, lastDrive, .27);
-    rumble.gain.setTargetAtTime(.009 + speed * .00006 + tunnel * .012, lastDrive, .34);
+    const stage = typeof Rally !== 'undefined' && Rally.state;
+    const racing = stage && !stage.paused;
+    const throttle = racing && Rally.control.push && !Rally.control.brake;
+    const gear = speed > 104 ? 3 : speed > 77 ? 2 : speed > 51 ? 1 : 0;
+    const rev = racing ? 39 + speed * .91 - 14 * gear + (throttle ? 6 : 0) : 24 + speed * .37;
+    motor.frequency.setTargetAtTime(rev, lastDrive, racing ? .066 : .33);
+    road.gain.setTargetAtTime(.014 + speed * .00016 + tunnel * .014 +
+      (racing ? (stage.off ? .11 : .012) + .1 * stage.slip : 0), lastDrive, .09);
+    rumble.gain.setTargetAtTime(.009 + speed * .00006 + tunnel * .012 +
+      (racing ? throttle ? .045 : .022 : 0), lastDrive, .12);
     filter.frequency.setTargetAtTime(8700 - tunnel * 5500, lastDrive, .22);
     if (echo) echo.gain.setTargetAtTime(program.send + .09 * tunnel, lastDrive, .33);
   }

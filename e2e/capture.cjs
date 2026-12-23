@@ -226,6 +226,69 @@ async function desktop(browser, site) {
   await page.close()
 }
 
+async function rally(browser, site) {
+  const page = await browser.newPage({viewport:{width:1024,height:576}})
+  await start(page, site)
+  const click = name => button(page,name).click()
+  await page.keyboard.press('g')
+  await capture(page, site, 'Rally', 'course', 'Pine Bend · practice and entry')
+  await click('Next course')
+  assert.equal(await button(page,'Free practice').count(),0)
+  await click('Previous course')
+  await click('Free practice')
+  await page.waitForFunction(() => Rally.state.distance>15)
+  await page.keyboard.down('ArrowRight')
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => Rally.state.x>.2 && Rally.control.push)
+  await page.keyboard.up('ArrowRight')
+  await page.keyboard.up('w')
+  await capture(page, site, 'Rally', 'chase', 'Chase camera · manual steering')
+  await click('Switch Rally camera')
+  await page.waitForFunction(() => lastView.cockpit && !Rally.control.turn)
+  await capture(page, site, 'Rally', 'racing', 'First person · on the clock')
+  await page.keyboard.press('Escape')
+  const distance = await page.evaluate(() => Rally.state.distance)
+  await page.evaluate(() => advance(.1))
+  assert.equal(await page.evaluate(() => Rally.state.distance),distance)
+  await click('Resume Rally')
+  await click('Pause Rally')
+  await click('Retire from Rally')
+  await click('Rally')
+
+  // Accelerate the clock, steering with real keyboard events every 300ms.
+  // Both attempts start with the actual entry button and an empty career.
+  const finish = () => page.evaluate(() => {
+    let last = ''
+    const key = (type,key) => window.dispatchEvent(new KeyboardEvent(type,{key}))
+    for(let n=0;n<230 && Rally.running();n++){
+      const s=Rally.state,d=s.distance,l=s.speed*.55
+      const aim=Special.line(0,d+l)-Special.line(0,d)-Special.slope(0,d)*l-s.x-s.heading*l
+      const next=Math.abs(aim)<.55?'':aim<0?'ArrowLeft':'ArrowRight'
+      if(last!==next){
+        if(last)key('keyup',last)
+        if(next)key('keydown',next)
+        last=next
+      }
+      for(let j=0;j<6 && Rally.running();j++)advance(.05)
+    }
+    if(last)key('keyup',last)
+    return Rally.receipt
+  })
+  await click('Free practice')
+  const practice = await finish()
+  assert(practice.win && practice.bolts===1 && practice.unlocked && !practice.cr)
+  await click('Back to Rally')
+  await click('Enter Rally for 1 bolt')
+  const win = await finish()
+  assert(win.clean && win.kit===1 && win.bolts===4 && win.cr>0)
+  await capture(page, site, 'Rally', 'finish', 'Paid finish · clean bonus')
+  await page.reload()
+  await ready(page)
+  assert.deepEqual(await page.evaluate(() => [Trip.data.rallyWins[0],Trip.data.bolts,
+    Rally.unlocked(1),Rally.running(),Service.state.kits]),[1,4,true,false,1])
+  await page.close()
+}
+
 async function mobile(browser, site) {
   const context = await browser.newContext({...devices['Pixel 5'], deviceScaleFactor:1,
     viewport:{width:390,height:844}, hasTouch:true, isMobile:true})
@@ -243,6 +306,12 @@ async function mobile(browser, site) {
   await button(page, 'Cockpit view').tap()
   await page.waitForFunction(() => lastView.cockpit && !view.getAnimations().length)
   await capture(page, site, 'Mobile', 'inside', 'First person · portrait')
+  await touch('touchStart',195,157)
+  await touch('touchMove',318,157)
+  await page.waitForFunction(()=>!steer.held && lastView.yaw>Math.PI+.4)
+  await capture(page, site, 'Mobile', 'glance', 'Look across the dashboard')
+  await touch('touchEnd')
+  await page.waitForFunction(()=>Math.abs(lastView.yaw-Math.PI)<.18)
   await touch('touchStart',195,530)
   await touch('touchMove',122,530)
   await page.waitForFunction(()=>steer.held && Math.abs(steer.x)>.2)
@@ -328,6 +397,32 @@ async function mobile(browser, site) {
   await page.keyboard.press('m')
   await hearRadio(page)
   await capture(page, site, 'Mobile', 'offline', 'Offline restart')
+  // Race offline. Two fingers must be able to steer and accelerate while
+  // a cancellation or incoming phone interruption drops both inputs.
+  await button(page,'Rally').tap()
+  await button(page,'Free practice').tap()
+  await page.waitForFunction(() => Rally.state.distance>8)
+  const gas = await button(page,'Accelerate').boundingBox()
+  const pedal = {x:gas.x+gas.width/2,y:gas.y+gas.height/2,id:2}
+  const multi = (type,x) => session.send('Input.dispatchTouchEvent',{
+    type,touchPoints:[{x,y:145,id:1},pedal]
+  })
+  await multi('touchStart',400)
+  await multi('touchMove',338)
+  await page.waitForFunction(() => Rally.control.push && Rally.control.turn<-.4 && Rally.state.x<-.05)
+  await touch('touchCancel')
+  await page.waitForFunction(() => !Rally.control.push && !Rally.control.turn)
+  await capture(page, site, 'Rally', 'touch', 'Offline Rally · landscape')
+  await button(page,'Pause Rally').tap()
+  await page.setViewportSize({width:390,height:844})
+  await settleViewport(page)
+  await button(page,'Resume Rally').tap()
+  await button(page,'Switch Rally camera').tap()
+  await page.waitForFunction(() => lastView.cockpit)
+  await capture(page, site, 'Rally', 'vertical', 'Cockpit Rally · portrait')
+  await button(page,'Pause Rally').tap()
+  await button(page,'Retire from Rally').tap()
+  await button(page,'Rally').waitFor({state:'visible'})
   await context.close()
 }
 
@@ -343,6 +438,7 @@ async function run() {
     browser = await launch('no-user-gesture-required')
     metrics.chromium = browser.version()
     await desktop(browser, site)
+    await rally(browser, site)
     await browser.close()
     browser = await launch('document-user-activation-required')
     await mobile(browser, site)
