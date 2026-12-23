@@ -424,6 +424,16 @@ function home(now){
   if(!drive.pause)type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
   const fy=cy+sz*.5+3;
   rect(x,fy,w-5,3,'#453c52');rect(x,fy,(w-5)*clamp(active?d.boost/Trip.duration():d.charge/100),3,charged||active?gold:lavender);
+  // Four ticks under the bolt refill over four seconds. Keep the earned
+  // boost meter independent and remove these ticks as soon as taps work.
+  if(drive.burstCooldown>0&&!drive.pause){
+    const piece=small?4:6;
+    for(let i=0;i<4;i++){
+      const progress=clamp(4-drive.burstCooldown-i);
+      rect(x+i*piece,fy-6,piece-1,3,'#554564');
+      if(progress>0)rect(x+i*piece,fy-6,(piece-1)*progress,3,green)
+    }
+  }
   if(!Trip.stored)type('save off',r,mt+55,12,pink,100,1);
   const e=Service.event();
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();

@@ -222,6 +222,8 @@ async function mobile(browser, site) {
   await touch('touchStart', x,y)
   // A fast diagonal pull may deliver just one sample far beyond the arrow.
   await touch('touchMove', ex+16, y+(ey-y)*2.6)
+  await capture(page, site, 'Mobile', 'release', 'Long swipe · safe to release')
+  assert.equal(await bits(), 0, 'Holding the part should not commit before release')
   await touch('touchEnd')
   assert.equal(await bits(), 1, 'Overshooting the arrow should remove exactly one plug')
   await page.setViewportSize({width:844,height:390})
