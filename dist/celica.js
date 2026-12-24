@@ -96,6 +96,19 @@ function paintLivery(c){
   text('Castrol',1517,170,74,ink,302);
   fill(1790,0,243,80,'#807674');text('27-91',1912,47,51,'#251e25',176,false);
   fill(1790,85,245,80,'#16161a');text(typeNames[model],1910,128,40,['#b4a09a','#edbb70','#c5e8ff','#90efe1'][model],209,false);
+  if(state?.won){
+    // A champion keeps the gold chequer and number panel across seasons.
+    for(let i=0;i<20;i++)for(let row=0;row<2;row++){
+      const c=(i+row)%2?'#eebe57':'#221d28';
+      fill(1250+i*26,85+row*18,26,18,c);
+      fill(1250+i*26,215+row*18,26,18,c);
+      for(const x of [0,734])fill(x+i*25,195+row*11,25,11,c)
+    }
+    fill(536,23,177,177,'#efbf52');
+    fill(540,27,169,32,'#221d28');
+    text('CHAMPION',625,42,21,'#efbf52',146);
+    text('1',625,128,134,'#221d28',63,false)
+  }
   fill(1790,168,242,80,'#782519');text('RALLY',1911,209,46,'#dbcfc1',192);
   c.restore();
   // Paint the bonnet in its own orthogonal UV island so there is no baked-in lamp or perspective.
@@ -412,7 +425,7 @@ function buildCelica(){
     exhaust(-.506);
     if(engine>=3)exhaust(.506)
   }
-  if(dash){
+  if(dash||state.season){
     const x=.092,y=.951,z=-.462;
     rod([x,.853,-.452],[x,y,z],.013,rubber);
     box(x,.866,-.452,.096,.018,.074,rubber);

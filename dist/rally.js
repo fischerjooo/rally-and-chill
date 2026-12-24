@@ -96,12 +96,13 @@ const Rally=(()=>{
     const cr=ranked?Math.ceil(s.prize.cr*(clean?1.25:1)):0;
     const bolts=ranked?s.prize.bolts:win&&!old?1:0;
     const kit=ranked&&clean?1:0;
+    const shortcut=ranked&&Trip.career.mark(3);
     if(record)d.records[i]=time;
     if(ranked){
       d.rallyWins[i]++;d.bolts+=bolts;
       Service.state.kits+=kit;Trip.credit(cr,true);Trip.stages.advance(2,1,true)
     }else d.bolts+=bolts;
-    receipt={i,win,clean,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
+    receipt={i,win,clean,shortcut,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
       remaining:Math.ceil(track.length-s.distance),unlocked:win&&!old&&i+1<tracks.length};
     leave();
     Trip.save();updateMenu()

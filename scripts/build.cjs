@@ -55,6 +55,13 @@ function build(out = '_site', env = process.env) {
     manifest.short_name = 'Rally β'+pr;
     fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
   }
+  // Omit standalone developer comments from production. Keep line numbers
+  // intact and leave shaders, multiline strings and license notices alone.
+  for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
+    const target=path.join(out,file), source=fs.readFileSync(target,'utf8');
+    if (!/[`]|\\\r?\n|@license|copyright/i.test(source))
+      fs.writeFileSync(target,source.replace(/^ *\/\/ .*$/gm,''));
+  }
   fs.writeFileSync(path.join(out,'version.json'), JSON.stringify(m,null,2)+'\n');
   return m;
 }

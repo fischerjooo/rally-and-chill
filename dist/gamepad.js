@@ -43,14 +43,14 @@ const GamepadInput=(()=>{
   const byId=id=>buttons.find(b=>b.padBox.id===id);
   function panel(){
     if(menu==='rally')return Rally.running()?Rally.state.paused?'pause':'race':Rally.receipt?'result':'courses';
-    if(menu==='book')return 'book'+Book.tab();
+    if(menu==='book')return byId('cancel')?.title||'book'+Book.tab();
     if(menu==='pit')return 'pit'+Service.state.selected;
     return menu
   }
   function initial(){
     if(menu==='rally')return byId(Rally.state?.paused?'rally-second':'rally-first')||byId('rally-locked');
     if(menu==='pit')return buttons.find(b=>b.padGrab)||byId('next')||byId('slot'+Service.state.selected);
-    if(menu==='book')return byId('cancel')||buttons.find(b=>!/^(tab\d|close)$/.test(b.padBox.id));
+    if(menu==='book')return byId('cancel')||byId('goal')||buttons.find(b=>!/^(tab\d|close)$/.test(b.padBox.id));
     return buttons[0]
   }
   // Match a rebuilt panel by action, never by the old numeric position.
@@ -81,6 +81,9 @@ const GamepadInput=(()=>{
     let best=null,score=Infinity;
     for(const b of buttons){
       const target=b.padBox;
+      // When the book is still small the wide tabs can be further away
+      // than the row below. Keep left/right on the same tab strip.
+      if(!vertical&&from.id.startsWith('tab')&&!target.id.startsWith('tab'))continue;
       const dx=target.cx-from.cx,dy=target.cy-from.cy;
       const along=sign*(vertical?dy:dx),side=Math.abs(vertical?dx:dy);
       if(along<1)continue;
@@ -107,7 +110,7 @@ const GamepadInput=(()=>{
     if(racing)Rally.pause();
   }
   function turnPage(dir){
-    if(menu==='book')Book.open(mod(Book.tab()+dir,8));
+    if(menu==='book')Book.cycle(dir);
     else if(menu==='pit')Pit.change(dir);
     else if(screen==='courses')byId(dir<0?'rally-prev':'rally-next')?.click();
     else if(menu==='home'){

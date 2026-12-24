@@ -7,7 +7,7 @@ function createSeason(d) {
   const perks = ['power','endurance','pit crew'];
   const effects = ['+15% income','+1h and +4% away','-4% trip time'];
   const limits = [20,8,10];
-  const requiredCups = () => Math.min(8,3+d.season);
+  const requiredCups = () => d.season<3||d.early?3+d.season:8;
   const canPrestige = () => d.cup>=requiredCups();
   const unlocked = () => Math.min(d.season,models.length-1);
   const stageCount = () => d.finishes.reduce((n,x)=>n+x,0);
@@ -39,8 +39,9 @@ function createSeason(d) {
   const goal = i => [4,5,2,2][i]+Math.min(4,Math.floor(d.finishes[i]/2))*(i<2?1:.5);
   const target = i => Math.ceil(goal(i));
   const ready = (i=d.stage) => d.stageProgress[i]>=target(i);
-  const reward = i => Math.ceil(Trip.baseRate()*[55,30,85,65][i]*Trip.payout());
-  const bolts = [3,2,5,4];
+  const multiplier = () => d.season>=3?2:1;
+  const reward = i => multiplier()*Math.ceil(Trip.baseRate()*[55,30,85,65][i]*Trip.payout());
+  const bolts = () => [3,2,5,4].map(n=>n*multiplier());
   function choose(i) {
     if (!Number.isInteger(i)||!names[i]) return false;
     d.stage=i;
@@ -57,10 +58,10 @@ function createSeason(d) {
     const i=d.stage;
     if (!ready(i)) return false;
     const pay=reward(i);
-    d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts[i];
+    d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts()[i];
     Service.state.kits++;
     Trip.credit(pay,true);
-    Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts[i]+' bolts  +1 kit','#ffda89');
+    Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts()[i]+' bolts  +1 kit','#ffda89');
     Trip.save();
     return true;
   }
@@ -84,6 +85,7 @@ function createSeason(d) {
     return {
       format:2,revision:s.revision,time:s.time,season,model:Math.min(3,season),
       medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
+      elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
       earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
       station:d.station,pin:d.pin,house:s.house,music:s.music,bpms:s.bpms,
@@ -94,6 +96,6 @@ function createSeason(d) {
   return {
     restore,restart,requiredCups,canPrestige,
     legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor},
-    stages:{names,tasks,target,ready,bolts,reward,choose,advance,claim,count:stageCount}
+    stages:{names,tasks,target,ready,get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

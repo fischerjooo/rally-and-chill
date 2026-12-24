@@ -614,7 +614,7 @@ const Pit=(()=>{
       type(sub,X,sy+(compact?h*.38:bh*.138),compact?min(14,h*.157):min(17,bh*.041),bad?pink:drag?.index>=0?green:white,w);
       const v=sy+(compact?h*.695:bh*.667),hh=compact?min(13,h*.145):min(16,bh*.04);
       let msg='+'+T.fmt(S.pay())+' CR  +1 kit';
-      if(!live)msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':next>=0?S.jobs[next].short+' • service due':drive.pause?'drive paused':estimate;
+      if(!live)msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid&&r.shortcut?'shortcut  •  -20% km':next>=0?S.jobs[next].short+' • service due':drive.pause?'drive paused':estimate;
       else if(typeof GamepadInput!=='undefined'&&GamepadInput.active)msg=testing?'hold A • center +1 bolt':'hold A + D-pad';
       else if(testing&&compact)msg='center  +1 bolt';
       else if(keyboard&&a)msg='space + arrows';

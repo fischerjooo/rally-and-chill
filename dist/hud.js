@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.6.0';
+const RELEASE='1.7.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -226,11 +226,12 @@ function homeBoxes(){
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
   items.push(['Drive settings',margin-5,mt-6,title+10,max(44,title*.18+20),()=>Book.open(7),'title']);
-  items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,57,()=>Book.open(2),'cash']);
+  items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,hw<452?66:76,()=>Book.open(2),'cash']);
   return items
 }
 function placeButtons(){
-  const old=keyboard?buttons.indexOf(document.activeElement):-1;
+  const old=keyboard&&document.activeElement?.padBox?.id;
+  const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel')?.title;
   clearEventControl?.();clearEventControl=null;controlEvent=null;
   nav.replaceChildren();buttons=[];
   if(menu==='pit'){
@@ -249,7 +250,14 @@ function placeButtons(){
     if(e&&!e.won)eventControl(e)
   }
   if(GamepadInput.active)GamepadInput.layout();
-  else if(old>=0&&buttons[old])buttons[old].focus({preventScroll:true})
+  else if(keyboard){
+    // Keep focus on the same action as the book grows. Enter every
+    // confirmation on Cancel, including reviews opened from a shortcut.
+    const cancel=buttons.find(b=>b.padBox.id==='cancel');
+    const target=cancel&&previousReview!==cancel.title?cancel:
+      buttons.find(b=>b.padBox.id===old)||buttons.find(b=>b.padBox.id==='goal');
+    target?.focus({preventScroll:true})
+  }
 }
 function money(r,y,maxW,mini=false){
   const d=Trip.data,small=mini||maxW<202;
@@ -259,17 +267,20 @@ function money(r,y,maxW,mini=false){
   const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
-  if(!mini&&(Trip.stages.ready()||Trip.canPrestige()||Trip.eligible()||[0,1,2].some(Trip.claimable)))rect(x-2,y-3,6,6,gold);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
   const total='TOTAL '+Trip.fmt(d.earned),ht=small?10:12;
-  const gap=max(0,min(maxW*.36,(r-x)-total.length*ht*.82-10)),ty=y+h+9;
-  if(mini){type(total,r,ty,ht,white,maxW,1);return}
-  const seg=(gap-10)/6;
-  let a=0,b=Trip.next()?.at||d.earned;
-  for(const s of Trip.steps)if(s.at<=d.earned)a=s.at;
-  const f=b===a?1:(d.earned-a)/(b-a);
-  if(seg>1&&b!==a)for(let i=0;i<6;i++)rect(x+i*(seg+2),ty,seg,ht,f*6>i?['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i]:'#544960');
-  type(total,r,ty,ht,white,r-x-gap-6,1)
+  const ty=y+h+7;
+  type(total,r,ty,ht,white,maxW,1);
+  if(mini||hidden||screenMode)return;
+  const goal=Trip.career.hud(),gap=min(small?54:78,maxW-total.length*ht*.834-9);
+  const start=r-total.length*ht*.834-9-gap,seg=(gap-10)/6;
+  for(let i=0;i<6;i++){
+    const left=start+i*(seg+2),fill=clamp(goal.ratio*6-i);
+    rect(left,ty,seg,ht,'#544960');
+    if(fill)rect(left,ty,seg*fill,ht,['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i])
+  }
+  const tint=hot==='cash'?white:goal.ready?green:gold;
+  type(goal.label+' >',r,ty+ht+7,ht+1,tint,maxW,1)
 }
 function toast(now,x,y,w){
   if(now>=Trip.notice.until||w<90)return;
@@ -338,7 +349,7 @@ function rallyButton(x,y,w,h,hover){
 let controlEvent=null,clearEventControl=null;
 function roadBox(){
   const compact=hw<875,W=min(hw-2*margin,compact?250:275);
-  return {W,X:(hw-W)/2,Y:compact?mt+58:mt}
+  return {W,X:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
 }
 // The event strip is a second steering surface. It works even in the
 // cockpit view, where the driver's car can't be grabbed from outside.
@@ -420,8 +431,10 @@ function home(now){
   const sw=box('title')[3]-10;
   ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
   const versionY=mt+sw*.181-1;
-  type('v'+RELEASE,margin+2,versionY,small?10:12,lavender);
-  if(GamepadInput.active){
+  type('v'+RELEASE,margin+2,versionY,small?10:12,lavender,Trip.stored?sw:sw*.48);
+  if(!Trip.stored){
+    type('save off',margin+sw,versionY,small?10:12,pink,sw*.48,1)
+  }else if(GamepadInput.active){
     const offset=(small?65:86)+max(0,RELEASE.length-5)*(small?8:10);
     type('R3 help',margin+offset,versionY,small?10:12,cyan,sw-offset)
   }else if(Radio.playing&&sw>200){
@@ -441,7 +454,7 @@ function home(now){
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;
     const xx=cx-size/2;
     icon(icons[key],xx,top,size,hover?white:colors[key]);
-    if(key==='garage'&&(Trip.ready()||Trip.spare()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
+    if(key==='garage'&&(Trip.ready()||Trip.career.tab(1)&&Trip.spare()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
     if(key==='shot'){
       const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
       rect(left,ty,width,3,'#635976');
@@ -469,7 +482,6 @@ function home(now){
       if(progress>0)rect(x+i*piece,fy-6,(piece-1)*progress,3,green)
     }
   }
-  if(!Trip.stored)type('save off',r,mt+55,12,pink,100,1);
   const e=Service.event();
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
@@ -482,7 +494,7 @@ function home(now){
   // A new fault is already marked on the car while the road prompt is live.
   if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
-  const row=hw>=1230?hh-mb-31:e?hh-mb-77:mt+74;
+  const row=hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
@@ -507,6 +519,9 @@ function initHUD(){
     else if(hidden)toggleHUD()
   });
   document.addEventListener('fullscreenchange',updateMenu);document.addEventListener('webkitfullscreenchange',updateMenu);
+  bindHUDKeys()
+}
+function bindHUDKeys(){
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     const key=e.key.toLowerCase();
@@ -546,7 +561,7 @@ function initHUD(){
       case 'n':if(Trip.data.level[1]){nextCamera(drive.cam===4&&look.reader?look.previous:4,true);switchMenu('home')}break;
       case 'arrowright':case 'arrowleft':
         if(menu==='pit')Pit.change(key==='arrowright'?1:-1);
-        else if(menu==='book')Book.open(mod(Book.tab()+(key==='arrowright'?1:-1),8));
+        else if(menu==='book')Book.cycle(key==='arrowright'?1:-1);
         else if(Trip.pin(nextRoad(key==='arrowright'?1:-1)))switchMenu('home');
         break;
       default:return

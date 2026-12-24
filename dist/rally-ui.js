@@ -253,7 +253,7 @@ const RallyUI=(()=>{
         const prize=result.cr?'+'+Trip.fmt(result.cr)+' CR  +'+unit(result.bolts)+(result.kit?'  +1 kit':''):
           result.bolts?'+1 bolt':result.fee?'-'+unit(result.fee):'free practice';
         type(prize,x,y+102,16,result.win?green:pink,inner);
-        const tip=!Trip.stored?'save unavailable':result.unlocked?Rally.tracks[i+1].name+' unlocked':
+        const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':result.unlocked?Rally.tracks[i+1].name+' unlocked':
           !result.win?(i?'lift before sharp bends':'aim ahead  •  short taps'):
           result.fee?'entry  '+unit(result.fee):'race for CR and bolts';
         type(tip,x,y+131,13,white,inner)
@@ -281,7 +281,7 @@ const RallyUI=(()=>{
       if(unlocked){
         type('race win  '+Trip.fmt(prize.cr)+' CR  +'+unit(prize.bolts),x,foot-53,15,gold,inner);
         const hint=!validContext?'graphics paused':invalid&&!Trip.stored?'save unavailable':!ready?(!d.records[i]?'first practice win  +1 bolt':'earn bolts in jobs'):
-          'clean  +25% CR  +1 kit';
+          d.season>=3&&!d.cut?'paid win  •  -20% tour km':'clean  +25% CR  +1 kit';
         type(hint,x,foot-27,12,ash,inner)
       }else type('beat '+Rally.tracks[i-1].name+' to unlock',cx,foot-46,14,ash,inner,.5)
     }

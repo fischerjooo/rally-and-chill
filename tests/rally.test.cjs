@@ -188,3 +188,18 @@ test('Rally borrows the camera and road without changing the saved route, zoom o
   assert(tab.saved().paused && drive.pause);
   assert(!tab.steer.held && !tab.steer.x);
 });
+
+test('World Tour grants the shortcut for a paid win and never for practice',()=>{
+  const g=game({data:{season:3,won:false}}),t=g.Trip;
+  assert(g.Rally.start(0,false));
+  assert(finish(g).win);
+  assert.equal(t.career.distance(7),720);
+  assert(g.Rally.start(0,true));
+  assert(finish(g).shortcut);
+  const again=g.reload();
+  assert.equal(again.Trip.career.distance(7),576);
+  assert(again.Rally.start(0,true));
+  const result=finish(again);
+  assert(result.win&&!result.shortcut);
+  assert.equal(t.career.distance(7),576)
+});

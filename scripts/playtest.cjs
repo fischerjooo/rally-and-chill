@@ -10,7 +10,7 @@ const hour = 3600;
 // run with PLAYTEST_HZ=10 checks sensitivity to scene and photo timing.
 const hz = Number(process.env.PLAYTEST_HZ || 1);
 assert(Number.isInteger(hz) && hz > 0 && hz <= 60);
-// PLAYTEST_SEASONS=8 also exercises the eight-cup endgame repeatedly.
+// Optional laps after the campaign, for regression checks on endless play.
 const seasonsToPlay = Number(process.env.PLAYTEST_SEASONS || 3);
 assert(Number.isInteger(seasonsToPlay) && seasonsToPlay >= 3 && seasonsToPlay <= 8);
 const clock = seconds => [Math.floor(seconds / hour), Math.floor(seconds / 60) % 60, seconds % 60]
@@ -18,10 +18,24 @@ const clock = seconds => [Math.floor(seconds / hour), Math.floor(seconds / 60) %
 
 // Each decision permits ONE successful action. Favor a dispatch relay and
 // automatic postcards. Spend only spare bolts after reserving the next cup.
-const skills = [2, 5, 8, 11, 1, 4, 7, 0, 3, 6, 9, 10];
+const automation = [2, 5, 8, 11, 1, 4, 7, 0, 3, 6, 9, 10];
+const power = [0, 3, 6, 9, 2, 5, 1, 4]; // no repeat trips or station changes
+
+// Check the player can actually reach the high-stakes choices. One decision
+// includes opening the relevant page. Confirmation takes its own slot.
+function roadbook(tab,...labels) {
+  tab.placeButtons();
+  for (const label of ['Jobs and earnings',...labels]) tab.button(label).click();
+}
+
 function decide(tab, player, elapsed) {
   const {Trip:t, Service:s} = tab;
   const d = t.data;
+  if (player.setup?.length) {
+    tab.placeButtons();
+    tab.button(player.setup.shift()).click();
+    return 'pace';
+  }
   if (player.pit !== null) {
     if (s.task()) {
       assert(s.act(s.targets()[0]));
@@ -31,15 +45,42 @@ function decide(tab, player, elapsed) {
     player.pit = null;
     return 'repair';
   }
-  if (t.stages.ready() && t.stages.claim()) return 'stage';
-  if (player.reset && t.canPrestige()) {
-    assert(t.prestige());
+  if (player.ascend && t.canPrestige()) {
+    // Budget one decision for the reset preview, another for confirmation.
+    if (!player.review) {
+      roadbook(tab,'New Game+','Review New Game+');
+      player.review = true;
+      return 'review';
+    }
+    player.review = false;
+    tab.button('Start New Game+').click();
     return 'reset';
   }
-  if (d.season && t.legacy.train(0)) return 'perk';
-  if (t.promote()) return 'cup';
+  if (t.career.stages() && t.stages.ready()) {
+    const bolts = d.bolts, kits = s.state.kits;
+    assert(t.stages.claim());
+    assert.equal(d.bolts-bolts,d.season>=3?6:3,'Long Road stage reward');
+    assert.equal(s.state.kits-kits,1);
+    return 'stage';
+  }
+  if (d.medals) {
+    for (const i of player.active ? [0,2,1] : [1,2,0]) {
+      if (t.legacy.train(i)) return 'perk';
+    }
+  }
+  if (t.eligible()) {
+    const before = d.cup, finished = t.career.done();
+    // Both routes must take a driver to the same finish screen.
+    const goal = t.career.goal();
+    if (player.passive && goal.id==='cup') roadbook(tab,goal.action);
+    else roadbook(tab,'Rally cups','Buy cup');
+    assert.equal(d.cup,before+1);
+    tab.button(!finished && t.career.done()?'Keep driving':'Back to drive').click();
+    return 'cup';
+  }
   if (t.collect()) return 'collect';
-  if (t.send(0)) return 'dispatch';
+  // The lightest schedule leaves the Alpine crew completely unsupervised.
+  if ((!player.passive || d.season<2) && t.send(0)) return 'dispatch';
   if (player.active && elapsed >= player.nextPit && s.pending()) {
     player.pit = s.recommend();
     s.select(player.pit);
@@ -52,13 +93,14 @@ function decide(tab, player, elapsed) {
   }
   if (t.boost()) return 'boost';
   for (let i=0; i<3; i++) if (t.claim(i)) return 'job';
-  if (player.cameraFirst && !d.level[2] && t.can(2) && t.buy(2)) return 'dashCam';
-  if (t.spare()) {
+  if (player.cameraFirst && !t.autoPeriod() && t.can(2) && t.buy(2)) return 'dashCam';
+  if (t.spare() && t.career.tab(1)) {
+    const skills = player.passive ? power : automation;
     for (const i of skills) if (!d.tree[i] && t.train(i)) return 'train';
     for (const i of skills) if (t.train(i)) return 'train';
   }
   const reserve = d.cup < t.series.length ? t.targets()[3][2] : 0;
-  if (d.bolts >= reserve + t.shopCost(0) && t.invest(0)) return 'invest';
+  if (t.career.tab(3) && d.bolts >= reserve + t.shopCost(0) && t.invest(0)) return 'invest';
   const kit = s.suggested();
   if (kit >= 0 && s.fit(kit)) return 'kit';
   const choices = t.upgrades.map((_, i) => i).filter(t.can).sort((a,b) => t.cost(a) - t.cost(b));
@@ -73,7 +115,8 @@ function snapshot({Trip:t,Service:s}) {
     earned:Math.floor(d.earned), wallet:Math.floor(d.wallet),
     km:+d.km.toFixed(1), cups:d.cup, prints:t.gallery(), trips:d.trips,
     wearLoss:s.loss(), model:d.model, resets:d.season,
-    stages:t.stages.count(), medals:d.medals,
+    stages:t.stages.count(), medals:d.medals, bolts:d.bolts,
+    perks:[...d.perks], auto:t.autoPeriod(), shortcutProgress:d.cut,
     routes:t.routeAt.filter(n => n <= d.earned).length,
     stations:t.musicAt.filter(n => n <= d.earned).length
   };
@@ -84,7 +127,7 @@ function snapshot({Trip:t,Service:s}) {
 // no manual shots or pit work. Rebuild the game from storage each visit.
 function commute(cameraFirst) {
   let tab = game();
-  const visits = [], player = {active:false, reset:false, pit:null, cameraFirst};
+  const visits = [], player = {active:false, pit:null, cameraFirst};
   for (let visit=1; visit<=6; visit++) {
     if (visit > 1) tab = tab.reload(12*hour-180);
     const arrival = snapshot(tab);
@@ -108,11 +151,11 @@ function away(tab, hours) {
 }
 
 function simulate(profile, limit=hour) {
-  const player = {active:profile === 'active' || profile === 'legacy', reset:profile === 'legacy',
+  const player = {active:profile === 'active',
     pit:null, nextPit:15, nextPhoto:15};
-  let tab = game(), t = tab.Trip;
-  const milestones = {}, checkpoints = {}, actions = {}, seasons = [];
-  let visits = 0, since = 0, lastProgress = 0, longestGap = 0;
+  const tab = game(), t = tab.Trip;
+  const milestones = {}, checkpoints = {}, actions = {};
+  let visits = 0, lastProgress = 0, longestGap = 0;
   for (let sec=1; sec<=limit; sec++) {
     tab.play(1, hz);
     // Occasional players visit in the final 45s of each 5min drive.
@@ -123,45 +166,124 @@ function simulate(profile, limit=hour) {
         actions[action] = (actions[action] || 0) + 1;
         milestones[action] ??= clock(sec);
         // Progress gap counts completed milestones, not input frequency.
-        if (['buy','kit','repair','cup','train','job','collect','invest','stage','reset','perk'].includes(action)) {
+        if (['buy','kit','repair','cup','train','job','collect','invest','stage'].includes(action)) {
           longestGap = Math.max(longestGap,sec-lastProgress);
           lastProgress = sec;
         }
         if (action === 'cup') milestones['cup'+t.data.cup] ??= clock(sec);
-        if (action === 'reset') {
-          const progress = snapshot(tab);
-          tab = tab.reload();
-          t = tab.Trip;
-          assert.deepEqual(snapshot(tab), progress, 'New season changed on restart');
-          assert.equal(t.data.season, seasons.length+1);
-          assert.equal(t.data.model, Math.min(3, t.data.season));
-          assert(!t.canPrestige(), 'Repeated prestige from the same cups');
-          seasons.push({elapsed:clock(sec), duration:clock(sec-since), ...progress});
-          since = sec;
-        }
       }
     }
     if (!milestones.allStations && t.data.earned >= Math.max(...t.musicAt)) milestones.allStations = clock(sec);
     if (!milestones.allRoutes && t.data.earned >= Math.max(...t.routeAt)) milestones.allRoutes = clock(sec);
     if ([60,300,600,900,1800].includes(sec) || sec%hour === 0) checkpoints[clock(sec)] = snapshot(tab);
-    if (seasons.length === seasonsToPlay) break;
   }
-  const result = {decisionSlots:visits,actions,milestones,checkpoints};
-  if (visits) result.longestProgressGap = clock(Math.max(longestGap, (player.reset ? since : limit) - lastProgress));
-  if (player.reset) {
-    assert.equal(seasons.length, seasonsToPlay, 'New Game+ progression stalled');
-    result.seasons = seasons;
-  } else result.afterEightHoursAway = away(tab, 8);
-  return result;
+  return {decisionSlots:visits,actions,milestones,checkpoints,
+    longestProgressGap:clock(Math.max(longestGap,limit-lastProgress)),afterEightHoursAway:away(tab,8)};
+}
+
+// Hours relative to the first morning drive. Visits can be separated by a
+// full night. Only actual foreground seconds use the simulation tick loop.
+// Closing and reopening the game exercises the real away cap and income.
+function career({hours,duration,interval,active=false,passive=false}, resets=3) {
+  const player = {active,passive,pit:null,nextPit:15,nextPhoto:15,cameraFirst:true};
+  if (active) player.setup = ['Drive settings','pace relax','pace cruise','Back to drive'];
+  const visits = [], cups = [], seasons = [], actions = {};
+  let tab = game(), elapsed = 0, screen = 0, finish = null;
+  const report = () => ({hours,duration,interval,actions,visits,cups,seasons,finish});
+  const dayLimit = 5+2*(resets-3);
+  for (let day=0; day<dayLimit; day++) {
+    for (const h of hours) {
+      const arrival = (day*24+h)*hour;
+      if (arrival) {
+        player.review = false;
+        tab = tab.reload(arrival-elapsed);
+        const returned = snapshot(tab);
+        tab = tab.reload();
+        assert.deepEqual(snapshot(tab), returned, 'Double payment on return');
+      }
+      elapsed = arrival;
+      const visit = {arrival:clock(elapsed),actions:0};
+      visits.push(visit);
+      for (let second=1; second<=duration; second++) {
+        tab.play(1,hz);
+        elapsed++;
+        screen++;
+        if (second%interval) continue;
+        const t = tab.Trip, d = t.data;
+        // First complete the campaign. Extra laps require the optional flag.
+        player.ascend = d.season < 3 || (finish && d.season < resets);
+        const action = decide(tab, player, elapsed);
+        if (!action) continue;
+        visit.actions++;
+        actions[action] = (actions[action]||0)+1;
+        if (action === 'reset') {
+          assert.equal(d.season,seasons.length+1);
+          assert.equal(d.model,Math.min(3,d.season));
+          assert(!t.canPrestige(),'Repeated retirement');
+          assert(d.level.every(x=>x===0) && d.tree.every(x=>x===0) && d.wallet===0);
+          assert.equal(d.trips+d.crate+d.cup+d.bolts,0,'Season resources carried over');
+          assert.equal(t.autoPeriod(),28,'Missing career camera');
+          const progress = snapshot(tab);
+          tab = tab.reload();
+          assert.deepEqual(snapshot(tab),progress,'Career changed on restart');
+          seasons.push({at:clock(elapsed),screen:clock(screen),...progress});
+        }
+        if (action === 'cup') {
+          cups.push({at:clock(elapsed),season:d.season+1,cup:d.cup,km:+d.km.toFixed(1),prints:t.gallery()});
+          if (passive && d.season>=2 && d.cup>=2) {
+            assert.equal(d.run,-1);
+            assert(d.trips>0,'Automatic recon failed to qualify a cup');
+          }
+          if (!finish && t.career.done()) {
+            assert.equal(d.season,3);
+            assert.equal(d.cup,8);
+            assert.equal(cups.length,3+4+5+8,'Unexpected path to Legend');
+            assert(d.finishTime>0 && d.finishTime<=elapsed+1,'Invalid credited finish time');
+            finish = {at:clock(elapsed),seconds:elapsed,screen:clock(screen),visits:visits.length,
+              credited:clock(Math.floor(d.finishTime)),...snapshot(tab)};
+            tab = tab.reload();
+            assert(tab.Trip.career.done(),'Missing finish on reload');
+            assert.equal(tab.Trip.data.finishTime,d.finishTime,'Changed time on reload');
+            if (resets===3) return report();
+          }
+        }
+        if (finish && action==='reset' && d.season===resets) {
+          assert(tab.Trip.career.done(),'Missing finish in endless play');
+          return report();
+        }
+      }
+      tab.Trip.save();
+      visit.departure = snapshot(tab);
+    }
+  }
+  return report();
 }
 
 const report = {hz, seasonsToPlay, active:simulate('active'), checkIn:simulate('checkIn'),
   unattended:simulate('unattended'), coldStartAway:away(game(),8),
-  commute:commute(false), commuteCameraFirst:commute(true), legacy:simulate('legacy',2*hour*seasonsToPlay)};
-assert.equal(report.unattended.decisionSlots, 0);
-assert(report.unattended.afterEightHoursAway.gain > 0);
-assert(report.coldStartAway.km > 0 && report.coldStartAway.prints === 0);
-assert(report.active.checkpoints['01:00:00'].cups >= 3);
-assert(report.checkIn.checkpoints['01:00:00'].cups >= 3);
-assert(report.commuteCameraFirst.at(-1).departure.cups >= 1);
-console.log(JSON.stringify(report, null, 2));
+  commute:commute(false), commuteCameraFirst:commute(true),
+  careers:{
+    active:career({hours:[0,4,8,12,16],duration:420,interval:3,active:true},seasonsToPlay),
+    relaxed:career({hours:[0,6,12],duration:300,interval:5}),
+    passive:career({hours:[0,7,15],duration:240,interval:6,passive:true}),
+    twiceDaily:career({hours:[0,12],duration:240,interval:6,passive:true})
+  }};
+assert.equal(report.unattended.decisionSlots,0);
+assert(report.unattended.afterEightHoursAway.gain>0);
+assert(report.coldStartAway.km>0 && report.coldStartAway.prints===0);
+assert(report.active.checkpoints['01:00:00'].cups>=3);
+assert(report.checkIn.checkpoints['01:00:00'].cups>=3);
+assert(report.commuteCameraFirst.at(-1).departure.cups>=1);
+for (const [name,run] of Object.entries(report.careers)) {
+  assert(run.finish,name+' stalled at '+JSON.stringify(run.visits.at(-1)));
+  assert.equal(run.seasons.length,name==='active'?seasonsToPlay:3);
+  assert(run.actions.train && run.actions.perk,'Missing skill or permanent upgrade in '+name);
+  if (name!=='active') assert(!run.actions.photo && !run.actions.repair);
+  // Twice daily is the stress case. It must still be completable, even
+  // though the long gaps can exceed the overnight income cap.
+  if (name!=='twiceDaily') {
+    const {seconds,at} = run.finish;
+    assert(seconds>=24*hour && seconds<=72*hour,name+' outside 24–72 h window at '+at);
+  }
+}
+console.log(JSON.stringify(report,null,2));

@@ -158,7 +158,7 @@ test('unreadable saves and disabled storage leave a playable game', () => {
 });
 
 test('skills require prerequisites, persist per build and can fund automatic purchases', () => {
-  const tab = game({data: {earned: 2000, wallet: 500}});
+  const tab = game({data: {earned: 2000, wallet: 500, cup: 1}});
   const {Trip} = tab;
   assert.equal(Trip.train(8), false);
   assert.equal(Trip.mechanic(0), false);

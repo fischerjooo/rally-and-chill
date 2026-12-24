@@ -72,7 +72,7 @@ test('the touring stick can earn a manual road challenge, and RT has a real cool
 });
 
 test('help, garage, tab cycling and a purchase use the same live buttons as the HUD',()=>{
-  const {frames,hold,focus,Trip,press,placeButtons,drive}=session({data:{earned:800,wallet:800}});
+  const {frames,hold,focus,Trip,press,placeButtons,drive}=session({data:{earned:800,wallet:800,cup:1}});
   press(11);
   assert.equal(focus(),'Back to drive');
   press(1);
