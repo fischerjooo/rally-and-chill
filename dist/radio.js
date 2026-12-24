@@ -674,11 +674,16 @@
     if(window.location?.protocol==='file:')throw Error('Local edition');
     await controlled(signal);
     if(pending!==job)return;
-    const timeout=setTimeout(()=>job.abort.abort(),10000);
+    // Fail fast if the server never answers. On cellular a healthy 4 MB
+    // response can take considerably longer than ten seconds to transfer.
+    const expire=()=>job.abort.abort();
+    let timeout=setTimeout(expire,10000);
     let bytes;
     try{
       const response=await fetch(t.file,{signal,mode:'same-origin',cache:window.navigator?.onLine===false?'only-if-cached':'default'});
       if(!response.ok)throw Error('Song unavailable');
+      clearTimeout(timeout);
+      timeout=setTimeout(expire,60000);
       bytes=await response.arrayBuffer()
     }finally{clearTimeout(timeout)}
     if(pending!==job)return;

@@ -32,8 +32,8 @@ async function deck(index=0,hold=false){
     setTimeout(fn,ms){timers.set(fn,ms/1000);return fn},clearTimeout(fn){timers.delete(fn)},
     fetch:(file,{signal})=>new Promise((resolve,reject)=>{
       const {seconds}=r.tracks.find(t=>t.file===file);
-      requests.push({file,signal,reject,finish(duration=seconds){
-        resolve({ok:duration>0,arrayBuffer:async()=>duration})
+      requests.push({file,signal,reject,finish(duration=seconds,body=async()=>duration){
+        resolve({ok:duration>0,arrayBuffer:body})
       }})
     })
   });
@@ -99,6 +99,18 @@ test('a stalled request times out after ten seconds and releases the player',asy
   await tick(.2);await tick();
   assert(signal.aborted);assert(!r.loading);
   assert.equal(r.current,2);assert(r.banner.fallback)
+});
+
+test('a responsive server can stream the song over a slower connection',async()=>{
+  const {r,requests,tick}=await deck(0,true);
+  let release;
+  const body=new Promise(resolve=>{release=resolve});
+  requests[0].finish(undefined,()=>body);
+  await tick(18);
+  assert(!requests[0].signal.aborted);
+  assert(r.loading);
+  release(r.tracks[0].seconds);await tick();
+  assert.equal(r.current,0);assert(!r.loading)
 });
 
 test('missing and incomplete recordings fall back locally, slow downloads keep playing',async()=>{

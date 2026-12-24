@@ -487,10 +487,10 @@ function firstMiles(now,garage){
 let shownSong=0,songAt=0;
 function songCard(now){
   const tag=Radio.banner;
-  if(!tag)return;
+  if(!tag||Service.event()&&hw<930)return;
   if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
   const age=now-songAt;
-  if(age<0||age>=5600||Service.event()&&hw<930)return;
+  if(age<0||age>=5600)return;
   const item=Radio.tracks[tag.index],small=hw<600||hh<390;
   const size=small?13:17;
   const slide=reduce?1:smooth(age/310);

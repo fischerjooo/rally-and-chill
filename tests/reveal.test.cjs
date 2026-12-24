@@ -126,6 +126,18 @@ test('all songs are playable once radio opens, separately from postcard stations
   button(songs[Radio.index])
 });
 
+test('a paused driver can queue a song and resume with one tap',()=>{
+  const {drive,Radio,button,placeButtons}=game({unlocked:true,data:{paused:true}});
+  placeButtons();
+  button('Radio stations').click();
+  button('Play Speed Trial').click();
+  assert(drive.pause);
+  button('Play music').click();
+  assert(!drive.pause&&Radio.playing);
+  assert.equal(Radio.index,1);
+  button('Mute music')
+});
+
 test('radio sliders preview a drag, commit on release, and accept keyboard input',()=>{
   const {Radio,window:w,placeButtons,button,scale}=game({unlocked:true});
   const book=roadbook(w);

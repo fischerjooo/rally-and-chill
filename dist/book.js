@@ -346,7 +346,7 @@ const Book=(()=>{
       action('pin','pin route',()=>{if(T.pin(road))go()},true,
         ['tour',drive.auto?'on tour':'auto tour',()=>{T.pin(-1);go()},green],'Pin '+drive.places[road])
     }else if(tab===5){
-      const on=Radio.playing,tracks=Radio.tracks,dial=stations();
+      const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=stations();
       // Follow the playing track unless the listener is browsing a different page.
       const count=(songs?tracks:dial).length,pages=Math.ceil(count/perPage);
       const sheet=band??floor(max(0,songs?Radio.index:dial.indexOf(d.station))/perPage);
@@ -395,7 +395,7 @@ const Book=(()=>{
           ()=>listen(()=>songs?Radio.choose(i):T.tune(i)),selected,accent);
         const size=min(19,b*.44),split=songs&&name.length*9>a-size-21&&b>=36;
         const cy=v+b/2;
-        if(selected&&on&&!drive.pause&&Radio.index===Radio.current)levels(u+9,cy,size);
+        if(selected&&on&&Radio.index===Radio.current)levels(u+9,cy,size);
         else if(songs)badge(tracks[i],u+9,cy,size);
         else pic('FM',u+9,cy-size/2,size,accent);
         const each=split?name.lastIndexOf(' '):-1;
@@ -434,10 +434,11 @@ const Book=(()=>{
         const f=range('seek','Seek song',ix+offset,trackY,iw-offset*2,min(44,(by-iy)*.53),progress,v=>Radio.seek(v),.05,cyan);
         text(timeText(Radio.duration*f),ix,trackY-6,11,white,offset-6);
         text(timeText(Radio.duration),ix+iw,trackY-6,11,mute,offset-6,1);
+        const playPause=()=>drive.pause&&Radio.playing?setPause(false):toggleRadio();
         for(let j=0;j<3;j++){
           const x=ix+j*(side+gap),center=j===1;
           const name=center?on?'Mute music':'Play music':j?'Next song':'Previous song';
-          const over=hit('transport'+j,name,[x,by,side,bh],center?toggleRadio:()=>listen(()=>Radio.skip(j?1:-1)));
+          const over=hit('transport'+j,name,[x,by,side,bh],center?playPause:()=>listen(()=>Radio.skip(j?1:-1)));
           box(x,by,side,bh,over?white:center?green:'#3b324e');
           pic(center?on?'pause':'play':j?'next':'prev',x+side/2-9,by+bh/2-9,18,over||center?dark:light)
         }
