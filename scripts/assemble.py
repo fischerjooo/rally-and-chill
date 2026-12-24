@@ -14,6 +14,7 @@ SITE = Path('_site')
 WORKFLOW = '.github/workflows/ci.yml'
 MAX_ZIP = 32 * 1024**2
 MAX_APP = 40 * 1024**2
+MAX_MUSIC = 48 * 1024**2
 MAX_SITE = 600 * 1024**2
 
 
@@ -40,14 +41,17 @@ def runs(query, trigger, repo):
 
 
 def extract(raw, output, run, number=None):
-    if len(raw) > MAX_ZIP:
+    if len(raw) > MAX_ZIP + MAX_MUSIC:
         raise ValueError('Oversized archive')
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         members = archive.infolist()
         size = sum(m.file_size for m in members)
-        if size > MAX_APP or len(members) > 250:
+        if size > MAX_APP + MAX_MUSIC or len(members) > 250:
             raise ValueError('Oversized uncompressed site')
         paths = set()
+        # Preserve both original limits for the application and gallery.
+        # Only on-demand songs under music/ get a separate allowance.
+        audio = packed_audio = 0
         for item in members:
             name = PurePosixPath(item.filename)
             if (not name.parts or name.is_absolute() or name.parts[0].lower() == 'beta'
@@ -55,6 +59,11 @@ def extract(raw, output, run, number=None):
                     or name in paths or stat.S_ISLNK(item.external_attr >> 16)):
                 raise ValueError('Invalid artifact path')
             paths.add(name)
+            if re.fullmatch(r'music/[a-z0-9]+(?:-[a-z0-9]+)*\.mp3', item.filename):
+                audio += item.file_size
+                packed_audio += item.compress_size
+        if audio > MAX_MUSIC or size - audio > MAX_APP or len(raw) - packed_audio > MAX_ZIP:
+            raise ValueError('Application or music exceeds size budget')
         required = {'index.html','version.json','manifest.webmanifest','sw.js','screenshots/index.html'}
         if not required.issubset({str(p) for p in paths}):
             raise ValueError('Incomplete release')
@@ -83,7 +92,7 @@ def download(run, output, number=None):
     selected = next((a for a in artifacts if a['name']=='tested-site' and not a['expired']),None)
     if selected is None:
         return None
-    if selected['size_in_bytes'] > MAX_ZIP:
+    if selected['size_in_bytes'] > MAX_ZIP + MAX_MUSIC:
         raise ValueError('Archive outside budget')
     raw = api('actions/artifacts/'+str(int(selected['id']))+'/zip')
     return extract(raw,output,run,number)
