@@ -15,7 +15,14 @@ function createCareer(d){
     // Honor existing skill builds and any mileage qualifications already
     // earned before v1.7. Neither exception repeats after retirement.
     const prior=s.format===2&&s.won===undefined;
-    d.skillPass=s.skillPass===true||!!(prior&&Array.isArray(s.builds)&&s.builds.some(b=>Array.isArray(b)&&b.some(Boolean)));
+    d.explored=0;
+    // Older seasoned drivers already know the controls. New careers
+    // carry only the miles actually explored into their next season.
+    d.full=s.full===true||s.full===undefined&&(d.cup>=3||d.season>0);
+    d.hasPrint=s.hasPrint===true||Array.isArray(s.cards)&&s.cards.some(Boolean);
+    d.savedRoute=int(s.savedRoute??s.pin,9);
+    d.savedFM=int(s.savedFM??s.station,15);
+    d.skillPass=s.skillPass===true||!!(s.full===undefined&&Array.isArray(s.builds)&&s.builds.some(b=>Array.isArray(b)&&b.some(Boolean)));
     d.passKm=prior?d.km:num(s.passKm,d.km);
     d.early=d.season>=3&&d.season<=4&&d.cup>=d.season+3&&(prior?d.cup<8:s.early===true);
     d.skillTip=s.skillTip===true;d.medalTip=s.medalTip===true;
@@ -28,13 +35,76 @@ function createCareer(d){
     // An older Legend save already crossed the finish.
     finish()
   }
-  const tab=i=>i===1?!!(d.season||d.cup||d.skillPass):
-    i===3?d.earned>=220||!!d.season:i===4?d.earned>=42||!!d.season:
-    i===6?d.earned>=90||!!d.season||d.cards.some(Boolean):true;
-  const stages=()=>!!(d.season||d.cup||d.km>=4||d.stage||d.finishes.some(Boolean));
+  // CR alone cannot buy the whole dashboard. Miles, one deliberate
+  // engine fit, a delivered job and the first two plates teach it in order.
+  const roads=[
+    ['jobs',1,'distance job','jobs'],['camera',1.8,'cockpit','cockpit'],
+    ['boost',2.6,'boost','bolt'],['cups',3,'cups','flag'],
+    ['photo',4,'postcards','camera'],['map',5,'routes','map'],
+    ['radio',6,'radio','FM'],['crew',7,'crew','crew'],
+    ['pit',8.5,'pit stop','garage'],['skills',9,'skills','skills'],
+    ['pace',10,'drive pace','power'],['events',11.5,'road events','left'],
+    ['shop',12.5,'workshop','nut'],['rally',14,'Rally','flag'],
+    ['stages',18,'stages','peak'],['builds',25,'team builds','notes']
+  ];
+  const gates=Object.fromEntries(roads.map(([key,km])=>[key,km]));
+  const complete=()=>d.full;
+  const club=()=>d.cup>=2||d.season>0;
+  // A long absence earns real miles and credits. New lessons wait at
+  // the engine, the first job and each of the first two plates, so a
+  // returning driver never skips the controls they just earned.
+  function explore(km,live=false){
+    const before=d.explored;
+    const limit=club()?55:d.cup===1?14:!d.level[0]?1:!d.jobs[0]?1.8:4;
+    d.explored=Math.min(limit,d.explored+km);
+    if(d.explored>=55)d.full=true;
+    if(live&&before<25&&Math.floor(before*10)<Math.floor(d.explored*10)){
+      const mode=roads.find(([key,at])=>before<at&&at<=d.explored&&has(key));
+      if(mode&&performance.now()>=Trip.notice.until)Trip.show('+ '+mode[2],'#a6f1c0',1.8)
+    }
+  }
+  function has(key){
+    if(key==='tune')return d.season>0;
+    if(key==='ascend')return club();
+    if(complete()||d.season&&gates[key]<=14)return true;
+    if(key==='garage')return club()||!!d.cup||!!d.level[0]||d.earned>=12;
+    if(key==='skills'&&d.skillPass||key==='builds'&&d.skillPass)return true;
+    if(key==='rally'&&d.records?.[0])return true;
+    if(key==='crew'&&(d.trips||d.run>=0||d.crate))return true;
+    if(key==='photo'&&(d.level[2]||d.hasPrint))return true;
+    const km=gates[key];
+    if(km===undefined)return false;
+    if(km>=14)return club()&&d.explored>=km;
+    if(km>=4&&d.cup<1)return false;
+    if(km>=1.8&&!d.cup&&!d.jobs[0])return false;
+    return !!(d.cup||d.level[0])&&d.explored>=km
+  }
+  const timeForPart=['garage','camera','photo','radio','pit','pace','rally','stages'];
+  const part=i=>!!Trip.upgrades[i]&&(d.level[i]>0||d.earned>=Trip.at[i]&&
+    (i<8?has(timeForPart[i]):complete()||club()&&d.explored>=(i===8?32:45)));
+  const scene=i=>i===0||!!drive.places[i]&&d.earned>=Trip.routeAt[i]&&
+    (complete()||has('map')&&d.explored>=[0,5,8,11,18,14,24,31,42,55][i]||i===d.savedRoute);
+  const station=i=>i===0||!!Trip.stations[i]&&Trip.musicAt[i]<=d.earned&&
+    (complete()||has('radio')&&d.explored>=[0,6,9,13,16,22,28,34,41,50,6,8,12,17,25,38][i]||i===d.savedFM);
+  function tab(i){
+    if(i===7)return true;
+    if(i===4&&d.savedRoute>0||i===5&&d.savedFM>0)return true;
+    return has(['garage','skills','jobs','crew','map','radio','photo'][i])
+  }
+  const stages=()=>has('stages');
+  const pitCount=()=>complete()?5:!has('pit')?0:!club()?1:1+ +has('rally')+ +(d.explored>=24)+ +(d.explored>=38)+ +(d.explored>=55);
+  const events=()=>has('events');
+  function trail(){
+    if(complete())return;
+    if(!has('garage'))return ['garage',12,'engine','garage'];
+    if(!d.level[0]&&!d.cup&&!d.season)return ['fit',12,'fit engine','power'];
+    if(!d.jobs[0]&&!d.cup&&!d.season&&has('jobs'))return ['claim',1,'claim bolt','nut'];
+    return roads.find(([key])=>!has(key))
+  }
 
   const prize=()=>d.cup===8&&d.won?'world champion  •  gold trim':
-    d.cup===1&&!d.season?'rookie cup  •  skills open':
+    d.cup===1&&!d.season?'rookie  •  postcards':
+    d.cup===2&&!d.season?(has('rally')?'club  •  Rally':'club  •  Rally at 14 km'):
     Trip.canPrestige()?'ascension ready  •  tap CR':Trip.series[d.cup-1]+' cup  +25% CR';
 
   // An optional specialist challenge shortens the course. Mileage itself
@@ -63,10 +133,11 @@ function createCareer(d){
     d.film-=quota*1800;
     let n=0;
     for(const station of Trip.dial){
-      if(n===quota||Trip.musicAt[station]>d.earned)break;
+      if(n===quota)break;
+      if(!Trip.career.station(station))continue;
       for(let i=0;i<10&&n<quota;i++){
         const pair=station*10+i;
-        if(!d.cards[pair]&&Trip.routeAt[i]<=d.earned){d.cards[pair]=1;n++}
+        if(!d.cards[pair]&&scene(i)){d.cards[pair]=1;n++}
       }
     }
     return n
@@ -79,7 +150,7 @@ function createCareer(d){
     let best=-1,score=0;
     const base=t.motor(l);
     for(const i of parts){
-      if(l[i]>=t.limit[i]||d.earned<t.at[i])continue;
+      if(l[i]>=t.limit[i]||!part(i))continue;
       const price=t.cost(i,l[i]);
       if(price>budget)continue;
       const next=l.slice();
@@ -91,7 +162,7 @@ function createCareer(d){
   }
   const buildKey=()=>[d.season,d.level.join(),d.station,d.tree[4]].join('/');
   function pack(){
-    if(!d.season&&!d.cup)return null;
+    if(!has('builds'))return null;
     const l=d.level.slice(),levels=l.map(()=>0),limit=Math.min(999999999,d.wallet*.25);
     let price=0,count=0;
     while(count<8){
@@ -106,12 +177,12 @@ function createCareer(d){
   function applyPack(quote){
     // Production can continue behind the preview. New income should not
     // change the price. A mechanic altering the car invalidates the order.
-    if(!quote||!Array.isArray(quote.levels)||quote.key!==buildKey()||quote.price>d.wallet||
+    if(!has('builds')||!quote||!Array.isArray(quote.levels)||quote.key!==buildKey()||quote.price>d.wallet||
       quote.levels.length!==d.level.length||quote.count<2||quote.count>8)return false;
     let price=0,count=0;
     for(const [i,n] of quote.levels.entries()){
       if(!n)continue;
-      if(!Number.isInteger(n)||n<0||!parts.includes(i)||d.level[i]+n>Trip.limit[i]||d.earned<Trip.at[i])return false;
+      if(!Number.isInteger(n)||n<0||!parts.includes(i)||d.level[i]+n>Trip.limit[i]||!part(i))return false;
       for(let j=0;j<n;j++)price+=Trip.cost(i,d.level[i]+j);
       count+=n
     }
@@ -141,8 +212,8 @@ function createCareer(d){
         gift?'keep '+gift+' on every car':'Earn medals for permanent tuning','ascension',(_,open)=>open(3),'ascend')
     }
     const cup=t.series[i]+' cup',price=target[4][2],fee=target[3][2];
-    const teaser=i===0&&!d.season?'win Rookie to open skills':
-      i===1&&!d.season?'Club brings you closer to NG+':
+    const teaser=i===0&&!d.season?'Rookie opens postcards':
+      i===1&&!d.season?'Rally  •  Club + 14 km':
       i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for +25% CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
@@ -150,9 +221,9 @@ function createCareer(d){
       d.season?'rebuild for the next cup':'next  •  drive 1 km for a bolt','open garage',visit=>visit(0,0),'fit engine');
     if(!d.season&&!i&&!d.jobs[0])return item('job0','first kilometre',d.progress[0],1,'km','distance job  •  +1 bolt',
       'save your bolt for Rookie',t.claimable(0)?'claim job':'keep driving',(_,__,go)=>{if(!t.claim(0))go()},t.claimable(0)?'claim job':'drive 1 km');
-    if(!t.autoPeriod()&&d.earned>=t.at[2])return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
+    if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'collect photos as you drive','earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
-    if(i===1&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&d.km<8&&!d.skillTip)
+    if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','refund for free any time','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
@@ -160,33 +231,45 @@ function createCareer(d){
     if(d.crate&&(d.trips<trips||d.bolts<fee||d.wallet<price))
       return item('collect','crew returned',d.crate,d.crate,'bolts','+'+t.fmt(d.haul)+' CR in the crate',
         teaser,'collect crate',()=>t.collect(),'collect crate');
-    if(d.trips<trips&&d.run<0&&d.earned>=220&&d.season<2)
+    if(d.trips<trips&&d.run<0&&has('crew')&&d.season<2)
       return item('send','send the crew',d.trips,trips,'trips','recon  •  2 bolts and CR','your crew works while away','send recon',()=>t.send(0),'send crew');
     if(stages()&&t.stages.ready())return item('stage',t.stages.names[d.stage],1,1,'clear',
       'stage  •  +'+t.stages.bolts[d.stage]+' bolts and a kit',teaser,'claim stage',()=>t.stages.claim(),'claim stage');
     const claim=j=>item('job'+j,t.tasks[j]+' job',d.progress[j],t.goal(j),j?'':'km',
       '+1 bolt and '+t.fmt(t.reward(j))+' CR',teaser,'claim job',()=>t.claim(j),'claim job');
+    if(!has('cups')||i===1&&!has('crew')){
+      const [,need,name]=trail();
+      return item('discover','next  •  '+name,d.explored,need,'km',
+        i?'reach the crew at 7 km':'keep driving',teaser,'drive',(_,__,go)=>go(),name+'  '+need+' km')
+    }
     if(d.bolts<fee){
       const job=[0,1,2].find(t.claimable);
       if(job!==undefined)return claim(job);
-      return item('bolts','save for '+cup,d.bolts,fee,'bolts','jobs pay a bolt each','try a free Rally practice too','view jobs',(_,open)=>open(0),'earn bolts')
+      return item('bolts','save for '+cup,d.bolts,fee,'bolts','jobs pay a bolt each',has('rally')?'try Rally practice':'return after a distance job','view jobs',(_,open)=>open(0),'earn bolts')
     }
-    if(t.gallery()<prints){
-      const pair=d.cards.findIndex((v,j)=>!v&&t.musicAt[Math.floor(j/10)]<=d.earned&&t.routeAt[j%10]<=d.earned);
+    if(has('radio')&&t.gallery()<prints){
+      const pair=d.cards.findIndex((v,j)=>!v&&station(Math.floor(j/10))&&scene(j%10));
       if(pair>=0)return item('print'+pair,'collect new prints',t.gallery(),prints,'prints',
         'one print per route + FM','dash cam works while away','drive new pair',(visit,open,go)=>{
           t.pin(pair%10);t.tune(Math.floor(pair/10));go()
         },'new prints')
     }
-    if(d.trips<trips)return item('trips','crew on tour',d.trips,trips,'trips',d.season>=2?'auto recon is running':'crew returns in '+Math.ceil(d.left)+'s',
+    if(has('crew')&&d.trips<trips)return item('trips','crew on tour',d.trips,trips,'trips',d.season>=2?'auto recon is running':'crew returns in '+Math.ceil(d.left)+'s',
       teaser,'view crew',visit=>visit(3),'crew on tour');
+    // A longer overnight stint helps the final two tours. Offer a rack
+    // level only with cash left after reserving the current cup fee.
+    if(d.season>=2&&d.km<km&&t.cap()<12&&d.wallet>=price+t.cost(7))
+      return item('part7','overnight drive',d.wallet,t.cost(7),'CR',
+        'roof rack  •  +1h away','bank up to 12h overnight','view roof rack',visit=>visit(0,7),'roof rack');
+    // While driving toward a distant plate, invest only the surplus.
+    // Keeping the next fee in reserve avoids a late-season income stall.
+    const saving=price-d.wallet<=60*t.rate();
+    const quote=(!saving||d.season>=2&&d.wallet>=price*4/3&&d.km<km)&&pack();
+    if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
+        'up to 25% of your wallet','review build',(_,open)=>open(8),'team build');
     if(d.wallet<price){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
-      const saving=price-d.wallet<=60*t.rate();
-      const quote=!saving&&pack();
-      if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
-        'up to 25% of your wallet','review build',(_,open)=>open(8),'team build');
       const part=saving?-1:best(d.level,d.wallet);
       if(part>=0)return item('part'+part,cup+' fund',d.wallet,price,'CR',
         t.upgrades[part]+'  •  '+t.fmt(t.cost(part))+' CR','raise your income or save up','view '+t.upgrades[part],visit=>visit(0,part),t.series[i]+' fund');
@@ -201,12 +284,12 @@ function createCareer(d){
       if(n===3)return RallyUI.open();
       go();t.show(tip)
     };
-    return item('drive','drive for '+cup,d.km,km,'km',shortcut(),attempt?tip+' or cruise':teaser,
+    return item('drive','drive for '+cup,d.km,km,'km',has('pit')?shortcut():'on the road',attempt?tip+' or cruise':teaser,
       attempt?route[n]:'view cups',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   function hud(){
     const g=goal();
     return {label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
-  return {pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {explore,has,part,scene,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

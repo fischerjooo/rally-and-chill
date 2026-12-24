@@ -7,7 +7,7 @@ const {game, near} = require('./fixtures/game.cjs');
 
 for (const [width,height] of [[320,568],[390,844],[600,320],[844,390],[1280,720]]) {
   test(width + 'x' + height + ': cockpit toggle shares the toolbar without covering the shutter', () => {
-    const g = game({width,height});
+    const g = game({unlocked:true,width,height});
     g.nextCamera(2);
     g.placeButtons();
     const [shutter, seat, full] = ['Take postcard','Cockpit view','Full screen'].map(g.button);
@@ -42,7 +42,7 @@ for (const [width,height] of [[320,568],[390,844],[600,320],[844,390],[1280,720]
 }
 
 test('switching seats restores the navigator inspection, zoom and previous camera', () => {
-  const g = game();
+  const g = game({unlocked:true});
   g.Trip.data.level[1]=1;
   g.nextCamera(3);
   g.nextCamera(4,true);
@@ -58,7 +58,7 @@ test('switching seats restores the navigator inspection, zoom and previous camer
 });
 
 test('first-person drag steers on the road, taps on the dash boost, and the tour resumes', () => {
-  const g = game({width:390,height:844});
+  const g = game({unlocked:true,width:390,height:844});
   g.nextCamera(5);g.camera();
   const finger = (type,x,y) => g.view.emit(type,{pointerId:1,button:0,clientX:x,clientY:y});
   finger('pointerdown',180,410);
@@ -81,7 +81,7 @@ test('first-person drag steers on the road, taps on the dash boost, and the tour
 });
 
 test('manual cameras stay inside with reduced motion and can zoom independently', () => {
-  const g = game({reducedMotion:true});
+  const g = game({unlocked:true,reducedMotion:true});
   g.nextCamera(5);
   const initial = g.camera();
   g.zoomCamera(1);
@@ -90,13 +90,61 @@ test('manual cameras stay inside with reduced motion and can zoom independently'
   assert.equal(g.drive.cam,5);
 });
 
+// Hold the same line twice. Subtract the quiet run to exclude the normal
+// curve of the road from the measured windshield motion.
+function trace(width,height,hz,input,noise) {
+  const g=game({unlocked:true,width,height});
+  g.nextCamera(5);g.camera();
+  const dt=1/hz,x=width*.65,y=height*.64;
+  const touch=(type,X)=>g.view.emit(type,{pointerId:6,button:0,clientX:X,clientY:y});
+  const pad={index:0,mapping:'standard',axes:[0,0,0,0],buttons:[]};
+  const poll=()=>g.GamepadInput.poll(g.window.performance.now());
+  const yaw=vm.runInContext(`dt=>{
+    t=drive.time;m=drive.meters;
+    return courseCamera(lens(dt,performance.now())).yaw
+  }`,g.window);
+  if(input==='touch')touch('pointerdown',x);
+  if(input==='keys')g.window.emit('keydown',{key:'j'});
+  if(input==='pad'){g.window.navigator={getGamepads:()=>[pad]};poll()}
+  const frames=[];
+  for(let i=0;i<3*hz;i++){
+    const n=noise && i>=hz?(i%2?1:-1):0;
+    if(input==='touch')touch('pointermove',x-Math.min(width*.142,130)*.85+n*2);
+    if(input==='pad'){pad.axes[0]=-.38+n*.01;poll()}
+    g.play(dt,hz);
+    frames.push({x:g.steer.x,wheel:g.steer.wheel,yaw:yaw(dt)});
+  }
+  if(input==='touch')touch('pointerup',x);
+  if(input==='keys')g.window.emit('keyup',{key:'j'});
+  if(input==='pad'){pad.axes[0]=0;poll()}
+  g.play(5);
+  near(g.steer.x,0);
+  return frames;
+}
+
+for(const [width,height,hz] of [[320,568,20],[390,844,60],[844,390,30],[1280,720,60]]){
+  test(width+'x'+height+' at '+hz+' Hz keeps steering responsive and the cockpit steady',()=>{
+    for(const input of ['keys','touch','pad']){
+      const clean=trace(width,height,hz,input,false);
+      assert.ok(clean[hz/10-1].x>(input==='keys'?.04:.2),input+' initial response');
+      assert.ok(clean.every(f=>f.wheel>=0),input+' wheel reversal during a steady hold');
+      if(input==='keys')continue;
+      const noisy=trace(width,height,hz,input,true);
+      for(const [key,limit] of [['wheel',.02],['yaw',.001]]){
+        const diff=noisy.map((v,i)=>v[key]-clean[i][key]).slice(2*hz);
+        assert.ok(Math.max(...diff)-Math.min(...diff)<limit,input+' '+key+' shake');
+      }
+    }
+  });
+}
+
 test('the 3D cabin keeps its physical geometry across zoom and aspect ratios', () => {
   function mesh(tab){
     const cam=tab.camera(), batch=vm.runInContext('new Mesh()',tab.window);
     vm.runInContext('Cockpit',tab.window).draw(cam,batch);
     return Float32Array.from(batch.vertices.subarray(0,batch.length));
   }
-  const landscape=game({width:1280,height:720}),portrait=game({width:390,height:844});
+  const landscape=game({unlocked:true,width:1280,height:720}),portrait=game({unlocked:true,width:390,height:844});
   landscape.nextCamera(5);
   portrait.nextCamera(5);
   const car=mesh(landscape);
@@ -111,7 +159,7 @@ test('the 3D cabin keeps its physical geometry across zoom and aspect ratios', (
 });
 
 test('a top-window drag turns the eye without steering, then smoothly returns to the road', () => {
-  const tab=game({width:844,height:390});
+  const tab=game({unlocked:true,width:844,height:390});
   tab.nextCamera(5);
   const base=tab.camera();
   const finger=(type,x,y)=>tab.view.emit(type,{pointerId:6,button:0,clientX:x,clientY:y});
@@ -132,12 +180,17 @@ test('a top-window drag turns the eye without steering, then smoothly returns to
   finger('pointerup',188,20);
   const easing=vm.runInContext('Cockpit.lens(.05,false)',tab.window);
   assert.ok(easing.yaw>side.yaw && easing.yaw<base.yaw);
+  tab.nextCamera(0);
+  tab.nextCamera(5);
+  const returned=vm.runInContext('Cockpit.lens(0,false)',tab.window);
+  near(returned.yaw,base.yaw);
+  near(returned.st,0);
   near(tab.camera().yaw,base.yaw);
   assert.equal(tab.drive.burst,0);
 });
 
 test('rally steering drives the column and the camera while the windshield stays forward', () => {
-  const tab=game();
+  const tab=game({unlocked:true});
   tab.nextCamera(5);
   assert.equal(vm.runInContext('Rally.start(0,false)',tab.window),true);
   const mesh=()=>{
@@ -153,4 +206,25 @@ test('rally steering drives the column and the camera while the windshield stays
   assert.ok(turn.vertices.every(Number.isFinite));
   assert.ok(turn.vertices.some((v,i)=>v!==still.vertices[i]));
   assert.equal(tab.drive.cam,5);
+});
+
+test('hitting a shoulder eases the Rally seat without changing the race',()=>{
+  const race=view=>{
+    const g=game({unlocked:true});
+    g.nextCamera(view);
+    assert.ok(g.Rally.start(0,false));
+    g.Rally.control.turn=1;g.play(2.5,60);
+    let peak=0;
+    for(let i=0;i<180;i++){
+      const before=g.steer.heading;
+      g.play(1/60,60);
+      peak=Math.max(peak,Math.abs(g.steer.heading-before));
+    }
+    const {distance,x,time,speed,hits}=g.Rally.state;
+    return {peak,result:{distance,x,time,speed,hits}};
+  };
+  const chase=race(2),seat=race(5);
+  assert.ok(seat.result.hits>0);
+  assert.deepEqual(seat.result,chase.result);
+  assert.ok(seat.peak<chase.peak*.3);
 });

@@ -47,19 +47,19 @@ function createSeason(d) {
   const tasks = ['drive km','perfect shots','win events or paid Rally','finish repairs'];
   const goal = i => [4,5,2,2][i]+Math.min(4,Math.floor(d.finishes[i]/2))*(i<2?1:.5);
   const target = i => Math.ceil(goal(i));
-  const ready = (i=d.stage) => d.stageProgress[i]>=target(i);
+  const ready = (i=d.stage) => Trip.career.stages()&&d.stageProgress[i]>=target(i);
   const multiplier = () => d.season>=3?2:1;
   const reward = i => multiplier()*Math.ceil(Trip.baseRate()*[55,30,85,65][i]*Trip.payout());
   const bolts = () => [3,2,5,4].map(n=>n*multiplier());
   function choose(i) {
-    if (!Number.isInteger(i)||!names[i]) return false;
+    if (!Trip.career.stages()||!Number.isInteger(i)||!names[i]) return false;
     d.stage=i;
     Trip.save();
     return true;
   }
   // One live contract. Changing focus banks partial work. No deadline.
   function advance(i,amount=1,quiet=false) {
-    if (i!==d.stage||ready(i)||!Number.isFinite(amount)||amount<=0) return;
+    if (!Trip.career.stages()||i!==d.stage||ready(i)||!Number.isFinite(amount)||amount<=0) return;
     d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
     if (!quiet&&ready(i)) Trip.show('stage ready  •  tap CR','#ffda89');
   }
@@ -96,7 +96,7 @@ function createSeason(d) {
       medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
       elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
-      earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
+      full:d.full,explored:d.explored,earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
       station:d.station,pin:d.pin,house:s.house,music:s.music,bpms:s.bpms,
       pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
       repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}

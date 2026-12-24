@@ -87,7 +87,7 @@ const work = [
 
 for (const [id, [name, moves]] of work.entries()) {
   test(name + ': reject taps, verify every gesture, time the starter and pay once', () => {
-    const tab = game();
+    const tab = game({unlocked:true});
     const {Service, Pit, Trip} = tab;
     Service.tick(1200);
     Pit.open(id);
@@ -131,7 +131,7 @@ for (const [id, [name, moves]] of work.entries()) {
 // the guide. Lifting a finger anywhere after the snap must still work.
 for (const [width, height] of [[320, 568], [844, 390], [1280, 720]]) {
   test(width + 'x' + height + ': short swipes and fast overshoots latch until release', () => {
-    const tab = game({width, height});
+    const tab = game({unlocked:true,width, height});
     const {Service, Pit, scale} = tab;
     for (const short of [true, false]) {
       Service.tick(1200);
@@ -176,7 +176,7 @@ for (const [width, height] of [[320, 568], [844, 390], [1280, 720]]) {
 }
 
 test('a spare locks to one available socket and cannot transfer on overshoot', () => {
-  const tab = game();
+  const tab = game({unlocked:true});
   const {Service, Pit} = tab;
   Service.tick(1200);
   Pit.open(0);
@@ -197,7 +197,7 @@ test('a spare locks to one available socket and cannot transfer on overshoot', (
 });
 
 test('a side tray lets a slow drag reach the indicated plug past nearer sockets', () => {
-  const tab = game({width: 844, height: 390});
+  const tab = game({unlocked:true,width: 844, height: 390});
   const {Service, Pit} = tab;
   Service.tick(1200);
   Pit.open(0);
@@ -213,7 +213,7 @@ test('a side tray lets a slow drag reach the indicated plug past nearer sockets'
 });
 
 test('every job has a keyboard path in short landscape, including starter and refill', () => {
-  const tab = game({width: 568, height: 320});
+  const tab = game({unlocked:true,width: 568, height: 320});
   const {Service, Pit} = tab;
   Service.tick(1200);
   for (const [id, [, moves]] of work.entries()) {
@@ -234,7 +234,7 @@ test('every job has a keyboard path in short landscape, including starter and re
 });
 
 test('partial work persists when another fault arrives and through a long offline interval', () => {
-  const tab = game();
+  const tab = game({unlocked:true});
   tab.play(16);
   tab.Pit.open(0);
   drag(tab);
@@ -249,7 +249,7 @@ test('partial work persists when another fault arrives and through a long offlin
 });
 
 test('repeated repairs rotate socket order, clip direction and star pattern', () => {
-  const tab = game({width: 1280, height: 720});
+  const tab = game({unlocked:true,width: 1280, height: 720});
   const {Service, Pit} = tab;
   const cylinders = [null, [0, 2, 3, 1], [3, 0, 2, 1], [1, 3, 0, 2]];
   const reasons = new Set();
@@ -283,4 +283,196 @@ test('repeated repairs rotate socket order, clip direction and star pattern', ()
   }
   assert.equal(reasons.size, 20);
   assert.equal(Service.crew(), 4);
+});
+
+test('fresh saves earn one plug lesson, then individual systems and road events', () => {
+  const tab = game();
+  const {Trip, Pit, Service: S} = tab;
+  const d = Trip.data;
+  const first = JSON.stringify(S.state);
+  assert.equal(S.tick(8 * 3600, true), 8 * 3600);
+  Pit.open(2);
+  assert.equal(JSON.stringify(S.state), first);
+  assert.equal(S.openCount(), 0);
+  Object.assign(d, {km: 8.5, explored: 8.5, cup: 1});
+  assert.equal(S.openCount(), 1);
+  S.tick(14);
+  assert.equal(S.available(), false);
+  S.tick(1);
+  assert.equal(S.event(), null);
+  assert.equal(S.state.event, null);
+  Pit.open(0);
+  assert.equal(S.record().lesson, true);
+  Pit.change(1);
+  Pit.open(3);
+  assert.equal(S.state.selected, 0);
+  for (const mode of ['pull', 'fit', 'push']) {
+    assert.equal(S.task().mode, mode);
+    assert.deepEqual([...S.targets()], [0]);
+    drag(tab);
+  }
+  rev(tab, Pit.rpmTime() / 1000);
+  assert.equal(S.state.kits, 1);
+  assert.equal(S.state.levels[0], 1);
+  d.cup = 2;
+  for (const [i, km] of [14, 24, 38, 55].entries()) {
+    d.km = d.explored = km;
+    assert.equal(S.openCount(), i + 2);
+    S.tick(S.state.next);
+    assert.equal(S.available(S.roadOrder[i + 1]), true);
+    assert.ok(S.event());
+    Pit.open(S.roadOrder[i]);
+    Pit.change(1);
+    assert.equal(S.state.selected, S.roadOrder[i + 1]);
+  }
+});
+
+const specials = [
+  ['gauge', 8, 0, 2], ['pump', 12, 3, 2], ['seal', 19, 4, 1],
+  ['wire', 28, 1, 2], ['brush', 43, 2, 3], ['belt', 60, 0, 3]
+];
+
+function benchOrder(id, seconds = 4000, completed = true, width = 320, height = 568) {
+  const levels = completed ? [id === 5 ? 3 : 1, 1, 1, 1, 1] : [];
+  const tab = game({width, height, data: {season: 1, full: true, explored: 55, tourTime: seconds, paused: true,
+    repairs: {format: 2, levels, records: []}}});
+  tab.Service.tick(900);
+  tab.Pit.open(specials[id][2]);
+  return tab;
+}
+
+test('special orders need drive time and previous work on the same part', () => {
+  for (const [id, [mode, minutes]] of specials.entries()) {
+    for (const [time, cleared] of [[minutes * 60 - 1, true], [7200, false]]) {
+      const t = benchOrder(id, time, cleared);
+      assert.notEqual(t.Service.task().mode, mode);
+      // Reaching a milestone cannot replace an outstanding repair.
+      t.Trip.data.tourTime += 7200;
+      t.Service.tick(400);
+      assert.notEqual(t.Service.task().mode, mode);
+    }
+    const t = benchOrder(id, minutes * 60);
+    assert.equal(t.Service.task().mode, mode);
+  }
+});
+
+function stroke(tab, input) {
+  const {control, path: p} = tool(tab);
+  const mode = tab.Service.task().mode;
+  const dx = p.ex - p.x, dy = p.ey - p.y;
+  if (input === 'touch') {
+    // Deliberately pass the end of each tool track in one long swipe.
+    const emit = pointer(tab, control);
+    const x = p.x + 1.5 * dx, y = p.y + 1.5 * dy;
+    emit('pointerdown', p.x, p.y);
+    emit('pointermove', x, y);
+    if (mode === 'pump') emit('pointermove', x, p.y);
+    if (mode === 'seal') tab.wait(.6);
+    emit('pointerup', x, mode === 'pump' ? p.y : y);
+    return;
+  }
+  const pad = input === 'pad' && control.padGrab;
+  const move = (dist, pos, neg) => {
+    const key = dist > 0 ? pos : neg;
+    const steps = Math.round(Math.abs(dist) / (16 * tab.Pit.layout().z));
+    for (let i = 0; i < steps; i++) {
+      if (pad) pad.move(key);
+      else control.emit('keydown', {key: 'Arrow' + key});
+    }
+  };
+  if (pad) assert.equal(pad.begin(), true);
+  else control.emit('keydown', {key: ' '});
+  move(dx, 'Right', 'Left');
+  move(dy, 'Down', 'Up');
+  if (mode === 'pump') move(-dy, 'Down', 'Up');
+  if (mode === 'seal') tab.wait(.6);
+  if (pad) pad.end(true);
+  else control.emit('keyup', {key: ' '});
+}
+
+for (const [id, [mode, , slot, steps]] of specials.entries()) {
+  test(mode + ' validates motion, restores mid-repair and pays double kits on each input', () => {
+    for (const [input, width, height] of [['touch', 320, 568], ['pad', 1280, 720], ['keys', 568, 320]]) {
+      let tab = benchOrder(id, 4000, true, width, height);
+      const kits = tab.Service.state.kits;
+      for (let i = 0; i < steps; i++) {
+        const S = tab.Service;
+        assert.equal(S.task().mode, mode);
+        assert.deepEqual([...S.targets()], [i]);
+        const before = JSON.stringify(S.record());
+        for (const trial of ['tap', 'jitter', 'miss', 'cancel']) {
+          drag(tab, trial);
+          assert.equal(JSON.stringify(S.record()), before, trial);
+        }
+        // Pump needs a return stroke, patch needs sustained pressure.
+        if (mode === 'pump' || mode === 'seal') {
+          drag(tab);
+          assert.equal(JSON.stringify(S.record()), before);
+        }
+        stroke(tab, input);
+        assert.notEqual(JSON.stringify(S.record()), before, input);
+        tab = tab.reload();
+        tab.Pit.open(slot);
+        assert.equal(tab.Service.record().bench, id + 1);
+      }
+      const {Service: S, Pit} = tab;
+      assert.equal(S.task(), undefined);
+      assert.equal(S.state.kits, kits);
+      rev(tab, Pit.rpmTime() / 1000, input === 'keys');
+      assert.equal(S.record().paid, true);
+      assert.equal(S.test(true), false);
+      assert.equal(S.state.kits, kits + 2);
+      assert.equal(tab.reload().Service.state.kits, kits + 2);
+    }
+  });
+}
+
+test('older unfinished repairs keep progress without hidden damage before pit access', () => {
+  const tab = game({data: {repairs: {format: 2, selected: 4, records: [
+    null, {active: true, step: 2, wear: .9}
+  ]}}});
+  const {Service: S, Trip, Pit} = tab;
+  assert.equal(S.tick(600), 600);
+  assert.equal(S.pending(), 0);
+  assert.equal(S.openCount(), 0);
+  assert.equal(S.loss(), 0);
+  assert.equal(S.recommend(), -1);
+  assert.equal(S.health(1), 1);
+  assert.equal(S.state.records[1].wear, .9);
+  assert.equal(S.state.selected, 0);
+  Object.assign(Trip.data, {km: 8.5, explored: 8.5, cup: 1});
+  Pit.open(1);
+  assert.equal(S.record().step, 2);
+  assert.equal(S.pending(), 1);
+  assert.equal(S.loss(), 7);
+  assert.equal(S.openCount(), 2);
+});
+
+test('a first tour reaches all eleven orders through ordinary fault assignment', () => {
+  // A 90 km/h cruise with an enthusiastic mechanic. Time spent repairing
+  // is omitted here so this bounds the first possible appearances.
+  const {Trip, Service: S} = game({data: {cup: 1, km: 8.5, explored: 8.5, tourTime: 340}});
+  const seen = new Set();
+  while (Trip.data.tourTime < 2 * 3600 && seen.size < 11) {
+    if (Trip.data.km >= 14) Trip.data.cup = 2;
+    const dt = S.state.next + .02;
+    Trip.tick(dt, dt / 40);
+    const slot = S.recommend();
+    assert.ok(slot >= 0);
+    S.select(slot);
+    const job = S.job();
+    if (S.record().bench) {
+      assert.ok(seen.has(S.jobs[slot].name), job.name);
+      assert.ok(Trip.data.tourTime >= job.minutes * 60, job.name);
+    }
+    seen.add(job.name);
+    let moves = 0;
+    while (S.task()) {
+      assert.ok(++moves <= 12, job.name);
+      assert.ok(S.act(S.targets()[0]), job.name);
+    }
+    assert.ok(S.test(), job.name);
+  }
+  assert.equal(seen.size, 11);
+  assert.ok(S.crew() > 0);
 });

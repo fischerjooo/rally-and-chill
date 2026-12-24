@@ -7,6 +7,7 @@ const Cockpit=(()=>{
   const home=.352;
   let pan=0,tilt=0,drag=null,dx=0,dy=0;
   const racing=()=>Rally.running();
+  function center(){pan=tilt=dx=dy=0;drag=null}
   function glance(x,y){
     drag=pointer;
     dx=.83*Math.tanh(x*3.3);
@@ -18,25 +19,24 @@ const Cockpit=(()=>{
     const stick=GamepadInput.gaze;
     const glancing=!race&&driving()&&(stick.x||stick.y);
     const rate=instant||reduce?1:1-Math.exp(-dt*(held||glancing?18:7));
-    const lock=race?-Rally.state.input:steer.wheel;
-    // The head stays over the seat on straights. It counter-leans as the
-    // chassis turns, then glances into the bend. No screen-space deformation.
+    // Look into the next bend rather than chasing each small wheel input.
+    // Heading contributes to the projected road already.
     const bend=race?0:trackFrame(m).yaw-trackFrame(m+21).yaw;
-    const gaze=moving?lock*(race?.043:.093)+smooth(t)*bend*.9+.009*sin(t*1.14):0;
+    const gaze=moving?(race?.023*steer.wheel:.14*steer.heading+smooth(t)*bend*.75):0;
     pan=mix(pan,held?dx:glancing?-.78*stick.x:gaze,rate);
-    tilt=mix(tilt,held?dy:glancing?.34*stick.y:moving?.004*sin(t*4.8):0,rate);
+    tilt=mix(tilt,held?dy:glancing?.34*stick.y:0,rate);
     const yaw=look.yaw=Math.PI+pan,ct=cos(tilt),st=sin(tilt),c=cos(yaw),s=sin(yaw);
     look.tilt=tilt;
     look.magnification=mix(look.magnification,look.zoom,instant||!moving?1:1-Math.exp(-dt*12));
-    const bump=moving?.003*sin(t*4.8)+.0015*sin(t*13):0;
+    const bump=moving?.0016*sin(t*2.7):0;
     const lift=carModel?.lift||0;
     const eye=1.145+lift+bump+(race?.043:0),cy=H*mix(.457,.392,landscape),cx=W*.5;
     const night=drive.weights[4]+drive.weights[5]+.89*drive.weights[9];
     const burst=moving?.05*smooth(drive.burst/.9)*smooth((2.4-drive.burst)/.25):0;
     const focal=min(.691*H,1.045*W)*(1-burst)*look.magnification;
-    const radius=home+(moving?.004*sin(t*2.7):0);
+    const radius=home;
     const uni=[[c,0,s,0],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],[2*focal/W,2*focal/H,eye-st*radius,m],
-      [night,drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,0,0]];
+      [night,drive.weights[5],drive.weights[1],0],[t,0,0,0]];
     return {cockpit:true,uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,lift,
       yaw,x:s*ct*radius,z:-c*ct*radius,eye,focusX:.5,focusY:.52}
   }
@@ -70,9 +70,9 @@ const Cockpit=(()=>{
     const night=cam.uni[4][0],violet=drive.weights[5],pulse=.5+.5*cos((m-1.6)*.349066);
     const warm=1-.28*night+.19*night*pulse;
     const dark='#100f17',black='#080911',rim='#322b39';
-    const race=racing(),lock=race?-Rally.state.input:cam.steering||0;
+    const race=racing(),lock=race?steer.wheel:cam.steering||0;
     const speed=race?Rally.state.speed*3.6:drive.speed;
-    const roll=reduce?0:steer.lean*.42,cr=cos(roll),sr=sin(roll);
+    const roll=reduce?0:steer.lean*.25,cr=cos(roll),sr=sin(roll);
     const start=B.length;
     const point=(x,y,d)=>[-x*cr-(y-.5)*sr,.5+(y-.5)*cr-x*sr+cam.lift,home-d];
     const face=(x,y,d,w,h,col,lit=1)=>B.quad(point(x,y,d),point(x+w,y,d),
@@ -452,5 +452,5 @@ const Cockpit=(()=>{
       v[i+7]=v[i+7]*(bright+.07*night)+lamp*(.82+violet)
     }
   }
-  return {lens,draw,dials,glance}
+  return {lens,draw,dials,glance,center}
 })();

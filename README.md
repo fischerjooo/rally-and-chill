@@ -6,17 +6,24 @@ An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instr
 
 ## Start your journey
 
-The car drives on its own. **Tap CR** for your next goal. Fit an engine at 12 CR and claim a bolt after one kilometre. At 90 total CR, a dash cam costs 65 CR. It collects photos on the road and fills an album stamp every half hour away. Earning more unlocks the map, crew and parts. You keep access when spending your balance.
+Let the car drive. The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fit your first part. After a kilometre, tap **CR → Claim job** for a bolt. The next goal stays under your balance.
 
-Music starts automatically where the browser allows it. Otherwise, tap the road or press a driving key to start the radio. Tap the music note and choose **Mute**, or press **M**. The game remembers your choice, even offline.
+- The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
+- At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
+- Routes open at 5 km, station selection at 6 km and crew trips at 7 km.
+- The **pit** opens at 8.5 km. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
 
-After about 15 seconds, the first repair becomes available. Tap the **small car on the dashboard** to inspect the five color-coded regions. Green means healthy. Yellow and red show increasing wear. Ignored repairs gradually reduce passive income by up to 40% across all five parts.
+These distances measure exploration. It waits for the engine, the first job and the first two plates. Wallet income and actual mileage continue while you are away. A full reset brings back the same quiet start.
+
+Music starts automatically where the browser allows it. Otherwise, tap the road or press a driving key. Tap the title for sound and pause, or press **M** to mute. The game remembers your choice, even offline.
+
+Tap the **small car on the dashboard** to inspect a repair. Green means healthy. Yellow and red show increasing wear. Ignored repairs gradually reduce passive income by up to 40% across all five parts.
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.
 
 ## Take the wheel
 
-Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, Frost Run, Coast Dash, Neon Mile and Aurora Pass. The last three require gas on the straights.
+Earn **Club** and reach **14 km** of exploration. Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, Frost Run, Coast Dash, Neon Mile and Aurora Pass. The last three require gas on the straights.
 
 A first clearance in practice earns one bolt. Paid entries cost 1–6 bolts up front. Win for CR and 4–19 bolts, with an extra 25% CR and a kit for staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
 
@@ -26,7 +33,7 @@ In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the 
 
 ## Four chapters to Legend
 
-The career is designed for **one to three days** with breaks. Three simulated schedules of four to seven minutes per visit finished in about 32, 48 and 55 hours. Two visits a day took just over 72 hours. [See the milestones, reset rules and playtests](docs/gameplay.md).
+The career is designed for **one to three days** with breaks. Three simulated schedules of four to seven minutes per visit finished in about 32, 54 and 63 hours. Two visits a day took about 84 hours. [See the milestones, reset rules and playtests](docs/gameplay.md).
 
 | Chapter | Goal | Optional shortcut | Reward |
 | --- | --- | --- | --- |
@@ -35,18 +42,20 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 | High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. The first opens Skills and team builds. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 9 km and team builds at 25 km. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
 ## Ascension and resets
 
-Tap the **title → Ascension** or **CR → NG+** from the first drive. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
+Tap the **title → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
 
 - **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
 - **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to jobs, stages, crew and Rally CR while equipped.
-- **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Preferences stay. You cannot undo the erase.
+- **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
 
 ## Controls
+
+Keys and controller shortcuts follow the same unlocks as the icons.
 
 | Intent | Touch or mouse | Keyboard |
 | --- | --- | --- |

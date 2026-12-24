@@ -2,9 +2,13 @@
 
 A drive has three rhythms. Touring earns CR, photographs, distance and crew returns. A stop at the pit restores output and earns kits. **Rally** lets a player risk a few bolts on a fast run through the same world, then use the prize in the garage. The car starts in the relaxing drive and always returns there. All eight cups and every car remain attainable without entering a race.
 
-## The first two minutes
+## Earning the flag
 
-Tap the brass flag. The map traces the actual steering line, with the bends exaggerated to fit the panel. Try Pine Bend for free, even on a new save. The car rolls off at 65 km/h and settles near 85 km/h. Focus on the next bend and make small corrections. An arrow calls the turn. A gold warning marks a sharp bend. Red and white kerbs mark the inside and chevrons face the driver across the outside.
+On a fresh save, drag the car to steer. Fit an engine at 12 CR and turn in your first distance job. The cockpit opens at 1.8 km of exploration. Tap bursts start at 2.6 km. Earn Rookie, collect two different prints and finish a recon trip. Save three bolts and 20,000 CR for Club.
+
+The **gold flag** appears once you have Club and 14 km of exploration. Exploration pauses at key lessons, so your total distance can be higher. After 18 km of exploration, choose **Pace Setter** to turn two paid wins into a contract payout. A full reset starts this sequence again. New Game+ keeps Rally open.
+
+Tap the flag or press **G**. The map traces the steering line with the bends exaggerated to fit the panel. Try **Free practice** on Pine Bend. The car rolls off at 65 km/h and settles near 85 km/h. Focus on the next bend and make small corrections. An arrow calls the turn. A gold warning marks a sharp bend. Red and white kerbs mark the inside and chevrons face the driver across the outside.
 
 Two split gates show seconds gained or lost against an even pace. Green means ahead. Crossing a shoulder costs one second, speed and the clean bonus. Get clear of the edge to restore traction. The first timely finish unlocks the next course and stores a personal best. A first clearance in practice also pays one bolt, enough for a Pine entry. Further practice can earn missing stars but never another starter bolt, even after New Game+.
 
@@ -31,11 +35,12 @@ Each star adds three percentage points to CR from future paid races, up to +54%.
 
 The first three courses can be cleared at default throttle. Use the gas from Coast Dash onwards. Coast rewards early acceleration out of wide turns. Neon Mile has a fast sequence of direction changes. On Aurora Pass, lift early before the low-grip switchbacks.
 
-The CR quote locks at the start. Multiply the listed seconds by base earning rate, current service output, job payout multiplier and star multiplier, then round up. Apply the clean bonus to this quote, rounding up again. At the starting income with no stars, Pine pays 150 CR or 188 CR clean. A charged boost affects ordinary income only. The player can always earn another bolt from a job.
+The CR quote locks at the start. Multiply the listed seconds by base earning rate, current service output, job payout multiplier and star multiplier, then round up. Apply the clean bonus to this quote, rounding up again. A charged boost affects ordinary income only. The player can always earn another bolt from a job.
 
 ## What changes behind the wheel
 
 - Turn with a horizontal drag anywhere on the road, hold the arrows or slide between them. The gas and brake work with a second finger. Use A/D or left/right and W/S or up/down. Space brakes. The wheel icon or V switches between the chase and cockpit cameras. P or Escape pauses.
+- The cockpit follows the bend and smooths rapid changes in the wheel and body angle. A shoulder impact still takes effect immediately in the simulation. The same inputs produce the same race time, line and penalties in either camera.
 - Letting go straightens the wheel. The car keeps its lateral position on a straight, so approaching a curve takes anticipation. The steering model limits cornering force by surface and speed. At 119 km/h, holding the turn longer can scrub speed and run wide. Lift or brake before a tight turn and add gas on exit. Each step integrates at most 1/120 s. The tyres and scenery read the same road curve.
 - The navigator extends the bend preview from 0.86 to 1.22 seconds at the current speed. Each of the first six tyre levels softens the speed loss and raises the recovery speed. Stock cars can earn all six clean wins. Servicing faults increases the next CR quote. Two paid wins can complete the first **Pace Setter** contract when selected.
 - Each second of manual driving still advances income, service, distance jobs and crew trips. The automatic camera waits for touring. This gives drivers a reason to return to the open road for new prints. Ordinary road prompts stay off the race HUD. The previous camera, zoom, route and pause preference return after the run. Course access, personal bests and paid win counts survive a season reset.
@@ -49,7 +54,9 @@ A held wheel on the way into pause cannot move the selection to Retire. A held a
 
 ## Reproducible tests
 
-Run `SPRINT_TRIALS=50 npm run playtest:rally` for the larger sample. CI defaults to three seeds per policy per course. The script runs the shipped game at 20 updates per second, operates the actual controls and reloads the save between attempts. Drivers look 0.6 seconds ahead, estimate their lateral error and choose left, right or release. The simulated drivers have access to the course line. These results measure reachability and sensitivity to errors. They cannot predict human pass rates or enjoyment.
+Run `SPRINT_TRIALS=50 npm run playtest:rally` for the larger sample. CI defaults to three seeds per policy per course. The script starts from a blank save and tours at one update per second. It takes at most one action every three seconds, including engine upgrades, distance and photo jobs, a dash cam, recon and both cup promotions. It keeps stock tyres, no navigator and no skill upgrades through qualification. It saves and reloads before testing the flag.
+
+Races use 20 updates per second. The script operates the actual controls and reloads between attempts. Simulated drivers know the course line, look 0.6 seconds ahead, estimate their lateral error and choose left, right or release. These results measure reachability and sensitivity to errors. They cannot predict human pass rates or enjoyment.
 
 | Course | Learner wins / clean | Steady wins / clean | Paced wins / clean | Precision wins / three stars |
 | --- | ---: | ---: | ---: | ---: |
@@ -65,23 +72,27 @@ Each cell covers 50 runs with the same set of seeds. All six courses also timed 
 - Learner holds gas, decides every 500 ms and reacts after 250 ms with up to 0.85 m lateral error.
 - Steady relies on default throttle, decides every 400 ms and reacts after 200 ms with up to 0.60 m error.
 - Paced lifts or brakes for curves, decides every 300 ms and reacts after 100 ms with up to 0.30 m error. Precision uses the same inputs and adds a lateral target on approach to each split.
-- A separate regression in `tests/rally.test.cjs` earns one practice bolt on an empty save and takes all 18 stars in six paid wins with a stock car. This driver makes analogue steering corrections every 250 ms and reloads after each win. Double-kit rewards and permanent CR bonuses are checked after each reload.
+- A separate regression in `tests/rally.test.cjs` starts with Rally unlocked and no currency or upgrades. It earns one practice bolt and takes all 18 stars in six paid wins. This driver makes analogue steering corrections every 250 ms and reloads after each win. Double-kit rewards and permanent CR bonuses are checked after each reload.
+- `tests/cockpit.test.cjs` compares quiet steering with a two-pixel touch wobble and one-percent stick wobble across portrait and landscape screens at 20, 30 and 60 Hz. It also checks keyboard response and compares the same shoulder impact in both race cameras.
 
-### Two careers over 449.6 seconds
+### Two careers from the first engine to Frost Run
 
-Both fresh saves made the same scheduled stops for jobs, parts, repairs, a recon trip and a cup. The racing driver lost the first job bolt on Pine by leaving the wheel untouched, earned it back in practice, then won Pine in 46.73 s, Mesa in 39.32 s and Frost in 45.20 s. The other car toured during the same time. Neither save received injected currency or progress.
+Two independent saves earned Rookie in 3 min 27 s and Club and the Rally flag in 21 min 6 s. At 23 min 48 s both reached the first contract with 14 bolts, 3,542 CR on hand, a level 10 engine and a level 1 dash cam. They had driven 35.91 km, of which 18.06 km counted for exploration. These are sample times for this purchasing strategy.
+
+Over the next 374.6 seconds, both made the same stops for parts, repairs, recon and a distance job. The racing driver lost one bolt on Pine by leaving the wheel untouched, earned it back in practice, then won Pine in 46.73 s, Mesa in 39.32 s and Frost in 45.20 s. The second win completed Pace Setter. The other car toured during each race. Neither save received injected currency or progress.
 
 | Outcome | Rally and touring | Touring only |
 | --- | ---: | ---: |
-| Total earned | 4,623 CR | 1,367 CR |
-| Bolts / spare kits | 23 / 4 | 3 / 0 |
-| Distance | 10.69 km | 11.23 km |
-| Distinct prints | 3 | 4 |
-| Cups | 1 | 1 |
+| Total earned | 74,657 CR | 41,935 CR |
+| CR on hand | 50,708 | 17,986 |
+| Bolts / spare kits | 38 / 4 | 18 / 0 |
+| Distance | 44.71 km | 45.34 km |
+| Distinct prints | 5 | 7 |
+| Completed contracts | 1 | 0 |
 
 The first paid win in World Tour cuts remaining cup distance requirements by 20% for that season. Practice and retirements do not earn the shortcut.
 
-The racing player earned about 3.38 times as much CR in this sequence. The touring player collected an extra print. Both reached Rookie. In later seasons, earning more CR still leaves distance, albums and crew trips to qualify for the next plate.
+From the shared starting point of 26,256 CR earned, racing and touring added about 48,401 CR. Touring alone added about 15,679 CR and collected two extra prints. Both cars still needed more distance and credits for Touring, the third cup.
 
 ### Human review still needed
 

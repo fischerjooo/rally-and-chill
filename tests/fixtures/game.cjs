@@ -58,7 +58,9 @@ function game(options = {}) {
   const {width = 390, height = 844, data, denied, reducedMotion} = options;
   let now = options.now ?? start;
   const store = options.store ?? new Map();
-  if (data) store.set(saveKey, JSON.stringify({format: 2, ...data}));
+  if (data || (options.unlocked && !store.has(saveKey))) {
+    store.set(saveKey, JSON.stringify({format: 2, full:options.unlocked || undefined, ...data}));
+  }
   const elements = {};
   const document = target({
     hidden: false,

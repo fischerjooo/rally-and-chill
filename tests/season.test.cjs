@@ -133,7 +133,7 @@ test('an old tab cannot save over a later season, even after its own autosave', 
 });
 
 test('offline distance counts toward one tracked stage with a single payout across restarts', () => {
-  const tab = game();
+  const tab = game({unlocked:true});
   tab.play(5, 5);
   tab.Trip.save();
   const returning = tab.reload(9*3600);
@@ -155,7 +155,7 @@ test('offline distance counts toward one tracked stage with a single payout acro
 });
 
 test('changing contracts keeps partial work and only matching, manual objectives score', () => {
-  const tab = game();
+  const tab = game({unlocked:true});
   const {Trip:t, Service:s} = tab;
   tab.play(15, 5);
   const km = t.data.stageProgress[0];

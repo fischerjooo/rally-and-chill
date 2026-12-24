@@ -4,8 +4,19 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {game}=require('./fixtures/game.cjs');
 
+// Keep real layout and automatic control refresh. Only stub paint
+// operations. The browser suite checks the rendered pixels.
+const roadbook=window=>vm.runInContext(`
+  ui.createLinearGradient=()=>({addColorStop(){}});
+  ui.save=ui.restore=()=>{};
+  canvas=()=>({getContext:()=>({fillRect(){},clearRect(){}})});
+  Book
+`,window);
+
 for(const device of ['keyboard','gamepad'])test(device+' follows the visible book as it grows',()=>{
   const {Trip:t,window:w,GamepadInput:pad,placeButtons,button,play}=game();
+  const book=roadbook(w);
+  w.Pixel.draw=()=>{};
   const key=key=>w.emit('keydown',{key});
   const poll=i=>{
     w.navigator={getGamepads:()=>[{mapping:'standard',index:0,axes:[0,0,0,0],buttons:{[i]:{value:1}}}]};
@@ -18,31 +29,78 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
     .filter(b=>b.padBox.id.startsWith(prefix)).map(b=>b.title);
   w.bindHUDKeys();
   placeButtons();poll();
-  key('s');button('Garage'); // locked shortcut keeps the driver on the road
-  act('b',1);
-  assert.deepEqual(list('tab'),['garage','Journey','radio','drive']);
-  assert.deepEqual(list('part'),['engine','navigator']);
-  right();button('Career journey');
-  right();button('Slower tempo');
-  left();left();button('Buy engine');
+  for(const k of ['s','b','r','w','g'])key(k);
+  assert.deepEqual(list(''),['Drive settings'],'locked shortcuts must keep the driver on the road');
+  t.credit(12,true);
+  placeButtons();act('b',1);
+  assert.deepEqual(list(''),['Back to drive','Buy engine']);
   if(device==='keyboard'){key('Tab');button('Buy engine').focus()}
-  else for(let j=0;j<6&&w.document.activeElement.title!=='Buy engine';j++)press(13);
   assert.equal(w.document.activeElement.title,'Buy engine');
+  button('Buy engine').click();
+  t.credit(5000,true);
+  book.draw();
+  assert.deepEqual(list(''),['Back to drive','Buy engine'],'cash cannot skip the opening lesson');
 
-  t.credit(42,true);placeButtons();
+  play(48,1);
+  book.draw();
   assert.equal(w.document.activeElement.title,'Buy engine','adding a tab must preserve focus');
-  assert.deepEqual(list('part'),['engine','navigator','dash cam']);
-  right();right();button('Pin sunset valley');
-  t.credit(2000,true);placeButtons();
-  left();button('Send recon');
+  assert.deepEqual(list('tab'),['garage','Journey','drive']);
+  right();button('Career journey');
+  assert.deepEqual(list('league'),['Career journey','Jobs list']);
+  assert(t.claim(0));
+  right();button('Reset all progression');
+  assert.deepEqual(list('setting'),['sound mute','drive pause']);
+  play(28,1);
+  book.draw();
+  button('Toggle camera tour');
   left();left();button('Buy engine');
-  right();button('Career journey'); // skills still require a cup
-  assert(t.buy(2));
-  play(180,1);
-  assert(t.claim(0)&&t.promote());
-  placeButtons();
-  left();button('Build 1');
+  assert.deepEqual(list('part'),['engine','navigator']);
+  play(95,1);
+  book.draw();
+  assert.deepEqual(list('tab'),['garage','Journey','drive']);
+  assert(t.promote());
+  book.draw();
+  assert.deepEqual(list('tab'),['garage','Journey','album','drive']);
+  assert.deepEqual(list('part'),['engine','navigator','dash cam']);
+  right();right();
+  assert.equal(list('card').length,1);
+  assert.deepEqual(list('pair'),[]);
+  play(87,1);
+  book.draw();
+  button('Drive pair');
+  left();button('Slower tempo');
+  left();button('Pin sunset valley');
+  play(118,1);
+  book.draw();
+  left();button('Send recon');
+  assert.deepEqual(list('shop'),[]);
+  left();left();assert.equal(list('skill').length,3);
+  assert.deepEqual(list('build'),[]);
+  button('Learn torque').click();
+  assert.equal(list('skill').length,6);
+  left();button('Pit stop');
   assert.deepEqual(list('tab'),['garage','skills','Journey','crew','routes','radio','album','drive']);
+  left();assert.deepEqual(list('ascend'),[]);
+});
+
+test('settings let a first-time driver cancel or erase without exposing Journey or NG+',()=>{
+  const {window:w,placeButtons,button,Trip:t}=game();
+  const tap=(...names)=>names.forEach(name=>button(name).click());
+  const labels=()=>w.document.getElementById('controls').children.map(b=>b.title);
+  w.RallyApp={action:()=>'install',apply(){}};
+  placeButtons();
+  tap('Drive settings');
+  const initial=['Back to drive','sound mute','drive pause','Install Rally Rama','Reset all progression'];
+  assert.deepEqual(labels(),initial);
+  tap('Reset all progression','Cancel reset');
+  assert.deepEqual(labels(),initial);
+  tap('Back to drive');
+  t.credit(12,true);placeButtons();
+  tap('Garage','Buy engine','Back to drive','Drive settings','Reset all progression','Review full reset');
+  assert(!labels().includes('Journey'));
+  tap('Erase all progression');
+  assert.deepEqual(labels(),['Drive settings']);
+  assert.equal(t.data.level[0],0);
 });
 
 test('late game controls and pixel labels fit narrow views even with an available PWA update',()=>{
@@ -53,13 +111,7 @@ test('late game controls and pixel labels fit narrow views even with an availabl
       shop:[30,20,11,26],bolts:1286,trips:500,run:1,left:236,crate:80,haul:186478551
     }});
     window.RallyApp={action:()=>'update',apply:()=>{}};
-    // Measure the actual final text sprites, including descenders. Stub
-    // canvas paint operations only. The browser suite renders real frames.
-    const book=vm.runInContext(`
-      ui.createLinearGradient=()=>({addColorStop(){}});
-      canvas=()=>({getContext:()=>({fillRect(){},clearRect(){}})});
-      Book
-    `,window);
+    const book=roadbook(window);
     placeButtons();button('Garage').click();
     for(const name of ['garage','skills','crew','routes','radio','album','drive']){
       button(name).click();

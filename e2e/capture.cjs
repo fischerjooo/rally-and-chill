@@ -116,22 +116,41 @@ async function capture(page, site, group, name, title) {
   console.log('Captured', name, width, height)
 }
 
+async function checkOpening(page) {
+  assert.deepEqual(await page.evaluate(()=>[menu,hidden,isFull(),drive.cam,Service.pending(),
+    Trip.gallery(),Rally.unlocked(0),Trip.career.tab(6)]),['home',false,false,0,0,0,false,false])
+  const names = await page.locator('#controls button').evaluateAll(nodes=>nodes.map(b=>b.title))
+  assert.deepEqual(names.filter(n=>n!=='Garage'),['Drive settings'])
+}
+
+// Subsystem captures start after the introductory tour. The gameplay suites
+// separately drive the complete path from stock to Club and beyond.
+async function openSeason(page) {
+  await page.evaluate(()=>{Trip.data.full=true;setDirector(false);Trip.save();placeButtons()})
+}
+
 async function desktop(browser, site) {
   const page = await browser.newPage({viewport:{width:1280, height:720}})
   metrics.desktop = await start(page, site)
   await hearRadio(page)
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
-  await button(page,'Jobs and earnings').click()
-  assert.equal(await button(page,'New Game+').count(),1)
-  assert.equal(await button(page,'skills').count(),0)
-  await capture(page, site, 'Career','journey','Chapter one · first goal')
-  await button(page,'New Game+').click()
-  assert.equal(await button(page,'Start New Game+').count(),0)
-  await capture(page,site,'Career','preview','First drive · next car and cup target')
-  await button(page,'Career journey').click()
-  await button(page,'open garage').click()
-  await capture(page, site, 'Workshop','first-part','First part and next unlock')
+  for (const key of ['p','g','w','v','s','r','x','h','f']) await page.keyboard.press(key)
+  await checkOpening(page)
+  await page.evaluate(()=>{while(Trip.data.earned<12) advance(.25);placeButtons()})
+  await button(page,'Garage').click()
+  await capture(page, site, 'Workshop','first-part','First engine')
+  await button(page,'Buy engine').click()
   await page.keyboard.press('Escape')
+  await page.evaluate(()=>{while(Trip.data.km<1.01) advance(.25);placeButtons()})
+  await button(page,'Jobs and earnings').click()
+  assert.equal(await button(page,'New Game+').count(),0)
+  assert.equal(await button(page,'skills').count(),0)
+  await capture(page, site, 'Career','journey','First kilometre · first job')
+  await button(page,'claim job').click()
+  await page.keyboard.press('Escape')
+  await page.evaluate(()=>{while(Trip.data.km<1.81) advance(.25);placeButtons()})
+  assert.equal(await button(page,'Take postcard').count(),0)
+  assert.equal(await button(page,'Rally').count(),0)
   await button(page, 'Cockpit view').click()
   await page.waitForFunction(() => drive.cam===5 && lastView.cockpit && !view.getAnimations().length)
   await capture(page, site, 'Drive', 'cockpit', 'Cabin · live steering and gauges')
@@ -147,6 +166,7 @@ async function desktop(browser, site) {
   await page.waitForFunction(() => !!document.fullscreenElement)
   await button(page, 'Exit full screen').click()
   await page.waitForFunction(() => !document.fullscreenElement)
+  await openSeason(page)
   await button(page, 'Radio stations').click()
   await capture(page, site, 'Workshop', 'radio', 'Radio and tempo')
   await page.keyboard.press('Escape')
@@ -166,7 +186,6 @@ async function desktop(browser, site) {
     Trip.pin(0)
   })
   await button(page, 'Garage').click()
-  await button(page, 'Buy engine').click()
   assert.equal(await page.evaluate(() => Trip.data.level[0]), 1)
   await capture(page, site, 'Workshop', 'garage', 'First engine upgrade')
   await page.keyboard.press('Escape')
@@ -207,6 +226,12 @@ async function desktop(browser, site) {
   for(let n=1;n<=3;n++){
     await click('Buy cup')
     assert.equal(await page.evaluate(()=>Trip.data.cup),n)
+    if(n===2){
+      await click('New Game+')
+      assert.equal(await button(page,'Review New Game+').count(),0)
+      await capture(page,site,'Career','preview','Club · next car and cup target')
+      await click('Rally cups')
+    }
   }
   await click('New Game+')
   await click('Review New Game+')
@@ -269,6 +294,7 @@ async function desktop(browser, site) {
 async function rally(browser, site) {
   const page = await browser.newPage({viewport:{width:1024,height:576}})
   await start(page, site)
+  await openSeason(page)
   const click = name => button(page,name).click()
   await page.keyboard.press('g')
   await capture(page, site, 'Rally', 'course', 'Pine Bend · practice and entry')
@@ -366,6 +392,7 @@ async function controller(browser, site) {
     }})
   })
   await start(page, site)
+  await openSeason(page)
   const send = async (buttons={},axes=[0,0,0,0]) => {
     const last = await page.evaluate(({buttons,axes})=>{
       const {device,polls}=virtualPad
@@ -450,9 +477,11 @@ async function mobile(browser, site) {
   // An ordinary tap should unlock audio without opening the station menu.
   await page.touchscreen.tap(22,210)
   await hearRadio(page)
+  await checkOpening(page)
+  await openSeason(page)
   await button(page, 'Cockpit view').tap()
   await page.waitForFunction(() => lastView.cockpit && !view.getAnimations().length)
-  await capture(page, site, 'Mobile', 'inside', 'First person · portrait')
+  await capture(page, site, 'Mobile', 'inside', 'Unlocked controls · cockpit')
   await touch('touchStart',195,157)
   await touch('touchMove',318,157)
   await page.waitForFunction(()=>!steer.held && lastView.yaw>Math.PI+.4)
@@ -543,7 +572,10 @@ async function mobile(browser, site) {
   await ready(page)
   assert.deepEqual(await page.evaluate(()=>[Trip.data.season,Trip.data.model,Trip.data.cup,Trip.data.medals,
     Trip.gallery(),Trip.data.level[0],Rally.bonus(),Trip.career.done()]),[0,0,0,0,0,0,0,false])
+  await checkOpening(page)
+  await capture(page,site,'Mobile','restart','Full reset · first drive')
   await page.context().setOffline(false)
+  await openSeason(page)
   await page.evaluate(() => {
     if (!Service.available(0)) Service.tick(Service.state.next + .01)
     renderHUD(performance.now(), true)
@@ -624,6 +656,17 @@ async function mobile(browser, site) {
   await button(page,'Pause Rally').tap()
   await button(page,'Retire from Rally').tap()
   await button(page,'Rally').waitFor({state:'visible'})
+  for (const [i,name] of ['spark gap','coolant pump','tyre patch','jump leads','clean filter','drive belt'].entries()){
+    await page.evaluate(i=>{
+      switchMenu('home')
+      Trip.data.tourTime=4000
+      Service.load({format:2,levels:[i===5?3:1,1,1,1,1],records:[]})
+      Service.tick(500)
+      Pit.open(Service.bench[i].slot)
+    },i)
+    assert.equal(await page.evaluate(()=>Service.job().name),name)
+    await capture(page,site,'Workshop','bench-'+i,'Special order · '+name)
+  }
   await context.close()
 }
 

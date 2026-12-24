@@ -13,17 +13,20 @@ test('only the next instruction is live, and the career unfolds with the car',()
   assert(t.buy(0));
   assert.equal(c.goal().id,'job0');
   g.play(30);
-  assert(c.tab(4));
+  assert(c.tab(2)&&!c.tab(4));
   assert(t.claim(0));
-  assert(c.tab(6));
-  assert(t.buy(2));
+  assert(!c.tab(6));
+  assert(!t.buy(2));
   g.play(125);
-  assert(c.tab(3)&&c.stages());
+  assert(!c.tab(3)&&!c.stages());
   assert(!c.tab(1)&&!t.train(0));
-  assert(t.stages.claim());
+  assert(!t.stages.claim());
   t.credit(1000);
   assert.equal(c.goal().id,'cup');
   assert(t.promote());
+  assert(c.tab(6)&&t.buy(2));
+  assert(!c.tab(1));
+  g.play(205,2);
   assert(c.tab(1)&&t.train(0));
   assert(!t.canPrestige());
 });
@@ -47,7 +50,7 @@ test('older drivers retain medal access, learned skills and paid-up mileage unti
 });
 
 test('team build is optional, uses ordinary prices, and rejects a stale or repeated order',()=>{
-  const g=game({data:{earned:24000,wallet:4500,cup:1,bolts:7,trips:1,cards:[1,1],level:[2,1,1],builds:[[1]]}});
+  const g=game({unlocked:true,data:{earned:24000,wallet:4500,cup:1,bolts:7,trips:1,cards:[1,1],level:[2,1,1],builds:[[1]]}});
   const t=g.Trip,d=t.data,c=t.career;
   assert.equal(c.goal().id,'build');
   const stale=c.pack();
@@ -116,7 +119,7 @@ test('independent recon can run beside a manual trip across multiple sleep cycle
 });
 
 test('only the current chapter shortcut counts, and each shortcut is earned once',()=>{
-  const a=game();
+  const a=game({unlocked:true});
   a.play(16,5);
   while(a.Service.task())assert(a.Service.act(a.Service.targets()[0]));
   assert(a.Service.test());
@@ -178,10 +181,13 @@ test('a first-time driver following only the suggested actions can finish within
       const t=g.Trip,goal=t.career.goal(),id=goal.id;
       // Let the car cover the distance. Never edit the save, select perks
       // from hidden menus or pay an entry unless the journey offers it.
-      if(['drive','trips','bolts','save'].includes(id))continue;
+      if(['discover','drive','trips','bolts','save'].includes(id))continue;
       if((id==='job0'||id.startsWith('garage'))&&goal.have<goal.need)continue;
       g.placeButtons();
-      click('Jobs and earnings');click(goal.action);
+      if(!t.career.tab(2)){
+        if(id!=='garage0')continue;
+        click('Garage')
+      }else{click('Jobs and earnings');click(goal.action)}
       if(id==='cup'){
         cups++;
         if(t.career.done()){

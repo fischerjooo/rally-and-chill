@@ -13,7 +13,7 @@ for (const file of fs.readdirSync('_site',{recursive:true})) {
   totals.appBytes += data.length;
   if (/\.(js|css|html|webmanifest)$/.test(file)) totals.codeGzipBytes += gzipSync(data).length;
 }
-const driver = game({data:{level:[3,0,0,0,0,0,0,12],earned:12000}});
+const driver = game({unlocked:true,data:{level:[3,0,0,0,0,0,0,12],earned:12000}});
 const start = performance.now();
 driver.play(600,60);
 totals.tenMinuteMs = Math.ceil(performance.now()-start);

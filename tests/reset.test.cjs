@@ -20,8 +20,13 @@ const separated=(g,first,second)=>{
   assert(a.cx-a.w/2>b.cx+b.w/2,'a repeated tap must not confirm')
 };
 
-test('a fresh save can preview the first car from Settings and Journey, never claim it',()=>{
-  const g=game();
+test('ascension stays hidden until Club, then shows the first car before the third cup',()=>{
+  const fresh=game();
+  fresh.placeButtons();
+  assert.deepEqual(ids(fresh),[settings]);
+  tap(fresh,settings);
+  assert(!ids(fresh).includes('Ascension'));
+  const g=game({data:{cup:2,km:14}});
   g.placeButtons();tap(g,settings,'Ascension','Locked Club Hatch');
   assert(ids(g).includes('View cup goals'));
   assert(!ids(g).includes('Review New Game+'));
@@ -102,7 +107,7 @@ test('confirmed full reset clears all careers, pending photos and Rally, preserv
   assert.equal(stale.Trip.data.season,0);
   assert(!ids(stale).includes(erase));
   const post=g.reload(3600),d=post.Trip.data;
-  assert.deepEqual([post.drive.pause,post.drive.director,post.drive.pace,post.Radio.playing],[true,false,1,false]);
+  assert.deepEqual([post.drive.pause,post.drive.director,post.drive.pace,post.Radio.playing],[true,false,0,false]);
   for(const key of ['season','wallet','earned','km','tourTime','elapsed','medals','model','cup','bolts','trips','finishTime','station'])
     assert.equal(d[key],0,key);
   for(const key of ['stars','rallyWins','records','cards','tree','level','perks','visits','finishes'])

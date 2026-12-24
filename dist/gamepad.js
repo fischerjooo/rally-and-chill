@@ -155,7 +155,7 @@ const GamepadInput=(()=>{
       if(edge(7))quickBurst();
       if(edge(0)&&!focus){
         if(drive.pause)setPause(false);
-        else if(!Trip.boost()&&!Trip.follow())Trip.show('boost  '+floor(Trip.data.charge)+'%');
+        else if(Trip.career.has('boost')&&!Trip.boost()&&!Trip.follow())Trip.show('boost  '+floor(Trip.data.charge)+'%');
         return
       }
       if(!pointer&&!steer.keys){
@@ -236,13 +236,13 @@ const GamepadInput=(()=>{
     shadow(false);
     rect(x,y,w,h,'#151222fa');rect(x,y,w*.32,3,cyan);
     type('gamepad',x+16,y+16,20,cyan);
-    const rows=[
-      ['L / R sticks','steer / look'],['D-pad + A','move / choose'],['B','back / garage'],
-      ['View','open Rally'],['RT / LT','gas / brake in Rally'],['A / RT','boost / burst on tour'],
-      ['X / Y','photo / cockpit'],['LB / RB','camera or tab'],['hold A + pad','move a tool'],['Start','pause / resume']
-    ];
-    const step=(h-108)/rows.length;
-    rows.forEach(([a,b],i)=>{
+    const visible=[
+      ['L / R sticks','steer / look','camera'],['D-pad + A','move / choose'],['B','back / garage','garage'],
+      ['View','open Rally','rally'],['RT / LT','gas / brake in Rally','rally'],['A / RT','boost / burst on tour','boost'],
+      ['X / Y','photo / cockpit','photo'],['LB / RB','camera or tab','camera'],['hold A + pad','move a tool','pit'],['Start','pause / resume']
+    ].filter(([, ,key])=>!key||Trip.career.has(key));
+    const step=(h-108)/visible.length;
+    visible.forEach(([a,b],i)=>{
       const v=y+49+step*i;
       type(a,x+16,v,min(14,step*.63),gold,(w-32)*.37);
       type(b,x+w-16,v,min(14,step*.63),white,(w-32)*.61,1)
