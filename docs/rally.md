@@ -56,6 +56,8 @@ Both fresh saves made the same scheduled stops for jobs, parts, repairs, a recon
 | Distinct prints | 3 | 4 |
 | Cups | 1 | 1 |
 
+The first paid win in World Tour cuts remaining cup distance requirements by 20% for that season. Practice and retirements do not earn the shortcut.
+
 The racing player earned about 3.25 times as much CR in this sequence. The touring player collected an extra print. Both reached Rookie. In later seasons, earning more CR still leaves distance, albums and crew trips to qualify for the next plate.
 
 ### Human review still needed

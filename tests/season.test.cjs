@@ -184,18 +184,18 @@ test('changing contracts keeps partial work and only matching, manual objectives
 });
 
 test('after Evolution the two-clear sponsor rotates without blocking retirement', () => {
-  const tab = game({data:{season:3,cup:6,finishes:[0,0,1],stage:2,stageProgress:[0,0,2]}});
+  const tab = game({data:{season:3,cup:8,finishes:[0,0,1],stage:2,stageProgress:[0,0,2]}});
   const t = tab.Trip, L = t.legacy;
   assert.equal(L.featured(), 2);
   assert(t.canPrestige());
-  assert.equal(L.award(), 1);
+  assert.equal(L.award(), 3);
   assert(t.stages.claim());
   assert.equal(L.sponsor(), 2);
-  assert.equal(L.award(), 3);
+  assert.equal(L.award(), 5);
   const next=tab.reload().Trip;
-  assert.equal(next.legacy.award(), 3);
+  assert.equal(next.legacy.award(), 5);
   assert(next.prestige());
-  assert.equal(next.data.medals, 3);
+  assert.equal(next.data.medals, 5);
   assert.equal(next.legacy.featured(), 0);
   assert.equal(next.legacy.sponsor(), 0);
   assert.equal(next.legacy.award(), 0);

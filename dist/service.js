@@ -66,7 +66,7 @@ const Service=(()=>{
         r.fluid=Number.isFinite(p.fluid)?Math.min(1,Math.max(.18,p.fluid)):.18;
         r.variant=safe(p.variant,3);r.ticket=safe(p.ticket);
         if(r.step===n.length&&p.paid&&s.levels[j]){
-          r.paid=true;r.prize=safe(p.prize,1e15);r.perfect=!!p.perfect;
+          r.paid=true;r.shortcut=!!p.shortcut;r.prize=safe(p.prize,1e15);r.perfect=!!p.perfect;
           r.installed=Number.isInteger(p.installed)&&T.upgrades[p.installed]?p.installed:-1
         }else if(p.active===true||r.step||r.bits||j===3&&r.fluid>.18){
           // An unfinished job from 1.1 remains playable without waiting.
@@ -159,7 +159,7 @@ const Service=(()=>{
     e.prize=Math.ceil(T.baseRate()*T.payout()*12);
     e.kit=++s.wins%3===0;
     if(e.kit)s.kits++;
-    d.bolts++;T.credit(e.prize,true);T.stages.advance(2);
+    d.bolts++;T.credit(e.prize,true);T.stages.advance(2);T.career.mark(2);
     T.save();return true
   }
   // Targets are measured across the tarmac in the same units as steering.
@@ -260,7 +260,7 @@ const Service=(()=>{
     const r=record();if(!available()||r.paid||r.step!==job().tasks.length)return false;
     r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
     s.levels[s.selected]++;s.kits++;d.bolts+=perfect?2:1;
-    T.credit(r.prize,true);T.stages.advance(3);T.save();return true
+    T.credit(r.prize,true);T.stages.advance(3);r.shortcut=T.career.mark(0);T.save();return true
   }
   const cost=i=>1+Math.floor(d.level[i]/3)+Math.floor(Math.max(0,d.level[i]-7)**1.4);
   const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&d.earned>=T.at[i];

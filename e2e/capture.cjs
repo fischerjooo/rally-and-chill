@@ -121,6 +121,13 @@ async function desktop(browser, site) {
   metrics.desktop = await start(page, site)
   await hearRadio(page)
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
+  await button(page,'Jobs and earnings').click()
+  assert.equal(await button(page,'New Game+').count(),0)
+  assert.equal(await button(page,'skills').count(),0)
+  await capture(page, site, 'Career','journey','Chapter one · first goal')
+  await button(page,'open garage').click()
+  await capture(page, site, 'Workshop','first-part','First part and next unlock')
+  await page.keyboard.press('Escape')
   await button(page, 'Cockpit view').click()
   await page.waitForFunction(() => drive.cam===5 && lastView.cockpit && !view.getAnimations().length)
   await capture(page, site, 'Drive', 'cockpit', 'Cabin · live steering and gauges')
@@ -180,7 +187,7 @@ async function desktop(browser, site) {
   // each control around a season boundary without driving for hours.
   await page.evaluate(() => {
     const d=Trip.data
-    d.km=21; d.trips=2; d.bolts=12
+    d.km=65; d.trips=2; d.bolts=12
     d.cards.fill(1,0,14)
     Trip.stages.advance(0,4)
     nextCamera(0)
@@ -223,6 +230,24 @@ async function desktop(browser, site) {
     await page.waitForFunction(i=>Trip.data.model===i,id)
     await capture(page, site, 'Career', name, 'Season '+(id+1)+' · '+name)
   }
+  // Reach the last plate through the journey on a seeded late save.
+  await page.evaluate(()=>{
+    const d=Trip.data
+    d.cup=7; d.km=721; d.trips=35; d.bolts=75; d.cards.fill(1,0,45)
+    d.elapsed=44*3600; d.tourTime=8567
+    Trip.credit(1600000000,true)
+    Trip.save()
+  })
+  await click('Jobs and earnings')
+  await capture(page,site,'Career','world','World Tour · Legend entry')
+  await click('buy legend cup')
+  await capture(page,site,'Career','champion','Champion · first finish')
+  await click('Keep driving')
+  await page.reload()
+  await ready(page)
+  assert(await page.evaluate(()=>Trip.career.done() && Trip.data.finishTime>44*3600))
+  await page.evaluate(()=>{ setDirector(false); nextCamera(0); Trip.notice.until=0 })
+  await capture(page,site,'Career','gold','Championship colours')
   await page.close()
 }
 
@@ -425,6 +450,30 @@ async function mobile(browser, site) {
   await page.waitForFunction(() => !steer.held && Math.abs(steer.x) < .02)
   await page.setViewportSize({width:844,height:390})
   await capture(page, site, 'Mobile', 'landscape', 'Phone · landscape')
+  await button(page,'Jobs and earnings').tap()
+  await capture(page,site,'Mobile','landscape-goal','Journey · landscape')
+  await button(page,'Back to drive').tap()
+  await page.evaluate(()=>{
+    // Test a quote against an unchanged car while the income clock runs.
+    Trip.credit(4000,true)
+    Trip.data.cup=1
+    Trip.data.trips=1
+    Trip.data.bolts=5
+    Trip.data.cards.fill(1,0,4)
+    Trip.data.skillTip=true
+    Trip.buy(2)
+    Trip.save()
+  })
+  await button(page,'Jobs and earnings').tap()
+  await button(page,'review build').tap()
+  await capture(page,site,'Mobile','build','Team build · review')
+  await button(page,'Cancel team build').tap()
+  assert.equal(await page.evaluate(()=>Trip.data.level[0]),0)
+  await button(page,'review build').tap()
+  await button(page,'Fit team build').tap()
+  assert(await page.evaluate(()=>Trip.data.level[0]>0))
+  await button(page,'Back to drive').tap()
+  await page.evaluate(()=>{ Trip.data.cup=2; Trip.save() })
   await button(page,'Jobs and earnings').tap()
   await button(page,'New Game+').tap()
   await capture(page, site, 'Mobile', 'season', 'Car unlocks · landscape')

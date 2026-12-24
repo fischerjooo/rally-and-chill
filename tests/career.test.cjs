@@ -1,0 +1,209 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {game,near}=require('./fixtures/game.cjs');
+
+test('only the next instruction is live, and the career unfolds with the car',()=>{
+  const g=game(), t=g.Trip, c=t.career;
+  assert.equal(c.goal().id,'garage0');
+  assert.equal(c.tab(1)||c.tab(3)||c.tab(4)||c.tab(6)||c.stages()||c.plus(),false);
+  assert(!t.train(0));
+  g.play(12);
+  assert(c.hud().ready);
+  assert(t.buy(0));
+  assert.equal(c.goal().id,'job0');
+  g.play(30);
+  assert(c.tab(4));
+  assert(t.claim(0));
+  assert(c.tab(6));
+  assert(t.buy(2));
+  g.play(125);
+  assert(c.tab(3)&&c.stages());
+  assert(!c.tab(1)&&!t.train(0));
+  assert(t.stages.claim());
+  t.credit(1000);
+  assert.equal(c.goal().id,'cup');
+  assert(t.promote());
+  assert(c.tab(1)&&t.train(0));
+  assert(!c.plus());
+});
+
+test('older drivers retain medal access, learned skills and paid-up mileage until the next reset',()=>{
+  const skills=game({data:{earned:8000,builds:[[2]]}}).Trip;
+  assert(skills.career.tab(1));
+  skills.build(0,true);
+  assert(skills.career.tab(1));
+  for(const [cup,km,trips] of [[6,145,16],[7,210,24]]){
+    const g=game({data:{season:3,cup,km,trips,earned:2e9,wallet:2e9,bolts:100,cards:Array(100).fill(1)}});
+    const t=g.reload().Trip;
+    assert(t.canPrestige()&&t.eligible());
+    assert(t.promote());
+    assert.equal(t.career.done(),cup===7);
+    assert(t.prestige());
+    assert.equal(t.requiredCups(),8);
+    assert.equal(t.career.distance(7),720);
+    assert.equal(t.career.done(),cup===7)
+  }
+});
+
+test('team build is optional, uses ordinary prices, and rejects a stale or repeated order',()=>{
+  const g=game({data:{earned:24000,wallet:4500,cup:1,bolts:7,trips:1,cards:[1,1],level:[2,1,1],builds:[[1]]}});
+  const t=g.Trip,d=t.data,c=t.career;
+  assert.equal(c.goal().id,'build');
+  const stale=c.pack();
+  g.placeButtons();
+  for(const action of ['Jobs and earnings','review build','Cancel team build'])g.button(action).click();
+  assert.equal(d.wallet,4500);
+  assert(t.buy(1));
+  const balance=d.wallet;
+  assert(!c.fitPack(stale));
+  assert.equal(d.wallet,balance);
+  const old=d.level.slice(),rate=t.baseRate(),order=c.pack();
+  assert(order.price<=balance*.25 && order.count<=8);
+  assert(c.fitPack(order));
+  assert(!c.fitPack(order));
+  assert.equal(d.wallet,balance-order.price);
+  near(t.baseRate()/rate,order.ratio);
+  const reloaded=g.reload().Trip.data;
+  let spent=0;
+  for(let i=0;i<old.length;i++){
+    for(let n=0;n<order.levels[i];n++)spent+=t.cost(i,old[i]+n);
+    assert.equal(reloaded.level[i],old[i]+order.levels[i])
+  }
+  assert.equal(spent,order.price);
+  assert.equal(reloaded.bolts,7);
+});
+
+test('unspent medals do not block jobs, and the permanent camera mails stamps only once',()=>{
+  const g=game({data:{season:1,medals:1,earned:8000,wallet:90,level:[1]}});
+  const t=g.Trip;
+  assert.equal(t.autoPeriod(),28);
+  assert.equal(t.career.goal().id,'tune');
+  g.placeButtons();
+  g.button('Jobs and earnings').click();
+  g.button('legacy tuning').click();
+  assert.equal(t.data.medals,1);
+  assert.notEqual(t.career.goal().id,'tune');
+  t.save();
+  const a=g.reload(1799),b=a.reload(1),c=b.reload();
+  assert.equal(a.Trip.gallery(),0);
+  assert.equal(c.Trip.gallery(),1);
+  assert.equal(c.Trip.stars(),0);
+  assert.deepEqual(Object.keys(c.Trip.data.prints),[]);
+  assert.equal(c.Trip.data.progress[1],0);
+  assert(c.Trip.snap());
+  c.Trip.photograph();
+  assert.equal(c.Trip.gallery(),1);
+  assert(c.Trip.data.prints[0]);
+  c.setPause(true);
+  assert.equal(c.reload(3600).Trip.gallery(),1)
+});
+
+test('independent recon can run beside a manual trip across multiple sleep cycles',()=>{
+  let g=game({data:{season:2,earned:1e6}});
+  assert(g.Trip.send(1));
+  g=g.reload(119);
+  assert.equal(g.Trip.data.trips,0);
+  g=g.reload(1);
+  assert.equal(g.Trip.data.trips,1);
+  assert.equal(g.Trip.data.run,1);
+  g=g.reload(480);
+  assert.equal(g.Trip.data.trips,6);
+  assert.equal(g.Trip.data.crate,17);
+  assert(g.Trip.collect());
+  assert.equal(g.Trip.data.bolts,17);
+  assert(!g.reload().Trip.collect())
+});
+
+test('only the current chapter shortcut counts, and each shortcut is earned once',()=>{
+  const a=game();
+  a.play(16,5);
+  while(a.Service.task())assert(a.Service.act(a.Service.targets()[0]));
+  assert(a.Service.test());
+  assert.equal(a.Trip.targets()[0][2],3.2);
+  assert.equal(a.reload().Trip.career.distance(2),52);
+  const b=game({data:{season:1,earned:50000,km:1}});
+  for(let n=0;n<3;n++){
+    if(n)b.play(5.1,10);
+    for(let k=0;k<60&&!b.Trip.perfect();k++)b.play(.05);
+    assert(b.Trip.perfect()&&b.Trip.snap());
+    b.Trip.photograph()
+  }
+  assert.equal(b.Trip.career.distance(3),152);
+  const c=game({data:{season:2}});
+  for(let i=0;i<2;i++){
+    c.Service.state.event={kind:'sprint',won:false,left:5};
+    assert(c.Service.challenge('boost'));
+    assert(!c.Service.challenge('boost'))
+  }
+  assert.equal(c.reload().Trip.career.distance(4),288);
+  const d=game({data:{season:3,won:false,cup:6}});
+  assert(!d.Trip.canPrestige());
+  assert(!d.Trip.career.mark(2));
+  assert(d.Trip.career.mark(3));
+  assert(!d.Trip.career.mark(3));
+  assert.equal(d.Trip.career.distance(7),576)
+});
+
+test('the first finish is permanent, and endless seasons cannot overwrite it',()=>{
+  const g=game({data:{won:false,cup:7,season:3,elapsed:120000,tourTime:25000,km:721,
+    trips:25,cards:Array(32).fill(1),bolts:60,wallet:2e8,earned:2e9}});
+  const t=g.Trip;
+  assert(!t.canPrestige()&&!t.career.done());
+  assert(t.promote());
+  assert.equal(t.data.wallet,0);
+  assert.equal(t.data.bolts,0);
+  assert(t.career.done()&&t.canPrestige());
+  assert(!t.promote());
+  assert(t.prestige());
+  const replay=g.reload(900).Trip;
+  assert(replay.career.done());
+  assert.equal(replay.data.finishTime,145000);
+  assert.equal(replay.data.cup,0);
+  assert.equal(replay.requiredCups(),8);
+  assert.equal(replay.data.model,3)
+});
+
+test('a first-time driver following only the suggested actions can finish within three days',()=>{
+  let g=game({width:320,height:568}),time=0,cups=0,orders=0;
+  const click=label=>g.button(label).click();
+  for(let day=0;day<3;day++)for(const hour of [0,6,12]){
+    const arrival=(24*day+hour)*3600;
+    if(arrival)g=g.reload(arrival-time);
+    time=arrival;
+    for(let n=0;n<60;n++){
+      g.play(5,1);
+      time+=5;
+      const t=g.Trip,goal=t.career.goal(),id=goal.id;
+      // Let the car cover the distance. Never edit the save, select perks
+      // from hidden menus or pay an entry unless the journey offers it.
+      if(['drive','trips','bolts','save'].includes(id))continue;
+      if((id==='job0'||id.startsWith('garage'))&&goal.have<goal.need)continue;
+      g.placeButtons();
+      click('Jobs and earnings');click(goal.action);
+      if(id==='cup'){
+        cups++;
+        if(t.career.done()){
+          assert.equal(cups,20);
+          assert.equal(t.data.season,3);
+          assert(orders>0);
+          assert(time>=24*3600);
+          click('Keep driving');
+          return
+        }
+      }
+      if(id==='plus'){
+        click('Review New Game+');click('Start New Game+');
+        continue
+      }
+      if(id==='build'){click('Fit team build');orders++}
+      if(id==='skill')click('Learn torque');
+      if(id==='tune')click('Upgrade power');
+      const part=/^(?:part|garage)(\d)$/.exec(id);
+      if(part)click('Buy '+t.upgrades[part[1]]);
+      g.switchMenu('home')
+    }
+    g.Trip.save()
+  }
+  assert.fail('Tour stalled at '+g.Trip.career.goal().title)
+});

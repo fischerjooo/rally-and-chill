@@ -35,7 +35,7 @@ const Trip=(()=>{
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
-  const season=createSeason(data);
+  const season=createSeason(data),career=createCareer(data);
   const {stages,legacy,requiredCups,canPrestige}=season;
   const fmt=v=>{
     if(v<10000)return String(int(v));
@@ -63,11 +63,11 @@ const Trip=(()=>{
   const duration=()=>15+3*data.tree[3];
   const surge=()=>2+.12*data.level[6]+(data.model===3?.8:0);
   const recharge=()=>100/(48-5*data.tree[6]);
-  const period=()=>data.level[2]?28-4*data.level[2]:0;
+  const period=()=>data.level[2]?28-4*data.level[2]:data.season?28:0;
   const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
   const payout=()=>1+.14*data.level[8]+.2*data.shop[3];
   const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*data.perks[2]);
-  const cost=i=>Math.ceil(prices[i]*growth[i]**data.level[i]);
+  const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level);
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
   const next=()=>steps.find(s=>s.at>data.earned);
   const can=i=>data.earned>=at[i]&&data.level[i]<limit[i]&&data.wallet>=cost(i);
@@ -80,13 +80,16 @@ const Trip=(()=>{
     notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
-  function baseRate(){
-    const l=data.level,s=data.tree;
+  function motor(l){
+    const s=data.tree;
     const tierFM=radioTier[data.station];
     const radio=1+l[5]*(.09+.01*tierFM)+.075*s[4]*(1+tierFM/5);
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*(1+.16*s[0]);
+    return car*radio
+  }
+  function baseRate(){
     const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery();
-    return car*radio*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+.02*Math.max(0,skillTotal()-31))*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
+    return motor(data.level)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+.02*Math.max(0,skillTotal()-31))*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
   // A cup lasts for the season. A promotion fits a new race plate and
   // leaves the crew, car, radio and album intact.
@@ -94,19 +97,19 @@ const Trip=(()=>{
   function targets(){
     const i=Math.min(7,data.cup);
     return [
-      ['km',data.km,[4,10,20,36,60,95,145,210][i]],
-      ['unique prints',gallery(),[3,7,14,24,38,53,75,100][i]],
-      ['trips',data.trips,[0,1,2,4,7,12,16,24][i]],
+      ['km',data.km,career.distance(i)],
+      ['unique prints',gallery(),[0,2,4,8,14,20,26,32][i]],
+      ['trips',data.trips,[0,1,1,2,4,8,16,24][i]],
       ['bolts',data.bolts,[1,3,6,9,16,24,36,60][i]],
-      ['CR',data.wallet,[1000,25000,180000,1000000,7500000,50000000,330000000,1500000000][i]]
+      ['CR',data.wallet,[1000,20000,80000,300000,1000000,8000000,40000000,200000000][i]]
     ]
   }
   const eligible=()=>data.cup<series.length&&targets().every(([,a,b])=>a>=b);
   function promote(){
     if(!eligible())return false;
     const goal=targets();data.bolts-=goal[3][2];data.wallet-=goal[4][2];
-    data.cup++;if(typeof fitCar==='function')fitCar(true);
-    show(series[data.cup-1]+' cup  +25% CR','#ffda89');save();return true
+    data.cup++;career.finish();if(typeof fitCar==='function')fitCar(true);
+    show(career.prize(),'#ffda89');save();return true
   }
   const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output());
   function driveIncome(seconds,boosted,away=false){
@@ -146,7 +149,7 @@ const Trip=(()=>{
     save();return true
   }
   function train(i){
-    if(needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
+    if(!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
     data.tree[i]++;save();return true
   }
   function build(i,reset=false){
@@ -167,7 +170,19 @@ const Trip=(()=>{
     data.run=i;data.left=journeyTime(i);save();return true
   }
   function dispatch(dt){
-    if(data.run<0||!dt)return;
+    if(!dt)return;
+    // The Alpine crew surveys independently of the player's chosen trip.
+    if(data.season>=2){
+      const seconds=journeyTime(0);
+      data.scout+=dt;
+      if(data.scout>=seconds){
+        const n=Math.floor(data.scout/seconds);
+        data.scout-=n*seconds;
+        data.crate+=n*bolts[0];data.trips+=n;
+        data.haul+=n*Math.ceil(baseRate()*rewards[0]*payout())
+      }
+    }
+    if(data.run<0)return;
     const i=data.run;
     data.left-=dt;
     if(data.left>0)return;
@@ -233,7 +248,7 @@ const Trip=(()=>{
     const sharp=automatic?!!data.tree[10]:perfect();
     const fresh=!data.cards[id],best=sharp&&data.cards[id]<2;
     if(!automatic){
-      if(sharp)stages.advance(1);
+      if(sharp)stages.advance(1)
       data.streak=sharp?Math.min(data.streak+1,5):0;data.chain=12;
       data.charge=Math.min(100,data.charge+(sharp?12:5))
     }
@@ -248,6 +263,7 @@ const Trip=(()=>{
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new ':'')+'+'+fmt(amount)+' CR';
       show(fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
     }
+    if(sharp&&!automatic)career.mark(1);
     save();return true
   }
   // Take the postcard from the actual composed frame while WebGL's buffer
@@ -364,10 +380,11 @@ const Trip=(()=>{
       else{
         travel(active,km,true);drive.distance+=km
       }
+      const prints=career.mail(active);
       data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
       data.boost-=boosted;data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
-      if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':''),'#ffdf95',4.2);
+      if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':''),'#ffdf95',4.2);
       data.shot=Math.max(0,data.shot-active)
     }
     stamp=0;save(now)
@@ -381,9 +398,10 @@ const Trip=(()=>{
     season.restore(state,int,number);
     data.records=arr('records',3,1e6).map(Math.floor);
     data.rallyWins=arr('rallyWins',3,1e9).map(Math.floor);
-    data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,24);
+    data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,28);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
+    career.restore(state,int,number);
     data.cards=zeros(albumSize);data.prints={};images.clear();
     const old=state.format!==2;
     for(let i=0;i<(old?30:albumSize);i++){
@@ -443,7 +461,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
+  return {data,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige}

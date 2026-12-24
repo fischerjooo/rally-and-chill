@@ -4,11 +4,9 @@ An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instr
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
-See the [career design and simulated playtests](docs/gameplay.md) for all eight cups, permanent upgrades and timing estimates.
+## Start your journey
 
-## Your first drive
-
-The car starts on its own. Spend credits (CR) in the garage to improve your income. The lifetime total unlocks new routes, stations and parts even after you spend your balance.
+The car drives on its own. **Tap CR** for your next goal. Fit an engine at 12 CR and claim a bolt after one kilometre. At 90 total CR, a dash cam costs 65 CR. It collects photos on the road and fills an album stamp every half hour away. Earning more unlocks the map, crew and parts. You keep access when spending your balance.
 
 Music starts automatically where the browser allows it. Otherwise, tap the road or press a driving key to start the radio. Tap the music note and choose **Mute**, or press **M**. The game remembers your choice, even offline.
 
@@ -24,15 +22,22 @@ A first clearance in practice earns one bolt. Paid entries cost 1–3 bolts up f
 
 In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
 
-## From the first cup to New Game+
+## Four chapters to Legend
 
-Tap **CR** or the clipboard in the garage. **Jobs** pay for everyday driving. Under **Stages**, track a distance, photography, road event or repair challenge. Switching saves partial progress. Collect a completed stage for CR, bolts and a repair kit.
+The career is designed for **one to three days** with breaks. Three simulated schedules of four to seven minutes per visit finished in about 32, 48 and 55 hours. Two visits a day took just over 72 hours. [See the milestones, reset rules and playtests](docs/gameplay.md).
 
-For a relaxed first season, leave **Long Road** selected, fit a **dash cam** at 90 total CR and send a **recon** crew at 220. Keep the route tour moving and change stations to collect different postcards. Each station and route pair counts once toward the album. A closed game earns reduced income and mileage, and your crew can finish a trip. The camera needs the game open.
+| Chapter | Goal | Optional shortcut | Reward |
+| --- | --- | --- | --- |
+| Ignition | 3 cups | Complete a repair | Club and a permanent camera |
+| Club Tour | 4 cups | Take 3 manual star shots | Alpine and automatic recon |
+| High Country | 5 cups | Win 2 road events | Evolution and double stage pay |
+| World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Open **Cups** to see what you still need and buy a new race plate. Each cup adds 25 percentage points to the season income bonus. After the third cup, either keep racing for more medals or choose **NG+ → Review NG+**. Nothing resets until you press **Start NG+**.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. The first opens Skills and team builds. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
-A new season clears the wallet, car upgrades, wear, workshop, jobs, stage progress, skill builds, crew trips, unclaimed crates, bolts, kits, cups and distance. Keep lifetime CR, routes, FM, postcards, mastery, repair experience, Rally records and legacy upgrades. Your first three resets unlock **Club**, **Alpine** and **Evolution** at three, four and five cups respectively. Switch unlocked cars for free under **NG+**. Spend medals under **Tune** to boost income, extend offline trips or speed up the crew.
+After each of the first three chapters, choose **NG+ → Review NG+** to move on. You can also keep driving. Confirming restarts the wallet, bolts, jobs, parts, skills, wear, kits, cups, distance, stages, workshop and crew trips. Keep lifetime CR, routes, FM, postcards, mastery, repair experience and race records. Each new car grants a permanent ability. Spend medals in **NG+ → Tune** to improve income, away time or crew speed.
+
+Win Legend in World Tour to complete the career. Your first finish and championship colours survive future resets. Keep your build or race another season.
 
 ## Controls
 

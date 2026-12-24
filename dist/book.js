@@ -4,7 +4,7 @@
 const Book=(()=>{
   let tab=0,part=0,skill=0,road=0,tape=0,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
-  const titles=['garage','skills','jobs','crew','routes','radio','album','drive'];
+  const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   const themes=['lo-fi','felt piano','desert flute','synthwave','swing','jazz waltz','bossa','tape beats','city pop','ambient',
     'trip hop','Italo disco','neo soul','music box','surf guitar','roots dub'];
@@ -13,12 +13,18 @@ const Book=(()=>{
   const areas=['twilight','evergreen','cliffs','dunes','harbour','underpass','sailboats','snowfall','petals','polar lights'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
-  const T=Trip,d=T.data;
+  const T=Trip,d=T.data,C=T.career;
+  const tabs=()=>[0,1,2,3,4,5,6,7].filter(i=>C.tab(i));
+  // Show only the next unearned item. Never strand a selected preview.
+  const reveal=levels=>min(levels.length,1+levels.filter(n=>n<=d.earned).length);
+  const fmBand=()=>floor(T.dial.indexOf(tape)/8);
+  const catalog=()=>tab===0?reveal(T.at):tab===4?reveal(T.routeAt):tab===5?min(8,reveal(T.musicAt)-8*fmBand()):10;
+  const lines=n=>n<=3?n:Math.ceil(n/2);
   const pc=n=>Math.round(n*100)+'%';
   function layout(){
     const flat=hh<386||hh<=410&&hw>=650&&hh*k<354,portrait=hw<hh*1.03||hw<555;
     const W=flat?min(hw-12,800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
-    const H=flat?hh-10:min(hh-12,portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
+    const H=flat?hh-10:min(hh-12,320+60*max(2,Math.ceil(catalog()/2)),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=H<425?37:48;
@@ -31,11 +37,19 @@ const Book=(()=>{
     return {flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
   function open(i=0){
+    if(!C.tab(i)){
+      if(i===4)T.show('routes at '+T.routeAt[1]+' total CR');
+      return
+    }
     League.open();
     if(i===4)road=drive.scene;
     if(i===5)tape=d.station;
     if(i===6){page=d.station;card=T.visible()}
     tab=i;confirm='';switchMenu('book')
+  }
+  function cycle(dir){
+    const available=tabs();
+    open(available[mod(available.indexOf(tab)+dir,available.length)])
   }
   function go(){switchMenu('home')}
   async function listen(){
@@ -45,16 +59,22 @@ const Book=(()=>{
   }
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
-    return [tab,tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),d.earned>=T.at[2],d.earned>=220,
+    return [tab,tabs().join(),catalog(),tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
-    const color=colors[tab],gap=mh<254?4:6,little=mw<368,small=mh<255;
+    const color=colors[tab],gap=mh<254?4:6,little=mw<368;
+    const available=tabs(),count=catalog();
     const rows=(r,n,cols=2,from=0,height=mh,width=mw)=>{
       const cw=(width-gap*(cols-1))/cols,rh=(height-gap*(n-1))/n;
       return [X+(r%cols)*(cw+gap),top+from+floor(r/cols)*(rh+gap),cw,rh]
     };
+    function cell(i,start=0){
+      const rect=rows(i,lines(count),count<=3?1:2,start,mh-start);
+      if(i===count-1&&count%2)rect[2]=mw;
+      return rect
+    }
     const text=(...a)=>{if(draw)type(...a)},pic=(...a)=>{if(draw)icon(...a)},box=(...a)=>{if(draw)rect(...a)};
     function bar(x,y,w,n,c=color){
       box(x,y,w,3,'#493c58');if(n>0)box(x,y,w*clamp(n),3,c)
@@ -114,14 +134,15 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);box(x+5,y+1,W*.19,2,color);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      text(tab===2?League.title():titles[tab],X,y+head*.5-8,W<354?15:19,color,W*.30);
-      money(x+W-53,y+head*.5-16,min(236,W*.63-40),true);
+      const cashW=min(236,W*.63-40);
+      text(tab===2?League.title():titles[tab],X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
+      money(x+W-53,y+head*.5-16,cashW,true);
       if(!flat)box(X,iy-5,w,1,edge);else box(ix-7,top,1,h,edge)
     }
     const hovering=hit('close','Back to drive',[x+W-47,y+4,44,head-6],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
-    for(let i=0;i<8;i++){
-      const tx=X+w*i/8,tw=w/8,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
+    for(const [index,i] of available.entries()){
+      const tw=w/available.length,tx=X+tw*index,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
       box(tx,ty,tw-2,nav,i===tab?'#443550':on?'#382f4a':'#241e33');
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
       const side=min(23,nav*.54);
@@ -141,16 +162,17 @@ const Book=(()=>{
       if(wear)text('-'+wear+'% CR',X+carW+65,top+strip*.5-6,12,pink,mw-carW-170);
       pic('garage',X+mw-92,top+strip*.5-8,16,hue);
       text(alert,X+mw-9,top+strip*.5-6,13,hue,62,1);
-      for(let i=0;i<10;i++){
+      for(let i=0;i<count;i++){
         const lock=d.earned<T.at[i],lev=d.level[i],cost=T.cost(i);
         const info=lock?T.fmt(T.at[i])+' total':lev>=T.limit[i]?'MAX':T.fmt(cost)+' CR';
-        entry(rows(i,5,2,strip+gap,mh-strip-gap),'part'+i,T.upgrades[i],T.upgrades[i],T.actions[i],info,()=>{part=i},i===j,lock,T.can(i)?green:lavender,lev?'L'+lev:'')
+        entry(cell(i,strip+gap),'part'+i,T.upgrades[i],T.upgrades[i],T.actions[i],info,()=>{part=i},i===j,lock,T.can(i)?green:lavender,lev?'L'+lev:'')
       }
       const effect=['+0.65 base CR/s','+20% drive income','auto photo every '+(28-4*max(1,l+(maxed?0:1)))+'s','+13% photo payout','+12% drive income','+'+(9+T.radioTier[d.station])+'% on this station','+0.12x boost power','+3% away rate and +1h','+14% job and trip pay','+8% drive income'][j];
       const changes=['intake and exhaust','co-driver with pace notes','windscreen camera','auxiliary rally lights','new rims and mudflaps','roof aerial','rear spoiler','luggage carrier','raised chassis','team colours'][j];
       const model=l<1?1:l<3?3:l<6?6:0;
       const linked=Service.jobs.some(o=>o.part===j);
-      const detail=j===1?'co-driver  •  earlier Rally calls':
+      const detail=j===2?(d.season&&!l?'free 28s cam  •  +1 print/30m away':'+1 print per 30 min away'):
+        j===1?'co-driver  •  earlier Rally calls':
         j===4&&l<6?'rims  •  better Rally recovery':
         linked&&l?'wear time +'+Math.round(100*(Service.defence(j)-1))+'%':(model?'Lv '+model+'  ':'')+changes;
       desc(T.upgrades[j]+'  '+l+'/'+T.limit[j],effect,detail,locked?mute:color);
@@ -159,12 +181,13 @@ const Book=(()=>{
         d.tree[8]&&!locked&&!maxed&&(j!==9||d.target===9)?['target',d.target===j?'auto on':'auto buy',()=>T.mechanic(j),gold,d.target===j,'Toggle automatic purchases for '+T.upgrades[j]]:null;
       const kit=Service.cost(j),owned=Service.state.kits;
       const active=Service.can(j),show=owned>0&&!maxed&&!locked;
-      const count=alt?3:2,span=iw*(count===2?.35:.28);
+      const span=iw*(alt?.28:.35);
       if(alt)press(alt[0],alt[1],alt[2],[ix,by,span-4,bh],alt[3],!!alt[4],alt[5]);
-      press('repair',show?'kit '+owned+'/'+kit:openJobs?'repair':'pit',()=>{if(!active)Pit.open(pick>=0?pick:Service.state.selected);else Service.fit(j)},
-        [ix+span*(count-2),by,span-4,bh],gold,active,active?'Fit '+T.upgrades[j]+' with kits':'Open repair bay');
+      if(show)press('repair','kit '+owned+'/'+kit,()=>{if(!active)Pit.open(pick>=0?pick:Service.state.selected);else Service.fit(j)},
+        [ix+(alt?span:0),by,span-4,bh],gold,active,active?'Fit '+T.upgrades[j]+' with kits':'Open repair bay');
       const priceText=maxed?'MAX':locked?'at '+T.fmt(T.at[j])+' total CR':(l?'upgrade ':j===1?'hire ':'install ')+T.fmt(price)+' CR';
-      press('buy',priceText,()=>T.buy(j),[ix+span*(count-1),by,iw-span*(count-1),bh],T.can(j)?color:mute,T.can(j),'Buy '+T.upgrades[j])
+      const start=span*((alt?1:0)+(show?1:0));
+      press('buy',priceText,()=>T.buy(j),[ix+start,by,iw-start,bh],T.can(j)?color:mute,T.can(j),'Buy '+T.upgrades[j])
     }else if(tab===1){
       const selected=skill,tree=d.tree;
       const tags=[green,lavender,gold],extra=max(0,T.skillTotal()-31);
@@ -188,7 +211,7 @@ const Book=(()=>{
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i],null,'Learn '+T.skills[i])
     }else if(tab===2){
       League.draw(L,{rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
-        visit(i,j){if(i===0)part=j;open(i)}})
+        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i)}})
     }else if(tab===3){
       const lock=d.earned<220;
       const section=min(mh*.33,85),line=section+gap,curr=d.run;
@@ -210,15 +233,15 @@ const Book=(()=>{
       }
       desc(T.fmt(d.bolts)+' bolts  •  '+d.trips+' trips',
         d.crate?'ready  +'+T.fmt(d.haul)+' CR  +'+T.fmt(d.crate)+' bolts':curr>=0?'away  '+timeText(Math.ceil(d.left)):'send crew for bolts and CR',
-        'offline  '+pc(T.awayRate())+' CR/s  •  '+T.cap()+'h');
+        (d.season>=2?'auto recon  •  ':'')+'away '+pc(T.awayRate())+'  •  '+T.cap()+'h');
       const alt=curr>=0?['confirmEnd',confirm==='end'?'sure?':'recall',()=>{
         if(confirm==='end'){T.recall();confirm=''}else confirm='end'
       },pink]:null;
       action('collect',d.crate?'collect':curr>=0?'on tour':lock?'trips at 220 total CR':'tap a trip to send',()=>T.collect(),!!d.crate,alt,'Collect trip')
     }else if(tab===4){
-      for(let n=0;n<10;n++){
+      for(let n=0;n<count;n++){
         const i=route[n],locked=d.earned<T.routeAt[i],current=drive.scene===i;
-        entry(rows(n,5),'pick'+i,drive.places[i],drive.places[i],current?'check':'peak',
+        entry(cell(n),'pick'+i,drive.places[i],drive.places[i],current?'check':'peak',
           locked?T.fmt(T.routeAt[i])+' CR':(current?'on  ':'')+areas[i],
           ()=>{road=i},road===i,locked,current?green:color)
       }
@@ -231,8 +254,9 @@ const Book=(()=>{
     }else if(tab===5){
       const on=Radio.playing,driveMix=Radio.house;
       const genres=driveMix?houseGenres:themes;
-      const band=Math.floor(T.dial.indexOf(tape)/8),rh=min(44,mh*.185),split=mw*.24;
-      for(let i=0;i<2;i++){
+      const band=fmBand(),rh=min(44,mh*.185),split=mw*.24;
+      if(d.earned<T.musicAt[T.dial[8]])text('tempo',X+9,top+rh*.5-7,14,color,split*2-15);
+      else for(let i=0;i<2;i++){
         press('band'+i,'FM '+(i+1),()=>{
           tape=Math.floor(T.dial.indexOf(d.station)/8)===i?d.station:T.dial[i*8]
         },[X+split*i,top,split-gap,rh],color,i===band,'FM band '+(i+1))
@@ -247,9 +271,9 @@ const Book=(()=>{
       press('tempo',tempo+' bpm',()=>adjust(0),[bx+side+2,top,bw-2*side-4,rh],
         tempo===base?cyan:gold,false,'Reset tempo to '+base+' bpm');
       press('faster','+',()=>adjust(4),[bx+bw-side,top,side,rh],tempo>=base+24?mute:cyan,false,'Faster tempo');
-      for(let n=0;n<8;n++){
+      for(let n=0;n<count;n++){
         const i=T.dial[band*8+n],lock=d.earned<T.musicAt[i],playing=on&&i===d.station;
-        const R=rows(n,4,2,rh+gap,mh-rh-gap);
+        const R=cell(n,rh+gap);
         entry(R,'pick'+i,T.stations[i],T.stations[i],playing?'check':'FM',
           lock?T.fmt(T.musicAt[i])+' CR':genres[i],
           ()=>{tape=i;if(!lock&&on&&i!==d.station)T.tune(i)},i===tape,lock,playing?green:color)
@@ -325,5 +349,5 @@ const Book=(()=>{
   }
   function buttons(){lastKey=signature();compose(false)}
   function draw(){if(lastKey!==signature())placeButtons();compose(true)}
-  return {open,buttons,draw,tab:()=>tab,layout}
+  return {open,cycle,buttons,draw,tab:()=>tab,layout}
 })();
