@@ -16,9 +16,11 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 
 ## Take the wheel
 
-Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, then Frost Run.
+Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, Frost Run, Coast Dash, Neon Mile and Aurora Pass. The last three require gas on the straights.
 
-A first clearance in practice earns one bolt. Paid entries cost 1–3 bolts up front. Win for CR and 4–10 bolts, with an extra 25% CR and a kit for staying on the road. Losing, retiring or reloading costs the entry. Your records stay with you through New Game+. See the [course guide and 450 simulated runs](docs/rally.md).
+A first clearance in practice earns one bolt. Paid entries cost 1–6 bolts up front. Win for CR and 4–19 bolts, with an extra 25% CR and a kit for staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
+
+Each course awards three stars. Finish, beat the target time and hit both precision lanes. You can earn them across different wins, including free practice. Each star adds 3% to future paid Rally CR. Times, stars and course unlocks stay with you through New Game+. See the [course guide and driving simulations](docs/rally.md).
 
 In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
 
@@ -28,16 +30,21 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 
 | Chapter | Goal | Optional shortcut | Reward |
 | --- | --- | --- | --- |
-| Ignition | 3 cups | Complete a repair | Club and a permanent camera |
-| Club Tour | 4 cups | Take 3 manual star shots | Alpine and automatic recon |
-| High Country | 5 cups | Win 2 road events | Evolution and double stage pay |
+| Ignition | 3 cups | Complete a repair | Club Hatch and a permanent camera |
+| Club Tour | 4 cups | Take 3 manual star shots | Alpine Raid and automatic recon |
+| High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
 Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. The first opens Skills and team builds. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
-After each of the first three chapters, choose **NG+ → Review NG+** to move on. You can also keep driving. Confirming restarts the wallet, bolts, jobs, parts, skills, wear, kits, cups, distance, stages, workshop and crew trips. Keep lifetime CR, routes, FM, postcards, mastery, repair experience and race records. Each new car grants a permanent ability. Spend medals in **NG+ → Tune** to improve income, away time or crew speed.
+## Ascension and resets
 
-Win Legend in World Tour to complete the career. Your first finish and championship colours survive future resets. Keep your build or race another season.
+Tap the **title → Ascension** or **CR → NG+** from the first drive. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
+
+- **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
+- **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
+- **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to jobs, stages, crew and Rally CR while equipped.
+- **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Preferences stay. You cannot undo the erase.
 
 ## Controls
 
@@ -54,7 +61,7 @@ Win Legend in World Tour to complete the career. Your first finish and champions
 | Tune the radio | Tap the music note | R opens stations, M toggles audio |
 | Settings and fullscreen | Tap the title for settings or the corner brackets for fullscreen | F toggles fullscreen, Space pauses, Esc returns to the road |
 
-Single taps on the scenery leave the HUD visible. Use **H** or Drive settings to hide the controls and tap to bring them back. A quick burst leaves the charged boost available. During a steering event, you can also drag the meter into the green band. The camera tour resumes after 30 seconds of inactivity in the cockpit. Press **A** or switch off the tour in settings to keep your view.
+Single taps on the scenery leave the HUD visible. Use **H** to hide the controls and tap to bring them back. A quick burst leaves the charged boost available. During a steering event, you can also drag the meter into the green band. The camera tour resumes after 30 seconds of inactivity in the cockpit. Press **A** or switch off the tour in settings to keep your view.
 
 For keyboard repairs, focus a tool with Tab, hold Space or Enter, use the arrows to move it, then release. Left and right turn a wrench. A tap alone cannot complete a repair.
 

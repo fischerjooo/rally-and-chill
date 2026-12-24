@@ -2,8 +2,8 @@
 // Career progress lives in the same save as the car. Never award anything
 // for opening a panel or for looking at a New Game+ preview.
 function createSeason(d) {
-  const models = ['works','club','alpine','evolution'];
-  const traits = ['+15% drive CR in NG+','+50% photo CR','+20% away rate','+0.8x boost'];
+  const models = ['Works','Club Hatch','Alpine Raid','Evo GT','Proto'];
+  const traits = ['+15% drive CR in NG+','+50% photo CR','+20% away rate','+0.8x boost','+25% payouts'];
   const perks = ['power','endurance','pit crew'];
   const effects = ['+15% income','+1h and +4% away','-4% trip time'];
   const limits = [20,8,10];
@@ -12,7 +12,7 @@ function createSeason(d) {
   const unlocked = () => Math.min(d.season,models.length-1);
   const stageCount = () => d.finishes.reduce((n,x)=>n+x,0);
   const extra = () => Math.min(3,Math.floor(stageCount()/3));
-  // After the last model unlock, rotate a bonus stage each season. The
+  // After unlocking World Tour, rotate a bonus stage each season. The
   // finish counters are already saved and are cleared on retirement.
   const featured = () => d.season<3 ? -1 : [2,0,1,3][(d.season-3)%4];
   const sponsor = () => featured()>=0 && d.finishes[featured()]>=2 ? 2 : 0;
@@ -21,16 +21,25 @@ function createSeason(d) {
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function train(i) {
     if (!Number.isInteger(i)||!perks[i]||d.perks[i]>=limits[i]||d.medals<cost(i)) return false;
-    d.medals-=cost(i);
+    const price=cost(i);
+    d.medals-=price;
     d.perks[i]++;
-    Trip.save();
-    return true;
+    if(Trip.save())return true;
+    d.perks[i]--;
+    d.medals+=price;
+    Trip.show('save failed  •  medals kept','#ffb18e');
+    return false;
   }
   function select(i) {
     if (!Number.isInteger(i)||i<0||i>unlocked()||i===d.model) return false;
+    const previous=d.model;
     d.model=i;
+    if(!Trip.save()){
+      d.model=previous;
+      Trip.show('save failed  •  car kept','#ffb18e');
+      return false;
+    }
     fitCar(true);
-    Trip.save();
     Trip.show(models[i]+'  •  '+traits[i]);
     return true;
   }
@@ -83,11 +92,11 @@ function createSeason(d) {
   function restart(s) {
     const season=d.season+1;
     return {
-      format:2,revision:s.revision,time:s.time,season,model:Math.min(3,season),
+      format:2,revision:s.revision,time:s.time,season,model:Math.min(models.length-1,season),
       medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
       elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
-      earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
+      earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
       station:d.station,pin:d.pin,house:s.house,music:s.music,bpms:s.bpms,
       pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
       repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}

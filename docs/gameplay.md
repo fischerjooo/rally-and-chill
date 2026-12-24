@@ -1,6 +1,6 @@
 # The road to Legend
 
-Rally Rama has a finish line. Start with Works, earn three promotions, and choose New Game+ to take the Club car into a new season. Ascend again for Alpine, then Evolution. Win Legend in World Tour to earn championship colours and record a first finish. The road keeps going for anyone who wants to keep this car, try a faster run or complete the album.
+Rally Rama has a finish line. Start with Works, earn three promotions, and choose New Game+ to take Club Hatch into a new season. Ascend again for Alpine Raid, then Evo GT. Win Legend in World Tour to earn championship colours and record a first finish. The road keeps going for anyone who wants to keep this car, try a faster run or complete the album.
 
 The target is **one to three elapsed days** of short visits. A player can spend the gaps offline, leave the car driving or speed up individual goals through play. The game has no daily login, deadline, calendar gate or automatic reset. The season advances only when the player confirms.
 
@@ -15,7 +15,7 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 
 | Player moment | New possibility | Why it matters |
 | --- | --- | --- |
-| First frame | Garage, Journey, radio and settings | Learn the road without eight tabs of empty systems. Free Rally, photos, steering and camera controls work immediately. |
+| First frame | Garage, Journey, radio and settings | Tap the title for Ascension or choose CR → NG+ to see the first car reward. Free Rally, photos, steering and cameras work immediately. |
 | 12 CR | Buy the first engine level | Raise base income from 1 to 1.65 CR/s. The next part has a visible price threshold. |
 | 15 seconds | First pit repair | Restore income, earn a kit and open a season shortcut. Wear stops at a total loss of 40%. |
 | 1 km | Claim the distance job | Earn a bolt for Rookie or risk it in a paid Rally. Practice can earn a first bolt too. |
@@ -24,7 +24,7 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 | 220 lifetime CR | Crew | Send a two-minute recon for CR and two bolts. The crew can finish while you are away. |
 | 4 km or Rookie | Stages | Long Road already tracks distance. Choose another objective without losing partial progress. |
 | Rookie | Skills and team builds | Spend banked points, choose automation, or review a batch of upgrades. |
-| Club | New Game+ preview | See the next model, the reward and the cup count needed to ascend. |
+| Club | One cup left | Check the next car and finish your first three-cup season. |
 | Touring | First ascension | Start over with Club and a permanent camera, or keep pushing this season for extra medals. |
 
 Earnings, shots and distance can reach these thresholds in different orders. The map, radio and parts lists reveal available options and a single upcoming item. On an existing save, previously earned features remain accessible. The HUD stays out of the way during timed races.
@@ -47,13 +47,15 @@ Each season has one optional challenge. Completing it reduces every distance req
 | High Country | 5 | Win two road events | Evolution and double stage CR and bolts |
 | World Tour | 8 | Win one paid Rally | Gold chequered trim, number 1 and a recorded first finish |
 
-**Club** has box arches, a splitter and 50% more photo pay. Its permanent camera takes a shot every 28 seconds before upgrades. Buying six levels brings the period down to four seconds. The camera works on all future cars.
+**Club Hatch** has an upright hatch, box arches and a splitter. It earns 50% more photo pay. Its permanent camera takes a shot every 28 seconds before upgrades. Buying six levels brings the period down to four seconds. The camera works on all future cars.
 
-**Alpine** has a raised chassis, guard and lamps. It adds 20 percentage points to away income. Its permanent crew runs recon in parallel with any chosen mission. Both pay into the same crate and count toward trip goals. Scout and Pit Crew speed up both crews.
+**Alpine Raid** is a lifted pickup with a spare wheel in the bed and a roll hoop. It adds 20 percentage points to away income. Its permanent crew runs recon in parallel with any chosen mission. Both pay into the same crate and count toward trip goals. Scout and Pit Crew speed up both crews.
 
-**Evolution** has a wide body, diffuser and high wing. It adds 0.8 to the boost multiplier. Each stage now pays twice the normal CR and bolts, still with one kit. The permanent reward follows the driver even if they return to Works for its 15% New Game+ income bonus.
+**Evo GT** has a louvred fastback, diffuser and high wing. It adds 0.8 to the boost multiplier. Each stage now pays twice the normal CR and bolts, still with one kit. The permanent reward follows the driver even if they return to Works for its 15% New Game+ income bonus.
 
 **World champion** keeps the gold trim on every model. Drive on, open the finish poster again, or confirm another eight-cup season. The first finish time is frozen. It sums credited driving time, including credited offline intervals. Pauses and time beyond the away cap are excluded. For older saves missing previous season times the clock starts with the available season history.
+
+**Proto** is the fourth ascension car. The twin fins, strip lights and endurance body stay in the garage for future seasons. Its equipped bonus multiplies CR payouts from jobs, stages, crew and paid Rally by 1.25. Existing drivers with at least four completed seasons also have access. Beyond this, the medal and sponsor loop continues.
 
 ### One cup at a time
 
@@ -93,11 +95,11 @@ After Evolution a sponsor awards two extra medals for clearing the featured stag
 
 ## Returning and ascending
 
-Away credit starts at 35% of drive production including wear. The roof rack, Reserve, logistics, Endurance and Alpine raise it to at most 100%. The time cap starts at eight hours and can reach 24. A sleep timer can shorten the credited interval. Pause stops it. The car covers one third of the selected pace while away. At Relax that is 245.3 km over eight hours.
+Away credit starts at 35% of drive production including wear. The roof rack, Reserve, logistics, Endurance and Alpine raise it to at most 100%. The time cap starts at eight hours and can reach 24. An active sleep timer from an earlier save can shorten the next credited interval once. Pause stops it. The car covers one third of the selected pace while away. At Relax that is 245.3 km over eight hours.
 
 A fitted or permanent camera earns an available album stamp per 30 credited minutes away. Partial intervals carry across visits. A stamp can count toward a cup without generating a fake image, star, job or event win. Visiting the pair fills in the real photo. The player can also choose an unseen pairing from Journey. The game settles an absence once. Reloading again does not duplicate its earnings.
 
-A retirement pays one medal, one per extra cup above the minimum, one per three stage clears up to three, two for Legend and any sponsor bonus. Choose **NG+ → Tune** to spend them. Each upgrade costs one medal per level for the first three levels, then one more per group of three levels.
+A retirement pays one medal, one per extra cup above the minimum, one per three stage clears up to three, two for Legend and any sponsor bonus. Choose **NG+ → Tune**, select a level and confirm the medal cost to spend them. Each upgrade costs one medal per level for the first three levels, then one more per group of three levels.
 
 - **Power** adds 0.15 per level to the career multiplier, up to 20 levels. The multiplier begins at 1 and adds 0.35 times the square root of completed seasons.
 - **Endurance** adds an hour and four percentage points of away rate per level up to eight levels, subject to the time and income caps.
@@ -107,11 +109,15 @@ A retirement pays one medal, one per extra cup above the minimum, one per three 
 | --- | --- |
 | Lifetime earnings, album, station and route mastery, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
 | Repair skills, permanent abilities, models, medals and tuning | Part upgrades, paint, wear, kits, active tasks and road events |
-| Retired cup tally, best season, records, race wins, championship and first finish | Skills, bolts, workshop, jobs, cups, stages, trips and unclaimed crates |
+| Retired cup tally, best season, records, race wins, Rally stars, championship and first finish | Skills, bolts, workshop, jobs, cups, stages, trips and unclaimed crates |
 
 Review and confirmation use different button positions. Cancel is the default for keyboard and controller. A new save must succeed before the current season is replaced. An older tab cannot resurrect the previous season. Drivers updating from v1.6 keep earned mileage qualifications for the current season, learned skill access and any existing eligibility to retire. Future seasons use the new goals.
 
-## Balance checks for v1.7
+### Full reset
+
+Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Only music, sound, tempo and driving preferences remain. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
+
+## Balance checks for v1.8
 
 Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playtest.json` after building. The runner loads production scripts with browser storage and a virtual clock. It starts empty, earns money normally and uses the actual cup, review, confirmation and finish controls. Browser captures seed selected late states for layout tests. The two kinds of tests serve different purposes.
 

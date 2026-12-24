@@ -6,7 +6,7 @@ const {game,near}=require('./fixtures/game.cjs');
 test('only the next instruction is live, and the career unfolds with the car',()=>{
   const g=game(), t=g.Trip, c=t.career;
   assert.equal(c.goal().id,'garage0');
-  assert.equal(c.tab(1)||c.tab(3)||c.tab(4)||c.tab(6)||c.stages()||c.plus(),false);
+  assert.equal(c.tab(1)||c.tab(3)||c.tab(4)||c.tab(6)||c.stages(),false);
   assert(!t.train(0));
   g.play(12);
   assert(c.hud().ready);
@@ -25,7 +25,7 @@ test('only the next instruction is live, and the career unfolds with the car',()
   assert.equal(c.goal().id,'cup');
   assert(t.promote());
   assert(c.tab(1)&&t.train(0));
-  assert(!c.plus());
+  assert(!t.canPrestige());
 });
 
 test('older drivers retain medal access, learned skills and paid-up mileage until the next reset',()=>{
@@ -161,7 +161,8 @@ test('the first finish is permanent, and endless seasons cannot overwrite it',()
   assert.equal(replay.data.finishTime,145000);
   assert.equal(replay.data.cup,0);
   assert.equal(replay.requiredCups(),8);
-  assert.equal(replay.data.model,3)
+  assert.equal(replay.data.model,4);
+  assert.equal(replay.payout(),1.25)
 });
 
 test('a first-time driver following only the suggested actions can finish within three days',()=>{
@@ -198,7 +199,7 @@ test('a first-time driver following only the suggested actions can finish within
       }
       if(id==='build'){click('Fit team build');orders++}
       if(id==='skill')click('Learn torque');
-      if(id==='tune')click('Upgrade power');
+      if(id==='tune'){click('Upgrade power');click('Confirm power')}
       const part=/^(?:part|garage)(\d)$/.exec(id);
       if(part)click('Buy '+t.upgrades[part[1]]);
       g.switchMenu('home')

@@ -11,6 +11,7 @@ const policies = {
   noSteering: {frames:8, lag:4, pedal:'gas', noise:0},
   learner:    {frames:10, lag:5, pedal:'gas', noise:.85},
   steady:     {frames:8, lag:4, pedal:'coast', noise:.6},
+  precision:  {frames:6, lag:2, pedal:'pace', noise:.3},
   paced:      {frames:6, lag:2, pedal:'pace', noise:.3}
 };
 
@@ -45,7 +46,12 @@ function attempt(tab, i, paid, policy, seed=1) {
         const d=s.distance, l=s.speed*.6;
         seed=(1664525*seed+1013904223)>>>0;
         const error=noise*(seed/2147483648-1);
-        const aim=Special.line(i,d+l)-Special.line(i,d)-Special.slope(i,d)*l-s.x-s.heading*l+error;
+        // On a precision run, aim for the painted half of the road.
+        // Set up the approach 55 m out, then release after the split.
+        const gate=s.gate+1,range=Rally.tracks[i].length*gate/3-d;
+        const mark=policy==='precision' && gate<=2
+          ? Special.side(i,gate)*1.02*Math.max(0,Math.min(1,(55-range)/24,(range+4)/13)) : 0;
+        const aim=mark+Special.line(i,d+l)-Special.line(i,d)-Special.slope(i,d)*l-s.x-s.heading*l+error;
         wheel=policy==='noSteering'||Math.abs(aim)<.55 ? null : aim<0 ? 'Steer left' : 'Steer right';
         const curve=Math.abs(Special.slope(i,d+22)-Special.slope(i,d+4));
         foot=pedal==='gas'||pedal==='pace'&&curve<.17 ? 'Accelerate'
@@ -65,7 +71,7 @@ function attempt(tab, i, paid, policy, seed=1) {
   assert.equal(tab.saved().bolts, Trip.data.bolts);
   assert.equal(r.time, Math.round(s.time*1000));
   return {course:Rally.tracks[i].name, policy, seconds:elapsed/hz, raceMs:r.time,
-    win:r.win, hits:r.hits, remaining:r.remaining, fee, cr:r.cr, bolts:r.bolts, kits:r.kit};
+    win:r.win, stars:Rally.count(r.earned), marks:r.marks, hits:r.hits, remaining:r.remaining, fee, cr:r.cr, bolts:r.bolts, kits:r.kit};
 }
 
 // Unlock each track through a real practice finish. Additional practice
@@ -75,7 +81,7 @@ function driving() {
   const results = [];
   for (const [i,track] of tab.Rally.tracks.entries()) {
     assert(tab.Rally.unlocked(i));
-    const first = attempt(tab,i,false,'steady');
+    const first = attempt(tab,i,false,i>=3?'paced':'steady');
     assert(first.win && first.bolts===1);
     for (const policy of Object.keys(policies)) {
       const runs = [];
@@ -86,9 +92,10 @@ function driving() {
         runs.push(r);
       }
       const wins=runs.filter(r=>r.win);
-      if (policy==='noSteering') assert.equal(wins.length, 0);
-      if (policy==='paced') assert.equal(wins.length, trials);
+      if (policy==='noSteering'||policy==='steady'&&i>=3) assert.equal(wins.length, 0);
+      if (policy==='paced'||policy==='precision') assert.equal(wins.length, trials);
       results.push({course:track.name, policy, attempts:runs.length, wins:wins.length,
+        perfect:wins.filter(r=>r.stars===3).length,
         clean:wins.filter(r=>r.hits===0).length,
         meanHits:runs.reduce((n,r)=>n+r.hits,0)/runs.length,
         bestMs:wins.length ? Math.min(...wins.map(r=>r.raceMs)) : null});
@@ -164,7 +171,7 @@ function career() {
   stop(t=>t.collect());
   stop(t=>t.promote());
   const active=totals(driver), checkIn=totals(idle);
-  assert.deepEqual(active.rallyWins,[1,1,1]);
+  assert.deepEqual(active.rallyWins,[1,1,1,0,0,0]);
   assert(active.earned>checkIn.earned && active.bolts>checkIn.bolts);
   return {seconds:+elapsed.toFixed(2),log,active,checkIn};
 }

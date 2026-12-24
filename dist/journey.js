@@ -65,7 +65,7 @@ const Trip=(()=>{
   const recharge=()=>100/(48-5*data.tree[6]);
   const period=()=>data.level[2]?28-4*data.level[2]:data.season?28:0;
   const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
-  const payout=()=>1+.14*data.level[8]+.2*data.shop[3];
+  const payout=()=>(1+.14*data.level[8]+.2*data.shop[3])*(data.model===4?1.25:1);
   const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*data.perks[2]);
   const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level);
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
@@ -137,7 +137,7 @@ const Trip=(()=>{
     data.level[i]++;
     if(i===9&&data.level[i]<=4)data.paint=data.level[i];
     if(data.level[i]>=limit[i]&&data.target===i)data.target=-1;
-    if(!defer&&typeof fitCar==="function"&&(i===9?data.level[i]<=4:[1,3,6].includes(data.level[i])))fitCar(i===9)
+    if(!defer&&typeof fitCar==="function"&&(i===9?data.level[i]<=4||data.level[i]===6:[1,3,6].includes(data.level[i])))fitCar(i===9)
   }
   function paint(i){
     if(!paints[i]||i>data.level[9])return false;
@@ -287,7 +287,7 @@ const Trip=(()=>{
     if(images.has(id))return images.get(id);
     const src=data.prints[id];if(!src)return;
     const img=new Image();images.set(id,null);
-    img.onload=()=>{images.set(id,img);dirty=true};
+    img.onload=()=>{if(data.prints[id]===src){images.set(id,img);dirty=true}};
     img.src=src
   }
   function travel(dt,km,away=false){
@@ -333,7 +333,7 @@ const Trip=(()=>{
       if(current&&current!==lastWrite){
         let other;
         try{other=JSON.parse(current)}catch{}
-        if(other&&(other.season>data.season||other.revision>state.revision)){
+        if(other&&(other.season>data.season||number(other.revision)>number(state.revision))){
           storage=false;show('newer save  •  reload first','#ffb18e');return false
         }
       }
@@ -348,14 +348,36 @@ const Trip=(()=>{
     if(persist(candidate)){state=candidate;return true}
     state.time=candidate.time;return false
   }
+  // Replace only our own roadbook. A newer revision protects even a
+  // season-zero restart against an older tab with a much higher cup tally.
+  function adopt(next,clear=false){
+    if(!persist(next))return false;
+    pending=null;saveAt=loadedAt=stamp=0;pace.turn=pace.window=pace.last=0;
+    drive.burst=drive.burstCooldown=drive.age=0;drive.from=null;
+    if(clear){
+      drive.meters=0;drive.speed=92;
+      Book.reset();RallyUI.reset()
+    }
+    restore(next);fitCar(true);
+    return true
+  }
+  function reset(){
+    if(!loadedAt||document.hidden||Rally.running())return false;
+    const s=snapshot(Date.now());
+    // Retain personal preferences. No career values, old timers, photos,
+    // station choice, route pins, offline backlog or workshop data carry over.
+    const empty={format:2,revision:s.revision,time:s.time,season:0,won:false,
+      music:s.music,house:s.house,bpms:s.bpms,pace:s.pace,style:s.style,
+      paused:s.paused,director:s.director,repairs:{format:2,records:[],sound:s.repairs.sound}};
+    if(!adopt(empty,true)){show('save failed  •  progress kept','#ffb18e');return false}
+    show('fresh start','#ffda89');
+    return true
+  }
   function prestige(){
     if(!canPrestige()||document.hidden||!loadedAt)return false;
     const medals=legacy.award();
     const next=season.restart(snapshot(Date.now()));
-    if(!persist(next)){show('save failed  •  season kept','#ffb18e');return false}
-    pending=null;saveAt=0;loadedAt=0;pace.turn=pace.window=pace.last=0;
-    drive.burst=drive.burstCooldown=drive.age=0;drive.from=null;
-    restore(next);fitCar(true);
+    if(!adopt(next)){show('save failed  •  season kept','#ffb18e');return false}
     show(legacy.models[data.model]+'  •  +'+medals+(medals===1?' medal':' medals'),'#ffda89',4);
     return true
   }
@@ -396,8 +418,9 @@ const Trip=(()=>{
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
     season.restore(state,int,number);
-    data.records=arr('records',3,1e6).map(Math.floor);
-    data.rallyWins=arr('rallyWins',3,1e9).map(Math.floor);
+    data.records=arr('records',6,1e6).map(Math.floor);
+    data.rallyWins=arr('rallyWins',6,1e9).map(Math.floor);
+    data.stars=arr('stars',6,7).map(Math.floor);
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,28);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
@@ -455,7 +478,9 @@ const Trip=(()=>{
     if(other&&(number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
       if(Rally.running())Rally.retire(false);
       loadedAt=stamp=saveAt=0;pending=null;drive.from=null;drive.age=0;
-      restore();if(typeof fitCar==='function')fitCar(true)
+      restore();fitCar(true);
+      // A review opened against another season is no longer valid.
+      Book.reset();RallyUI.reset();switchMenu('home')
     }else settle(Date.now());
     if(typeof updateMenu==='function')updateMenu()
   }
@@ -464,5 +489,5 @@ const Trip=(()=>{
   return {data,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

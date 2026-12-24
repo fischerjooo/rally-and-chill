@@ -144,7 +144,7 @@ test('paid run responds to separate triggers and stops safely on controller loss
   assert.equal(Trip.data.bolts,2);
 });
 
-test('one continuous gamepad save can earn, stake and win on all three roads',()=>{
+test('one continuous gamepad save can earn, stake and win on the first three roads',()=>{
   const {press,frames,hold,device,Rally,Special,focus,Trip,Service}=session();
   press(8);
   for(const i of [-1,0,1,2]){
@@ -172,7 +172,7 @@ test('one continuous gamepad save can earn, stake and win on all three roads',()
     for(const key of [0,6,7])hold(key,0);
     frames();press(0);
   }
-  assert.deepEqual([...Trip.data.rallyWins],[1,1,1]);
+  assert.deepEqual([...Trip.data.rallyWins],[1,1,1,0,0,0]);
   assert.equal(Trip.data.bolts,16);
   assert.equal(Service.state.kits,3);
 });
@@ -253,4 +253,22 @@ test('a single stalled frame cannot turn a short D-pad tap into a second move',(
   frames(6);
   assert.equal(focus(),'Garage');
   assert(input.active);
+});
+
+test('a controller opens both resets on Cancel and a held A cannot spend or erase',()=>{
+  const g=session({data:{paused:true,season:3,cup:8,model:3,medals:8,won:true}});
+  const {focus,button,press,hold,frames,Trip}=g;
+  press(15);
+  for(const [path,cancel] of [
+    [['Ascension','Review New Game+'],'Cancel New Game+'],
+    [['Ascension','Legacy tuning','Upgrade power'],'Cancel tuning'],
+    [['Reset all progression','Review full reset'],'Cancel erase']
+  ]){
+    button('Drive settings').click();
+    for(const name of path)button(name).click();
+    assert.equal(focus(),cancel);
+    hold(0);frames(15);hold(0,0);frames();
+    assert.deepEqual([Trip.data.medals,Trip.data.season,Trip.data.cup,Trip.data.perks[0]],[8,3,8,0]);
+    button('Back to drive').click()
+  }
 });

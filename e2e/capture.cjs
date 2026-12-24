@@ -122,9 +122,13 @@ async function desktop(browser, site) {
   await hearRadio(page)
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
   await button(page,'Jobs and earnings').click()
-  assert.equal(await button(page,'New Game+').count(),0)
+  assert.equal(await button(page,'New Game+').count(),1)
   assert.equal(await button(page,'skills').count(),0)
   await capture(page, site, 'Career','journey','Chapter one · first goal')
+  await button(page,'New Game+').click()
+  assert.equal(await button(page,'Start New Game+').count(),0)
+  await capture(page,site,'Career','preview','First drive · next car and cup target')
+  await button(page,'Career journey').click()
   await button(page,'open garage').click()
   await capture(page, site, 'Workshop','first-part','First part and next unlock')
   await page.keyboard.press('Escape')
@@ -217,6 +221,10 @@ async function desktop(browser, site) {
   await click('New Game+')
   await click('Legacy tuning')
   await click('Upgrade power')
+  await click('Cancel tuning')
+  assert.equal(await page.evaluate(()=>Trip.data.perks[0]),0)
+  await click('Upgrade power')
+  await click('Confirm power')
   await page.reload()
   await ready(page)
   assert.deepEqual(await page.evaluate(()=>[Trip.data.season,Trip.data.model,Trip.data.perks[0],Trip.data.medals,Radio.playing]),[1,1,1,0,false])
@@ -248,6 +256,13 @@ async function desktop(browser, site) {
   assert(await page.evaluate(()=>Trip.career.done() && Trip.data.finishTime>44*3600))
   await page.evaluate(()=>{ setDirector(false); nextCamera(0); Trip.notice.until=0 })
   await capture(page,site,'Career','gold','Championship colours')
+  await click('Drive settings')
+  await click('Ascension')
+  await click('Review New Game+')
+  await click('Start New Game+')
+  await page.waitForFunction(()=>Trip.data.model===4 && menu==='home')
+  await page.evaluate(()=>{Trip.notice.until=0})
+  await capture(page,site,'Career','proto','New Game+ · endurance prototype')
   await page.close()
 }
 
@@ -305,12 +320,27 @@ async function rally(browser, site) {
   await click('Back to Rally')
   await click('Enter Rally for 1 bolt')
   const win = await finish()
-  assert(win.clean && win.kit===1 && win.bolts===4 && win.cr>0)
+  assert(win.clean && win.kit===1+Number(win.marks===2) && win.bolts===4 && win.cr>0)
   await capture(page, site, 'Rally', 'finish', 'Paid finish · clean bonus')
   await page.reload()
   await ready(page)
   assert.deepEqual(await page.evaluate(() => [Trip.data.rallyWins[0],Trip.data.bolts,
-    Rally.unlocked(1),Rally.running(),Service.state.kits]),[1,4,true,false,1])
+    Rally.unlocked(1),Rally.running(),Service.state.kits]),[1,4,true,false,win.kit])
+  assert(await page.evaluate(()=>Rally.stars(0)>0 && Rally.bonus()>=3))
+  // Preview the last unlocked course and map the gold side to the 3D gate.
+  await page.evaluate(()=>{Trip.data.records.fill(40500,0,5)})
+  await click('Rally')
+  await click('Previous course')
+  await capture(page,site,'Rally','aurora','Aurora Pass · six-course progression')
+  await click('Free practice')
+  await page.evaluate(()=>{
+    const s=Rally.state
+    if(s.i!==5)throw Error('wrong race')
+    s.distance=Rally.tracks[5].length/3-23
+    drive.meters=s.distance
+    s.time=17; s.countdown=0
+  })
+  await capture(page,site,'Rally','gate','Aurora Pass · precision lane')
   await page.close()
 }
 
@@ -484,6 +514,36 @@ async function mobile(browser, site) {
   await page.reload()
   await ready(page)
   await settleViewport(page)
+  // Disposable local save. Check the actual high-value player flows on
+  // a narrow screen, then erase this scope offline and verify a new start.
+  await page.evaluate(()=>{
+    Object.assign(Trip.data,{season:4,model:4,won:true,earned:9e12,wallet:8e12,cup:8,medals:12,bolts:1200})
+    Trip.data.level.fill(6);Trip.data.records[0]=39000;Trip.data.stars[0]=7
+    Trip.data.cards.fill(1);Trip.save();fitCar(true)
+  })
+  const tap=name=>button(page,name).tap()
+  await tap('Garage')
+  await capture(page,site,'Mobile','late','Garage · late career')
+  await tap('drive')
+  await capture(page,site,'Mobile','options','Settings · small phone')
+  await tap('Ascension')
+  await capture(page,site,'Mobile','ascend','Ascension · all cars')
+  await tap('Back to drive')
+  await tap('Drive settings')
+  await tap('Reset all progression')
+  await tap('Review full reset')
+  await capture(page,site,'Mobile','erase','Erase progress · final confirmation')
+  await tap('Cancel erase')
+  assert.equal(await page.evaluate(()=>Trip.data.season),4)
+  await page.context().setOffline(true)
+  await tap('Reset all progression')
+  await tap('Review full reset')
+  await tap('Erase all progression')
+  await page.reload()
+  await ready(page)
+  assert.deepEqual(await page.evaluate(()=>[Trip.data.season,Trip.data.model,Trip.data.cup,Trip.data.medals,
+    Trip.gallery(),Trip.data.level[0],Rally.bonus(),Trip.career.done()]),[0,0,0,0,0,0,0,false])
+  await page.context().setOffline(false)
   await page.evaluate(() => {
     if (!Service.available(0)) Service.tick(Service.state.next + .01)
     renderHUD(performance.now(), true)

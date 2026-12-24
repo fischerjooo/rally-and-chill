@@ -218,7 +218,7 @@ function career({hours,duration,interval,active=false,passive=false}, resets=3) 
         actions[action] = (actions[action]||0)+1;
         if (action === 'reset') {
           assert.equal(d.season,seasons.length+1);
-          assert.equal(d.model,Math.min(3,d.season));
+          assert.equal(d.model,Math.min(4,d.season));
           assert(!t.canPrestige(),'Repeated retirement');
           assert(d.level.every(x=>x===0) && d.tree.every(x=>x===0) && d.wallet===0);
           assert.equal(d.trips+d.crate+d.cup+d.bolts,0,'Season resources carried over');

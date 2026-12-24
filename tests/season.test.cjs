@@ -73,7 +73,7 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
   assert.equal(Trip.prestige(), false);
   near(Trip.photoFactor(), 1.5);
   next.placeButtons();
-  click(next,'Jobs and earnings','New Game+','Legacy tuning','Upgrade power');
+  click(next,'Jobs and earnings','New Game+','Legacy tuning','Upgrade power','Confirm power');
   assert.equal(next.saved().medals, 1);
   assert.equal(next.saved().perks[0], 1);
   assert.equal(Trip.legacy.select(2), false);

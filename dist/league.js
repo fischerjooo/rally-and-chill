@@ -2,16 +2,17 @@
 // The roadbook opens at the next decision. Its canvas and accessible buttons
 // share rectangles. A reset always needs a separate, explicit review.
 const League=(()=>{
-  let page=6,perk=0,quote=null;
-  const titles=['jobs','stages','cups','new game+','legacy','new season','journey','finish','team build'];
+  let page=6,perk=0,quote=null,entered=0;
+  const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?'];
   function open(index=6){
     // Keep the offer stable through redraws, auto-purchases and rotation.
     quote=index===8?Trip.career.pack():null;
-    page=index===8&&!quote?6:index;perk=0
+    page=index===8&&!quote?6:index;entered=performance.now();
+    if(index!==11&&index!==4)perk=0
   }
   function signature(){
     const C=Trip.career;
-    return [page,Trip.data.cup,C.stages(),C.plus(),C.done(),page===6&&C.goal().id,Trip.data.cut].join('.')
+    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),page===6&&C.goal().id,Trip.data.cut].join('.')
   }
   // Four miniature travel posters. The horizon becomes a gold podium at
   // the finish. Keep live text on the dark side of the hills.
@@ -39,6 +40,14 @@ const League=(()=>{
       box(dx,y+h*(1-z),width,h*z,ink);
       if(i<56)box(dx,y,width,h,ink+min(170,(56-i)*20).toString(16))
     }
+    if(!reduce){
+      // A few stars glimmer over the far side of the pass.
+      for(let j=0;j<6;j++){
+        const s=1+2*max(0,sin(performance.now()*.003+j*13));
+        const px=x+w*(.61+.37*rand(j+6)),py=y+h*(.07+.22*rand(j));
+        box(px,py-s,1,1+s*2,sun);box(px-s,py,1+s*2,1,sun)
+      }
+    }
     if(win){
       for(let j=0;j<4;j++)for(let i=0;i<6;i++)if((i+j)%2===0)
         box(m+(i-3)*a*2,y+h*.7+j*a,2*a,a,white)
@@ -48,11 +57,38 @@ const League=(()=>{
     text(caption,x+13,y+h*.2,12,sun,w*.57);
     text(title.toUpperCase(),x+13,y+h*.51,size,white,w*.56)
   }
+  // Pixel garage badges, drawn at integral scale. The road moves under
+  // the wheels while the five rooflines stay readable at phone size.
+  const paint=['#98efa9','#ffd48b','#79e4ee','#51e5b4','#fd9fb2'];
+  function badge(box,x,y,unit,i,elapsed){
+    const c=paint[i],ink='#181329',glass='#594a68',trim='#fff8dc';
+    const u=floor(x-18*unit),v=floor(y-8*unit);
+    function b(x,y,w,h,t=c){box(u+x*unit,v+y*unit,w*unit,h*unit,t)}
+    const phase=floor(elapsed*13)%8;
+    for(let n=0;n<36;n++)if((n+phase)%8<4)b(n,16,1,1,'#716284');
+    b(1,12,34,2,ink);b(1,8,34,4);b(3,7,30,1);
+    const roof=[25,30,23,24,24][i],top=[2,1,1,3,2][i];
+    for(let j=top;j<8;j++){
+      const left=15-(j-top),right=roof+floor((j-top)*[1.2,.3,.2,1.7,1.2][i]);
+      b(left,j,right-left,1);if(j>top)b(left+2,j,right-left-3,1,j===top+1?glass:ink)
+    }
+    b(20,top,1,7-top);b(15,top,roof-15,1,trim);
+    if(i===2){b(26,4,7,3,ink);b(27,3,5,2,glass);b(13,0,12,1)}
+    if(i>2){b(30,3,2,5);b(27,2,9,2);b(0,11,6,2);b(1,8,6,1,ink)}
+    if(i===4){b(25,2,2,5);b(25,1,11,1,trim);b(3,6,6,1)}
+    b(2,8,24,1,trim);b(0,9,36,1,ink);b(1,8,4,2,trim);b(32,8,3,2,pink);
+    b(15,8,6,5,trim);b(17,9,2,1,ink);b(18,10,1,2,ink);
+    for(const hub of [8,28]){
+      b(hub-3,10,7,4,ink);b(hub-2,9,5,7,ink);
+      b(hub-1,11,3,3,trim);b(hub,12,1,1,glass)
+    }
+  }
   function draw(layout,tools){
     const {X,top,mw,mh,ix,iw}=layout;
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
-    const strip=min(39,max(32,mh*.145)),offset=strip+gap;
+    const review=page===5||page>=9;
+    const strip=min(39,max(32,mh*.145)),offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,offset,mh-offset);
     const lights=[[0,1,2].some(T.claimable),S.ready(),T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
@@ -61,13 +97,25 @@ const League=(()=>{
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 medals':
       S.names[featured]+'  '+d.finishes[featured]+'/2  •  +2 medals';
     const nav=['Jobs list','Rally stages','Rally cups','New Game+'];
-    const visible=[6,0,1,2,3].filter(i=>i===1?C.stages():i!==3||C.plus());
+    const visible=[6,0,1,2,3].filter(i=>i!==1||C.stages());
     const tw=(mw+3)/visible.length;
-    for(const [j,i] of visible.entries()){
+    if(!review)for(const [j,i] of visible.entries()){
       const target=[X+tw*j,top,tw-3,strip],active=i===(page>=6?6:min(page,3));
       press('league'+i,['jobs','stages','cups','NG+'][i]||'tour',()=>open(i),
         target,accents[i]||gold,active,nav[i]||'Career journey');
-      if(!active&&lights[i])box(target[0]+target[2]-8,top+3,5,5,accents[i])
+      if(!active&&lights[i])box(target[0]+target[2]-7,top+2,4,4,accents[i]);
+      if(!active&&i===3)box(target[0],top+strip-2,target[2]*clamp(d.cup/T.requiredCups()),2,lavender)
+    }
+    const elapsed=reduce?2:max(0,(performance.now()-entered)/1000);
+    // Primary actions live on the right. Reviews move the irreversible
+    // action to the left, so a second tap in place always cancels.
+    function confirm(id,label,ok,back,title,cancel,color=pink){
+      press(id,label,ok,[ix,by,iw*.47,bh],color,false,title);
+      press('cancel','cancel',back,[ix+iw*.49,by,iw*.51,bh],white,true,cancel)
+    }
+    function pair(id,label,title,fn,other,side,name,back,c){
+      press(other,side,back,[ix,by,iw*.48,bh],c,false,name);
+      press(id,label,fn,[ix+iw*.5,by,iw*.5,bh],gold,true,title)
     }
     function advance(fn){
       const won=C.done();
@@ -110,7 +158,7 @@ const League=(()=>{
       box(x,y+height,w,h-height,low);
       text('drive time',x+12,y+height+h*.17-7,14,white,w*.49);
       text(timeText(d.finishTime),x+w-12,y+height+h*.17-8,16,gold,w*.4,1);
-      desc('World tour complete','Gold trim and #1 on every car','Keep this build or start NG+.',gold);
+      desc('Gold trim  •  #1','NG+  •  '+(d.season===3?L.models[4]:'more tuning'),'',gold);
       action('cruise','drive on',go,true,['again','NG+',()=>open(3),lavender,false,'View seasons'],'Keep driving')
     }else if(page===8){
       const offer=quote,parts=offer.levels.filter(Boolean).length;
@@ -143,9 +191,8 @@ const League=(()=>{
         bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      desc(T.fmt(d.bolts)+' bolts',
-        d.jobs.reduce((s,n)=>s+n,0)%3+'/3 jobs for a skill point',
-        'boost  '+T.dec(T.surge())+'x CR  •  '+T.duration()+'s');
+      desc(T.fmt(d.bolts)+' bolts  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill',
+        'boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s');
       action('boost',d.boost?'boost '+Math.ceil(d.boost)+'s':ready?'boost':'charging '+floor(d.charge)+'%',()=>T.boost(),ready,
         ['hint','next goal',()=>open(6),cyan,false,'Next goal'])
     }else if(page===1){
@@ -167,67 +214,100 @@ const League=(()=>{
         progress(R,label,have,need,['flag','camera','crew','nut','coin'][targets.indexOf(t)],gold,done)
       });
       desc(done?'legend  8/8':T.series[d.cup]+' cup  •  +25% CR',
-        done?'series complete':C.shortcut(),
-        done?'New Game+ ready  •  +2 legend medals':'pay '+T.fmt(targets[4][2])+' CR + '+targets[3][2]+(targets[3][2]===1?' bolt':' bolts'));
+        done?'NG+  •  +2 medals':C.shortcut(),
+        done?'':T.eligible()?T.fmt(targets[4][2])+' CR + '+targets[3][2]+' bolts':'');
       if(done)action('more','new season',()=>open(3),true,null,'Season goals');
       else action('cup',T.eligible()?'buy cup':'locked',()=>advance(T.promote),T.eligible(),
         T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
     }else if(page===3){
-      const unlocked=L.unlocked(),ready=T.canPrestige();
-      const colors=[green,gold,cyan,'#47e8bf'];
-      for(let i=0;i<4;i++){
-        const R=slot(i,2,2),[x,y,w,h]=R,lock=i>unlocked,equipped=i===d.model;
-        const next=i===unlocked+1,tint=lock&&!next?muted:colors[i];
-        tile(R,'car'+i,'Drive '+L.models[i],()=>{if(L.select(i))nextCamera(0)},equipped,tint,lock?'#211d31':low);
-        const compact=h<71,cy=y+h*.5;
-        const size=compact?15:19;
-        pic(lock?'lock':equipped?'check':'grip',x+8,cy-(compact?15:24),size,tint);
-        text(L.models[i],x+size+14,cy-(compact?15:22),compact?13:15,lock?muted:white,w-size-20);
-        const requirement=next&&ready?'ready for NG+':'S'+i+'  •  '+(i+2)+' cups';
-        text(lock?requirement:L.traits[i],x+8,cy+(compact?5:7),compact?10.5:12,tint,w-16);
-        if(!compact){
-          for(let j=0;j<4;j++)box(x+w-9-5*j,y+h-17+j*2,3,10-j*2,j<=i?tint:'#5a4666')
-        }
+      const unlocked=L.unlocked(),ready=T.canPrestige(),next=min(unlocked+1,L.models.length-1);
+      const n=L.models.length,need=T.requiredCups(),head=slot(0,1);
+      const [x,y,w,h]=head,rail=min(58,h*.32),high=h-rail-gap;
+      box(x,y,w,high,'#302541');
+      const target=next,accent=paint[target];
+      const unit=max(1,min(4,floor(min(w*.42/36,(high-7)/17))));
+      const shift=10*(1-smooth(elapsed*3));
+      badge(box,x+w*.75+shift,y+high*.46,unit,target,elapsed);
+      text(unlocked<next?'next car':'season '+(d.season+2),x+10,y+high*.15,12,accent,w*.46);
+      text(L.models[target],x+10,y+high*.45-4,min(18,high*.21),white,w*.46);
+      text(ready?'ready  +'+medals(L.award()):d.cup+'/'+need+' cups',x+10,y+high*.76-4,12,ready?green:gold,w*.46);
+      bar(x,y+high-3,w,d.cup/need,ready?green:lavender);
+      for(let i=0;i<n;i++){
+        const R=rows(i,1,n,offset+high+gap,rail),[u,v,a,b]=R;
+        const lock=i>unlocked,current=d.model===i,co=lock?muted:paint[i];
+        tile(R,'car'+i,(lock?'Locked ':'Drive ')+L.models[i],()=>{
+          if(lock)T.show(L.models[i]+'  •  NG+ '+i,lavender);
+          else if(L.select(i))nextCamera(0)
+        },current,co);
+        const mid=u+a/2,sz=min(17,b*.42);
+        pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
+        text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
-      const nextName=unlocked<3?L.models[unlocked+1]:'legacy',required=T.requiredCups();
-      desc('season '+(d.season+1)+'  •  '+d.cup+(d.cup>required?'':'/'+required)+' cups',
-        ready?'next  '+nextName+'  +'+medals(L.award()):'win '+(T.requiredCups()-d.cup)+' more for '+nextName,
-        sponsor||'permanent  •  '+C.gifts[unlocked],lavender);
-      action('review',ready?'review NG+':'view cups',()=>open(ready?5:2),true,
-        ['perks','tune '+d.medals,()=>open(4),gold,d.medals>0,'Legacy tuning'],ready?'Review New Game+':'View cup goals')
+      const gift=C.gifts[d.season];
+      desc(gift?'NG+  •  '+gift:'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR',
+        L.models[d.model]+'  •  '+L.traits[d.model],'',lavender);
+      pair('review',ready?'ascend':'view cups',ready?'Review New Game+':'View cup goals',()=>open(ready?5:2),
+        'perks','tune '+T.fmt(d.medals),'Legacy tuning',()=>open(4),gold)
     }else if(page===4){
       for(let i=0;i<3;i++){
         const R=slot(i,3),[x,y,w,h]=R;
         tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,gold);
         pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,gold);
-        text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.43);
+        text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-42);
         text(L.effects[i],x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
         bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],gold)
       }
-      const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk];
-      desc(medals(d.medals)+'  •  '+d.trophies+' past cups',
-        'permanent  •  '+L.effects[perk],d.best?'best season  '+timeText(d.best):'medals come from New Game+',gold);
-      action('upgrade',maxed?'MAX':'spend '+medals(cost),()=>L.train(perk),!maxed&&d.medals>=cost,
-        ['back','back',()=>open(3),white],'Upgrade '+L.perks[perk])
-    }else{
-      const brief=[
-        ['keep','album, FM, routes, CR total, PBs',green],
-        ['keep','mastery, repair XP, legacy',green],
-        ['reset','wallet, bolts, kits, cups, km',pink],
-        ['reset','parts, jobs, skill tree, stages',pink],
-        ['reset','crew trips, crates, workshop',pink]
+      const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
+      desc(medals(d.medals),'permanent  •  '+(d.season?'NG+ tuning':'ascend to earn medals'),'',gold);
+      press('back','back',()=>open(3),[ix,by,iw*.48,bh],white);
+      press('upgrade',maxed?'MAX':'spend '+medals(cost),()=>{if(ok)open(11)},
+        [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
+    }else if(page===11){
+      const [x,y,w,h]=slot(0,1);
+      const center=x+w/2;
+      box(x,y,w,h,low);
+      pic(['bolt','timer','crew'][perk],center-14,y+h*.15,28,gold);
+      text(L.perks[perk]+'  '+d.perks[perk]+' > '+(d.perks[perk]+1),center,y+h*.45,17,white,w-20,.5);
+      text(L.effects[perk],center,y+h*.68,15,green,w-20,.5);
+      desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  medals kept','',T.stored?gold:pink);
+      confirm('train','upgrade',()=>{if(L.train(perk))open(4)},()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
+    }else if(page===5){
+      const [x,y,w,h]=slot(0,1),height=h*.38;
+      const model=min(L.models.length-1,d.season+1);
+      box(x,y,w,height,'#332742');
+      badge(box,x+w*.76,y+height*.46,max(1,min(4,floor(min(w*.4/36,(height-6)/17)))),model,elapsed);
+      text(L.models[model],x+10,y+height*.2,min(18,height*.28),paint[model],w*.51);
+      text('+'+medals(L.award()),x+10,y+height*.6,14,gold,w*.46);
+      const groups=[
+        [green,'keep','cars, tuning, stars, album','XP, PBs, maps, FM, total CR'],
+        [pink,'reset','wallet, parts, skills, cups, km','jobs, crew, shop, kits, bolts']
       ];
-      brief.forEach(([label,line,tint],i)=>{
-        const R=slot(i,brief.length),[x,y,w,h]=R;
-        box(...R,low);box(x,y,3,h,tint);
-        text(label,x+9,y+h*.5-6,12,tint,51);
-        text(line,x+64,y+h*.5-6,12,white,w-72)
+      groups.forEach(([c,label,a,b],i)=>{
+        const [u,v,r,t]=rows(i,2,1,height+gap,h-height-gap);
+        box(u,v,r,t,low);box(u,v,3,t,c);
+        text(label,u+9,v+t*.5-6,12,c,51);
+        text(a,u+67,v+t*.30-6,12,white,r-75);
+        text(b,u+67,v+t*.70-6,12,muted,r-75)
       });
-      desc(L.models[min(3,d.season+1)]+'  •  +'+medals(L.award()),
-        C.gifts[d.season]?'permanent  •  '+C.gifts[d.season]:'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR',
-        T.stored?'this reset cannot be undone':'save unavailable  •  try again',T.stored?gold:pink);
-      press('start','start NG+',()=>{if(T.prestige()){nextCamera(0);go()}},[ix,by,iw*.48,bh],pink,true,'Start New Game+');
-      press('cancel','cancel',()=>open(3),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel New Game+')
+      const reward=C.gifts[d.season]||'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR';
+      desc('keep  •  '+reward,T.stored?'new season  •  no undo':'save failed  •  season kept','',T.stored?gold:pink);
+      confirm('start','ascend',()=>{if(T.prestige()){nextCamera(0);go()}},()=>open(3),'Start New Game+','Cancel New Game+',green)
+    }else{
+      const sure=page===10;
+      const [x,y,w,h]=slot(0,1),center=x+w/2;
+      box(x,y,w,h,'#332131');
+      pic('close',center-12,y+h*.08,24,pink);
+      text(sure?'ERASE ALL?':'reset progress',center,y+h*.32,18,pink,w-16,.5);
+      text(sure?'all cars  •  all upgrades':'season '+(d.season+1)+'  •  '+T.fmt(d.earned)+' CR',center,y+h*.56,14,white,w-24,.5);
+      text(sure?'album  •  medals  •  records':T.gallery()+' prints  •  '+medals(d.medals),center,y+h*.76,13,white,w-24,.5);
+      desc(T.stored?(sure?'cannot be undone':'includes NG+ and Rally'):'save failed  •  progress kept',
+        'only preferences stay','',pink);
+      const leave=()=>visit(7);
+      if(!sure)pair('reviewReset','review reset','Review full reset',()=>open(10),
+        'cancel','cancel','Cancel reset',leave,white);
+      else confirm('erase','erase all',()=>{
+        if(T.reset()){nextCamera(0);go()}
+      },leave,'Erase all progression','Cancel erase')
     }
   }
   return {draw,open,signature,title:()=>titles[page]};

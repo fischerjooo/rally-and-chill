@@ -7,9 +7,15 @@ const Rally=(()=>{
   const tracks=Special.tracks;
   const unlocked=i=>!!tracks[i]&&Number.isInteger(i)&&(i===0||Trip.data.records[i-1]>0);
   const fee=i=>i+1;
+  // A v1.7 personal best already proves a finish and possibly a par.
+  // Stars belong to the career and never stack twice on a replay.
+  const grade=(i,time,marks=0)=>time?1|(time<=tracks[i].par*1000?2:0)|(marks===2?4:0):0;
+  const stars=i=>Trip.data.stars[i]|grade(i,Trip.data.records[i]);
+  const count=mask=>(mask&1)+(mask>>1&1)+(mask>>2&1);
+  const bonus=()=>3*tracks.reduce((n,_,i)=>n+count(stars(i)),0);
   const prize=i=>({
-    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360][i]),
-    bolts:[4,7,10][i]
+    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360,450,560,680][i]*(100+bonus())/100),
+    bolts:4+3*i
   });
   const control={turn:0,brake:false,push:false};
   function clear(){
@@ -41,7 +47,7 @@ const Rally=(()=>{
     for(const key of ['speed','meters','weights','scene','cam','age','portal','from','fade','burst','burstCooldown'])
       previous[key]=drive[key];
     run=Object.assign(s,{entry,prize:prize(i),previous,wasPaused:drive.pause,look:{...look},exterior,film:{...film},
-      countdown:2.5,paused:false,grip:min(1,d.level[4]/6),gate:0,split:0,flash:0});
+      countdown:2.5,paused:false,grip:min(1,d.level[4]/6),split:0,flash:0});
     clearCameraGesture();clear();
     if(drive.pause)setPause(false);
     drive.scene=tracks[i].scene;
@@ -95,14 +101,17 @@ const Rally=(()=>{
     // practice never farms parts. The official prize is locked at the grid.
     const cr=ranked?Math.ceil(s.prize.cr*(clean?1.25:1)):0;
     const bolts=ranked?s.prize.bolts:win&&!old?1:0;
-    const kit=ranked&&clean?1:0;
+    const kit=ranked?Number(clean)+Number(s.marks===2):0;
     const shortcut=ranked&&Trip.career.mark(3);
+    const earned=win?grade(i,time,s.marks):0;
+    const fresh=earned&~stars(i);
+    if(win)d.stars[i]=earned|stars(i);
     if(record)d.records[i]=time;
     if(ranked){
       d.rallyWins[i]++;d.bolts+=bolts;
       Service.state.kits+=kit;Trip.credit(cr,true);Trip.stages.advance(2,1,true)
     }else d.bolts+=bolts;
-    receipt={i,win,clean,shortcut,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
+    receipt={at:performance.now(),i,win,earned,fresh,marks:s.marks,clean,shortcut,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
       remaining:Math.ceil(track.length-s.distance),unlocked:win&&!old&&i+1<tracks.length};
     leave();
     Trip.save();updateMenu()
@@ -115,12 +124,12 @@ const Rally=(()=>{
       s.countdown-=wait;dt-=wait;
       if(dt<=0)return
     }
-    const before=s.distance,hits=s.hits;
+    const before=s.distance,hits=s.hits,gate=s.gate;
     Special.step(s,dt,control.turn,control.brake,control.push);
     const track=tracks[s.i],km=(s.distance-before)/1000;
     s.flash=hits<s.hits?1:max(0,s.flash-dt);
-    if(s.gate<2&&s.distance>=track.length*(s.gate+1)/3){
-      s.gate++;s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6
+    if(s.gate>gate){
+      s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6
     }
     s.showSplit=max(0,(s.showSplit||0)-dt);
     position(s);
@@ -142,6 +151,6 @@ const Rally=(()=>{
     return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
       x:s*ct*radius,z:-c*ct*radius,eye:1.04+st*radius,focusX:cx/W,focusY:cy/H}
   }
-  return {running,tracks,prize,fee,unlocked,start,retire,pause,camera,advance,chase,control,
+  return {running,tracks,prize,fee,stars,count,bonus,unlocked,start,retire,pause,camera,advance,chase,control,
     get state(){return run},get receipt(){return receipt},dismiss(){receipt=null}}
 })();
