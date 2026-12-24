@@ -36,6 +36,31 @@ const Service=(()=>{
       stage('fit new wheel','fit',tyre,'tyre'),
       stage('tighten in a star','star',nuts,'nut')]}
   ];
+  // The ticket records its work order. A promotion or overnight return
+  // can open new tasks without changing a gesture already in progress.
+  const lesson={...jobs[0],tasks:jobs[0].tasks.map(t=>({...t,points:[plugs[0]]}))};
+  const work=(slot,minutes,name,mode,title,points)=>({
+    ...jobs[slot],slot,minutes,name,tasks:[stage(title,mode,points)]
+  });
+  // IDs in saves are one-based. Append future tools to keep them stable.
+  const bench=[
+    work(0,8,'spark gap','gauge','slide to green',[[93,148,183,148],[266,148,183,148]]),
+    work(3,12,'coolant pump','pump','pull up then down',[[132,165,132,72],[132,165,132,72]]),
+    work(4,19,'tyre patch','seal','drag and hold',[[65,119,172,119]]),
+    work(1,28,'jump leads','wire','connect the leads',[[65,84,290,152],[65,152,290,84]]),
+    work(2,43,'clean filter','brush','brush the dust',[[87,85,273,85],[273,119,87,119],[87,153,273,153]]),
+    work(0,60,'drive belt','belt','loop the belt',[[82,164,180,66],[180,66,278,164],[278,164,82,164]])
+  ];
+  const order=(j,r)=>r.lesson?lesson:r.bench?bench[r.bench-1]:jobs[j];
+  function nextOrder(j){
+    const cleared=s.levels[j],minutes=(d.elapsed+d.tourTime)/60;
+    if(j===0&&!cleared&&openCount()===1)return {lesson:true};
+    if(cleared%2){
+      const index=j===0&&minutes>=bench[5].minutes&&cleared%4===3?5:roadOrder.indexOf(j);
+      if(minutes>=bench[index].minutes)return {bench:index+1}
+    }
+    return {}
+  }
   const reset=()=>({active:false,wear:0,variant:0,ticket:0,step:0,bits:0,fluid:.18,paid:false,prize:0,perfect:false,installed:-1});
   const initial=()=>({format:2,next:15,trips:0,wins:0,event:null,selected:0,levels:[0,0,0,0,0],legacy:0,kits:0,clock:0,records:jobs.map(reset),sound:true});
   let s=initial();
@@ -60,7 +85,10 @@ const Service=(()=>{
       for(let j=0;j<5;j++){
         s.levels[j]=safe(v.levels?.[j]);
         const p=v.records[j];if(!p)continue;
-        const r=s.records[j],n=jobs[j].tasks;
+        const r=s.records[j];
+        if(p.lesson===true&&j===0)r.lesson=true;
+        else if(Number.isInteger(p.bench)&&bench[p.bench-1]?.slot===j)r.bench=p.bench;
+        const n=order(j,r).tasks;
         r.step=safe(p.step,n.length);
         if(n[r.step])r.bits=safe(p.bits,(1<<n[r.step].points.length)-2);
         r.fluid=Number.isFinite(p.fluid)?Math.min(1,Math.max(.18,p.fluid)):.18;
@@ -73,6 +101,8 @@ const Service=(()=>{
           r.active=true;r.wear=Number.isFinite(p.wear)?Math.max(.2,Math.min(1,p.wear)):.2
         }
       }
+      // A discarded unattended fault can leave the garage on a hidden tab.
+      if(!enabled(s.selected))s.selected=0
     }else if(old&&Array.isArray(old.grid)){
       // Carry completed order bonuses and turn spare stock, spare machines
       // and tuning levels into immediately usable upgrade kits once.
@@ -89,7 +119,7 @@ const Service=(()=>{
   const period=()=>Math.max(90,240-15*Math.max(0,crew()-1));
   // Road time is the only source of new service orders. Keep unfinished
   // work (including its timing test) across trips, upgrades and reloads.
-  const available=(j=s.selected)=>!!s.records[j]?.active;
+  const available=(j=s.selected)=>!!s.records[j]?.active&&T.career.pitCount()>0;
   const variant=(j=s.selected)=>s.records[j]?.variant||0;
   const faults=[
     ['misfire','cold start','plug fouling','weak spark'],
@@ -108,21 +138,29 @@ const Service=(()=>{
     return '#'+stops[k].map((v,n)=>Math.round(v+(stops[k+1][n]-v)*f).toString(16).padStart(2,'0')).join('')
   });
   const color=j=>colors[Math.round(100*health(j))];
-  const pending=()=>s.records.filter(r=>r.active).length;
+  const pending=()=>T.career.pitCount()?s.records.filter(r=>r.active).length:0;
   function recommend(part=-1){
     let best=-1,score=-1;
     s.records.forEach((r,j)=>{
-      if(!r.active)return;
+      if(!available(j))return;
       const weight=(part===jobs[j].part?8:0)+(r.step||r.bits||j===3&&r.fluid>.18?2:0)+r.wear;
       if(weight>score){best=j;score=weight}
     });
     return best
   }
   const wait=()=>Math.ceil(s.next);
-  const event=()=>Rally.running()?null:s.event;
+  const event=()=>Rally.running()||!T.career.events()?null:s.event;
   const names={sprint:'sprint',night:'night run',rain:'rain line',dust:'dust cloud',heat:'heat wave',gravel:'loose gravel'};
   const roadOrder=[0,3,4,1,2],weather=['sprint','night','dust','heat','gravel'];
   const favoured=[0,2,4,3,1,1,3,4,2,1];
+  // Park older saves' started jobs without charging wear until pit access.
+  // After that, keep their in-progress work and earned parts selectable.
+  function enabled(j){
+    const n=T.career.pitCount();
+    return n>0&&Number.isInteger(j)&&!!jobs[j]&&
+      (roadOrder.indexOf(j)<n||s.records[j].active||s.records[j].paid||!!s.levels[j])
+  }
+  const openCount=()=>roadOrder.filter(enabled).length;
   function incident(away){
     const n=s.trips++;
     // Prefer untried repairs, then rotate the queue. Route conditions
@@ -130,29 +168,31 @@ const Service=(()=>{
     let j=-1,score=Infinity;
     for(let i=0;i<5;i++){
       const id=roadOrder[(i+n)%5],r=s.records[id];
-      if(r.active)continue;
+      if(r.active||!enabled(id))continue;
       const cost=s.levels[id]*9+i+(r.paid&&s.trips-r.ticket<3?10:0)
         -(n&&id===favoured[T.visible()]?2.5:0);
       if(cost<score){score=cost;j=id}
     }
     let kind=n%6===5?'rain':j>=0?weather[j]:weather[n%5];
     // A long boost already in progress could occupy the entire sprint.
-    if(kind==='sprint'&&d.boost>10&&!away)kind='gravel';
+    if(kind==='sprint'&&(!T.career.has('boost')||d.boost>10&&!away)||kind==='night'&&!T.career.has('photo'))kind='gravel';
     if(j>=0){
-      const r=s.records[j]={...reset(),active:true,wear:.2,ticket:n+1,variant:s.levels[j]%4};
+      s.records[j]={...reset(),...nextOrder(j),active:true,wear:.2,ticket:n+1,variant:s.levels[j]%4};
       if(s.records.every((item,i)=>i===j||!item.active))s.selected=j
     }
     const duration=20;
-    s.event={kind,job:j,left:duration,duration,won:false,hold:0,phase:0,prize:0,kit:false};
-    if(kind==='sprint'&&!away)d.charge=100;
-    if(!away&&j>=0)T.show(jobs[j].short+'  •  pit open','#ffdb93',2.4);
+    if(T.career.events()){
+      s.event={kind,job:j,left:duration,duration,won:false,hold:0,phase:0,prize:0,kit:false};
+      if(kind==='sprint'&&!away)d.charge=100
+    }
+    if(!away&&j>=0)T.show(order(j,s.records[j]).name+'  •  pit open','#ffdb93',2.4);
     s.next=n<4?[49,68,82,95][n]:[120,98,145,116,132,108][n%6]
   }
   // Action bonuses are extra. Missing a challenge has no cost. Automatic
   // photos or boost never spend a manual challenge on the player's behalf.
   function challenge(action){
     const e=s.event;
-    if(!e||e.won||e.left<=0||drive.pause)return false;
+    if(!T.career.events()||!e||e.won||e.left<=0||drive.pause)return false;
     const goal=e.kind==='sprint'?'boost':e.kind==='night'?'photo':['rain','dust','gravel','heat'].includes(e.kind)?'line':'';
     if(goal!==action)return false;
     e.won=true;e.wonAt=e.left;
@@ -186,7 +226,7 @@ const Service=(()=>{
     }
   }
   const defence=i=>1+.09*Math.min(10,d.level[i])+.08*Math.min(5,crew());
-  const output=()=>1-s.records.reduce((sum,r)=>sum+(r.active?Math.max(0,r.wear-.2)*.1:0),0);
+  const output=()=>!T.career.pitCount()?1:1-s.records.reduce((sum,r)=>sum+(r.active?Math.max(0,r.wear-.2)*.1:0),0);
   const loss=()=>Math.round((1-output())*100);
   // Integrate each linear wear ramp up to saturation. Foreground and
   // offline CR use the same area, even when a session crosses many faults.
@@ -210,6 +250,7 @@ const Service=(()=>{
   }
   function tick(dt,away=false){
     if(!Number.isFinite(dt)||dt<=0)return 0;
+    if(!T.career.pitCount())return dt;
     accrueKits(dt);
     let creditTime=0;
     while(dt>0){
@@ -227,7 +268,7 @@ const Service=(()=>{
     if(away&&s.event?.kind==='sprint'&&!s.event.won)d.charge=100;
     return creditTime
   }
-  const record=()=>s.records[s.selected],job=()=>jobs[s.selected],task=()=>available()?job().tasks[record().step]:undefined;
+  const record=()=>s.records[s.selected],job=()=>order(s.selected,record()),task=()=>available()?job().tasks[record().step]:undefined;
   const count=()=>record().bits.toString(2).split('1').length-1;
   const star=[0,2,4,1,3];
   const cylinderOrder=[null,[0,2,3,1],[3,0,2,1],[1,3,0,2]];
@@ -237,14 +278,15 @@ const Service=(()=>{
     // Later faults reveal one socket at a time. Follow the lit cylinders
     // in firing order or undo the clips starting on the marked side.
     let order;
+    if(record().bench)return a.points.map((_,i)=>i).filter(todo).slice(0,1);
     if(a.mode==='star')order=star.map(k=>(k+v)%5);
-    if(v&&a.part==='plug')order=a.mode==='pull'?cylinderOrder[v].slice().reverse():cylinderOrder[v];
+    if(v&&!record().lesson&&a.part==='plug')order=a.mode==='pull'?cylinderOrder[v].slice().reverse():cylinderOrder[v];
     if(v&&(a.mode==='open'||a.mode==='close'))order=(v%2===1)===(a.mode==='open')?[1,0]:[0,1];
     if(order)return order.filter(todo).slice(0,1);
     return a.points.map((_,i)=>i).filter(todo)
   }
   function select(i){
-    if(!jobs[i])return;
+    if(!enabled(i))return;
     s.selected=i;T.save()
   }
   function act(i){
@@ -259,11 +301,11 @@ const Service=(()=>{
   function test(perfect=false){
     const r=record();if(!available()||r.paid||r.step!==job().tasks.length)return false;
     r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
-    s.levels[s.selected]++;s.kits++;d.bolts+=perfect?2:1;
+    s.levels[s.selected]++;s.kits+=r.bench?2:1;d.bolts+=perfect?2:1;
     T.credit(r.prize,true);T.stages.advance(3);r.shortcut=T.career.mark(0);T.save();return true
   }
   const cost=i=>1+Math.floor(d.level[i]/3)+Math.floor(Math.max(0,d.level[i]-7)**1.4);
-  const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&d.earned>=T.at[i];
+  const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&T.career.part(i);
   const can=i=>unlocked(i)&&cost(i)<=s.kits;
   function fit(i){
     if(!can(i))return false;
@@ -276,12 +318,12 @@ const Service=(()=>{
     return order.find(can)??order.find(unlocked)??-1
   };
   function parts(){
-    const f=(j,k,i=0)=>{const a=s.records[j];return !a.active||a.step>k||a.step===k&&!!(a.bits&(1<<i))};
+    const f=(j,k,i=0)=>{const a=s.records[j];return !available(j)||!!a.bench||a.lesson&&i>0||a.step>k||a.step===k&&!!(a.bits&(1<<i))};
     const item=(j,k,i=0)=>+f(j,k,i)+ +f(j,k+1,i);
     return {seated:plugs.map((p,i)=>f(0,2,i)),plugs:plugs.map((p,i)=>item(0,0,i)),battery:item(1,2),cables:[!f(1,1)||f(1,4),!f(1,0)||f(1,5)],
-      filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)?s.records[3].fluid:1,
+      filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)&&!s.records[3].bench?s.records[3].fluid:1,
       tyre:item(4,1),nuts:nuts.map((p,i)=>!f(4,0,i)||f(4,3,i)),paint:d.paint}
   }
-  return {available,variant,reason,health,color,condition,pending,recommend,wait,event,gate,names,challenge,defence,output,loss,
+  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,gate,names,challenge,defence,output,loss,
     jobs,load,bonus,crew,period,tick,accrueKits,select,record,job,task,targets,count,act,test,pay,cost,can,fit,suggested,parts,total,get state(){return s}}
 })();

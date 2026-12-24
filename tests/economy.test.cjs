@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {game, near, start, saveKey} = require('./fixtures/game.cjs');
 
-test('first minute unlocks parts, radio and routes on lifetime CR, not the wallet', () => {
+test('first minute offers the engine and first job without starting wear', () => {
   const {Trip, Service, play} = game();
   assert.equal(Trip.rate(), 1);
   assert.equal(Trip.buy(0), false);
@@ -19,18 +19,20 @@ test('first minute unlocks parts, radio and routes on lifetime CR, not the walle
   play(2.95);
   assert.equal(Service.pending(), 0);
   play(.05);
-  assert.equal(Service.pending(), 1);
-  assert.ok(Service.available(0));
+  assert.equal(Service.pending(), 0);
+  assert(!Service.available(0));
   play(17);
   assert.ok(Trip.data.earned >= 42);
   assert.ok(Trip.data.wallet < 42);
-  assert.ok(Trip.tune(1));
-  assert.ok(Trip.pin(1));
+  assert(!Trip.tune(1));
+  assert(!Trip.pin(1));
+  play(15);
+  assert(Trip.claim(0));
   assert.equal(Trip.pin(2), false);
 });
 
 test('wear integrates across event boundaries and plateaus at 40% lost production', () => {
-  const live = game();
+  const live = game({unlocked:true});
   let elapsed = 0;
   let produced = 0;
   const deadlines = [15, 64, 132, 214, 309];
@@ -46,7 +48,7 @@ test('wear integrates across event boundaries and plateaus at 40% lost productio
     for (; elapsed < seconds; elapsed++) {
       for (let frame = 0; frame < 10; frame++) produced += live.Service.tick(.1);
     }
-    const away = game().reload(seconds);
+    const away = game({unlocked:true}).reload(seconds);
     near(produced, expected);
     near(away.Trip.data.wallet, expected * away.Trip.awayRate());
     assert.equal(away.Service.pending(), deadlines.filter(t => t <= seconds).length);
@@ -57,8 +59,8 @@ test('wear integrates across event boundaries and plateaus at 40% lost productio
 });
 
 test('independent part health colors, upgrades slow wear on their own parts', () => {
-  const {Service} = game();
-  const upgraded = game({data: {level: [10]}}).Service;
+  const {Service} = game({unlocked:true});
+  const upgraded = game({unlocked:true,data: {level: [10]}}).Service;
   assert.equal(Service.color(0), '#6df49a');
   Service.tick(285);
   upgraded.tick(285);
@@ -114,7 +116,7 @@ test('returning tab picks up a newer purchase from another tab', () => {
 
 test('pre-wear save retains earned money, paid jobs and pending sockets without retroactive loss', () => {
   const old = game({
-    now: start + 3600000,
+    unlocked:true, now: start + 3600000,
     data: {
       time: start, earned: 1200, wallet: 337,
       repairs: {kits: 17, levels: [0, 5], records: [{bits: 5}, {step: 6, paid: true, prize: 81}]}
@@ -154,11 +156,11 @@ test('unreadable saves and disabled storage leave a playable game', () => {
   guest.play(20);
   assert.equal(guest.Trip.stored, false);
   assert.ok(guest.Trip.buy(0));
-  assert.equal(guest.Service.pending(), 1);
+  assert.equal(guest.Service.pending(), 0);
 });
 
 test('skills require prerequisites, persist per build and can fund automatic purchases', () => {
-  const tab = game({data: {earned: 2000, wallet: 500, cup: 1}});
+  const tab = game({unlocked:true,data: {earned: 2000, wallet: 500, cup: 1}});
   const {Trip} = tab;
   assert.equal(Trip.train(8), false);
   assert.equal(Trip.mechanic(0), false);
@@ -176,7 +178,7 @@ test('skills require prerequisites, persist per build and can fund automatic pur
 });
 
 test('a completed dispatch is collectible only once, including across reload', () => {
-  const tab = game({data: {earned: 220, wallet: 10}});
+  const tab = game({unlocked:true,data: {earned: 220, wallet: 10}});
   assert.ok(tab.Trip.send(0));
   assert.equal(tab.Trip.send(1), false);
   const ready = tab.reload(120);
@@ -192,7 +194,7 @@ test('a completed dispatch is collectible only once, including across reload', (
 });
 
 test('first cup spends one fee, retains the album and permanently raises income', () => {
-  const tab = game({data: {earned: 1200, wallet: 1000, bolts: 1, km: 4, cards: [2, 1, 1]}});
+  const tab = game({data: {earned: 1200, wallet: 1000, bolts: 1, km: 4, level:[1],jobs:[1],cards: [2, 1, 1]}});
   const base = tab.Trip.baseRate();
   assert.ok(tab.Trip.promote());
   const {Trip} = tab.reload();

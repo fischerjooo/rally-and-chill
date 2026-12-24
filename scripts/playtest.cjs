@@ -31,9 +31,10 @@ function roadbook(tab,...labels) {
 function decide(tab, player, elapsed) {
   const {Trip:t, Service:s} = tab;
   const d = t.data;
-  if (player.setup?.length) {
+  if (player.setup?.length && t.career.has('pace')) {
     tab.placeButtons();
     tab.button(player.setup.shift()).click();
+    if (!player.setup.length) assert.equal(tab.drive.pace,2,'Rally pace was not selected');
     return 'pace';
   }
   if (player.pit !== null) {
@@ -63,7 +64,7 @@ function decide(tab, player, elapsed) {
     assert.equal(s.state.kits-kits,1);
     return 'stage';
   }
-  if (d.medals) {
+  if (t.career.has('tune') && d.medals) {
     for (const i of player.active ? [0,2,1] : [1,2,0]) {
       if (t.legacy.train(i)) return 'perk';
     }
@@ -100,12 +101,17 @@ function decide(tab, player, elapsed) {
     for (const i of skills) if (t.train(i)) return 'train';
   }
   const reserve = d.cup < t.series.length ? t.targets()[3][2] : 0;
-  if (t.career.tab(3) && d.bolts >= reserve + t.shopCost(0) && t.invest(0)) return 'invest';
-  const kit = s.suggested();
+  if (t.career.has('shop') && d.bolts >= reserve + t.shopCost(0) && t.invest(0)) return 'invest';
+  const kit = t.career.has('pit') ? s.suggested() : -1;
   if (kit >= 0 && s.fit(kit)) return 'kit';
   const choices = t.upgrades.map((_, i) => i).filter(t.can).sort((a,b) => t.cost(a) - t.cost(b));
   if (choices.length && t.buy(choices[0])) return 'buy';
 }
+
+// The default drive and station count from the start. Extra choices need
+// both their price and the same career milestone as in the menus.
+const routeCount = t => t.routeAt.filter((_,i) => t.career.scene(i)).length;
+const stationCount = t => t.musicAt.filter((_,i) => t.career.station(i)).length;
 
 function snapshot({Trip:t,Service:s}) {
   const d = t.data;
@@ -117,8 +123,8 @@ function snapshot({Trip:t,Service:s}) {
     wearLoss:s.loss(), model:d.model, resets:d.season,
     stages:t.stages.count(), medals:d.medals, bolts:d.bolts,
     perks:[...d.perks], auto:t.autoPeriod(), shortcutProgress:d.cut,
-    routes:t.routeAt.filter(n => n <= d.earned).length,
-    stations:t.musicAt.filter(n => n <= d.earned).length
+    routes:routeCount(t),
+    stations:stationCount(t)
   };
 }
 
@@ -154,7 +160,8 @@ function simulate(profile, limit=hour) {
   const player = {active:profile === 'active',
     pit:null, nextPit:15, nextPhoto:15};
   const tab = game(), t = tab.Trip;
-  const milestones = {}, checkpoints = {}, actions = {};
+  const milestones = {}, checkpoints = {}, actions = {}, unlocks = {};
+  const lessons = ['garage',...t.career.roads.map(([key]) => key),'ascend'];
   let visits = 0, lastProgress = 0, longestGap = 0;
   for (let sec=1; sec<=limit; sec++) {
     tab.play(1, hz);
@@ -173,11 +180,14 @@ function simulate(profile, limit=hour) {
         if (action === 'cup') milestones['cup'+t.data.cup] ??= clock(sec);
       }
     }
-    if (!milestones.allStations && t.data.earned >= Math.max(...t.musicAt)) milestones.allStations = clock(sec);
-    if (!milestones.allRoutes && t.data.earned >= Math.max(...t.routeAt)) milestones.allRoutes = clock(sec);
+    for (const key of lessons) {
+      if (!unlocks[key] && t.career.has(key)) unlocks[key] = clock(sec);
+    }
+    if (!milestones.allStations && stationCount(t) === t.stations.length) milestones.allStations = clock(sec);
+    if (!milestones.allRoutes && routeCount(t) === t.routeAt.length) milestones.allRoutes = clock(sec);
     if ([60,300,600,900,1800].includes(sec) || sec%hour === 0) checkpoints[clock(sec)] = snapshot(tab);
   }
-  return {decisionSlots:visits,actions,milestones,checkpoints,
+  return {decisionSlots:visits,actions,milestones,unlocks,checkpoints,
     longestProgressGap:clock(Math.max(longestGap,limit-lastProgress)),afterEightHoursAway:away(tab,8)};
 }
 
@@ -269,6 +279,20 @@ const report = {hz, seasonsToPlay, active:simulate('active'), checkIn:simulate('
     twiceDaily:career({hours:[0,12],duration:240,interval:6,passive:true})
   }};
 assert.equal(report.unattended.decisionSlots,0);
+// Leaving a new save on the road must not skip the first engine lesson.
+assert.deepEqual(Object.keys(report.unattended.unlocks),['garage']);
+for (const state of [report.coldStartAway,report.unattended.afterEightHoursAway]) {
+  assert.equal(state.routes,1);
+  assert.equal(state.stations,1);
+  assert.equal(state.wearLoss,0);
+}
+for (const run of [report.active,report.checkIn]) {
+  const {unlocks:u,milestones:m} = run;
+  assert(u.jobs >= m.buy && u.camera >= m.job);
+  assert(u.photo >= m.cup1 && u.pit > u.crew);
+  assert(u.rally >= m.cup2 && u.stages > u.rally);
+  assert(m.allStations > u.radio && m.allRoutes > u.map);
+}
 assert(report.unattended.afterEightHoursAway.gain>0);
 assert(report.coldStartAway.km>0 && report.coldStartAway.prints===0);
 assert(report.active.checkpoints['01:00:00'].cups>=3);

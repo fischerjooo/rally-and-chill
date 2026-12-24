@@ -32,7 +32,7 @@ function moveTool(tab, pad) {
 
 for (const [width,height] of [[320,568],[844,390],[1280,720],[3840,2160]]) {
   test(width+'×'+height+' controller tools can finish each repair, including the timed pour and rev',()=>{
-    const tab=game({width,height}), {Pit,Service,Trip}=tab;
+    const tab=game({unlocked:true,width,height}), {Pit,Service,Trip}=tab;
     Service.tick(1200);
     for (let i=0; i<Service.jobs.length; i++) {
       Pit.open(i);
@@ -73,7 +73,7 @@ for (const [width,height] of [[320,568],[844,390],[1280,720],[3840,2160]]) {
 }
 
 test('A must include movement and cannot release a keyboard tool or a replacement tool',()=>{
-  const tab=game(), {Pit,Service}=tab;
+  const tab=game({unlocked:true}), {Pit,Service}=tab;
   tab.play(16);
   Pit.open(0);
   const bits=()=>Service.record().bits;

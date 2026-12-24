@@ -17,11 +17,12 @@ const drive={
   paceNames:['relax','cruise','rally'], cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
 };
 const route=[0,1,2,3,5,4,6,7,8,9], lengths=[26,26,24,24,29,15,31,26,31,32];
+const cameraReady=()=>Trip.career.has('camera');
 function nextRoad(dir=1){
   const at=route.indexOf(drive.scene);
   for(let i=1;i<=route.length;i++){
     const scene=route[mod(at+i*dir,route.length)];
-    if(Trip.routeAt[scene]<=Trip.data.earned)return scene
+    if(Trip.career.scene(scene))return scene
   }
   return 0
 }
@@ -60,7 +61,7 @@ function steerPad(axis){
   steer.target=pull*(pull<0?.69:3.21)
 }
 function quickBurst(){
-  if(!driving()||drive.burstCooldown>0)return;
+  if(!driving()||!Trip.career.has('boost')||drive.burstCooldown>0)return;
   drive.burst=2.4;drive.burstCooldown=4;
   Service.challenge('boost')
 }
@@ -69,6 +70,7 @@ function advanceSteer(dt){
   if(!steer.x&&!steer.v&&!steer.keys&&!steer.held&&!steer.wheel&&!steer.coast)return;
   const wheel=steer.keys===1?-1:steer.keys===2?1:0;
   const active=steer.held||wheel;
+  const cockpit=drive.cam===5;
   const event=wheel&&typeof Service!=='undefined'&&Service.event();
   const gate=event&&!event.won&&Service.gate(event);
   // Substeps keep the same soft return on slow phones, without overshoot.
@@ -86,14 +88,20 @@ function advanceSteer(dt){
       steer.target=laneLimit(steer.target+wheel*steer.sign*(fine?.32:2.15)*h)
     }
     const error=steer.target-steer.x;
-    const desired=max(-cap,min(cap,error*rate*.67));
-    const dv=(desired-steer.v)*(1-Math.exp(-h*rate*1.65));
+    // Inside the car a two-pixel finger wobble used to shake the whole
+    // windshield. Progressively ease the last few cm of an analogue hold.
+    // Release and keys still reach the exact centre and lane boundaries.
+    const fine=cockpit&&steer.held?smooth(Math.abs(error)/.12):1;
+    const desired=max(-cap,min(cap,error*rate*.67*fine));
+    const dv=(desired-steer.v)*(1-Math.exp(-h*rate*(cockpit&&pulling?2.55:1.65)));
     steer.v+=dv;
     if(Math.abs(error)<Math.abs(steer.v*h)&&steer.v*error>=0){
       steer.v=0;steer.x=steer.target
     }else steer.x=laneLimit(steer.x+steer.v*h);
-    const turn=Math.tanh(.055*dv/h+.17*steer.v);
-    const yaw=.135*Math.tanh(steer.v/1.94);
+    // The cockpit column follows lateral travel. Differentiating a touch
+    // target made the driver's hands countersteer on every input sample.
+    const turn=Math.tanh(cockpit?.36*steer.v+.065*desired:.055*dv/h+.17*steer.v);
+    const yaw=cockpit?.105*Math.tanh(steer.v/2.95):.135*Math.tanh(steer.v/1.94);
     steer.heading=mix(steer.heading,yaw,1-Math.exp(-h*9));
     steer.wheel=mix(steer.wheel,turn,1-Math.exp(-h*14));
     steer.lean=mix(steer.lean,.039*turn,1-Math.exp(-h*8));
@@ -249,11 +257,12 @@ const touches=new Map();
 let pinch=null;
 function ignoreTap(){const skip=didDrag;didDrag=false;return skip}
 function interruptShot(hold=film.playing||film.hold){
-  film.playing=false;film.idle=drive.cam===5?30:14;film.hold=hold;
+  film.playing=false;film.idle=drive.cam===5?30:14;film.hold=hold&&cameraReady();
   look.orbit=look.yaw;
   asleep=false
 }
 function setDirector(on){
+  if(!cameraReady())return false;
   if(!on&&film.playing)interruptShot(true);
   drive.director=!!on;
   if(on){film.idle=0;film.playing=false}
@@ -262,6 +271,7 @@ function setDirector(on){
 function clearCameraGesture(){pointer=null;pinch=null;touches.clear();releaseCar()}
 let exterior=null;
 function toggleCockpit(){
+  if(!cameraReady())return;
   if(drive.cam===5&&exterior){
     // V returns to the original inspection angle, including the navigator.
     const {index,pose}=exterior;
@@ -271,6 +281,8 @@ function toggleCockpit(){
   updateMenu()
 }
 function nextCamera(index=(drive.cam+1)%drive.cameras.length,reader=false){
+  if(index!==0&&!cameraReady())return;
+  if(index===5)Cockpit.center();
   if((drive.cam===5)!==(index===5)){
     // Cut through a short exposure dip. Interpolating through the shell
     // would send the lens straight through the driver's face.
@@ -286,7 +298,7 @@ function nextCamera(index=(drive.cam+1)%drive.cameras.length,reader=false){
   manualUntil=-1;clearCameraGesture();skyStamp=-Infinity
 }
 function setMagnification(amount){
-  if(!Number.isFinite(amount))return;
+  if(!cameraReady()||!Number.isFinite(amount))return;
   // Stop a tour where the gesture began, but let a manually selected
   // camera finish moving into position even when immediately zoomed.
   interruptShot();
@@ -326,6 +338,7 @@ function onCar(px,py){
 }
 // Normalized pointer displacement and right-stick travel share limits.
 function rotateView(base,dx,dy){
+  if(!cameraReady())return;
   if(drive.cam===4){
     const side=look.reader?-1:1;
     look.yaw=side*max(.615,min(1.46,side*(wraps(base.yaw)+dx*1.25)));
@@ -362,7 +375,7 @@ function setupOrbit(){
   const anchor=p=>({id:p.id,x:p.x,y:p.y,yaw:look.yaw,tilt:look.tilt});
   view.addEventListener('pointerdown',e=>{
     if(typeof menu!=='undefined'&&menu!=='home')return;
-    if(e.button!==0||touches.size>=2||(e.isPrimary===false&&!touches.size))return;
+    if(e.button!==0||touches.size>=2||(e.isPrimary===false&&!touches.size)||touches.size&&!cameraReady())return;
     const p={id:e.pointerId,x:e.clientX,y:e.clientY};
     touches.set(p.id,p);
     view.setPointerCapture?.(p.id);
@@ -374,7 +387,7 @@ function setupOrbit(){
         pointer.start=performance.now();
         pointer.sign=direction();
         pointer.scale=drive.cam===5?min(innerWidth*.142,130):min(innerWidth*.142,lastView.focal/lastView.uni[2][3]*innerWidth/lastView.W*.72);
-        pointer.side=sin(look.yaw)*smooth(1-Math.abs(cos(look.yaw))/.6)
+        pointer.side=drive.cam===5?0:sin(look.yaw)*smooth(1-Math.abs(cos(look.yaw))/.6)
       }
     }else{
       pinch={span:span(),zoom:look.zoom};
@@ -393,6 +406,7 @@ function setupOrbit(){
     }
     const dx=p.x-pointer.x,dy=p.y-pointer.y;
     if(!didDrag&&Math.abs(dx)+Math.abs(dy)<5)return;
+    if(pointer.car===undefined&&!cameraReady())return;
     didDrag=true;interruptShot(true);
     if(drive.cam===5&&pointer.y<innerHeight*.30){Cockpit.glance(dx/innerWidth,dy/innerHeight);return}
     if(pointer.car!==undefined){
@@ -430,7 +444,7 @@ function setupOrbit(){
 }
 function tourShot(dt){
   const parked=drive.pause||document.hidden||pointer||steer.keys||steer.held||film.parkedAt!==null;
-  if(!drive.director)return null;
+  if(!drive.director||!cameraReady())return null;
   if(!parked&&dt>0){
     film.idle=max(0,film.idle-dt);
     if(!film.idle){
@@ -466,7 +480,7 @@ function lens(dt,now,instant=false){
   const shot=tourShot(dt),mode=drive.cam,phase=film.parkedAt??t;
   if(mode===5)return Cockpit.lens(dt,instant);
   const swing=reduce?.25:1,cruise=sin(phase*.193)*.014+sin(phase*.093)*.011;
-  const hold=!shot&&(film.hold||(pointer&&didDrag&&!pinch)||now<manualUntil);
+  const hold=!shot&&(film.hold||(pointer&&didDrag&&!pinch)||now<manualUntil)&&cameraReady();
   if(!shot&&!hold&&mode===1&&!inMenu&&!pointer&&!drive.pause)look.orbit+=dt*.144*swing;
   const windowAngle=(look.reader?-.94:.856)+swing*(.112*sin(.24*phase)+.071*sin(.112*phase));
   const goal=shot?shot.yaw:hold?look.yaw:[.576+cruise*swing,look.orbit,Math.PI+.14*sin(phase*.15)*swing,.98+.15*sin(phase*.15)*swing,windowAngle][mode];
@@ -794,7 +808,7 @@ function startGame(){
     const img=new Image();img.src=path;await img.decode();art[key]=img
   })).then(()=>{
     Trip.restore();resize();atlas=buildAtlas();carModel=buildCelica();render3D=createRenderer(view,atlas);
-    if(window.location?.hash==='#driver'){
+    if(cameraReady()&&window.location?.hash==='#driver'){
       nextCamera(4);lens(0,0,true)
     }
     setupOrbit();initHUD();loaded=true;requestAnimationFrame(frame)
@@ -804,7 +818,7 @@ view.addEventListener('webglcontextlost',e=>{e.preventDefault();validContext=fal
 view.addEventListener('webglcontextrestored',()=>{render3D=createRenderer(view,atlas);validContext=true;asleep=false;skyStamp=-Infinity});
 window.addEventListener('resize',()=>{resize();if(loaded){drawFrame();renderHUD(0,true)}});
 window.addEventListener('hashchange',()=>{
-  if(!loaded||Rally.running())return;
+  if(!loaded||Rally.running()||!cameraReady())return;
   const target=window.location.hash==='#driver'?4:0;
   if(drive.cam!==target){nextCamera(target);updateMenu()}
 });

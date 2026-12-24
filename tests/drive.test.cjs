@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const {game, near} = require('./fixtures/game.cjs');
 
@@ -28,7 +29,7 @@ for (const [width, height] of [[390, 844], [844, 390], [1280, 720]]) {
 }
 
 test('menus and background tabs clear held controls and cannot steer', () => {
-  const {window, Pit, steer, play, hide, switchMenu} = game();
+  const {window, Pit, steer, play, hide, switchMenu} = game({unlocked:true});
   const turn = () => window.emit('keydown', {key: 'l'});
   turn();
   play(.5);
@@ -49,7 +50,7 @@ test('menus and background tabs clear held controls and cannot steer', () => {
 
 for (const reversed of [false, true]) {
   test('six challenges in ' + (reversed ? 'chase' : 'front') + ' view give six prizes and two kits', () => {
-    const tab = game();
+    const tab = game({unlocked:true});
     const {Service, Trip, look, play, window} = tab;
     const kinds = new Set();
     const outward = reversed ? 'j' : 'l';
@@ -92,7 +93,7 @@ for (const reversed of [false, true]) {
 }
 
 test('neither automatic boosts nor automatic photos collect a manual prize', () => {
-  const {Service, Trip} = game();
+  const {Service, Trip} = game({unlocked:true});
   Service.tick(15);
   assert.ok(Trip.boost(true));
   assert.equal(Service.event().won, false);
@@ -106,7 +107,7 @@ test('neither automatic boosts nor automatic photos collect a manual prize', () 
 });
 
 test('ten landscapes blend continuously through a full automatic loop', () => {
-  const {drive, play} = game({data: {earned: 2000000}});
+  const {drive, play} = game({unlocked:true, data: {earned: 2000000}});
   const visited = new Set();
   for (let i = 0; i < 3600; i++) {
     const previous = drive.weights.slice();
@@ -118,8 +119,47 @@ test('ten landscapes blend continuously through a full automatic loop', () => {
   assert.equal(visited.size, 10);
 });
 
+test('a fresh drive keeps the classic camera and first valley through every input path', () => {
+  const {window,view,nextCamera,look,drive,Trip,camera,tourShot,zoomCamera} = game();
+  camera();
+  const {yaw,tilt} = look;
+  Trip.data.earned = 2e6;
+  assert.equal(window.nextRoad(),0);
+  assert.equal(window.nextRoad(-1),0);
+  assert.equal(tourShot(60),null);
+  window.location = {hash:'#driver'};
+  vm.runInContext('loaded=true',window);
+  window.emit('hashchange');
+  assert.equal(drive.cam,0);
+  nextCamera(2);
+  window.toggleCockpit();
+  assert.equal(drive.cam,0);
+  const touch = (type,id,x) => view.emit(type,{pointerId:id,button:0,clientX:x,clientY:20});
+  touch('pointerdown',1,10);
+  touch('pointermove',1,60);
+  touch('pointerdown',2,80);
+  touch('pointermove',2,240);
+  touch('pointerup',2,240);
+  touch('pointerup',1,60);
+  window.rotateView(look,.4,.3);
+  view.emit('wheel',{deltaY:240});
+  near(look.yaw,yaw);
+  near(look.tilt,tilt);
+  near(look.zoom,1);
+  near(zoomCamera(1),1);
+  Trip.data.level[0]=1;
+  Trip.data.jobs[0]=1;
+  Trip.data.explored=1.8;
+  window.emit('hashchange');
+  assert.equal(drive.cam,4);
+  assert.equal(window.nextRoad(),0);
+  Trip.data.cup=1;
+  Trip.data.explored=5;
+  assert.equal(window.nextRoad(),1);
+});
+
 test('camera tour yields to manual zoom, then rejoins after a 14s idle window', () => {
-  const {tourShot, zoomCamera, nextCamera, look, drive} = game();
+  const {tourShot, zoomCamera, nextCamera, look, drive} = game({unlocked:true});
   assert.ok(tourShot(.1));
   assert.equal(zoomCamera(20), 2.3);
   assert.equal(tourShot(13), null);
@@ -129,7 +169,7 @@ test('camera tour yields to manual zoom, then rejoins after a 14s idle window', 
   assert.equal(drive.cam, 4);
   assert.equal(look.reader, false);
   assert.equal(zoomCamera(-20), .7);
-  assert.equal(game({reducedMotion: true}).tourShot(60), null);
+  assert.equal(game({unlocked:true, reducedMotion: true}).tourShot(60), null);
 });
 
 test('new and existing drives default to music on, then remember an explicit mute', async () => {
@@ -169,7 +209,7 @@ test('a blocked audio start can retry on input without overriding pause or mute'
 });
 
 test('each station saves separate house and relaxed tempos within the preset bounds', () => {
-  const tab = game({data: {earned: 3000000}});
+  const tab = game({unlocked:true, data: {earned: 3000000}});
   const {Radio, Trip} = tab;
   assert.equal(Trip.stations.length, 16);
   for (let i = 0; i < Trip.stations.length; i++) {
@@ -192,7 +232,7 @@ test('each station saves separate house and relaxed tempos within the preset bou
 });
 
 test('tapping the car gives a short, rate-limited kick without using the charged boost', () => {
-  const {view,camera,drive,Trip,play,Service} = game();
+  const {view,camera,drive,Trip,play} = game({unlocked:true});
   const tap = (offset = 0, end = 'pointerup') => {
     const {focusX,focusY} = camera();
     const point = {pointerId:1,button:0,clientX:focusX*390+offset,clientY:focusY*844};
@@ -213,8 +253,15 @@ test('tapping the car gives a short, rate-limited kick without using the charged
   play(4);
   near(drive.burst,0);
   assert(drive.speed<103);
+});
+
+test('tapping the car can win a boost event after events unlock', () => {
+  const {view,camera,Service,Trip} = game({unlocked:true});
   Service.tick(Service.state.next);
-  tap();
+  const {focusX,focusY} = camera();
+  const point = {pointerId:1,button:0,clientX:focusX*390,clientY:focusY*844};
+  view.emit('pointerdown',point);
+  view.emit('pointerup',point);
   assert.equal(Service.state.wins,1);
   assert.equal(Trip.data.charge,100);
   assert.equal(Trip.data.boost,0);

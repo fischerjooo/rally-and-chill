@@ -18,7 +18,7 @@ function snapshot(model, weather = null) {
 for (const upgraded of [false, true]) {
   const name = upgraded ? 'upgraded car on boost' : 'stock car';
   test(name + ': all five faults change with wear and repairs restore the mesh', () => {
-    const {Trip, Service, buildCelica} = game();
+    const {Trip, Service, buildCelica} = game({unlocked:true});
     if (upgraded) {
       Trip.data.level.fill(6);
       Trip.data.boost = 1;

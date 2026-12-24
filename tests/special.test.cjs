@@ -151,7 +151,7 @@ test('triggers modulate both the response and target speed, and the brake takes 
 
 test('keyboard and touch take precedence on the corresponding gamepad axis, then release it', () => {
   const {game} = require('./fixtures/game.cjs');
-  const tab=game(), {Rally,RallyUI}=tab;
+  const tab=game({unlocked:true}), {Rally,RallyUI}=tab;
   const state=()=>({...Rally.control});
   const neutral={turn:0,brake:false,push:false};
   Rally.start(0,false);

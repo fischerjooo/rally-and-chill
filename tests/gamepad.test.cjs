@@ -7,7 +7,7 @@ const {game,near} = require('./fixtures/game.cjs');
 // Mutate one persistent Gamepad in a sparse array, just like a browser
 // with its first controller unplugged. Use only the public poll path.
 function session(options={}, connected=true) {
-  const tab=game(options);
+  const tab=game({unlocked:true,...options});
   const {window,GamepadInput:input}=tab;
   const device={index:1,connected:true,mapping:'standard',axes:[0,0,0,0],
     buttons:Array.from({length:17},()=>({pressed:false,value:0}))};

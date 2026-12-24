@@ -12,7 +12,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career;
-    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),page===6&&C.goal().id,Trip.data.cut].join('.')
+    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===6&&C.goal().id,Trip.data.cut].join('.')
   }
   // Four miniature travel posters. The horizon becomes a gold podium at
   // the finish. Keep live text on the dark side of the hills.
@@ -97,7 +97,7 @@ const League=(()=>{
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 medals':
       S.names[featured]+'  '+d.finishes[featured]+'/2  •  +2 medals';
     const nav=['Jobs list','Rally stages','Rally cups','New Game+'];
-    const visible=[6,0,1,2,3].filter(i=>i!==1||C.stages());
+    const visible=[6,0,1,2,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
     const tw=(mw+3)/visible.length;
     if(!review)for(const [j,i] of visible.entries()){
       const target=[X+tw*j,top,tw-3,strip],active=i===(page>=6?6:min(page,3));
@@ -139,12 +139,12 @@ const League=(()=>{
       const base=y+height,space=h-height,pad=13;
       box(x,base,w,space,low);
       const step=(w-pad*2+4)/cups;
-      for(let i=0;i<cups;i++)box(x+pad+i*step,base-6,step-4,4,i<d.cup?gold:'#695776');
+      if(C.has('cups'))for(let i=0;i<cups;i++)box(x+pad+i*step,base-6,step-4,4,i<d.cup?gold:'#695776');
       const fraction=g.need?clamp(g.have/g.need):1;
       const amount=g.unit==='km'?floor(min(g.have,g.need)*10)/10:T.fmt(min(g.have,g.need));
       const value=g.id==='collect'?'+'+T.fmt(g.have)+' bolts':g.id==='tune'?medals(g.have):
         amount+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit;
-      const score=g.unit==='cups'?'+'+medals(L.award()):d.cup+' / '+cups+' cups';
+      const score=!C.has('cups')?'':g.unit==='cups'?'+'+medals(L.award()):d.cup+' / '+cups+' cups';
       text(g.title,x+pad,base+space*.14,min(19,space*.24),white,w-pad*2);
       text(value,x+pad,base+space*.54,14,green,w*.57);
       text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
@@ -178,8 +178,9 @@ const League=(()=>{
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build')
     }else if(page===0){
-      for(let i=0;i<3;i++){
-        const R=slot(i,3),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);
+      const jobs=[0,1,2].filter(i=>C.has(['jobs','photo','boost'][i]));
+      for(const [j,i] of jobs.entries()){
+        const R=slot(j,jobs.length),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);
         const amount=i?floor(min(num,d.progress[i])):(floor(min(num,d.progress[i])*100)/100).toFixed(2);
         const name=['distance','postcards','boost'][i];
         tile(R,'job'+i,'Claim '+name,()=>T.claim(i),done,gold);
@@ -190,8 +191,12 @@ const League=(()=>{
         text('+1 bolt',u+a-11,v+b*.54,min(12,b*.22),muted,a*.35,1);
         bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
+      if(!C.has('boost')){
+        desc(T.fmt(d.bolts)+' bolts','drive to earn');
+        action('drive','drive',go);return
+      }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      desc(T.fmt(d.bolts)+' bolts  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill',
+      desc(T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill':''),
         'boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s');
       action('boost',d.boost?'boost '+Math.ceil(d.boost)+'s':ready?'boost':'charging '+floor(d.charge)+'%',()=>T.boost(),ready,
         ['hint','next goal',()=>open(6),cyan,false,'Next goal'])
@@ -214,7 +219,7 @@ const League=(()=>{
         progress(R,label,have,need,['flag','camera','crew','nut','coin'][targets.indexOf(t)],gold,done)
       });
       desc(done?'legend  8/8':T.series[d.cup]+' cup  •  +25% CR',
-        done?'NG+  •  +2 medals':C.shortcut(),
+        done?'NG+  •  +2 medals':C.has('pit')?C.shortcut():'earn the plate',
         done?'':T.eligible()?T.fmt(targets[4][2])+' CR + '+targets[3][2]+' bolts':'');
       if(done)action('more','new season',()=>open(3),true,null,'Season goals');
       else action('cup',T.eligible()?'buy cup':'locked',()=>advance(T.promote),T.eligible(),
@@ -246,6 +251,9 @@ const League=(()=>{
       const gift=C.gifts[d.season];
       desc(gift?'NG+  •  '+gift:'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR',
         L.models[d.model]+'  •  '+L.traits[d.model],'',lavender);
+      if(!C.has('tune')){
+        action('review',ready?'ascend':'view cups',()=>open(ready?5:2),true,null,ready?'Review New Game+':'View cup goals');return
+      }
       pair('review',ready?'ascend':'view cups',ready?'Review New Game+':'View cup goals',()=>open(ready?5:2),
         'perks','tune '+T.fmt(d.medals),'Legacy tuning',()=>open(4),gold)
     }else if(page===4){

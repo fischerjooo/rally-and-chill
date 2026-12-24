@@ -8,10 +8,14 @@ const Pit=(()=>{
   const sizes={clip:28,plug:26,battery:64,filter:62,tyre:171,cap:25,bottle:45,nut:14,lead:28};
   let drag=null,effect=null,badUntil=0,stamp='',audio=null;
   let board,tile,cache='';
-  function open(j=S.recommend()>=0?S.recommend():S.state.selected){
+  function open(j=S.recommend()>=0?S.recommend():S.enabled(S.state.selected)?S.state.selected:0){
+    if(!S.enabled(j))return;
     drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
   }
-  function change(n){open(mod(S.state.selected+n,5))}
+  function change(n){
+    const slots=S.roadOrder.filter(S.enabled);
+    if(slots.length>1)open(slots[mod(slots.indexOf(S.state.selected)+n,slots.length)])
+  }
   function layout(){
     const wide=hw>650||hw>460&&hh<470;
     const W=min(hw-12,wide?min(1150,hh*1.98):555);
@@ -23,7 +27,7 @@ const Pit=(()=>{
     const aw=wide?min(sw*.69,(h-tabs-6)*360/236):sw;
     const ah=wide?h-tabs-6:min(sw*236/360,h-tabs-123);
     const z=min(aw/360,ah/236),bx=l+(aw-z*360)/2,by=t+(ah-z*236)/2;
-    const tx=l,ty=t+ah+6,tw=aw/5;
+    const tx=l,ty=t+ah+6,tw=aw/max(1,S.openCount());
     const sx=wide?l+aw+gap:l,sy=wide?t:ty+tabs+gap,bw=l+sw-sx,bh=t+h-sy;
     const compact=bh<255;
     const bhit=min(49,max(30,bh*.18));
@@ -55,7 +59,6 @@ const Pit=(()=>{
   // Only a sustained press can spin the motor up. Every event has a
   // repeatable target, so the player can learn its timing after a miss.
   let rev=null,warning='';
-  const idle=()=>!S.available(S.state.selected)&&!S.record().paid;
   const variant=()=>S.variant(S.state.selected);
   const target=()=>[.48,.65,.56,.71][variant()];
   const greenZone=.24,perfectZone=.075;
@@ -139,7 +142,7 @@ const Pit=(()=>{
   }
   function perform(i){
     const a=S.task();if(!a)return;
-    const p=a.points[i];
+    const h=a.points[i],p=h.length===4?h.slice(2):h;
     if(!S.act(i))return;
     badUntil=0;effect={kind:a.mode,part:a.part,p,start:time()};
     sound(a.mode)
@@ -153,12 +156,10 @@ const Pit=(()=>{
   };
   const how={pull:'drag up',push:'drag down',fit:'drag to fit',open:'pull apart',close:'push in',
     tap:'swipe left',star:'swipe right',turn:'swipe left',twist:'swipe right',pour:'hold to fill'};
-  function visible(L,a){
-    // With a side tray, the path to the far plug runs right through
-    // the other three. Light one fit socket at a time on wide screens.
-    const single=a.part==='plug'&&(k*L.z*36<28||L.wide&&fromTray(a));
+  function visible(a){
+    // Light one socket at a time so a long swipe can pass over the others.
     const sockets=S.targets();
-    return turning(a)||single?sockets.slice(0,1):sockets
+    return turning(a)||a.part==='plug'?sockets.slice(0,1):sockets
   }
   // One definition supplies the drawing, pointer test and keyboard tool.
   function path(i=S.targets()[0],L=layout(),a=S.task()){
@@ -166,7 +167,9 @@ const Pit=(()=>{
     const {bx,by,z,gallery}=L,[u,v]=a.points[i];
     const cx=bx+u*z,cy=by+v*z;
     let x=cx,y=cy,ex=cx,ey=cy,dir=0,r=0;
-    if(turning(a)){
+    if(S.record().bench){
+      ex=bx+a.points[i][2]*z;ey=by+a.points[i][3]*z
+    }else if(turning(a)){
       dir=a.mode==='turn'||a.mode==='tap'?-1:1;
       r=max(33/k,(a.part==='cap'?47:54)*z);
       y-=r;ex+=r*dir
@@ -188,8 +191,7 @@ const Pit=(()=>{
     const part=a.part;
     const side=part==='plug'?max(44/k,min(35*L.z,54/k)):min(74/k,max(48/k,
        (part==='tyre'?96:part==='battery'||part==='filter'?58:29)*L.z));
-    const width=part==='plug'&&k*L.z*36>=28?min(side,35*L.z):
-      a.mode==='open'||a.mode==='close'?min(side,59*L.z):side;
+    const width=a.mode==='open'||a.mode==='close'?min(side,59*L.z):side;
     return [x-width/2,y-side/2,width,side]
   }
   // A fast swipe can cross a whole socket between input samples. Give a
@@ -200,7 +202,7 @@ const Pit=(()=>{
     const rx=plug?min(radius,17.9*L.z):radius;
     const dx=(x-px)/rx,dy=(y-py)/radius,length2=dx*dx+dy*dy;
     let best=-1,dist=Infinity;
-    for(const i of visible(L,a)){
+    for(const i of visible(a)){
       const {ex,ey}=path(i,L,a);
       const u=(ex-px)/rx,v=(ey-py)/radius;
       if(Math.hypot(u-dx,v-dy)<=1)return i;
@@ -211,8 +213,34 @@ const Pit=(()=>{
     return best
   }
   function fill(now){
-    if(!drag||drag.mode!=='pour'||drag.index<0)return 0;
+    if(!drag||drag.index<0)return 0;
+    if(drag.mode==='seal')return clamp((now-drag.since)/550);
+    if(drag.mode!=='pour')return 0;
     return clamp((now-drag.since)/(1150+variant()*90))
+  }
+  // The tool catches a crossed target even on a single long swipe. Let
+  // a held D-pad nudge a cable horizontally, then vertically, to its post.
+  function benchMove(L,a,g,p,dx,dy,i){
+    const vx=p.ex-p.x,vy=p.ey-p.y,len=Math.hypot(vx,vy);
+    const along=(vx*dx+vy*dy)/len;
+    const px=g.x,py=g.y;
+    g.x=p.x+dx;g.y=p.y+dy;
+    if(a.mode==='wire'||a.mode==='belt'||a.mode==='seal'){
+      g.progress=clamp(along/len);
+      if(along<.3*len||docking(L,a,px,py,g.x,g.y)<0)return
+    }else if(a.mode==='pump'){
+      // Rebase at the highest sample, even after an overshoot.
+      g.high=min(g.high||0,dy);
+      const travel=max(16/k,len*.36);
+      if(-g.high>=travel)g.primed=true;
+      g.progress=clamp((g.primed?1-(dy-g.high)/travel:-dy/travel));
+      if(!g.primed||dy-g.high<travel)return
+    }else{
+      const threshold=min(.75*len,90/k);
+      g.progress=clamp(along/threshold);
+      if(along<threshold||Math.abs(dy)>along*1.35+6/k)return
+    }
+    g.index=i;g.since=time();g.x=p.ex;g.y=p.ey
   }
   function hook(L,a,i,tray=false){
     const b=buttons[buttons.length-1],track=path(i,L,a);
@@ -234,6 +262,7 @@ const Pit=(()=>{
       const travel=Math.hypot(dx,dy)*k;
       if(travel>4)g.moved=true;
       dirty=true;
+      if(S.record().bench)return benchMove(L,a,g,p,dx,dy,i);
       if(tray){
         const index=travel>=12?docking(L,a,g.x,g.y,x,y):-1;
         g.x=x;g.y=y;
@@ -264,8 +293,8 @@ const Pit=(()=>{
       drag=null;dirty=true;
       if(!commit||a!==S.task()||menu!=='pit')return;
       b.used=true;
-      if(!g.moved||g.index<0||a.mode==='pour'&&!full){
-        miss(a.mode==='pour'&&g.index>=0?'hold until full':tray?'drag to brackets':how[a.mode])
+      if(!g.moved||g.index<0||(a.mode==='pour'||a.mode==='seal')&&!full){
+        miss(g.index>=0?'hold until full':tray?'drag to brackets':how[a.mode]||a.title)
       }else perform(g.index);
       updateMenu()
     }
@@ -287,7 +316,7 @@ const Pit=(()=>{
       }else{
         // Keep D-pad travel proportional to the tray, including on a TV.
         // Each step stays narrower than a single spark plug socket.
-        const step=tray?(pad?24*L.z:12/k):6/k;
+        const step=S.record().bench?16*L.z:tray?(pad?24*L.z:12/k):6/k;
         const x=g.x+step*dx,y=g.y+step*dy;
         // A held direction can keep repeating beyond the work surface.
         if(pad)move(id,max(L.l,min(L.l+L.sw,x)),max(L.t,min(L.t+L.h,y)));
@@ -351,7 +380,7 @@ const Pit=(()=>{
   function guides(L,a,now){
     const {z}=L,f=reduce?.7:.5+.5*sin(now*.006);
     const tray=fromTray(a),spin=turning(a);
-    for(const i of visible(L,a)){
+    for(const i of visible(a)){
       if(!tray&&drag&&drag.i!==i)continue;
       const p=path(i,L,a),{x,y,cx,cy,ex,ey,r,dir}=p;
       const good=drag?.index===i,fail=!drag&&now<badUntil;
@@ -401,20 +430,121 @@ const Pit=(()=>{
       ui.restore()
     }
   }
-  function badges(L,now){
-    const j=S.state.selected,live=S.available(j),loss=S.loss(),color=S.color(j);
-    const {bx,by,z}=L,sz=min(14,max(10,z*11)),x=bx+5,y=by+5,w=360*z-10;
-    const label=live?S.reason(j):S.record().paid?'serviced':'on the road';
-    const barW=min(w*.62,max(74,(label.length+1)*sz*.815)),height=sz+10;
-    rect(x,y,barW,height,'#0c0913e6');rect(x,y,3,height,color);
-    type(label,x+7,y+5,sz,live?gold:green,barW-11);
-    const stat=loss?'-'+loss+'% CR':'100% CR',statW=min(w-barW-4,9+stat.length*sz*.84);
-    rect(x+w-statW,y,statW,height,'#0c0913e6');
-    type(stat,x+w-5,y+5,sz,loss?pink:green,statW-8,1)
+  // Distinct tool close-ups for repeat faults. All artwork uses the same
+  // world coordinates as the hit test, so the part stays under a finger.
+  function bench(L,a,now){
+    const {bx,by,z}=L,i=S.targets()[0],p=a.points[i],mode=a.mode;
+    const g=drag,latched=g?.index>=0;
+    const hold=mode==='seal',done=latched&&(!hold||fill(now)===1);
+    const pulse=reduce?0:Math.round(sin(now*.006)*2);
+    const tint=done?green:now<badUntil?pink:gold;
+    const steel='#9388a2',dark='#312c43',shine='#ded7d4';
+    const [x,y,ex,ey]=p,f=g?.progress||0;
+    const u=g?max(15,min(345,(g.x-bx)/z)):x,v=g?max(22,min(214,(g.y-by)/z)):y;
+    ui.save();ui.translate(bx,by);ui.scale(z,z);ui.imageSmoothingEnabled=false;
+    ui.beginPath();ui.rect(0,0,360,236);ui.clip();
+    rect(0,0,360,236,'#211d31');
+    function line(x,y,a,b,c,r=2){
+      const n=max(1,Math.ceil(Math.hypot(a-x,b-y)/r));
+      for(let j=0;j<=n;j++)rect(Math.round(mix(x,a,j/n))-r,Math.round(mix(y,b,j/n))-r,r*2,r*2,c)
+    }
+    function handle(x,y){
+      brackets(x-19,y-19,38,38,tint,3);
+      const theta=Math.atan2(ex-p[0],p[1]-ey);
+      if(!g)arrow(x+sin(theta)*(38+pulse),y-cos(theta)*(38+pulse),theta,cyan,1.2)
+    }
+    function snap(){
+      brackets(ex-22,ey-22,44,44,latched?green:cyan,3)
+    }
+    if(mode==='gauge'){
+      component('plug',183,78,94,true,Math.PI);
+      rect(170,117,26,10,steel);rect(195,116,7,49,steel);rect(174,158,28,8,shine);
+      rect(47,y-3,266,6,dark);rect(169,y-9,28,18,'#508a70');
+      const gx=mix(x,ex,f),side=i?-1:1;
+      rect(gx-(i?12:48),y-6,60,12,shine);
+      rect(gx-14,y-11,28,22,tint);rect(gx-9,y-7,18,14,dark);
+      rect(gx+side*25,y-3,3,6,steel);
+      handle(gx,y)
+    }else if(mode==='pump'){
+      const cy=Math.round(y-f*93),level=27+i*35+(g?.primed?1-f:0)*35;
+      rect(114,62,36,129,dark);
+      for(let q=0;q<5;q++)rect(118,72+q*19,28,2,edge);
+      rect(125,cy,14,182-cy,steel);rect(128,cy,4,182-cy,shine);
+      rect(104,181,56,14,steel);
+      rect(132,182,105,6,steel);
+      rect(205,57,65,136,steel);rect(209,62,57,126,ink);
+      rect(211,186-level,53,level,cyan);rect(211,186-level,53,3,white);
+      for(let q=0;q<5;q++)rect(251,77+q*22,13,3,steel);
+      if(!reduce)for(let q=0;q<4;q++){
+        const s=(q*23+now*.026)%level;
+        rect(215+q*9,183-s,3,3,white)
+      }
+      rect(95,cy-7,74,14,tint);rect(98,cy-7,68,3,white);
+      if(g?.primed)arrow(x,cy+35,Math.PI,cyan,1.2);
+      else handle(x,cy)
+    }else if(mode==='seal'){
+      component('tyre',237,119,164,false);
+      rect(ex-11,ey-3,22,6,pink);snap();
+      rect(u-14,v-14,28,28,tint);rect(u-10,v-10,20,20,ink);
+      icon('check',u-7,v-7,14,tint);
+      if(latched)stripe(166,22,142,10,edge);
+      if(latched)rect(168,24,138*fill(now),6,done?green:cyan);
+      else handle(u,v)
+    }else if(mode==='wire'){
+      for(const x of [65,290]){
+        rect(x-38,43,76,151,ink);rect(x-34,48,68,140,dark);
+        rect(x-20,39,40,9,steel);rect(x-20,39,40,3,shine);
+        for(let q=0;q<4;q++)rect(x-18+q*10,114,7,9,edge)
+      }
+      for(let j=0;j<2;j++){
+        const [l,h,r,b]=a.points[j],c=j?cyan:pink;
+        for(const [x,y] of [[l,h],[r,b]]){
+          stripe(x-20,y-20,40,40,steel);rect(x-15,y-15,30,30,ink);
+          rect(x-9,y-2,18,4,c);if(!j)rect(x-2,y-9,4,18,c)
+        }
+        if(j<=i){
+          const tip=j<i?r:u,top=j<i?b:v;
+          if(j<i||g){line(l,h,tip,top,ink,5);line(l,h,tip,top,c,3)}
+          if(j===i){
+            rect(u+5,v-11,13,22,c);rect(u+9,v-6,9,4,white);
+            handle(u,v)
+          }
+        }
+      }
+      snap()
+    }else if(mode==='brush'){
+      stripe(62,60,236,117,steel);
+      for(let j=0;j<34;j++)rect(70+j*6.6,68,4,101,shine);
+      for(let j=i;j<3;j++){
+        const [l,h,r]=a.points[j];
+        const from=j===i?mix(l,r,f):l;
+        rect(min(from,r)-4,h-16,Math.abs(r-from)+8,31,'#786060');
+        for(let q=1;q<=12;q++)rect(mix(from,r,q/13),h+9*sin(2*q+j)-3,4,7,'#b9937a')
+      }
+      const bx=mix(x,ex,f);
+      rect(bx-12,y-17,24,34,tint);rect(bx-9,y-12,18,24,ink);
+      for(let q=0;q<5;q++)rect(bx+(i===1?-20:12),y-13+q*6,8,4,shine);
+      handle(bx,y)
+    }else{
+      // A slack belt links three pulleys. Each new span stays in place.
+      for(let j=0;j<=i;j++){
+        const [l,h,r,b]=a.points[j];
+        line(l,h,j<i?r:u,j<i?b:v,ink,8);
+        line(l,h,j<i?r:u,j<i?b:v,j<i?green:tint,3)
+      }
+      for(const [x,y] of a.points){
+        icon('grip',x-36,y-36,68,steel);icon('grip',x-31,y-31,58,ink);
+        icon('grip',x-26,y-26,48,steel);icon('nut',x-9,y-9,18,shine)
+      }
+      snap();handle(u,v)
+    }
+    if(done)icon('check',168,15,24,green);
+    ui.restore()
   }
   function bay(L,now){
     const {l,t,aw,ah,bx,by,z}=L;
     const a=S.task(),r=S.record(),tyre=S.state.selected===4;
+    if(r.bench&&a){bench(L,a,now);return}
     const state=S.parts(),age=effect?now-effect.start:9999,isTest=effect?.kind==='test'&&age<1100;
     state.running=!!rev||isTest||r.paid;state.time=reduce?0:rev?(now-rev.t)*(.00042+.00061*cursor(now)):Math.floor(now/100)*.1;
     if(drag?.mode==='pour')state.fluid=mix(r.fluid,1,fill(now));
@@ -435,11 +565,19 @@ const Pit=(()=>{
     ui.save();ui.imageSmoothingEnabled=false;
     const shake=reduce?0:rev?Math.sin(now*.14)*cursor(now)*2:isTest?Math.sin(now*.11)*(1-age/1100)*2:0;
     ui.drawImage(board,bx,by+shake,360*z,236*z);
+    if(a&&!tyre){
+      // Keep the car readable, but subdue everything outside the open
+      // assembly instead of marking every functional part at once.
+      const [x,y,w,h]=zones[S.state.selected],left=x-12,top=y-12;
+      const right=x+w+12,bottom=y+h+12;
+      const veil=(x,y,w,h)=>{if(w>0&&h>0)rect(bx+x*z,by+y*z,w*z,h*z,'#100d2090')};
+      veil(0,0,360,top);veil(0,bottom,360,236-bottom);
+      veil(0,top,left,bottom-top);veil(right,top,360-right,bottom-top)
+    }
     if(!tyre&&over>=0&&!drag&&!rev){
       const [u,v,w,h]=zones[over];
       brackets(bx+u*z,by+v*z,w*z,h*z,cyan,2)
     }
-    badges(L,now);
     if(a)guides(L,a,now);
     if(effect&&effect.p&&age>=0&&age<355&&!reduce){
       const [u,v]=effect.p,x=bx+u*z,y=by+v*z,f=age/355;
@@ -459,13 +597,7 @@ const Pit=(()=>{
     if(a){
       const size=min(w*.62,h*(tall?.53:.68),a.part==='tyre'?148:99);
       const mid=tall?cy-6:cy;
-      const isPart=a.mode==='fit'||a.mode==='pour';
-      if(isPart)brackets(x+2,y+2,w-4,h-4,c,2);
-      if(tall){
-        for(let i=1;i<8;i++)rect(x+w*i/8,y+7,1,h-14,'#211d2b');
-        for(let i=1;i<5;i++)rect(x+7,y+h*i/5,w-14,1,'#211d2b')
-      }
-      const pic=a.part||'clip';
+      brackets(x+2,y+2,w-4,h-4,c,2);
       // The finger can hide the actual socket on a small phone. Echo
       // acceptance in the tool tray, away from the contact point.
       if(drag?.index>=0){
@@ -477,28 +609,10 @@ const Pit=(()=>{
         icon(done?'check':'drop',x+w-mark-5,y+5,mark,color)
       }
       if(drag?.tray)ui.globalAlpha=.35;
-      if(a.mode==='star'){
-        // Tightening skips one lug at a time. Show the actual pattern
-        // and mark completed lugs so each turn has a visible payoff.
-        const nodes=a.points.map(([u,v])=>[cx+(u-180)*size/56,mid+(v-122)*size/56]);
-        const next=S.targets()[0],d=max(8,size*.19);
-        for(let i=0;i<5;i++){
-          const [u,v]=nodes[i],[a,b]=nodes[(i+2)%5];
-          for(let t=0;t<1;t+=.045)rect(mix(u,a,t)-1,mix(v,b,t)-1,3,3,'#51455b')
-        }
-        nodes.forEach(([u,v],i)=>{
-          const on=!!(r.bits&(1<<i));
-          icon(on?'check':'nut',u-d/2,v-d/2,d,on?green:i===next?gold:muted);
-          if(i===next)brackets(u-d*.75,v-d*.75,d*1.5,d*1.5,gold,1)
-        })
-      }else component(pic,cx,mid,size,true,pic==='bottle'?-.2:0);
+      component(a.part,cx,mid,size,true,a.part==='bottle'?-.2:0);
       ui.globalAlpha=1;
-      if(tall)type(how[a.mode],cx,y+h-24,13,c,w-14,.5);
+
       if(a.mode==='pour')rect(x+3,y+h-6,(w-6)*fill(now),4,cyan)
-    }else if(idle()){
-      const sz=min(54,h*.46,w*.5);
-      icon('lock',cx-sz/2,cy-sz/2-(tall?10:0),sz,muted);
-      if(tall)type('standby',cx,cy+sz*.52,14,muted,w-12,.5)
     }else if(!r.paid){
       if(tall){
         const dial=cursor(now);
@@ -514,10 +628,38 @@ const Pit=(()=>{
       rect(x+5+cursor(now)*(w-16),sy-7,6,23,ink);rect(x+7+cursor(now)*(w-16),sy-6,2,21,gold);
       if(tall&&h>125)type('center  +1 bolt',cx,sy+28,13,green,w-14,.5)
     }else{
-      const big=min(h*.44,w*.67,70);
-      icon('check',cx-big/2,cy-big/2-(tall?14:0),big,green);
-      if(tall)type(r.perfect?'perfect tune':'all clear',cx,cy+big*.54,14,green,w-12,.5)
+      const big=min(h*.54,w*.67,70);
+      icon('check',cx-big/2,cy-big/2,big,green);
     }
+  }
+  // A tiny pixel glove demonstrates the gesture without another caption.
+  function demo(L,a,now,cx,cy,size){
+    const p=path(S.targets()[0],L,a);
+    const dx=p.ex-p.x,dy=p.ey-p.y,len=Math.hypot(dx,dy);
+    const q=reduce?.45:(now%2400)/2400;
+    const run=clamp((q-.14)*1.8);
+    const t=drag?drag.progress:a.mode==='pump'?1-Math.abs(2*run-1):run;
+    const scale=size/58,dist=25;
+    function spot(t){
+      if(p.dir)return [p.dir*(sin(t*Math.PI/2)-.5)*39,(.5-cos(t*Math.PI/2))*39];
+      return [dx/len*dist*(2*t-1),dy/len*dist*(2*t-1)]
+    }
+    const [x,y]=spot(t),[ex,ey]=spot(1);
+    const color=drag?.index>=0?green:cyan;
+    ui.save();ui.translate(cx,cy-5);ui.scale(scale,scale);
+    for(let i=0;i<6;i++){
+      const [x,y]=spot(i/6);rect(x-2,y-2,4,4,muted)
+    }
+    arrow(ex,ey,p.dir?Math.PI:Math.atan2(dx,-dy),color);
+    ui.translate(Math.round(x),Math.round(y));
+    if(!drag&&q>.76)ui.globalAlpha=max(.2,(1-q)*4);
+    // Thumb, index finger, curled knuckles and a gold cuff.
+    rect(-4,-5,9,26,ink);rect(-10,5,30,20,ink);
+    rect(-7,10,5,10,white);rect(-2,-3,5,24,white);
+    rect(2,7,15,14,white);rect(0,10,18,9,white);
+    rect(7,6,2,7,ink);rect(12,6,2,7,ink);
+    rect(0,21,15,5,gold);
+    ui.restore()
   }
   function compose(draw,now=time()){
     const s=S.state,j=s.selected,a=S.task(),r=S.record(),job=S.job(),L=layout();
@@ -561,17 +703,15 @@ const Pit=(()=>{
       icon('close',closeX+10,header-10,20,hot==='leave'?pink:white);
       bay(L,now)
     }
-    for(let i=0;i<5;i++){
-      const X=tx+tw*i,w=tw-4,h=tabs,active=j===i,part=S.jobs[i],c=active?gold:hot==='slot'+i?white:S.available(i)?S.color(i):muted;
+    for(const [index,i] of S.roadOrder.filter(S.enabled).entries()){
+      const X=tx+tw*index,w=tw-4,h=tabs,active=j===i,part=S.jobs[i],c=active?gold:hot==='slot'+i?white:S.available(i)?S.color(i):muted;
       control('slot'+i,'Repair '+part.name,[X,ty,w,h],()=>open(i));
       if(!draw)continue;
       rect(X,ty,w,h,active?'#493943':hot==='slot'+i?'#3f3446':well);
       if(active)rect(X,ty,w,2,gold);
       rect(X,ty+h-4,w,4,ink);rect(X,ty+h-4,w*S.health(i),4,S.color(i));
-      const sz=min(28,h*.4),side=h<47&&w>92;
-      if(h>=47||side)icon(part.symbol,X+(side?7:(w-sz)*.5),ty+(side?(h-sz)*.5:h*.1),sz,c);
-      const z=side?sz+13:0;
-      type(part.short,X+z+(w-z)*.5,ty+(h>=47?h*.605:h*.5-6),min(14,w*.18),c,w-z-6,.5);
+      const sz=min(26,h*.53);
+      icon(part.symbol,X+(w-sz)*.5,ty+(h-sz)*.5-2,sz,c);
       if(s.records[i].paid)icon('check',X+w-14,ty+3,11,green);
       else if(S.available(i)){
         const px=X+w-11;rect(px,ty+5,7,7,gold);rect(px+3,ty+6,1,3,ink);rect(px+3,ty+10,1,1,ink)
@@ -582,47 +722,48 @@ const Pit=(()=>{
         const i=S.targets()[0];
         control('spare',a.mode==='pour'?'Fill coolant':'Drag new '+a.part,L.gallery,()=>miss('drag spare to part'));
         hook(L,a,i,true)
-      }else for(const i of visible(L,a)){
-        control('target'+i,a.title+' '+(i+1),hitbox(L,a,i),()=>miss(actions[a.mode]));hook(L,a,i)
+      }else for(const i of visible(a)){
+        control('target'+i,a.title+' '+(i+1),hitbox(L,a,i),()=>miss(actions[a.mode]||a.title));hook(L,a,i)
       }
     }
     const part=S.suggested(),fitted=r.installed>=0,can=part>=0&&S.can(part);
-    const X=compact?sx+bw*.32:sx,w=sx+bw-X,h=bh-bhit-6;
     const live=S.available(j),next=S.recommend(),testing=live&&!a;
-    const estimate='next fault  '+timeText(Math.ceil(S.wait(j)));
+    const spare=a&&fromTray(a),slot=spare||testing||r.paid;
+    const X=compact&&slot?sx+bw*.32:sx,w=sx+bw-X,h=bh-bhit-6;
     if(draw){
-      tray(L,now);
+      if(slot)tray(L,now);
       const fs=compact?min(15,h*.174):min(21,bh*.05);
-      const title=r.paid?'repaired':testing?'test run':job.name;
+      const title=r.paid?r.perfect?'perfect':'repaired':testing?'test run':job.name;
       type(title,X,sy+2,fs,r.paid?green:live?gold:white,w*.74);
-      const amount=a&&a.points.length>1?S.count()+'/'+a.points.length:Math.round(S.health(j)*100)+'%';
+      const many=a&&a.points.length>1;
+      const amount=many?S.count()+'/'+a.points.length:Math.round(S.health(j)*100)+'%';
       type(amount,X+w,sy+4,fs*.81,S.color(j),w*.245,1);
-      const progress=job.tasks,seg=(w+4)/progress.length;
-      const py=sy+(compact?h*.26:bh*.102);
+      const units=r.bench?job.tasks[0].points.length:job.tasks.length;
+      const seg=(w+4)/units,py=sy+(compact?h*.26:bh*.102);
+      const at=r.bench?a?S.count():units:r.step;
       if(!live){
         rect(X,py,w,4,'#463c55');rect(X,py,w*S.health(j),4,S.color(j))
-      }else for(let i=0;i<progress.length;i++){
-        rect(X+i*seg,py,seg-4,4,'#463c55');
-        if(i<=r.step)rect(X+i*seg,py,(seg-4)*(i<r.step?1:a?.mode==='pour'?fill(now):(S.count()+.35)/a.points.length),4,i<r.step?green:gold)
+      }else for(let i=0;i<units;i++){
+        rect(X+i*seg,py,seg-4,4,i<=at?i<at?green:gold:edge)
       }
       const bad=now<badUntil&&live;
       const sub=r.paid?('+'+T.fmt(r.prize)+' CR  +'+(r.perfect?2:1)+' bolt'+(r.perfect?'s':'')):
-        !live?'healthy • keep driving':bad?warning:testing?rev?'release in green':'hold • release in green':
-        drag?.mode==='pour'&&drag.index>=0?(fill(now)>=1?'full • release':'hold steady'):
-        drag?.index>=0?'ready • release':
-        a.part==='lead'?a.title:actions[a.mode];
-      type(sub,X,sy+(compact?h*.38:bh*.138),compact?min(14,h*.157):min(17,bh*.041),bad?pink:drag?.index>=0?green:white,w);
-      const v=sy+(compact?h*.695:bh*.667),hh=compact?min(13,h*.145):min(16,bh*.04);
-      let msg='+'+T.fmt(S.pay())+' CR  +1 kit';
-      if(!live)msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid&&r.shortcut?'shortcut  •  -20% km':next>=0?S.jobs[next].short+' • service due':drive.pause?'drive paused':estimate;
-      else if(typeof GamepadInput!=='undefined'&&GamepadInput.active)msg=testing?'hold A • center +1 bolt':'hold A + D-pad';
-      else if(testing&&compact)msg='center  +1 bolt';
-      else if(keyboard&&a)msg='space + arrows';
-      type(msg,X,v,hh,r.paid&&fitted?green:cyan,w);
-      if(!compact){
-        const txt=r.paid?'+1 kit  •  '+T.fmt(s.kits)+' saved':S.crew()?'next kit  '+timeText(S.period()-s.clock):s.levels.filter(Boolean).length+'/5 jobs  •  unlock pit crew';
-        type(txt,X,sy+bh*.76,min(14,bh*.036),muted,w)
+        !live?next>=0?S.jobs[next].short+' due':drive.pause?'drive paused':'next  '+timeText(S.wait()):
+        bad?warning:testing?'release in green':
+        drag?.index>=0?((a.mode==='pour'||a.mode==='seal')&&fill(now)<1?'hold steady':'release'):
+        a.mode==='pump'&&drag?.primed?'push down':a.part==='lead'||r.bench?a.title:actions[a.mode];
+      type(sub,X,sy+(compact?h*.41:bh*.143),compact?min(15,h*.164):min(18,bh*.042),bad?pink:drag?.index>=0?green:white,w);
+      if(!slot&&!compact){
+        const size=min(78,bh*.22),mid=sy+bh*.428;
+        if(a)demo(L,a,now,X+w/2,mid,size);
+        else icon(job.symbol,X+w/2-size/2,mid-size/2,size,muted)
       }
+      const v=sy+(compact?h*.72:bh*.68),sz=compact?min(13,h*.145):min(16,bh*.04);
+      const reward='+'+(r.bench?'2 kits':'1 kit');
+      const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':''):
+        !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
+        keyboard&&a?'space + arrows':reward;
+      type(msg,X,v,sz,r.paid&&fitted?green:cyan,w)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;
     if(testing){
@@ -638,7 +779,7 @@ const Pit=(()=>{
       if(!live&&next>=0)press('next','next repair',[sx+ww,yb,bw-ww,bhit],()=>open(next),gold,'Next repair');
       else press('drive',drive.pause?'resume':'drive',[sx+ww,yb,bw-ww,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},live?gold:green,'Return to road')
     }
-    if(draw&&a&&drag?.moved){
+    if(draw&&a&&!r.bench&&drag?.moved){
       const g=drag,which=a.part||'lead',f=min(1,Math.hypot(g.x-g.x0,g.y-g.y0)/48);
       const size=max(26,min(170,L.z*sizes[which]*(1+f*.23)));
       if(!turning(a)&&!(g.mode==='pour'&&g.index>=0)){
@@ -652,15 +793,15 @@ const Pit=(()=>{
       }
     }
   }
-  const key=()=>[S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
+  const key=()=>[S.openCount(),S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
   function attach(backing){
     drag=null;stopRev();over=-1;stamp=key();compose(false);
-    if(!backing||S.state.selected===4)return;
+    if(!backing||S.state.selected===4||S.record().bench)return;
     const {bx,by,z}=layout();
     function pick(e){
       if(drag||rev)return -1;
       const u=((e.clientX-hudBounds.left)/k-bx)/z,v=((e.clientY-hudBounds.top)/k-by)/z;
-      return zones.findIndex(([x,y,w,h],j)=>j!==S.state.selected&&u>=x&&u<=x+w&&v>=y&&v<=y+h)
+      return zones.findIndex(([x,y,w,h],j)=>S.enabled(j)&&j!==S.state.selected&&u>=x&&u<=x+w&&v>=y&&v<=y+h)
     }
     backing.addEventListener('pointermove',e=>{
       const i=pick(e);if(i===over)return;

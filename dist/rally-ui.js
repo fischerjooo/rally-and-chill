@@ -10,7 +10,7 @@ const RallyUI=(()=>{
   const unit=n=>n+(n===1?' bolt':' bolts');
   const idle=()=>{Rally.dismiss();switchMenu('home')};
   function open(){
-    if(Rally.running())return;
+    if(!Trip.career.has('rally')||Rally.running())return;
     invalid=false;
     Rally.dismiss();switchMenu('rally')
   }

@@ -70,10 +70,10 @@ const Trip=(()=>{
   const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level);
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
   const next=()=>steps.find(s=>s.at>data.earned);
-  const can=i=>data.earned>=at[i]&&data.level[i]<limit[i]&&data.wallet>=cost(i);
+  const can=i=>career.part(i)&&data.level[i]<limit[i]&&data.wallet>=cost(i);
   const ready=()=>upgrades.some((_,i)=>can(i));
   const goal=i=>[1+Math.min(11,data.jobs[0])*.5,3+Math.min(17,data.jobs[1]),1+Math.min(5,Math.floor(data.jobs[2]/2))][i];
-  const claimable=i=>data.progress[i]>=goal(i);
+  const claimable=i=>career.has(['jobs','photo','boost'][i])&&data.progress[i]>=goal(i);
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
@@ -104,7 +104,7 @@ const Trip=(()=>{
       ['CR',data.wallet,[1000,20000,80000,300000,1000000,8000000,40000000,200000000][i]]
     ]
   }
-  const eligible=()=>data.cup<series.length&&targets().every(([,a,b])=>a>=b);
+  const eligible=()=>career.has('cups')&&data.cup<series.length&&targets().every(([,a,b])=>a>=b);
   function promote(){
     if(!eligible())return false;
     const goal=targets();data.bolts-=goal[3][2];data.wallet-=goal[4][2];
@@ -121,11 +121,12 @@ const Trip=(()=>{
     const was=data.earned;
     data.tourCR=number(data.tourCR+value);data.earned=number(data.earned+value);data.wallet=number(data.wallet+value);
     let unlocked;
-    for(const s of steps)if(was<s.at&&s.at<=data.earned)unlocked=s;
+    for(const s of steps)if(was<s.at&&s.at<=data.earned&&(s.part!=null?career.part(s.part):s.scene!=null?career.scene(s.scene):career.station(s.station)))unlocked=s;
     if(unlocked&&!quiet)show('+ '+unlocked.name,'#ffe09e');
     return !!unlocked
   }
   function buy(i,automatic=false){
+    if(!career.part(i))return false;
     if(!can(i)){
       if(!automatic)show(data.level[i]>=limit[i]?'fully upgraded':data.earned<at[i]?'at '+fmt(at[i])+' total CR':'need '+fmt(Math.ceil(cost(i)-data.wallet))+' CR','#ffe09e');
       return false
@@ -144,7 +145,7 @@ const Trip=(()=>{
     data.paint=i;if(typeof fitCar==='function')fitCar(true);save();return true
   }
   function mechanic(i){
-    if(!data.tree[8]||at[i]>data.earned||data.level[i]>=limit[i])return false;
+    if(!data.tree[8]||!career.part(i)||data.level[i]>=limit[i])return false;
     data.target=data.target===i?-1:i;
     save();return true
   }
@@ -153,7 +154,7 @@ const Trip=(()=>{
     data.tree[i]++;save();return true
   }
   function build(i,reset=false){
-    if(i<0||i>2)return;
+    if(i<0||i>2||!career.tab(1)||i>0&&!career.has('builds'))return;
     data.builds[data.build]=data.tree.slice();data.build=i;
     data.tree=reset?zeros(12):data.builds[i].slice();
     if(!data.tree[8])data.target=-1;
@@ -166,7 +167,7 @@ const Trip=(()=>{
     credit(amount,true);show('+'+fmt(amount)+' CR  +1 bolt','#ffdb93');save();return true
   }
   function send(i){
-    if(data.earned<220||!runs[i]||data.run!==-1||data.crate)return false;
+    if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
     data.run=i;data.left=journeyTime(i);save();return true
   }
   function dispatch(dt){
@@ -199,18 +200,18 @@ const Trip=(()=>{
     data.crate=data.haul=0;save();return true
   }
   function invest(i){
-    if(!shop[i]||data.bolts<shopCost(i)||data.shop[i]>=30)return false;
+    if(!career.has('shop')||!shop[i]||data.bolts<shopCost(i)||data.shop[i]>=30)return false;
     data.bolts-=shopCost(i);data.shop[i]++;save();return true
   }
   function boost(auto=false){
-    if(drive.pause||data.boost>0||data.charge<100)return false;
+    if(!career.has('boost')||drive.pause||data.boost>0||data.charge<100)return false;
     data.boost=duration();data.charge=0;data.progress[2]++;if(!auto&&typeof Service!=='undefined')Service.challenge('boost');save();return true
   }
   // The reader looks 34 metres ahead along the actual road. One call per
   // bend, with no penalty for letting it pass during unattended driving.
   const pace={turn:0,window:0,last:0};
   function readBend(dt){
-    if(!data.level[1]||typeof trackFrame!=='function')return;
+    if(!career.has('boost')||!data.level[1]||typeof trackFrame!=='function')return;
     pace.window=Math.max(0,pace.window-dt);
     const bend=trackFrame(drive.meters).yaw-trackFrame(drive.meters+34).yaw;
     if(Math.abs(bend)<.012)pace.last=0;
@@ -220,20 +221,18 @@ const Trip=(()=>{
     if(!pace.window)pace.turn=0
   }
   function follow(){
-    if(drive.pause||!pace.turn||data.charge>=100)return false;
+    if(!career.has('boost')||drive.pause||!pace.turn||data.charge>=100)return false;
     pace.turn=0;pace.window=0;
     const gift=Math.ceil(rate()*(4+.4*data.level[1]));
     data.charge=Math.min(100,data.charge+18);
     credit(gift,true);show('pace note  +'+fmt(gift)+' CR','#ffda89',1.7);save();return true
   }
   function tune(i){
-    if(!stations[i]||musicAt[i]>data.earned){show('at '+fmt(musicAt[i])+' total CR','#ffe09e');return false}
+    if(!career.tab(5)||!career.station(i))return false
     data.station=i;data.dj=0;Radio.select(i);save();return true
   }
   function pin(i){
-    if(i!==-1&&(!drive.places[i]||routeAt[i]>data.earned)){
-      show('at '+fmt(routeAt[i])+' total CR','#ffe09e');return false
-    }
+    if(!career.tab(4)||i!==-1&&!career.scene(i))return false;
     drive.auto=i===-1;data.pin=i;
     if(i===-1)drive.age=0;else if(i!==drive.scene)transition(i,4);
     save();return true
@@ -242,9 +241,9 @@ const Trip=(()=>{
   const band=()=>.18+.035*data.tree[1];
   const perfect=()=>Math.abs(sweep()-.5)<=band();
   function snap(automatic=false){
-    if(drive.pause||pending||(!automatic&&data.shot>.01))return false;
+    if(!career.has('photo')||drive.pause||pending||(!automatic&&data.shot>.01))return false;
     const scene=visible(),id=data.station*10+scene;
-    if(drive.weights[scene]<.8||routeAt[scene]>data.earned){if(!automatic)show('wait for the view','#efcc99',1.2);return false}
+    if(drive.weights[scene]<.8||!career.scene(scene)){if(!automatic)show('wait for the view','#efcc99',1.2);return false}
     const sharp=automatic?!!data.tree[10]:perfect();
     const fresh=!data.cards[id],best=sharp&&data.cards[id]<2;
     if(!automatic){
@@ -291,7 +290,7 @@ const Trip=(()=>{
     img.src=src
   }
   function travel(dt,km,away=false){
-    data.tourTime+=dt;data.km+=km;data.progress[0]+=km;
+    data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km,!away);
     stages.advance(0,km,away)
   }
   function tick(dt,km){
@@ -304,13 +303,13 @@ const Trip=(()=>{
     const value=driveIncome(dt,over);
     credit(value);dispatch(dt);
     data.boost-=over;
-    data.charge=Math.min(100,data.charge+(dt-over)*recharge());
+    if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge());
     if(data.tree[9]&&data.charge>=100&&!(typeof Service!=='undefined'&&Service.event()?.kind==='sprint'&&!Service.event().won))boost(true);
     data.chain=Math.max(0,data.chain-dt);if(!data.chain)data.streak=0;
     data.shot=Math.max(0,data.shot-dt);
     if(!rally&&period()&&(data.auto+=dt)>=period()&&data.shot<.1)snap(true);
     if(data.tree[7]&&(data.dj+=dt)>44){
-      const onAir=dial.filter(i=>musicAt[i]<=data.earned);
+      const onAir=dial.filter(career.station);
       tune(onAir[(onAir.indexOf(data.station)+1)%onAir.length])
     }
     if(data.tree[8]&&data.target>=0&&(data.service+=dt)>=3){
@@ -367,7 +366,7 @@ const Trip=(()=>{
     // Retain personal preferences. No career values, old timers, photos,
     // station choice, route pins, offline backlog or workshop data carry over.
     const empty={format:2,revision:s.revision,time:s.time,season:0,won:false,
-      music:s.music,house:s.house,bpms:s.bpms,pace:s.pace,style:s.style,
+      music:s.music,house:s.house,bpms:s.bpms,pace:0,style:s.style,
       paused:s.paused,director:s.director,repairs:{format:2,records:[],sound:s.repairs.sound}};
     if(!adopt(empty,true)){show('save failed  •  progress kept','#ffb18e');return false}
     show('fresh start','#ffda89');
@@ -403,7 +402,7 @@ const Trip=(()=>{
         travel(active,km,true);drive.distance+=km
       }
       const prints=career.mail(active);
-      data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
+      if(career.has('boost'))data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
       data.boost-=boosted;data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
       if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':''),'#ffdf95',4.2);
@@ -435,6 +434,7 @@ const Trip=(()=>{
     }
     data.visits=arr('visits',10,1e11);data.air=arr('air',stations.length,1e11);
     data.progress=arr('progress',3,1e10);data.jobs=arr('jobs',3,1e8).map(Math.floor);
+    career.explore(number(state.explored??data.km));
     data.shop=arr('shop',4,30).map(Math.floor);
     for(const k of ['bolts','trips','crate','haul'])data[k]=int(state[k]);
     data.run=runs[state.run]&&Number.isInteger(state.run)?state.run:-1;
@@ -456,12 +456,23 @@ const Trip=(()=>{
     Radio.setHouse?.(state.house!==false);
     Radio.restoreTempos?.(state.bpms);
     if(typeof state.director==='boolean'&&!reduce)drive.director=state.director;
-    if(typeof Service!=='undefined')Service.load(state.repairs,state.yard);
-    data.station=Number.isInteger(state.station)&&musicAt[state.station]<=data.earned?state.station:0;
+    if(typeof Service!=='undefined'){
+      const repairs=state.repairs;
+      // v1.8 generated wear immediately, including after a complete wipe.
+      // Keep started jobs and earned experience. Discard unattended faults
+      // before the workshop is earned.
+      if(repairs&&state.full===undefined&&!career.has('pit')&&Array.isArray(repairs.records)){
+        repairs.records=repairs.records.map(r=>r&&(r.step||r.bits||r.paid)?r:null);
+        repairs.next=15;repairs.event=null
+      }
+      Service.load(repairs,state.yard)
+    }
+    data.station=Number.isInteger(state.station)&&career.station(state.station)?state.station:0;
     Radio.select(data.station);
+    if(!career.has('camera')&&(drive.cam||look.zoom!==1||film.hold))nextCamera(0);
     Radio.restorePlayback(state.music!==false,drive.pause||document.hidden);
     drive.auto=true;data.pin=-1;drive.scene=0;
-    if(Number.isInteger(state.pin)&&routeAt[state.pin]<=data.earned){
+    if(Number.isInteger(state.pin)&&career.scene(state.pin)){
       drive.auto=false;data.pin=drive.scene=state.pin
     }
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
@@ -478,6 +489,7 @@ const Trip=(()=>{
     if(other&&(number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
       if(Rally.running())Rally.retire(false);
       loadedAt=stamp=saveAt=0;pending=null;drive.from=null;drive.age=0;
+      drive.burst=drive.burstCooldown=pace.turn=pace.window=pace.last=0;
       restore();fitCar(true);
       // A review opened against another season is no longer valid.
       Book.reset();RallyUI.reset();switchMenu('home')

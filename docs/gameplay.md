@@ -6,7 +6,7 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 
 ## How a visit feels
 
-1. **Look at the car.** A compact line below total CR shows the next objective. Its six segments fill as you progress. Tap CR for the chapter poster, cup markers, one action and a preview of what comes next.
+1. **Look at the car.** The first meter leads to the engine. Once Journey opens, a compact line below total CR shows the next objective. Its six segments fill as you progress. Tap CR for the chapter poster, cup markers, one action and a preview of what comes next.
 2. **Make one decision.** Claim an earned reward, pay the next entry, improve the car, or try a shortcut. Ordinary income continues behind the panel. You can always leave the panel without spending.
 3. **See the difference.** The part appears on the car, the crew leaves, the plate changes or the distance goal drops. The next suggested action comes from the current save. Choosing a different way to play never requires restarting a guided sequence.
 4. **Leave something running.** Fit a camera, put a crew on recon and track Long Road. Return to new stamps, a crate and a completed stage. There is no missed-day penalty.
@@ -15,19 +15,26 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 
 | Player moment | New possibility | Why it matters |
 | --- | --- | --- |
-| First frame | Garage, Journey, radio and settings | Tap the title for Ascension or choose CR → NG+ to see the first car reward. Free Rally, photos, steering and cameras work immediately. |
-| 12 CR | Buy the first engine level | Raise base income from 1 to 1.65 CR/s. The next part has a visible price threshold. |
-| 15 seconds | First pit repair | Restore income, earn a kit and open a season shortcut. Wear stops at a total loss of 40%. |
-| 1 km | Claim the distance job | Earn a bolt for Rookie or risk it in a paid Rally. Practice can earn a first bolt too. |
-| 42 lifetime CR | Choose scenery | A new route can make a new print on the same station. |
-| First print or 90 lifetime CR | Album | The dash cam becomes available at 90 total CR for 65 wallet CR. |
-| 220 lifetime CR | Crew | Send a two-minute recon for CR and two bolts. The crew can finish while you are away. |
-| 4 km or Rookie | Stages | Long Road already tracks distance. Choose another objective without losing partial progress. |
-| Rookie | Skills and team builds | Spend banked points, choose automation, or review a batch of upgrades. |
-| Club | One cup left | Check the next car and finish your first three-cup season. |
-| Touring | First ascension | Start over with Club and a permanent camera, or keep pushing this season for extra medals. |
+| First frame | Watch the car and steer | Income starts at 1 CR/s. The title opens sound, pause, install or update when available, and full reset. |
+| 12 CR | Fit the engine | The first garage card offers one part. It raises base income to 1.65 CR/s. |
+| Engine and 1 km | Claim the distance job | Tap CR for the first bolt. Save it for Rookie. |
+| 1.8 km | Cockpit and navigator | Change view, zoom, use fullscreen or hire a reader. |
+| 2.6 km | Boost | Tap the car for a burst or spend a charged boost for extra income. |
+| 3 km | Cup goals | See the fee and the distance remaining. |
+| Rookie and 4 km | Postcards and album | Shoot manually or fit the dash cam for 65 CR. |
+| 5, 6 and 7 km | Map, radio, then crew | Explore new pairings for prints. A two-minute recon pays two bolts and CR. |
+| 8.5 km | First pit ticket after 15 more seconds | Learn one plug before multiple sockets. The car takes no wear before pit access. |
+| 9 and 10 km | Skills, then drive pace | Spend banked points. Each learned row reveals the next. |
+| 11.5 and 12.5 km | Road events, then workshop | Win bolts by responding to a prompt. Reinvest spare bolts. |
+| Club | Next car preview | See the first ascension reward. |
+| Club and 14 km | Rally | Try Pine Bend. Each finish earns access to another course. |
+| 18 and 25 km | Stages, then team builds | Track one contract and review a batch of upgrades. |
+| 24, 38 and 55 km | Wheel, battery and air filter | Coolant joins the pit at Club and 14 km. [Six special orders](repairs.md) also require time and a successful service. |
+| Touring | First ascension | Start over with Club Hatch and a permanent camera, or keep pushing this season for extra medals. |
 
-Earnings, shots and distance can reach these thresholds in different orders. The map, radio and parts lists reveal available options and a single upcoming item. On an existing save, previously earned features remain accessible. The HUD stays out of the way during timed races.
+Exploration counts driven and credited offline kilometres. It waits at 1 km until the first engine, 1.8 km until the first job claim, 4 km until Rookie and 14 km until Club. The odometer, cup mileage and CR keep growing. A player coming back after eight hours can fit the engine straight away. They still have to earn new controls. New Game+ carries exploration into the next season. Only a full reset clears it.
+
+The same rules apply to the dashboard, keyboard, controller and underlying purchases, photos, events and races. Existing drivers keep purchased parts, photos, race records and learned skills. Older pre-pit saves retain work in progress without losing income. Unattended early faults are discarded. Drivers who already finished Touring in an earlier version keep their controls.
 
 ### Playing a minute at a time
 
@@ -76,7 +83,7 @@ Requirements are cumulative within a season, except prints which carry across se
 
 Spend CR on parts and bolts on the workshop, or reserve them for a cup. Lifetime earnings still unlock parts, stations and scenery after spending. Kits can pay for individual parts. Crew missions trade short, frequent returns for larger payouts on long trips.
 
-When a cup is still expensive, Journey suggests a part based on the added drive income per credit. After Rookie it can quote a **team build** of two to eight levels across the engine, navigator, tyres and aerial. It spends at most a quarter of the wallet at ordinary garage prices. Review exactly which levels would change, their combined cost and the expected percentage gain. Cancel keeps the car as it was. If automatic purchases change the car before confirmation, the quote expires. With about a minute of income left to save, the suggestion switches to saving for the cup.
+When a cup is still expensive, Journey suggests a part based on the added drive income per credit. At 25 km it can quote a **team build** of two to eight levels across the engine, navigator, tyres and aerial. It spends at most a quarter of the wallet at ordinary garage prices. Review exactly which levels would change, their combined cost and the expected percentage gain. Cancel keeps the car as it was. If automatic purchases change the car before confirmation, the quote expires. With about a minute of income left to save, the suggestion switches to saving for the cup. In later seasons, spare cash can fund a longer overnight drive or better parts while protecting the next entry fee.
 
 Skill points come from the season CR rank, every three completed jobs, five distinct prints or five crew trips. Each column has prerequisites. Follow Reserve, Scout, Mechanic and Relay for repeating trips. Focus, Stereo and Auto DJ encourage print collection. Torque and Overrun support active boosts. Three independent skill sets are available, with free refunds. A recommendation to spend points or medals can be skipped.
 
@@ -115,27 +122,27 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 ### Full reset
 
-Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Only music, sound, tempo and driving preferences remain. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
+Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, tempo, camera tour and pause preferences remain. Pace returns to Relax. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
-## Balance checks for v1.8
+## Balance checks for v1.9
 
 Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playtest.json` after building. The runner loads production scripts with browser storage and a virtual clock. It starts empty, earns money normally and uses the actual cup, review, confirmation and finish controls. Browser captures seed selected late states for layout tests. The two kinds of tests serve different purposes.
 
 | Policy | First three ascensions, elapsed h:mm | Visits | Screen time m:ss | Elapsed h:mm:ss |
 | --- | --- | ---: | ---: | ---: |
-| Active | 4:00, 8:00, 16:00 | 8 | 49:12 | 32:00:12 |
-| Relaxed | 6:00, 12:01, 24:00 | 7 | 30:20 | 48:00:20 |
-| Light | 7:00, 15:03, 31:00 | 8 | 28:18 | 55:00:18 |
-| Twice daily | 12:00, 24:03, 48:00 | 7 | 24:30 | 72:00:30 |
+| Active | 4:00, 8:00, 16:00 | 8 | 49:09 | 32:00:09 |
+| Relaxed | 6:02, 12:02, 30:00 | 8 | 35:15 | 54:00:15 |
+| Light | 7:02, 24:00, 39:00 | 9 | 32:18 | 63:00:18 |
+| Twice daily | 12:02, 36:00, 48:03 | 8 | 28:18 | 84:00:18 |
 
-- **Active** opens for seven minutes at hours 0, 4, 8, 12 and 16 of each day, selects Rally pace, makes one decision every three seconds, takes photos and repairs the car. It favors Power.
+- **Active** opens for seven minutes at hours 0, 4, 8, 12 and 16 of each day, selects Rally pace once available, makes one decision every three seconds, takes photos and repairs the car. It favors Power.
 - **Relaxed** opens for five minutes at hours 0, 6 and 12, makes a decision every five seconds and prioritizes Endurance. Both of these policies train Relay and Auto DJ.
-- **Light** opens for four minutes at hours 0, 7 and 15 and allows six seconds per decision. It skips Auto DJ and Relay and relies on automatic recon once available. **Twice daily** follows the same strategy at hours 0 and 12. It just exceeds 72 hours and loses some overnight distance to the cap.
+- **Light** opens for four minutes at hours 0, 7 and 15 and allows six seconds per decision. It skips Auto DJ and Relay and relies on automatic recon once available. **Twice daily** follows the same strategy at hours 0 and 12. It takes an extra half day and loses some overnight distance to the cap.
 - The three slower policies skip manual photos and repairs. All four buy a camera, reserve bolts for the next plate and try affordable parts. None requires a timed race. Navigation is included in one decision, except that confirming an ascension takes a separate decision. Individual repair movements count as decisions.
 
 The first three schedules must finish in 24–72 hours in CI. The twice-daily case must finish. A fifth regression test follows only the on-screen recommendations on a 320 × 568 layout, including actual team build reviews and medal choices. With five-minute visits three times daily it earned all 20 cups in about 60 hours.
 
-Changing to ten updates per second with `PLAYTEST_HZ=10` preserved all four wall-clock finish times. With `PLAYTEST_SEASONS=8` the active player completed eight retirements by hour 96. Continuous foreground tests reached the first retirement in 31:57 with frequent interaction and 44:18 with 45-second visits every five minutes. These models test pacing and reachability. They cannot establish enjoyment, predict individual completion times or measure real device performance.
+Changing to ten updates per second with `PLAYTEST_HZ=10` preserved the first three wall-clock finish times. The twice-daily case took six seconds longer. With `PLAYTEST_SEASONS=8` the active player completed eight retirements by hour 96. Continuous foreground tests reached the first retirement in 32:15 with frequent interaction and 44:18 with 45-second visits every five minutes. These models test pacing and reachability. They cannot establish enjoyment, predict individual completion times or measure real device performance.
 
 ## Human playtest plan
 

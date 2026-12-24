@@ -5,7 +5,7 @@ const Rally=(()=>{
   let run=null,receipt=null;
   const running=()=>!!run;
   const tracks=Special.tracks;
-  const unlocked=i=>!!tracks[i]&&Number.isInteger(i)&&(i===0||Trip.data.records[i-1]>0);
+  const unlocked=i=>Trip.career.has('rally')&&!!tracks[i]&&Number.isInteger(i)&&(i===0||Trip.data.records[i-1]>0);
   const fee=i=>i+1;
   // A v1.7 personal best already proves a finish and possibly a par.
   // Stars belong to the career and never stack twice on a replay.
@@ -22,10 +22,15 @@ const Rally=(()=>{
     control.turn=0;control.brake=control.push=false;
     RallyUI.release()
   }
-  function position(s){
+  function position(s,dt){
     // Body space faces -Z, so screen right is -X when viewed from behind.
     drive.speed=s.speed*3.6;drive.meters=s.distance;
-    steer.x=1.275-s.x;steer.wheel=-s.input;steer.heading=-s.heading;
+    steer.x=1.275-s.x;
+    // A shoulder can reverse the physics heading in a single substep.
+    // Dampen the seat and hands only. Line, gate and tyre checks use s.
+    const seat=drive.cam===5&&dt>0;
+    steer.wheel=seat?mix(steer.wheel,-s.input,1-Math.exp(-dt*22)):-s.input;
+    steer.heading=seat?mix(steer.heading,-s.heading,1-Math.exp(-dt*15)):-s.heading;
     steer.lean=reduce?0:-.065*s.yaw;
     Radio.setDrive(drive.speed,0)
   }
@@ -54,6 +59,7 @@ const Rally=(()=>{
     drive.from=null;drive.portal=null;drive.age=drive.burst=drive.burstCooldown=0;
     drive.weights=drive.places.map((_,j)=>+(j===drive.scene));
     drive.cam=drive.cam===5?5:2;
+    Cockpit.center();
     look.yaw=Math.PI;look.magnification=look.zoom=1;
     cut();position(s);
     switchMenu('rally');
@@ -62,6 +68,7 @@ const Rally=(()=>{
   function camera(){
     if(!run||run.paused)return;
     drive.cam=drive.cam===5?2:5;
+    Cockpit.center();
     skyStamp=-Infinity;asleep=false;dirty=true
   }
   function pause(on=true){
@@ -132,7 +139,7 @@ const Rally=(()=>{
       s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6
     }
     s.showSplit=max(0,(s.showSplit||0)-dt);
-    position(s);
+    position(s,dt);
     drive.time+=dt;drive.distance+=km;
     Trip.tick(dt,km);
     if(s.distance>=track.length||s.time>=track.limit)finish()

@@ -22,7 +22,7 @@ function finish(tab) {
 }
 
 test('old saves get Pine, each new course needs a finish and practice pays only once',()=>{
-  const tab=game({data:{km:17,earned:320}}),{Trip:t,Rally:r}=tab;
+  const tab=game({unlocked:true,data:{km:17,earned:320}}),{Trip:t,Rally:r}=tab;
   assert.deepEqual([...t.data.records],[0,0,0,0,0,0]);
   assert(!r.start(0,true) && !r.start(1,false) && !r.start(3,false));
   tab.placeButtons();
@@ -47,7 +47,7 @@ test('old saves get Pine, each new course needs a finish and practice pays only 
 });
 
 test('the stake commits once at entry even if abandoned, reloaded or out of time',()=>{
-  const tab=game({data:{bolts:3}}),r=tab.Rally;
+  const tab=game({unlocked:true,data:{bolts:3}}),r=tab.Rally;
   assert(r.start(0,true));
   assert(!r.start(0,true));
   assert.equal(tab.saved().bolts,2);
@@ -67,12 +67,12 @@ test('the stake commits once at entry even if abandoned, reloaded or out of time
 });
 
 test('a blocked or older save can never commit a paid start',()=>{
-  const tab=game({denied:true});
-  tab.Trip.data.bolts=1;
+  const tab=game({unlocked:true,denied:true});
+  tab.Trip.data.full=true;tab.Trip.data.bolts=1;
   assert(!tab.Rally.start(0,true));
   assert.equal(tab.Trip.data.bolts,1);
   assert(tab.Rally.start(0,false));
-  const old=game({data:{bolts:1}}),fresh=old.reload();
+  const old=game({unlocked:true,data:{bolts:1}}),fresh=old.reload();
   assert(!old.Rally.start(0,true));
   assert.equal(fresh.saved().bolts,1);
   assert(fresh.Rally.start(0,true));
@@ -86,7 +86,7 @@ test('a blocked or older save can never commit a paid start',()=>{
 });
 
 test('clean payout locks at the start, pays once, advances Pace Setter and keeps PBs through NG+',()=>{
-  const tab=game({data:{bolts:1,cup:3,level:[0,1,1,0,6]}}),{Trip:t,Rally:r}=tab;
+  const tab=game({unlocked:true,data:{bolts:1,cup:3,level:[0,1,1,0,6]}}),{Trip:t,Rally:r}=tab;
   t.stages.choose(2);
   const prize=r.prize(0);
   assert(r.start(0,true));
@@ -112,7 +112,7 @@ test('clean payout locks at the start, pays once, advances Pace Setter and keeps
 });
 
 test('a shoulder contact forfeits the kit and 25% premium, not the race',()=>{
-  const tab=game({data:{bolts:1}}),r=tab.Rally;
+  const tab=game({unlocked:true,data:{bolts:1}}),r=tab.Rally;
   const prize=r.prize(0);
   assert(r.start(0,true));
   key(tab,'ArrowRight');
@@ -126,7 +126,7 @@ test('a shoulder contact forfeits the kit and 25% premium, not the race',()=>{
 });
 
 test('brake, gas and steering are independent and cancellation cannot leave stuck controls',()=>{
-  const tab=game(),{Rally:r}=tab;
+  const tab=game({unlocked:true}),{Rally:r}=tab;
   r.start(0,false);
   const press=(name,id)=>tab.button(name).emit('pointerdown',{button:0,pointerId:id,clientX:25});
   press('Steer left',1);
@@ -154,7 +154,7 @@ test('brake, gas and steering are independent and cancellation cannot leave stuc
 });
 
 test('losing graphics pauses the run and blocks entry or resume until restored',()=>{
-  const tab=game({data:{bolts:1}}),r=tab.Rally;
+  const tab=game({unlocked:true,data:{bolts:1}}),r=tab.Rally;
   r.start(0,true);
   tab.play(4);
   const before=r.state.time;
@@ -168,7 +168,7 @@ test('losing graphics pauses the run and blocks entry or resume until restored',
 });
 
 test('Rally borrows the camera and road without changing the saved route, zoom or pause setting',()=>{
-  const tab=game({data:{pin:3,station:2,earned:900,paused:true,timer:60,remaining:50}});
+  const tab=game({unlocked:true,data:{pin:3,station:2,earned:900,paused:true,timer:60,remaining:50}});
   const {drive,Trip:t,Rally:r}=tab;
   tab.nextCamera(4);tab.zoomCamera(1);
   const zoom=tab.look.zoom;
@@ -190,7 +190,7 @@ test('Rally borrows the camera and road without changing the saved route, zoom o
 });
 
 test('World Tour grants the shortcut for a paid win and never for practice',()=>{
-  const g=game({data:{season:3,won:false}}),t=g.Trip;
+  const g=game({unlocked:true,data:{season:3,won:false}}),t=g.Trip;
   assert(g.Rally.start(0,false));
   assert(finish(g).win);
   assert.equal(t.career.distance(7),720);
@@ -205,7 +205,7 @@ test('World Tour grants the shortcut for a paid win and never for practice',()=>
 });
 
 test('older personal bests count toward mastery without replaying or duplicating the prize',()=>{
-  const g=game({data:{records:[41000,53000,57400],rallyWins:[1,0,0],cup:3}});
+  const g=game({unlocked:true,data:{records:[41000,53000,57400],rallyWins:[1,0,0],cup:3}});
   const r=g.Rally;
   assert.equal(r.stars(0),3);
   assert.equal(r.stars(1),1);
@@ -224,7 +224,7 @@ test('older personal bests count toward mastery without replaying or duplicating
 });
 
 test('missing the deadline forfeits the stars even with two precision gates',()=>{
-  const g=game();
+  const g=game({unlocked:true});
   assert(g.Rally.start(0,false));
   const s=g.Rally.state;
   s.gate=s.marks=2;
@@ -237,7 +237,7 @@ test('missing the deadline forfeits the stars even with two precision gates',()=
 });
 
 test('one starter bolt can fund all six paid wins and 18 stars on a stock car',()=>{
-  let g=game();
+  let g=game({unlocked:true});
   assert(g.Rally.start(0,false));
   assert.equal(finish(g).bolts,1);
   for(let i=0;i<6;i++){
