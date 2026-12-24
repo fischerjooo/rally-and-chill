@@ -23,7 +23,7 @@ function finish(tab) {
 
 test('old saves get Pine, each new course needs a finish and practice pays only once',()=>{
   const tab=game({data:{km:17,earned:320}}),{Trip:t,Rally:r}=tab;
-  assert.deepEqual([...t.data.records],[0,0,0]);
+  assert.deepEqual([...t.data.records],[0,0,0,0,0,0]);
   assert(!r.start(0,true) && !r.start(1,false) && !r.start(3,false));
   tab.placeButtons();
   tap(tab,'Rally');
@@ -100,7 +100,7 @@ test('clean payout locks at the start, pays once, advances Pace Setter and keeps
   assert.equal(tab.Service.state.kits,1);
   assert.equal(t.gallery(),0);
   assert.equal(t.data.stageProgress[2],1);
-  assert.deepEqual([...t.data.rallyWins],[1,0,0]);
+  assert.deepEqual([...t.data.rallyWins],[1,0,0,0,0,0]);
   r.advance(60);
   assert.equal(t.data.bolts,4);
   assert(t.prestige());
@@ -202,4 +202,74 @@ test('World Tour grants the shortcut for a paid win and never for practice',()=>
   const result=finish(again);
   assert(result.win&&!result.shortcut);
   assert.equal(t.career.distance(7),576)
+});
+
+test('older personal bests count toward mastery without replaying or duplicating the prize',()=>{
+  const g=game({data:{records:[41000,53000,57400],rallyWins:[1,0,0],cup:3}});
+  const r=g.Rally;
+  assert.equal(r.stars(0),3);
+  assert.equal(r.stars(1),1);
+  assert.equal(r.bonus(),12);
+  assert(r.unlocked(3)&&!r.unlocked(4));
+  assert(r.start(0,false));
+  const result=finish(g);
+  assert(result.win&&!result.record);
+  assert.equal(result.fresh&3,0);
+  assert.equal(result.bolts,0);
+  assert(g.Trip.prestige());
+  const again=g.reload();
+  assert.equal(again.Rally.bonus(),r.bonus());
+  assert.equal(again.Rally.stars(0),r.stars(0));
+  assert(again.Rally.unlocked(3));
+});
+
+test('missing the deadline forfeits the stars even with two precision gates',()=>{
+  const g=game();
+  assert(g.Rally.start(0,false));
+  const s=g.Rally.state;
+  s.gate=s.marks=2;
+  s.distance=920;s.time=52;
+  g.play(5);
+  assert(!g.Rally.receipt.win);
+  assert.equal(g.Rally.receipt.earned,0);
+  assert.equal(g.Rally.bonus(),0);
+  assert.equal(g.reload().Rally.stars(0),0);
+});
+
+test('one starter bolt can fund all six paid wins and 18 stars on a stock car',()=>{
+  let g=game();
+  assert(g.Rally.start(0,false));
+  assert.equal(finish(g).bolts,1);
+  for(let i=0;i<6;i++){
+    const {Rally:r,Special:s}=g;
+    const quote=r.prize(i);
+    assert(r.start(i,true));
+    g.play(2.5);
+    // Quarter-second analogue corrections. Follow the line but target
+    // the middle of the gold lane when it comes into view.
+    for(let n=0;n<260&&r.running();n++){
+      const c=r.state,d=c.distance,l=c.speed*.6;
+      const gate=c.gate+1,range=r.tracks[i].length*gate/3-d;
+      const target=gate<=2&&range<40?s.side(i,gate)*1.15:0;
+      const aim=target+s.line(i,d+l)-s.line(i,d)-s.slope(i,d)*l-c.x-c.heading*l;
+      const curve=Math.abs(s.slope(i,d+22)-s.slope(i,d+4));
+      r.control.turn=Math.max(-1,Math.min(1,aim));
+      r.control.push=curve<.17;
+      r.control.brake=curve>.22&&c.speed>26;
+      g.play(.25);
+    }
+    const result=r.receipt;
+    assert(result.win&&result.clean);
+    assert.equal(result.earned,7);
+    assert.equal(result.kit,2);
+    assert.equal(result.cr,Math.ceil(quote.cr*1.25));
+    assert.equal(result.unlocked,i>0&&i<5);
+    g=g.reload();
+    assert.equal(g.Rally.bonus(),(i+1)*9);
+    assert.equal(g.Service.state.kits,(i+1)*2);
+  }
+  assert.deepEqual([...g.Trip.data.rallyWins],[1,1,1,1,1,1]);
+  assert(g.Rally.start(0,false));
+  assert.equal(finish(g).fresh,0);
+  assert.equal(g.reload().Rally.bonus(),54);
 });

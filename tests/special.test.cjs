@@ -63,9 +63,16 @@ test('each rally requires steering, even with full tyres and the accelerator pin
   }
 });
 
-test('all three courses can be finished cleanly using taps and default throttle', () => {
+test('the first three courses teach steering before the last three require speed', () => {
   for (const [i, track] of tracks.entries()) {
     const s = attempt(i);
+    if(i>2){
+      assert.ok(s.distance<track.length && s.time===track.limit);
+      const fast=attempt(i,{mode:'pace'});
+      assert.equal(fast.distance,track.length);
+      assert.ok(fast.time<track.limit);
+      continue;
+    }
     assert.equal(s.distance, track.length);
     assert.equal(s.hits, 0);
     assert.ok(s.time > 45 && s.time < track.limit);
@@ -172,4 +179,21 @@ test('keyboard and touch take precedence on the corresponding gamepad axis, then
   RallyUI.pad(1,0,1);
   Rally.retire();
   assert.deepEqual(state(),neutral);
+});
+
+test('precision gates alternate, count the centre exactly once and use road side at each split',()=>{
+  for (const [i,t] of tracks.entries()){
+    for(const direction of [0,1,-1,2.4]){
+      const car=create(i);
+      for(const gate of [1,2]){
+        car.x=direction*t.side*(gate===1?1:-1);
+        car.distance=t.length*gate/3-.01;
+        step(car,.05);
+        assert.equal(car.gate,gate);
+        assert.equal(car.hit,direction===1);
+        step(car,.1);
+        assert.equal(car.marks,direction===1?gate:0);
+      }
+    }
+  }
 });

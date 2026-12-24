@@ -194,7 +194,7 @@ function roadCourse(B,T,L,cam){
   if(race){
     // Stakes and rumble strips are anchored to the same spline used for
     // tyre contact. The chevrons face the driver on the outside of a bend.
-    const id=race.i,course=Special.tracks[id],accent=['#9ceecd','#ffbd6d','#91d7ff'][id];
+    const id=race.i,course=Special.tracks[id],accent=course.color;
     runEvery(12,0,(z,j)=>{
       const d=m-z;
       if(d<6||d>course.length-8)return;
@@ -249,7 +249,22 @@ function roadCourse(B,T,L,cam){
         box(x,4.34,z+.22,.36,.33,.09,color);
         glow(x,4.34,z+.3,.77,color)
       }
-      sheet(z-.16,z+.16,leftEdge,.021,rightEdge,.021,col)
+      sheet(z-.16,z+.16,leftEdge,.021,rightEdge,.021,col);
+      if(gate===1||gate===2){
+        // Aiming for the gold side is optional. Only the centre of the
+        // vehicle is judged. Anchor each painted strip to the road spline.
+        const dir=-Special.side(id,gate),gold='#ffcf48';
+        const near=lane+Special.zone.inner*dir,far=lane+Special.zone.outer*dir;
+        for(let j=0;j<7;j++){
+          const a=z+j*2.7;
+          sheet(a,a+(j?.63:1.55),near,.03,far,.03,gold)
+        }
+        const x=(near+far)/2;
+        box(x,3.83,z,.39,.39,.16,gold);
+        box(x,3.83,z,.94,.13,.16,gold);
+        box(x,3.83,z,.13,.94,.16,gold);
+        glow(x,3.83,z+.15,.93,gold)
+      }
     }
   }else runEvery(14.5,1.8,(z,i)=>{
     if(inVault(z)||city>.999||mod(i,5)<3)return;

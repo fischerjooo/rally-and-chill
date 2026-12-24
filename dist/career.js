@@ -3,7 +3,7 @@
 // Prompts can be skipped. Opening a page never consumes or awards anything.
 function createCareer(d){
   const chapters=['ignition','club tour','high country','world tour'];
-  const gifts=['auto dash cam','auto recon','double stage pay'];
+  const gifts=['auto dash cam','auto recon','double stage pay','Proto (+25% pay)'];
   const chapter=()=>Math.min(d.season,3),done=()=>d.won;
   function finish(){
     if(!d.won&&d.season>=3&&d.cup===8){
@@ -32,10 +32,10 @@ function createCareer(d){
     i===3?d.earned>=220||!!d.season:i===4?d.earned>=42||!!d.season:
     i===6?d.earned>=90||!!d.season||d.cards.some(Boolean):true;
   const stages=()=>!!(d.season||d.cup||d.km>=4||d.stage||d.finishes.some(Boolean));
-  const plus=()=>!!d.season||d.cup>=2;
+
   const prize=()=>d.cup===8&&d.won?'world champion  •  gold trim':
     d.cup===1&&!d.season?'rookie cup  •  skills open':
-    Trip.canPrestige()?'season clear  •  NG+ ready':Trip.series[d.cup-1]+' cup  +25% CR';
+    Trip.canPrestige()?'ascension ready  •  tap CR':Trip.series[d.cup-1]+' cup  +25% CR';
 
   // An optional specialist challenge shortens the course. Mileage itself
   // always means real distance. A failed challenge never takes distance away.
@@ -138,11 +138,11 @@ function createCareer(d){
     if(t.canPrestige()&&(!d.early||i===8)){
       const n=chapter(),gift=gifts[n],car=t.legacy.models[n+1];
       return item('plus','season clear',i,i>t.requiredCups()?8:t.requiredCups(),'cups',gift?'next car  •  '+car:'New Game+',
-        gift?'keep '+gift+' on every car':'Earn medals for permanent tuning','view NG+',(_,open)=>open(3),'new game+')
+        gift?'keep '+gift+' on every car':'Earn medals for permanent tuning','ascension',(_,open)=>open(3),'ascend')
     }
     const cup=t.series[i]+' cup',price=target[4][2],fee=target[3][2];
     const teaser=i===0&&!d.season?'win Rookie to open skills':
-      i===1&&!d.season?'Club reveals your next car':
+      i===1&&!d.season?'Club brings you closer to NG+':
       i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for +25% CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
@@ -155,7 +155,7 @@ function createCareer(d){
     if(i===1&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&d.km<8&&!d.skillTip)
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','refund for free any time','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
-      return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','tuning survives every reset','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
+      return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
     const trips=target[2][2],prints=target[1][2],km=target[0][2];
     if(d.crate&&(d.trips<trips||d.bolts<fee||d.wallet<price))
       return item('collect','crew returned',d.crate,d.crate,'bolts','+'+t.fmt(d.haul)+' CR in the crate',
@@ -208,5 +208,5 @@ function createCareer(d){
     const g=goal();
     return {label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
-  return {pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,plus,prize,mark,distance,shortcut,mail,goal,hud}
+  return {pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

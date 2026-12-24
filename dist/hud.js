@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.7.0';
+const RELEASE='1.8.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -159,7 +159,6 @@ function switchMenu(which){
 }
 function updateMenu(){placeButtons();dirty=true}
 function changeCamera(){nextCamera();updateMenu()}
-function toggleStyle(){drive.style=(drive.style+1)%3;Trip.save();updateMenu()}
 function setPause(on){
   drive.pause=on;Radio.setPaused(on||document.hidden);last=0;Trip.save();updateMenu()
 }
@@ -185,13 +184,47 @@ async function fullScreen(){
   if(screenMode){switchMenu('home');Trip.show('cinema  •  tap to exit')}
   updateMenu()
 }
+// A handful of pixel stars for a purchase. Cups throw a wider arc and a
+// new chassis or championship gets two showers from the screen edges.
+let spark=null,tabAt=-1,tabTime=0;
+function celebrate(now){
+  const {time,x,y,big,c}=spark;
+  const age=max(0,now-time)/(big?1550:x?510:950);
+  if(age>=1){spark=null;return}
+  ui.save();shadow(false);
+  ui.globalAlpha=clamp(3-3*age);
+  const reach=min(350,hh*.55);
+  for(let i=0;i<(big?54:x?10:22);i++){
+    const r=rand(i+41),s=rand(i+9),side=i%2?1:-1;
+    const dx=x?x+(r-.5)*136*age:big?hw*(.5+.45*side)-side*hw*(.2+.49*r)*age:hw*(.5+(r-.5)*age);
+    const dy=x?y-(.75+s)*48*age*(1.4-age):hh*.48-reach*age*(1.3+s-2.65*age);
+    const tint=[c,cyan,white,pink,lavender][i%5];
+    if(i%4)rect(floor(dx),floor(dy),2+floor(3*s),3+floor(3*r),tint);
+    else icon('star',dx,dy,7+floor(5*s),tint)
+  }
+  ui.restore()
+}
 function button(label,x,y,w,h,action,id){
   const b=document.createElement('button');
   b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
   b.style.cssText='left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+w*k+'px;height:'+h*k+'px;min-height:0';
   b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='touch'||GamepadInput.active)return;keyboard=false;hot=id;dirty=true});
   b.addEventListener('pointerleave',()=>{if(!GamepadInput.active&&!keyboard&&hot===id){hot='';dirty=true}});
-  b.addEventListener('click',ev=>{ev.stopPropagation();hot='';action();dirty=true});
+  b.addEventListener('click',ev=>{
+    ev.stopPropagation();
+    if(!buttons.includes(b))return;
+    hot='';
+    const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare()];
+    action();dirty=true;
+    if(reduce)return;
+    const [season,cup,model,medals,won,wallet,bolts,skill]=before;
+    if(d.earned===0&&id==='erase')spark=null;
+    else if(d.season>season||d.cup>cup||d.model!==model||d.medals!==medals){
+      spark={time:performance.now(),big:d.season>season||won!==d.won,c:gold}
+    }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts||skill!==Trip.spare())&&menu==='book'){
+      spark={time:performance.now(),x:x+w/2,y,c:green}
+    }
+  });
   b.addEventListener('focus',()=>{if(keyboard){hot=id;cursor=buttons.indexOf(b);dirty=true}});
   b.addEventListener('blur',()=>{if(hot===id){hot='';dirty=true}});
   buttons.push(b);nav.appendChild(b)
@@ -225,7 +258,7 @@ function homeBoxes(){
     if(drive.pause)setPause(false);
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
-  items.push(['Drive settings',margin-5,mt-6,title+10,max(44,title*.18+20),()=>Book.open(7),'title']);
+  items.push(['Drive settings',margin-5,mt-6,min(title+24,cashX-margin+5),max(44,title*.18+20),()=>Book.open(7),'title']);
   items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,hw<452?66:76,()=>Book.open(2),'cash']);
   return items
 }
@@ -441,7 +474,9 @@ function home(now){
     const dx=16+10*(RELEASE.length+1);
     type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
   }
-  if(hot==='title'&&sw+margin+20<box('cash')[1])icon('settings',margin+sw+3,mt+4,14,lavender);
+  // A persistent mark makes the title's settings shortcut discoverable.
+  if(sw+margin+19<box('cash')[1])icon('settings',margin+sw+3,mt+4,14,hot==='title'?white:lavender);
+  else if(!GamepadInput.active&&Trip.stored)icon('settings',margin+sw-16,versionY-1,12,lavender);
   const r=hw-margin;
   const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
   const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};
@@ -498,15 +533,31 @@ function home(now){
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
-  if(!force&&!dirty&&now-lastHUD<(menu==='pit'||menu==='rally'?33:drive.pause?150:menu==='home'?50:76))return;
-  lastHUD=now;dirty=false;
+  if(!force&&!dirty&&now-lastHUD<(spark||menu==='pit'||menu==='rally'?33:drive.pause?150:menu==='home'?50:76))return;
+  lastHUD=now;dirty=false;if(menu!=='book')tabAt=-1;
   ui.setTransform(1,0,0,1,0,0);ui.clearRect(0,0,hud.width,hud.height);
   ui.setTransform(k*pxRatio,0,0,k*pxRatio,hudBounds.left*pxRatio,hudBounds.top*pxRatio);
   if(menu==='pit')Pit.draw(now);
-  else if(menu==='book')Book.draw(now);
+  else if(menu==='book'){
+    Book.draw(now);
+    // Keep the actual buttons fixed under the pointer. Draw a brief
+    // accent across the selected tab without shifting its touch area.
+    if(!reduce){
+      if(tabAt!==Book.tab()){tabAt=Book.tab();tabTime=now}
+      const q=clamp((now-tabTime)/330);
+      if(q<1){
+        const tab=buttons.find(b=>b.padBox.id==='tab'+tabAt)?.padBox;
+        if(tab){
+          const {cx,cy,w,h}=tab;
+          rect(cx+(w-10)*(q-.5)-5,cy+h/2-3,8,3,white)
+        }
+      }
+    }
+  }
   else if(menu==='rally')RallyUI.draw(true);
   else if(menu==='pad')GamepadInput.guide(true);
-  else home(now)
+  else home(now);
+  if(spark)celebrate(now)
 }
 function initHUD(){
   logo=makeWordmark();placeButtons();renderHUD(0,true);

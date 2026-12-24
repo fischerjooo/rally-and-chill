@@ -5,8 +5,8 @@ const RallyUI=(()=>{
   let selected=0,invalid=false;
   const held=new Map(),keys=new Set();
   const stick={turn:0,brake:0,push:0};
-  const colors=['#8de6bd','#ffb47c','#8edaf4'];
-  const lap=ms=>(ms/1000).toFixed(2)+'s';
+  function reset(){selected=0;invalid=false;Rally.dismiss()}
+  const lap=ms=>(Math.ceil(ms/10)/100).toFixed(2)+'s';
   const unit=n=>n+(n===1?' bolt':' bolts');
   const idle=()=>{Rally.dismiss();switchMenu('home')};
   function open(){
@@ -103,7 +103,7 @@ const RallyUI=(()=>{
     return {size,x,y:hh-min(42,hh*.049)-size,middle:x+size+4}
   };
   function driveHUD(ink,s){
-    const {size,x,y}=controls(),track=Rally.tracks[s.i],c=colors[s.i];
+    const {size,x,y}=controls(),track=Rally.tracks[s.i],c=track.color;
     const top=min(32,hh*.039),h=min(52,max(42,hh*.088));
     const input=Rally.control,controller=typeof GamepadInput!=='undefined'&&GamepadInput.active;
     if(!ink){
@@ -179,6 +179,21 @@ const RallyUI=(()=>{
         icon(bend<0?'left':'right',cx-14,line,28,shade);
         if(Math.abs(bend)>.22)type('!',cx+19,line+7,14,gold)
       }
+      // A tiny lane diagram appears just before each split. The marker
+      // follows the car centre and turns green over the gold paint.
+      const distance=track.length*(s.gate+1)/3-d;
+      if(s.gate<2&&distance<max(62,v*2.7)){
+        const xx=hw-x-41,yy=line+6,side=Special.side(s.i,s.gate+1);
+        rect(xx-40,yy,80,13,'#231b2f');
+        const {inner,outer}=Special.zone;
+        rect(xx+(side===1?inner:-outer)*15,yy,(outer-inner)*15,13,gold);
+        rect(xx+s.x*15-2,yy-3,5,19,Special.onGold(s.x*side)?green:white);
+        icon('star',xx+side*18-7,yy-18,14,gold)
+      }else if(s.showSplit){
+        const lift=reduce?0:Math.round(sin(Math.PI*clamp((1.6-s.showSplit)*2))*9);
+        icon('star',hw-x-63,line-lift,19,s.hit?gold:ash);
+        type(s.marks+'/2',hw-x,line+3,14,s.hit?gold:ash,38,1)
+      }
       if(s.off||s.flash>0)type(s.flash>0?'+1s':'edge',x,line,15,pink);
       else if(s.showSplit)type((s.split>=0?'-':'+')+Math.abs(s.split).toFixed(1)+'s',x,line,16,s.split>0?green:pink)
     }
@@ -198,18 +213,36 @@ const RallyUI=(()=>{
       rect(Math.round(x+8+j*(w-17)/120),Math.round(min(a,b))-1,Math.ceil((w-17)/120)+1,3+Math.abs(b-a),c)
     }
     rect(x+5,yy(pts[0])-3,7,7,white);
-    rect(x+w-12,yy(pts[120])-4,8,8,gold)
+    rect(x+w-12,yy(pts[120])-4,8,8,gold);
+    for(const j of [40,80])icon('star',x+2+j*(w-17)/120,yy(pts[j])-6,13,gold);
+    if(!reduce){
+      const j=floor(performance.now()/32)%121;
+      rect(x+5+j*(w-17)/120,yy(pts[j])-3,7,7,white)
+    }
   }
   function draw(ink){
     const s=Rally.state,result=Rally.receipt;
     if(s&&!s.paused){driveHUD(ink,s);return}
-    const i=s?.i??result?.i??selected,track=Rally.tracks[i],c=colors[i],d=Trip.data;
-    const w=min(414,hw-24),h=min(hh-18,s?183:result?246:314);
+    const i=s?.i??result?.i??selected,track=Rally.tracks[i],c=track.color,d=Trip.data;
+    const w=min(414,hw-24),h=min(hh-18,s?183:result?260:340);
     const a=hw>=930?hw-w-margin:(hw-w)/2,b=hh>560&&hw<600?hh-h-24:(hh-h)/2;
     const x=a+16,y=b+14,r=a+w-16,inner=w-32;
     const foot=b+h-62,width=(inner-8)*.5;
     const title=s?'paused':result?result.win?'finish':'time up':'RALLY';
     const color=s?white:result?result.win?green:pink:gold;
+    const stars=Rally.stars(i);
+    function goals(top){
+      const width=inner/3;
+      const labels=['finish',track.par+'s',result?result.marks+'/2 gates':'2 gates'];
+      for(let j=0;j<3;j++){
+        const left=x+j*width,mask=1<<j;
+        const earned=(result?result.earned:stars)&mask;
+        const pop=!reduce&&(result?.fresh&mask)?sin(Math.PI*clamp((performance.now()-result.at-120*j)/440)):0;
+        rect(left+1,top,width-2,28,earned?'#423138':'#262137');
+        icon('star',left+5-pop*3,top+6-pop*8,16+pop*6,earned?gold:'#736982');
+        type(labels[j],left+25,top+8,12,earned?white:ash,width-31)
+      }
+    }
     const touch=(id,name,u,v,ww,hh,fn,fill,label,iconId)=>{
       if(!ink){
         if(fn)button(name,u,v,ww,hh,fn,'rally-'+id);
@@ -227,11 +260,14 @@ const RallyUI=(()=>{
       shadow(false);
       rect(0,0,hw,hh,'#0c081837');rect(a,b,w,h,'#151222f8');
       rect(a,b,w,3,'#4e425c');rect(a,b,w*.29,3,color);
-      icon('flag',x,y,21,color);type(title,x+31,y+2,18,color);
-      if(!s&&!result&&d.rallyWins[i])type(Trip.fmt(d.rallyWins[i])+(d.rallyWins[i]===1?' win':' wins'),x+118,y+5,12,ash,inner-231);
+      icon('flag',x,y,21,color);type(title,x+28,y+2,17,color,result?.win?76:99);
+      if(!s&&(!result||result.win)){
+        icon('star',x+111,y+3,16,gold);
+        type('+'+Rally.bonus()+'%',x+130,y+5,12,gold,inner-232)
+      }
       if(!s){
-        icon('nut',r-107,y+1,17,ash);
-        type(Trip.fmt(d.bolts),r-85,y+4,13,gold,48)
+        icon('nut',r-96,y+1,17,ash);
+        type(Trip.fmt(d.bolts),r-75,y+4,13,gold,42)
       }
     }
     if(s){
@@ -248,18 +284,33 @@ const RallyUI=(()=>{
       if(ink){
         type(track.name,x,y+41,17,c,inner*.57);
         type(result.win?lap(result.time):result.remaining+' m left',r,y+40,19,white,inner*.4,1);
-        const info=result.win?(result.record?'personal best':'finished')+(result.clean?'  •  clean':'  •  +'+result.hits+'s'):'edge penalties  +'+result.hits+'s';
-        type(info,x,y+72,13,ash,inner);
-        const prize=result.cr?'+'+Trip.fmt(result.cr)+' CR  +'+unit(result.bolts)+(result.kit?'  +1 kit':''):
-          result.bolts?'+1 bolt':result.fee?'-'+unit(result.fee):'free practice';
-        type(prize,x,y+102,16,result.win?green:pink,inner);
-        const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':result.unlocked?Rally.tracks[i+1].name+' unlocked':
-          !result.win?(i?'lift before sharp bends':'aim ahead  •  short taps'):
-          result.fee?'entry  '+unit(result.fee):'race for CR and bolts';
-        type(tip,x,y+131,13,white,inner)
+        goals(y+70);
+        if(result.cr){
+          const loot=(u,id,label,col,w)=>{
+            icon(id,x+u,y+109,17,col);
+            type(label,x+u+21,y+111,14,col,w-24)
+          };
+          loot(0,'coin','+'+Trip.fmt(result.cr)+' CR',gold,inner*.48);
+          loot(inner*.48,'nut','+'+result.bolts,green,inner*.26);
+          if(result.kit)loot(inner*.74,'garage','+'+result.kit,cyan,inner*.26)
+        }else{
+          const prize=result.bolts?'+1 bolt':result.fee?'-'+unit(result.fee):'free practice';
+          type(prize,x,y+110,15,result.win?green:pink,inner)
+        }
+        const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':
+          !result.win?(i>2&&!result.hits?'gas on the straights':i?'lift before sharp bends':'aim ahead  •  short taps'):
+          result.fresh&&Rally.bonus()===54?'18/18  •  Rally master':result.fresh?'+'+3*Rally.count(result.fresh)+'% Rally CR forever':
+          result.unlocked?Rally.tracks[i+1].name+' unlocked':result.clean?'clean run':'edge penalty';
+        type(tip,x,y+139,12,white,inner*.76);
+        type(result.hits?'+'+result.hits+'s':result.record?'PB':'',r,y+137,14,result.hits?pink:c,inner*.22,1)
       }
       first('Back to Rally',open,'rally');
-      if(result.unlocked)second('Next course',()=>{selected=i+1;open()},'next');
+      if(!ink){
+        const report=result.win?lap(result.time)+', '+Rally.count(result.earned)+' of 3 stars. '+result.cr+' CR, '+unit(result.bolts)+', '+result.kit+' kits.':
+          'Time up, '+result.remaining+' metres left.';
+        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report)
+      }
+      if(result.unlocked)second('Next course',()=>{selected=i+1;open()},Rally.tracks[i+1].name+' >');
       else if(!result.win)second('Retry free practice',()=>{selected=i;begin(false)},'practice');
       else if(result.kit)second('Fit parts in garage',()=>{Rally.dismiss();Book.open(0)},'garage');
       else second('Return to drive',idle,'drive');
@@ -271,26 +322,37 @@ const RallyUI=(()=>{
     touch('next','Next course',r-44,y+34,44,42,()=>choose(1),null,'','next');
     if(ink){
       const cx=a+w*.5;
-      type(track.name,cx,y+43,19,unlocked?c:ash,inner-99,.5);
-      for(let j=0;j<3;j++)rect(cx-16+12*j,y+69,8,3,i===j?c:'#574663');
-      if(!unlocked)icon('lock',x+43,y+44,16,ash);
-      route(i,x,y+86,inner,foot-y-177,unlocked?c:ash);
-      type((track.length/1000).toFixed(2)+' km  •  '+track.limit+'s',x,foot-78,13,white,inner*.57);
-      if(d.records[i])type('PB '+lap(d.records[i]),r,foot-78,13,c,inner*.4,1);
-      else type(['easy','sport','expert'][i],r,foot-78,13,c,inner*.34,1);
+      type(track.name,cx+(unlocked?0:8),y+43,19,unlocked?c:ash,inner-(unlocked?99:128),.5);
+      for(let j=0;j<Rally.tracks.length;j++){
+        const pos=cx+16*(j-Rally.tracks.length/2)+2;
+        rect(pos,y+69,12,i===j?5:3,Rally.stars(j)===7?gold:i===j?c:Rally.unlocked(j)?'#9992ac':'#463952')
+      }
+      if(!unlocked)icon('lock',x+49,y+44,16,ash);
+      route(i,x,y+82,inner,foot-y-196,unlocked?c:ash);
+      type((track.length/1000).toFixed(2)+' km  •  '+track.limit+'s',x,foot-105,13,white,inner*.57);
+      if(d.records[i])type('PB '+lap(d.records[i]),r,foot-105,13,c,inner*.4,1);
+      else type(['easy','sport','ice','sprint','night','pro ice'][i],r,foot-105,13,c,inner*.34,1);
+      goals(foot-83);
       if(unlocked){
-        type('race win  '+Trip.fmt(prize.cr)+' CR  +'+unit(prize.bolts),x,foot-53,15,gold,inner);
+        icon('coin',x+1,foot-48,17,gold);
+        type(Trip.fmt(prize.cr)+' CR',x+24,foot-46,14,gold,inner*.45);
+        icon('nut',r-63,foot-48,16,ash);
+        type('+'+prize.bolts,r,foot-46,14,gold,42,1);
         const hint=!validContext?'graphics paused':invalid&&!Trip.stored?'save unavailable':!ready?(!d.records[i]?'first practice win  +1 bolt':'earn bolts in jobs'):
-          d.season>=3&&!d.cut?'paid win  •  -20% tour km':'clean  +25% CR  +1 kit';
-        type(hint,x,foot-27,12,ash,inner)
-      }else type('beat '+Rally.tracks[i-1].name+' to unlock',cx,foot-46,14,ash,inner,.5)
+          d.season>=3&&!d.cut?'paid win  •  -20% tour km':i>2&&!d.records[i]?'gas on the straights':d.rallyWins[i]?'2 gold gates  +1 kit':'clean  +25% CR  +1 kit';
+        type(hint,x,foot-23,12,ash,inner)
+      }else type('beat '+Rally.tracks[i-1].name+' to unlock',cx,foot-36,14,ash,inner,.5)
     }
     if(unlocked){
       first('Free practice',()=>begin(false),'practice',ready?'#332c45':c);
-      second('Enter Rally for '+unit(fee),ready?()=>begin(true):null,'race -'+unit(fee),ready?gold:'#75687d')
+      if(!ink)buttons[buttons.length-1].setAttribute('aria-description',
+        track.name+'. '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. Finish, beat '+track.par+' seconds or take both gold gates.');
+      second('Enter Rally for '+unit(fee),ready?()=>begin(true):null,'race -'+unit(fee),ready?gold:'#75687d');
+      if(!ink&&ready)buttons[buttons.length-1].setAttribute('aria-description',
+        track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean and precision bonuses available.')
     }else{
       touch('locked','Previous Rally',x,foot,inner,46,()=>choose(-1),'#332c45','previous course')
     }
   }
-  return {open,draw,key,release,pad}
+  return {open,draw,key,release,pad,reset}
 })();
