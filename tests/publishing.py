@@ -36,6 +36,7 @@ class Release(unittest.TestCase):
         self.pulls = [self.pull]
         self.expired = set()
         self.path = 'extra.js'
+        self.payload = b'example'
         self.pr = 7
 
     def request(self,endpoint):
@@ -57,7 +58,7 @@ class Release(unittest.TestCase):
                 archive.writestr(file,manifest['channel'])
             archive.writestr('version.json',json.dumps(manifest))
             if preview:
-                archive.writestr(self.path,'example')
+                archive.writestr(self.path,self.payload)
         return data.getvalue()
 
     def publish(self,event=None):
@@ -130,6 +131,30 @@ class Release(unittest.TestCase):
         self.path = '../outside'
         self.no_beta()
         self.assertFalse(Path('outside').exists())
+
+    @patch.multiple(pages, MAX_ZIP=2048, MAX_APP=1024, MAX_MUSIC=8192)
+    def test_on_demand_music_has_a_separate_budget(self):
+        self.path = 'music/velocity-drift.mp3'
+        self.payload = b'a' * 8192
+        self.assertIn('pr-7/', self.publish())
+        self.assertEqual((Path('_site/beta/pr-7') / self.path).read_bytes(), self.payload)
+
+    @patch.multiple(pages, MAX_ZIP=2048, MAX_APP=1024, MAX_MUSIC=8192)
+    def test_too_much_music_excludes_only_its_preview(self):
+        self.path = 'music/velocity-drift.mp3'
+        self.payload = b'a' * 8193
+        self.no_beta()
+
+    @patch.multiple(pages, MAX_ZIP=2048, MAX_APP=1024, MAX_MUSIC=8192)
+    def test_unrelated_files_cannot_borrow_the_music_allowance(self):
+        self.path = 'screenshots/velocity-drift.mp3'
+        self.payload = b'a' * 4096
+        self.no_beta()
+
+    @patch.multiple(pages, MAX_ZIP=2048, MAX_APP=8192, MAX_MUSIC=8192)
+    def test_app_archive_limit_still_applies(self):
+        self.payload = b'a' * 4096
+        self.no_beta()
 
 
 if __name__ == '__main__':
