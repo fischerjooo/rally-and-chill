@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -46,6 +47,15 @@ function build(out = '_site', env = process.env) {
   change('hud.js',"const RELEASE='"+raw+"'","const RELEASE='"+short+"'");
   change('index.html','Rally Rama · v'+raw,'Rally Rama · '+version);
   change('sw.js','BUILD_REVISION',revision);
+  const album = createHash('sha256');
+  const songs = fs.readdirSync(path.join(out,'music')).sort().map(file=>{
+    assert.match(file, /^[a-z0-9]+(?:-[a-z0-9]+)*\.mp3$/);
+    const name = 'music/'+file, data = fs.readFileSync(path.join(out,name));
+    album.update(name).update(data);
+    return [name,data.length];
+  });
+  change('sw.js','MUSIC_REVISION',album.digest('hex').slice(0,20));
+  change('sw.js','/*MUSIC_FILES*/',songs.map(pair=>JSON.stringify(pair)).join(','));
   if (pr) {
     change('journey.js','watchorama.roadbook.v1','rally-rama.beta.'+pr+'.roadbook.v1');
     change('index.html','<head>', '<head>\n<meta name="robots" content="noindex">');

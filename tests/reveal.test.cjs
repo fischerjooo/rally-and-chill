@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const {game}=require('./fixtures/game.cjs');
+const {game,near}=require('./fixtures/game.cjs');
 
 // Keep real layout and automatic control refresh. Only stub paint
 // operations. The browser suite checks the rendered pixels.
@@ -68,7 +68,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   play(87,1);
   book.draw();
   button('Drive pair');
-  left();button('Slower tempo');
+  left();button('Next song');button('FM dial');
+  button('FM dial').click();
+  assert(list('pick').length>0&&list('pick').length<t.stations.length);
+  assert(!list('pick').includes('moon garden'),'the dial respects career unlocks');
   left();button('Pin sunset valley');
   play(118,1);
   book.draw();
@@ -81,6 +84,75 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   left();button('Pit stop');
   assert.deepEqual(list('tab'),['garage','skills','Journey','crew','routes','radio','album','drive']);
   left();assert.deepEqual(list('ascend'),[]);
+});
+
+test('all songs are playable once radio opens, separately from postcard stations',()=>{
+  const {Trip,Radio,window:w,placeButtons,button}=game({unlocked:true,data:{earned:3e6,wallet:3e6}});
+  const book=roadbook(w);
+  w.Pixel.draw=()=>{};
+  const tap=(...names)=>names.forEach(name=>button(name).click());
+  const collect=prefix=>{
+    const titles=[];
+    for(let i=0;i<3;i++){
+      for(const b of w.document.getElementById('controls').children)
+        if(b.padBox.id.startsWith(prefix))titles.push(b.title);
+      tap('Next page')
+    }
+    return titles
+  };
+  placeButtons();tap('Radio stations');
+  const songs=Array.from(Radio.tracks,t=>'Play '+t.title);
+  assert.equal(songs.length,18);
+  assert.deepEqual(collect('song'),songs);
+  tap(songs[5],'Next song');
+  assert.equal(Radio.index,6);
+  button(songs[6]);
+  tap('Previous song',songs[5]);
+  assert.equal(Radio.index,5);
+  assert.equal(Trip.data.station,0);
+  tap('FM dial');
+  assert.deepEqual(collect('pick'),Array.from(Trip.dial,i=>Trip.stations[i]));
+  tap('pine echo');
+  assert.equal(Trip.data.station,1);
+  assert.equal(Radio.index,Radio.featured(1));
+  tap('Songs','Mute music');
+  assert(!Radio.playing);
+  tap(songs[0]);
+  assert(Radio.playing);
+  assert.equal(Trip.data.station,1);
+  tap('FM dial','Play featured song','Back to drive','Radio stations');
+  assert.equal(Radio.index,Radio.featured(1));
+  book.draw();
+  button(songs[Radio.index])
+});
+
+test('radio sliders preview a drag, commit on release, and accept keyboard input',()=>{
+  const {Radio,window:w,placeButtons,button,scale}=game({unlocked:true});
+  const book=roadbook(w);
+  w.Pixel.draw=()=>{};
+  placeButtons();button('Radio stations').click();book.draw();
+  const seek=button('Seek song'),volume=button('Music volume');
+  const drag=(b,event,fraction)=>{
+    const {cx,w}=b.padBox;
+    b.emit('pointer'+event,{clientX:scale*(cx+w*(fraction-.5)),button:0,pointerId:1})
+  };
+  assert.equal(seek.role,'slider');
+  drag(seek,'down',.3);drag(seek,'move',.87);book.draw();
+  near(Radio.position,0);
+  assert.equal(seek['aria-valuenow'],87);
+  drag(seek,'cancel',.87);book.draw();
+  near(Radio.position,0);
+  assert.equal(seek['aria-valuenow'],0);
+  drag(seek,'down',.25);drag(seek,'up',.57);
+  near(Radio.position/Radio.duration,.57);
+  seek.emit('keydown',{key:'ArrowLeft'});
+  near(Radio.position/Radio.duration,.52);
+  drag(volume,'down',.4);drag(volume,'up',.28);
+  near(Radio.volume,.28);
+  volume.emit('keydown',{key:'ArrowRight'});
+  near(Radio.volume,.38);
+  volume.emit('keydown',{key:'End'});
+  near(Radio.volume,1)
 });
 
 test('settings let a first-time driver cancel or erase without exposing Journey or NG+',()=>{
@@ -113,7 +185,8 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     window.RallyApp={action:()=>'update',apply:()=>{}};
     const book=roadbook(window);
     placeButtons();button('Garage').click();
-    for(const name of ['garage','skills','crew','routes','radio','album','drive']){
+    for(const name of ['garage','skills','crew','routes','radio','Next page','Next page',
+      'FM dial','Next page','Next page','Songs','album','drive']){
       button(name).click();
       const ink=[];
       window.Pixel.draw=(_,text,x,y,advance,h)=>{

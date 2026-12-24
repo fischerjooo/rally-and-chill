@@ -19,6 +19,7 @@ function checkShell(root) {
   assert.equal(new Set(ids).size, ids.length, 'Duplicate DOM ID');
   for (const [,url] of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
     assert(!url.includes(':') && !url.startsWith('/') && !url.includes('..'), 'Non-local asset '+url);
+    assert(!/\.mp3(?:[?#]|$)/i.test(url), 'Music must only be requested by the player');
     assert(fs.existsSync(path.join(root,url.split('?')[0])), 'Missing asset '+url);
   }
   const sources = [...html.matchAll(/<script src="([^"]+)"/g)].map(m=>read(m[1],root));
@@ -35,18 +36,32 @@ function checkShell(root) {
     assert.equal(data.readUInt32BE(16)+'x'+data.readUInt32BE(20),sizes);
   }
   const scope = 'https://example.test/rally-rama/beta/pr-5/';
-  const inventory = vm.runInNewContext(read('sw.js',root)+'\nArray.from(shell)',{
+  const {shell,songs,musicName} = vm.runInNewContext(read('sw.js',root)+'\n({shell,songs,musicName})',{
     URL,self:{registration:{scope},addEventListener(){}}
   });
-  const expected = ['./',...files(root).filter(f=>!['sw.js','version.json'].includes(f))];
-  assert.deepEqual([...inventory].sort(),expected.map(f=>new URL(f,scope).href).sort(),'Offline shell mismatch');
+  const inventory = files(root).map(f=>f.replaceAll(path.sep,'/'));
+  const music = inventory.filter(f=>f.startsWith('music/')).sort();
+  const playlist = [...read('radio.js',root).matchAll(/['"](music\/[^'"]+\.mp3)['"]/g)].map(m=>m[1]);
+  assert.equal(playlist.length,10,'Expected ten recordings');
+  assert.deepEqual(music,playlist.sort(),'Missing or unlisted recording');
+  const expected = ['./',...inventory.filter(f=>!['sw.js','version.json'].includes(f) && !music.includes(f))];
+  assert.deepEqual([...shell].sort(),expected.map(f=>new URL(f,scope).href).sort(),'Offline shell mismatch');
+  if (root !== 'dist') {
+    assert.match(musicName,/@music-[a-f0-9]{20}$/);
+    assert.deepEqual([...songs.keys()].sort(),music.map(f=>new URL(f,scope).href),'On-demand inventory mismatch');
+    for (const song of music) {
+      const size = fs.statSync(path.join(root,song)).size;
+      assert(size>0 && size===songs.get(new URL(song,scope).href), 'Invalid audio asset '+song);
+    }
+  }
+  return musicName;
 }
 checkShell('dist');
 const tmp = fs.mkdtempSync(path.resolve('.check-'));
 try {
   const destination = path.join(tmp,'app');
   const main = build(destination,{});
-  checkShell(destination);
+  const mainMusic = checkShell(destination);
   assert.equal(main.channel,'main');
   assert(!read('index.html',destination).includes('data-development'));
   assert.match(main.version,/^v\d+\.\d+\.\d+$/);
@@ -55,7 +70,7 @@ try {
   assert(read('sw.js',destination).includes(main.revision));
   fs.writeFileSync(path.join(destination,'stale.js'),'old');
   const beta = build(destination,{PR_NUMBER:'42',PR_HEAD_SHA:'a'.repeat(40)});
-  checkShell(destination);
+  assert.equal(checkShell(destination),mainMusic,'Unchanged tracks must keep their cache revision');
   assert.equal(beta.channel,'beta');
   assert.equal(beta.pr,42);
   assert.match(beta.version,/-beta\.42\./);
@@ -65,4 +80,4 @@ try {
   assert(read('manifest.webmanifest',destination).includes('Beta 42'));
   assert.throws(()=>build(destination,{PR_NUMBER:'../5'}),/PR_NUMBER/);
 } finally {fs.rmSync(tmp,{force:true,recursive:true})}
-console.log('Syntax, asset integrity, PWA scope, offline inventory and isolated builds passed.');
+console.log('Syntax, assets, PWA scope, offline shell, on-demand audio and isolated builds passed.');

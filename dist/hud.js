@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.9.0';
+const RELEASE='1.10.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -482,11 +482,46 @@ function firstMiles(now,garage){
   shadow();
   type(Math.round(drive.speed)+' km/h',hw-margin,y+6,hw<600?13:18,cyan,85,1)
 }
+// Keep the road clear. A new song gets a short ident. Repeating the same
+// loop, seeking and opening another menu never retrigger it.
+let shownSong=0,songAt=0;
+function songCard(now){
+  const tag=Radio.banner;
+  if(!tag)return;
+  if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
+  const age=now-songAt;
+  if(age<0||age>=5600||Service.event()&&hw<930)return;
+  const item=Radio.tracks[tag.index],small=hw<600||hh<390;
+  const size=small?13:17;
+  const slide=reduce?1:smooth(age/310);
+  const x=margin-floor(19*(1-slide)),y=hh-mb-(small?86:106);
+  const title=item.title,info=tag.fallback?'LOCAL MIX':'NOW PLAYING';
+  const w=Math.ceil(size*.834*max(12,title.length))+size*3;
+  ui.save();
+  ui.globalAlpha=reduce?1:slide*clamp((5600-age)/540);
+  // A low shadow keeps the pixel letters legible on snow and city lights.
+  shadow(false);
+  rect(x-5,y-5,w+5,size*2+16,'#110e2082');
+  rect(x-8,y-2,3,size*2+10,'#110e2082');
+  rect(x+w,y-2,3,size*2+10,'#110e2082');
+  shadow();
+  const line=x+size*2;
+  icon('FM',x,y+size*.43+(reduce?0:Math.round(sin(Radio.phase*TAU))),size*1.52,lavender);
+  type(info,line,y+1,size-2,lavender);
+  type(title,line,y+size+4,size,cyan);
+  const bars=line+floor(info.length*(size-2)*.834)+8;
+  for(let n=0;n<5;n++){
+    const height=reduce?4+n%3*3:Math.round((.62+.35*sin(Radio.phase*TAU+n*1.49))*(size-2));
+    rect(bars+n*4,y+size-height-1,2,height,n%2?lavender:cyan)
+  }
+  ui.restore()
+}
 function home(now){
   const boxes=homeBoxes(),small=hw<600,d=Trip.data;
   const box=id=>boxes.find(item=>item[6]===id);
   shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
+  songCard(now);
   const current=boxes.map(b=>b[6]).join('.');
   if(roadKeys!==current){
     const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full'].includes(b[6]));

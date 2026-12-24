@@ -1,39 +1,21 @@
-/* Rally Rama • 16 stations with two original arrangements each. */
+/* Rally Rama • ten recordings interleaved with eight original station tracks. */
 (() => {
   'use strict';
   const stations = [
-    { bpm: 76, play: score, send: .25, feedback: .31, warmth: 1650 },
+    { bpm: 76 },
     { bpm: 62, play: pine, send: .30, feedback: .42, warmth: 880 },
     { bpm: 80, play: dune, send: .21, feedback: .27, warmth: 1220 },
-    { bpm: 86, play: violet, send: .29, feedback: .37, warmth: 1850 },
-    { bpm: 72, play: skyline, send: .14, feedback: .20, warmth: 1250 },
+    { bpm: 86 },
+    { bpm: 72 },
     { bpm: 84, play: blueJazz, send: .11, feedback: .18, warmth: 1200 },
     { bpm: 82, play: seaGlass, send: .18, feedback: .26, warmth: 970 },
-    { bpm: 66, play: snowTape, send: .24, feedback: .31, warmth: 740 },
-    { bpm: 90, play: afterglow, send: .18, feedback: .29, warmth: 2100 },
-    { bpm: 60, play: moonGarden, send: .33, feedback: .44, warmth: 710 }
+    { bpm: 66 },
+    { bpm: 90 },
+    { bpm: 60 }
   ];
-  let selected = 0, active = -1, beat, tick, mix, channels;
-  let house = true, currentHouse = false, program, downbeat = 0;
+  let selected = 0, active = -1, beat, tick, mix;
+  let house = true, program;
   const retiring = [];
-  const notes = {
-    G: [43, 54, 57, 59, 62], F: [42, 52, 57, 61, 64],
-    B: [35, 54, 57, 61, 62], A: [45, 52, 57, 59, 61],
-    E: [40, 55, 59, 62, 66], S: [45, 55, 59, 62, 64],
-    D: [38, 54, 57, 61, 64], H: [42, 57, 61, 62, 64]
-  };
-  const progression = 'GFBAEFGS' + 'HBESDEGS' + 'GFBSEFGS' + 'BEHGBESD';
-  // Short call-and-response lines, indexed in swung sixteenths.
-  const phrases = {
-    G: [[[2,71,4],[8,69,2],[11,66,6]], [[6,74,3],[10,76,2],[12,78,5]]],
-    F: [[[6,64,3],[10,69,5]], [[4,76,4],[9,73,3],[12,69,3]]],
-    B: [[[0,66,5],[6,69,1],[8,71,7]], [[3,73,2],[6,74,2],[10,69,5]]],
-    A: [[[3,73,2],[6,71,2],[9,69,4]], [[2,76,7],[12,73,2],[14,71,4]]],
-    E: [[[2,67,2],[5,71,3],[10,74,5]], [[0,76,6],[9,74,2],[12,71,3]]],
-    S: [[[0,71,5],[6,69,6]], [[4,64,4],[10,69,4]]],
-    D: [[[2,69,3],[6,76,6]], [[0,78,3],[5,76,2],[8,73,2],[10,69,6]]],
-    H: [[[2,69,2],[5,73,2],[8,76,6]], [[0,74,5],[10,69,5]]]
-  };
   let ctx, output, bus, echo, padBus, road, motor, rumble, filter, samples, waves;
   // Keep the listener's choice separate from the browser's playback state.
   // Wait for the saved station, mix and pause state before starting audio.
@@ -247,50 +229,6 @@
     osc.start(time);
     osc.stop(time + length + rel + .01);
   }
-  function score(i, time) {
-    const bar = Math.floor(i / 16), sub = i % 16;
-    const key = progression[bar % progression.length], chord = notes[key];
-    const section = Math.floor(bar / 8) % 8;
-    const breakdown = section === 3 || section === 6;
-    const timeS = time + (sub % 2 ? .019 : 0) + jitter(.004);
-    const root = chord[0];
-    if (sub === 0) {
-      // Chords open gradually in stereo, with just enough detuning for a tape-like shimmer.
-      for (let k = 1; k < 5; k++) {
-        const p = k % 2 ? -.58 : .58;
-        voice('pad', chord[k], time + k * .019, beat * 3.8, .024, p, -5);
-        voice('pad', chord[k], time + k * .028, beat * 3.8, .021, -p, 5);
-        voice('keys', chord[k], time + k * .013, beat * 2.28, .043, p * .55, jitter(3));
-      }
-      voice('bass', root, time + .009, beat * (breakdown ? 3.25 : 1.64), .108);
-    }
-    if (!breakdown && sub === 8) voice('bass', root, timeS, beat * 1.15, .091);
-    if (!breakdown && sub === 14 && bar % 2 === 0) {
-      voice('bass', root + (bar % 4 === 0 ? 12 : 7), timeS, tick * 1.47, .061);
-    }
-    if (sub === 10 && bar % 4 !== 3) {
-      for (let k = 2; k <= 4; k++)
-        voice('keys', chord[k], timeS + (4 - k) * .014, beat * .89, .026, .26);
-    }
-    if ((section === 2 || section === 5 || section === 7) && (sub === 3 || sub === 7 || sub === 12)) {
-      voice('keys', chord[sub === 3 ? 2 : sub === 7 ? 3 : 1] + 12, timeS, beat * .6, .024, -.4);
-    }
-    const take = (Math.floor(bar / 4) + Math.floor(bar / 32)) % 2;
-    if (bar % 4 !== 3 && (section !== 6 || bar % 2 === 0)) {
-      for (const [at, n, len] of phrases[key][take]) {
-        if (at === sub) voice('lead', n, timeS + .017, tick * len, .059 + jitter(.005), -.10, jitter(4));
-      }
-    }
-    const drumGain = breakdown ? .45 : 1;
-    if (sub === 0 || (sub === 8 && !breakdown) || (sub === 11 && bar % 2 === 1 && !breakdown))
-      drum('kick', timeS, (sub === 11 ? .135 : .211) * drumGain);
-    if (sub === 4 || sub === 12)
-      drum('snare', timeS + .023, .133 * drumGain, .89 + jitter(.035), -.09);
-    if (sub % 2 === 0 && (!breakdown || sub % 4 === 2))
-      drum('hat', timeS + .01, (sub % 4 ? .031 : .018) * drumGain, .78 + jitter(.07), .28);
-    if (!breakdown && sub === 15 && bar % 4 === 2)
-      drum('hat', timeS, .021, .66, -.36);
-  }
   // Pine Echo • slow 6/8 felt piano. A low open fifth and a distant upper line.
   const forestChords = [
     [41,48,57,60,64,67], [48,55,59,62,64,67], [45,52,55,60,64,69],
@@ -357,77 +295,6 @@
       drum('clay', t + .012, sub % 3 === 0 ? .093 : .055, sub % 2 ? 1.64 : .84, sub % 2 ? -.33 : .21);
     if (sub % 2 === 0 || sub === 7 || sub === 15)
       drum('hat', t + .018, sub % 4 === 2 ? .034 : .017, .52 + jitter(.04), .41);
-  }
-
-  // Violet FM • interlocking neon synth arpeggios over a half-time pulse.
-  const violetChords = [
-    [41,53,56,60,63,67], [37,53,56,60,63,68],
-    [44,51,55,60,63,68], [39,51,55,58,63,65], [34,53,56,61,65,68]
-  ];
-  const paths = ['13243542','15432432','12435432','24352431'];
-  function violet(i, time) {
-    const bar = Math.floor(i / 16), sub = i % 16;
-    const c = violetChords['0123014340214301'[bar % 16]];
-    const light = bar % 16 >= 12;
-    if (!sub) {
-      for (let j = 1; j < 5; j++) {
-        voice('pad', c[j], time, beat * 3.77, .026, -.65, -7);
-        voice('pad', c[j], time, beat * 3.77, .024, .65, 7);
-      }
-      voice('lead', c[bar % 2 ? 3 : 4] + 12, time, beat * 2.3, .044, -.08);
-    }
-    if (sub % 2 === 0 && (!light || sub % 4 === 0)) {
-      const path = paths[(Math.floor(bar / 2) + bar % 2 + Math.floor(bar / 16)) % paths.length];
-      const n = c[path[sub / 2]] + (sub % 6 === 2 ? 12 : 0);
-      voice('glass', n, time, beat * .61, .061, sub % 4 ? .42 : -.42);
-    }
-    if (sub % 4 === 0 && (!light || sub === 0))
-      voice('bass', c[0] + (sub === 12 ? 12 : 0), time, beat * (light ? 3.2 : .83), .113);
-    if (!sub || (!light && (sub === 6 || sub === 11))) drum('kick', time, .198, .98);
-    if (sub === 8) {
-      drum('snare', time + .014, .147, .8);
-      drum('brush', time + .065, .133, .84, .35);
-    }
-    if (sub % 4 === 2 || (!light && sub % 4 === 0))
-      drum('hat', time, sub % 4 ? .033 : .017, .86, -.24);
-  }
-
-  // Skyline FM • swung electric piano, walking bass, brushes and mellow reeds.
-  const cityChords = [
-    [43,53,58,62,69], [36,52,58,62,69], [41,52,57,60,67], [38,54,60,63,69],
-    [40,55,58,62,65], [33,55,58,61,64], [38,53,57,60,64], [34,53,57,62,67]
-  ];
-  const cityLines = [
-    [[0,69,5],[6,67,2],[8,65,4],[14,62,2]],
-    [[2,64,2],[4,67,4],[10,70,2],[12,69,4]],
-    [[0,67,3],[4,65,6]], [[6,63,2],[8,66,2],[10,69,4]],
-    [[2,67,4],[8,65,2],[12,62,4]], [[0,64,4],[6,67,2],[8,70,4],[14,69,2]],
-    [[0,65,6],[8,64,2],[10,62,5]], [[4,62,2],[6,65,2],[8,69,5]]
-  ];
-  function skyline(i, time) {
-    const bar = Math.floor(i / 16), sub = i % 16;
-    const chart = '0123456701237102';
-    const key = chart[bar % chart.length], c = cityChords[key];
-    const next = cityChords[chart[(bar + 1) % chart.length]][0];
-    const t = time + (sub % 4 === 2 ? .099 : 0) + jitter(.007);
-    if (sub % 4 === 0) {
-      const line = [c[0], c[0] + (key === '4' ? 6 : 7), c[0] + 12, next + (bar % 2 ? -1 : 1)];
-      voice('upright', line[sub / 4], t, beat * .86, sub % 8 ? .095 : .135, -.07);
-    }
-    if ((bar % 2 ? [2,8,14] : [0,6,12]).includes(sub)) {
-      for (let j = 1; j <= 4; j++)
-        voice('rhodes', c[j], t + j * .012, (sub === 0 ? 1.7 : .79) * beat,
-          (sub < 4 ? .052 : .036) + jitter(.005), -.42 + j * .13);
-    }
-    if ((bar + Math.floor(bar / 16)) % 4 < 3)
-      for (const [at,n,len] of cityLines[key])
-        if (sub === at) voice('reed', n, t + .032, len * tick * .85, .061, .19);
-    if (sub === 0 || sub === 8) drum('kick', t, .109, .94);
-    if (sub === 4 || sub === 12) {
-      drum('brush', t + .024, .29, .79, -.29);
-      drum('snare', t + .021, .055, 1.08, -.18);
-    }
-    if (sub % 4 === 0 || sub % 8 === 6) drum('hat', t, sub % 8 === 4 ? .032 : .019, .56, .34);
   }
 
   // Blue Jazz • a three-beat club waltz. Trade the head between a soft
@@ -503,117 +370,15 @@
     if (n % 2 === 0) drum('hat', t, n % 4 ? .038 : .019, .43, .48);
   }
 
-  // Snow Tape • a slow, slightly worn cassette. Low-register cello enters
-  // in the second phrase. The beat drops away on the last four bars.
-  const tapeChart = [
-    [38,53,57,60,64], [34,53,57,60,62], [41,52,57,60,67], [36,52,55,58,62],
-    [43,53,58,62,69], [33,52,55,60,62], [36,53,55,58,62]
-  ];
-  function snowTape(i, time) {
-    const bar = Math.floor(i / 16), n = i % 16, c = tapeChart['0123045601234516'[bar % 16]];
-    const t = time + (n % 2 ? .047 : 0) + jitter(.005);
-    const rest = bar % 16 >= 12, loop = Math.floor(bar / 16);
-    if (!n) {
-      voice('bass', c[0], t, beat * (rest ? 3 : 1.69), .116);
-      for (let j = 1; j <= 4; j++)
-        voice('tape', c[j], t + .026 * j, beat * 2.98, .064, (j - 2) * .24);
-      if (bar % 8 >= 4) voice('velvet', c[2] - 12, t + .13, beat * 3.56, .046, -.31);
-    }
-    const run = ['4---3----2---1--','--3-2---4-------','---3--2-----4-3-','--1----2--------'];
-    const key = run[(bar + loop) % 4][n];
-    if (key !== '-' && (!rest || n < 7)) {
-      voice('piano', c[key] + 12, t + .023, .94, .062, -.25);
-      voice('tape', c[key] + 12, t + .041, .63, .028, .29, -4);
-    }
-    if (rest) return;
-    if (n === 10) voice('bass', c[0] + 7, t, .79, .09);
-    if (n === 0 || n === 10 || (n === 7 && bar % 4 === 2)) drum('kick', t, .201, .89);
-    if (n === 4 || n === 12) {
-      drum('snare', t + .037, .159, .68);
-      drum('brush', t + .04, .23, .59, -.19);
-    }
-    if (n % 2 === 0 || n === 15) drum('hat', t, n % 4 ? .034 : .017, .51 + jitter(.048), .27);
-  }
-
-  // Afterglow • bright city pop with clipped guitar, bass pickups, and a
-  // stereo string bridge. The bass alternates between two offbeat figures.
-  const glowChart = [
-    [38,54,57,61,64], [40,55,59,62,66], [42,57,61,64,68], [35,54,57,62,66],
-    [43,54,59,62,69], [33,55,59,61,64], [36,55,59,64,67]
-  ];
-  function afterglow(i, time) {
-    const bar = Math.floor(i / 16), n = i % 16;
-    const c = glowChart['0123415042316450'[bar % 16]];
-    const t = time + jitter(.004), bridge = bar % 16 >= 12;
-    if (!n) for (let j = 1; j < 5; j++) {
-      voice('pad', c[j], t, beat * 3.7, bridge ? .039 : .026, -.52, -5);
-      voice('pad', c[j], t + .014, beat * 3.8, bridge ? .036 : .024, .52, 5);
-    }
-    const notes = bar % 2 ? [0,5,7,10,14] : [0,3,6,8,12];
-    const b = notes.indexOf(n);
-    if (b >= 0 && (!bridge || b % 2 === 0)) {
-      voice('bass', c[0] + [0,12,7,0,12][b], t, tick * (bridge ? 3.8 : 2.16), .118);
-      if (!b || b === 3) drum('kick', t, .189);
-    }
-    if ([2,6,9,11,14].includes(n) && !bridge)
-      for (let j = 1; j < 4; j++)
-        voice('muted', c[j], t + .007 * j, .157, .046, -.36);
-    const hooks = ['4--3-2--4-----3-','--2-3--4--2-----','3--2--1---3--2--','4---------3-----'];
-    const note = hooks[(bar + Math.floor(bar / 16)) % 4][n];
-    if (note !== '-' && (!bridge || n < 8)) {
-      voice('polysynth', c[note] + 12, t, beat * .93, .058, .29, -4);
-      voice('polysynth', c[note] + 12, t, beat * .86, .032, -.12, 4);
-    }
-    if (n === 4 || n === 12) drum('snare', t + .009, bridge ? .063 : .15, .95);
-    if (n % 2 === 0) drum('hat', t, n % 4 ? .032 : .016, .86, .43);
-  }
-
-  // Moon Garden • a quiet 5/4 soundscape, with two interlocking harp parts,
-  // soft wind and bells whose answering phrase spans three bars.
-  const moonChart = [
-    [38,45,54,57,62,66,69], [35,42,50,54,59,62,66], [43,50,54,59,62,66,71],
-    [45,52,57,59,64,69,71], [40,47,55,59,62,67,71]
-  ];
-  function moonGarden(i, time) {
-    const bar = Math.floor(i / 20), n = i % 20;
-    const c = moonChart['0123042310243023'[bar % 16]];
-    const t = time + jitter(.011);
-    if (!n) {
-      for (let j = 0; j < 5; j++) {
-        const x = j % 2 ? -.6 : .6;
-        voice('pad', c[j], t + .08 * j, 4.7, j ? .035 : .06, x, x * 7);
-        voice('pad', c[j], t + .04 * j, 4.6, j ? .031 : .051, -x, -x * 7);
-      }
-      drum('surf', t, .181, .61, bar % 2 ? .38 : -.38);
-    }
-    const path = bar % 2 ? [1,3,2,4,5,3] : [1,2,4,3,5,6];
-    const a = [0,3,5,9,12,16].indexOf(n);
-    if (a >= 0 && (bar % 4 !== 3 || a < 3))
-      voice('harp', c[path[a]], t + .044, 1.52, .081 - .005 * a, a % 2 ? .39 : -.39);
-    const motif = [[[0,4],[7,5]], [[4,6],[12,5]], [[2,4]]][bar % 3];
-    for (const [at,k] of motif)
-      if (at === n) voice('chime', c[k] + 12, t + .11, 1.91, .044, -.24);
-    if (bar % 8 >= 3 && (n === 6 || n === 13))
-      voice('flute', c[n === 6 ? 5 : 4], t + .08, 1.59, .044, .24);
-  }
-
   // The ten rally mixes have their own harmonic charts, syncopations and
   // soloists. A row is bass, then the four notes of a close chord voicing.
   const summit = [
     [42,57,61,64,68],[38,54,57,61,64],[33,56,59,61,64],[40,56,59,64,66],
     [35,57,61,62,66],[37,56,59,61,64],[40,57,61,62,66],[37,56,59,61,65]
   ];
-  const needles = [
-    [41,56,60,63,67],[37,56,60,63,65],[44,55,60,63,70],[39,55,58,63,65],
-    [34,56,60,61,65],[36,55,58,60,63],[41,56,60,65,68],[39,56,58,61,65]
-  ];
   const dusk = [
     [40,55,59,62,66],[36,55,59,62,64],[38,54,57,62,66],[35,54,57,59,62],
     [45,55,59,60,64],[43,55,59,62,69],[40,55,59,64,67],[38,55,57,60,64]
-  ];
-  const coast = [
-    [43,54,57,59,62],[38,54,57,61,64],[40,55,59,62,66],[35,54,57,61,62],
-    [45,55,59,62,64],[42,52,57,61,64],[45,55,57,61,64],[36,55,59,62,64]
   ];
   const clouds = [
     [38,53,57,60,64],[34,53,57,60,62],[36,52,55,60,62],[33,52,55,60,64],
@@ -621,21 +386,17 @@
   ];
   // Chord rhythms use sixteenths. The first number of each solo tuple
   // is a subdivision, the second is a chord tone, the last is a gate.
+  const needles = [
+    [41,56,60,63,67],[37,56,60,63,65],[44,55,60,63,70],[39,55,58,63,65],
+    [34,56,60,61,65],[36,55,58,60,63],[41,56,60,65,68],[39,56,58,61,65]
+  ];
   const mixes = [
     { bpm: 110, chart:summit, changes:'01234516012345171403251461234513', swing:.008,
       keys:'ivory', solo:'prism', bass:'sub', send:.125, feedback:.31, warmth:2960,
       stabs:[[0,3,6,10,14],[0,6,9,12],[0,3,7,10],[0,6,10,14]],
       groove:[[2,5,7,10,14],[2,6,9,11,14]] },
-    { bpm: 108, chart:needles, changes:'04132517105243170123012345206712', swing:.014,
-      keys:'ivory', solo:'organ', bass:'round', send:.13, feedback:.20, warmth:1950,
-      stabs:[[2,5,8,11,14],[2,6,8,14],[0,5,8,11,14],[2,5,11]],
-      groove:[[0,3,6,10,14],[0,3,6,11,13,15]],
-      soloist:[[[0,3,3],[5,4,4],[12,3,3]],[[2,2,2],[5,3,2],[8,4,6]],[[3,3,2],[6,2,5]],[[0,1,7],[11,2,2],[14,1,2]]] },
-    { bpm: 106, chart:sandChords, changes:'00100421001004230402102312401023', swing:.016,
-      keys:'organ', solo:'tine', bass:'sub', send:.155, feedback:.28, warmth:1400,
-      stabs:[[2,8,11],[3,6,12],[2,6,10],[3,9]],
-      groove:[[0,3,6,10,12,15],[0,3,6,9,11,14]],
-      soloist:[[[0,1,1],[3,2,2],[6,3,4],[12,4,3]],[[2,4,1],[6,3,2],[9,2,3]],[[2,1,1],[3,3,1],[6,4,2],[9,2,3]],[[2,2,5],[11,1,3]]] },
+    { bpm: 108 },
+    { bpm: 106 },
     { bpm: 114, chart:dusk, changes:'01236412610251234152530164537210', swing:0,
       keys:'brass', solo:'brass', bass:'sub', send:.185, feedback:.31, warmth:3660,
       stabs:[[0,6,10],[2,10,14],[2,6,14],[0,6]],
@@ -646,26 +407,14 @@
       stabs:[[3,6,11,15],[3,7,10],[3,6,11,14],[3,10,13]],
       groove:[[0,3,7,10,13],[0,3,6,10,11,14]],
       soloist:[[[2,3,2],[6,3,2],[11,4,3]],[[2,4,1],[5,3,1],[7,2,4]],[[1,4,1],[3,3,2],[6,4,3]],[[1,2,4],[10,1,4]]] },
-    { bpm: 104, chart:blueChart, changes:'01234567012365170364152301464723', swing:.021,
-      keys:'tine', solo:'ivory', bass:'round', send:.115, feedback:.22, warmth:1720,
-      stabs:[[0,6,10,13],[2,5,8,14],[2,6,10],[3,6,9,15]],
-      groove:[[0,2,5,8,10,13],[0,3,6,8,11,14]],
-      soloist:[[[0,1,1],[2,2,2],[5,3,3],[10,4,4]],[[0,4,2],[3,3,1],[5,2,4],[14,1,2]],[[4,2,2],[6,3,2],[8,4,1],[10,3,3]],[[0,4,2],[2,1,5]]] },
-    { bpm: 102, chart:coast, changes:'01532046201542060234205645137016', swing:.011,
-      keys:'ivory', solo:'tine', bass:'round', send:.184, feedback:.25, warmth:2420,
-      stabs:[[0,6,9],[3,8,14],[2,5,10,14],[2,10]],
-      groove:[[0,3,6,10,14],[2,6,9,12,15]],
-      soloist:[[[2,3,4],[7,4,7]],[[2,4,3],[5,3,2],[10,2,4]],[[3,2,2],[6,3,7],[14,1,3]],[[3,4,3],[8,2,5]]] },
+    { bpm: 104 },
+    { bpm: 102 },
     { bpm: 100, chart:summit, changes:'00450116004542161043124604251453', swing:.017,
       keys:'tine', solo:'organ', bass:'round', send:.185, feedback:.29, warmth:1040,
       stabs:[[2,10],[3,7,14],[6,11],[0,6,14]],
       groove:[[2,6,10,13],[2,5,7,10,14]],
       soloist:[[[0,4,5],[10,3,2],[14,2,4]],[[6,2,4]],[[3,2,3],[10,1,5]],[[2,3,3],[6,4,3]]] },
-    { bpm: 110, chart:cityChords, changes:'01230162567401724123076201425672', swing:.020,
-      keys:'organ', solo:'ivory', bass:'growl', send:.104, feedback:.21, warmth:1720,
-      stabs:[[0,3,6,11],[2,6,11,14],[0,3,8,11],[2,6,10]],
-      groove:[[0,3,6,9,11,14],[2,6,8,10,13,15]],
-      soloist:[[[1,1,2],[3,2,3],[6,3,5]],[[1,3,3],[6,2,3],[10,4,3]],[[0,2,3],[6,1,2],[9,3,3],[13,4,2]],[[2,3,6],[12,2,2]]] },
+    { bpm: 110 },
     { bpm: 106, chart:needles, changes:'01236127012345674315617023104273', swing:.004,
       keys:'ivory', solo:'prism', bass:'sub', send:.19, feedback:.39, warmth:2330,
       stabs:[[0,8],[2,10],[0,6,12],[0,10]],
@@ -818,273 +567,10 @@
     }
   }
 
-  // The six expansion cartridges share harmonic changes across sides,
-  // but use different scores, instrumentation, groove and tape speeds.
-  const [newDrive, newChill] = (() => {
-    const chart = [
-      [[38,53,57,60,64],[34,53,57,62,65],[41,52,57,60,65],[36,52,55,60,62]],
-      [[33,52,57,60,64],[41,53,57,60,65],[36,52,55,60,64],[43,55,59,62,67]],
-      [[40,55,59,62,66],[33,55,59,60,64],[38,54,57,60,64],[43,54,59,62,67]],
-      [[36,52,55,60,64],[43,50,55,59,62],[33,52,57,60,64],[41,53,57,60,65]],
-      [[35,54,59,62,66],[43,55,59,62,67],[38,54,57,62,66],[33,52,57,61,64]],
-      [[42,52,57,61,66],[40,52,56,59,64],[38,54,57,61,62],[37,52,56,59,61]]
-    ];
-    // Bake new instrument ROMs only when needed. A few milliseconds of
-    // pick noise, string stretch or detune give each one its own attack.
-    function patch(name) {
-      if (samples[name]) return;
-      const {sin, tanh, exp, min, round} = Math;
-      const freq = pitch(60)*tau;
-      samples[name]=sample(1.7,t=>{
-        const wing=min(1,t*245,(1.7-t)*40), p=freq*t;
-        if(name==='arcSaw'){
-          const saw=x=>sin(x)+sin(2*x)*.48+sin(3*x)*.32+sin(4*x)*.21+sin(5*x)*.11+sin(6*x)*.05;
-          const v=p-.89*(1-exp(-86*t))+.09*sin(t*34);
-          return wing*tanh((saw(v)+saw(v*.993)+saw(v*1.006))*.49)*exp(-1.28*t);
-        }
-        if(name==='arcBit'){
-          const pulse=sin(p)+.68*sin(2*p)+.33*sin(3*p)-.15*sin(5*p)-.22*sin(6*p)-.13*sin(7*p);
-          return round(12*tanh(pulse*1.22))*wing*exp(-2.2*t)/12;
-        }
-        if(name==='arcBell'){
-          return wing*(.6*sin(p)*exp(-3*t)+.26*sin(p*2.013)*exp(-5*t)+.23*sin(p*3.94)*exp(-7*t)+.1*sin(p*6.37)*exp(-12*t));
-        }
-        const q=p+.72*(1-exp(-62*t));
-        const pick=jitter(.31)*exp(-134*t);
-        const wire=pick+.52*sin(q)+.29*sin(2.001*q)+.17*sin(3.008*q)+(.52*sin(4.01*q)+.43*sin(5.02*q)+.18*sin(6.036*q))*exp(-19*t);
-        if(name==='arcAmp')return wing*tanh(2.53*(wire+.31*sin(.994*q)+.15*sin(q*2.98)))*exp(-1.8*t);
-        if(name==='arcClav')return wing*tanh(1.55*(wire+sin(3*q)*.46*exp(-12*t)))*exp(-7*t);
-        return wing*tanh(1.22*wire)*exp(-2.5*t)*(.86+.14*sin(t*31));
-      });
-    }
-    function cartridge(id, fast, bpm, send, feedback, warmth, swing) {
-      function play(i, time) {
-        const bar=i>>4, n=i&15, m=bar&3, line=bar&7, section=(bar>>3)&7;
-        const reentry=!(bar%8)&&!n;
-        const fold=section===3||section===6&&line>=4;
-        const fill=line===7&&n>=12;
-        const answer=!!((bar>>2)&1), alt=!!((section+(bar>>6))&1);
-        const c=chart[id][m], root=c[0], fifth=root+7;
-        const t=time+(n%2?swing:0);
-        const at=(...slots)=>slots.includes(n);
-        const hit=(p,g,r=1,x=0,late=0)=>drum(p,t+late,g,r,x);
-        const v=(p,k,len,g,x=0,late=0,cents=0)=>voice(p,k,t+late,tick*len,g,x,cents);
-        const k=(p,key,len,g,x=0,late=0,cents=0)=>{
-          patch(p);keyHit(p,key,t+late,tick*len,g,x,cents);
-        };
-        function stab(p,len,g,span=.006,shift=0){
-          for(let j=1;j<=4;j++) k(p,c[j]+shift,len,g,(j-2.5)*.24,(j-1)*span,j*1.7-4);
-        }
-        function bed(p='strings',g=.026){
-          for(let j=1;j<=4;j++)v(p,c[j],14.6,g,j%2?-.53:.53,.014*j,j%2?-4:4);
-        }
-        function bass(p,score,g){
-          for(const [a,offset,d] of score)if(a===n)v(p,root+offset,d,g*(offset>7?.82:1));
-        }
-        // Let the rhythm section breathe between the two lead phrases.
-        const space=line===4||line===5||bar%32>=20&&bar%32<24;
-        function top(p,lines,g,x=.18){
-          if(space||fill)return;
-          const row=lines[m];
-          for(let j=0;j<row.length;j+=3)if(row[j]===n){
-            const key=row[j+1],len=row[j+2];
-            if(p.startsWith('arc')||p==='prism'||p==='tine')k(p,key,len,g,x,.004);
-            else v(p,key,len,g,x,.004);
-            if(alt&&len>2)k('tine',key-12,len*.8,g*.37,-x,.019);
-          }
-        }
-        if(reentry && fast)hit('crash',fold?.042:.103,id===0?1.13:.94,.22);
-        if(!n&&line===7&&fast)hit('takeoff',.069,1.8/(4*beat),-.17);
-        if(!n&&(!fast||fold||id===0||!(bar%2)))bed(fast?'strings':'pad',fast?.022:.03);
-        if(fast&&fold&&!n)stab('tine',9,.063,.029);
-        if(fast&&fold&&line<4){
-          if(!n)v('round',root,13,.131);
-          if(n===8)hit('brush',.25,1.15,.22);
-          if(n%2===0)k(id===3?'arcBell':'prism',c[1+((n/2+m)%4)]+(n%4?12:0),2.1,.089,n%4?.4:-.4);
-          if(n===14&&m===3)hit('snare',.15,.74);
-          return;
-        }
-        if(id===0&&fast){
-          // Liquid jungle. A broken ride, backbeat ghosts and clipped
-          // pitched snares make the fourth bar tumble into the next.
-          const chops=[[0,10],[0,7,10],[0,6,9],[0,3,10,14]][m];
-          if(chops.includes(n)&&!fill)hit('kick',.348,1.14);
-          if(at(4,12)||fill)hit('snare',fill?.139+(n-12)*.031:.319,1.14+(fill?(n-12)*.093:0),-.07);
-          if(at(7,15)&&!fill)hit('snare',.062,1.24,.2);
-          if(!(n%2))hit(n===6||n===14?'sizzle':'hat',n%4?.083:.044,1.21,.31);
-          if(n%8===3&&alt)hit('shaker',.054,1.1,-.34);
-          if(n===11||m===2&&n===2)hit('rim',.051,1.48,-.41);
-          if(at(0,6,11))stab('tine',!n?4.7:1.75,!n?.087:.052);
-          bass('sub',m%2?[[0,0,6.6],[7,7,1.58],[10,0,4.7]]:[[0,0,9],[10,12,1.6],[13,7,2.4]],.178);
-          if(alt&&!n)v('growl',root,8,.066,.12,.02,-8);
-          top('prism',[[2,69,3,6,72,2,9,76,6],[1,74,6,10,69,5],[2,72,3,6,69,5,13,67,2],[0,64,5,7,67,2,10,74,5]],.144);
-        }else if(id===0){
-          // Trip-hop half time, with vinyl air and a trailing reed.
-          if(at(0,7,10)||m===3&&n===14)hit('kick',n?.199:.304,.92);
-          if(at(4,12))hit('snare',.265,.72,-.16,.031);
-          if(at(2,6,11,14))hit('hat',.044,.63,.36);
-          if(!(bar%2)&&!n)hit('surf',.19,.73,-.37);
-          if(n===3||n===10)hit('brush',.26,.84);
-          if(n===0||n===10&&m%2===0)stab('tine',n?2.7:7,n?.052:.082,.018);
-          bass('round',[[0,0,5.3],[7,7,1.6],[10,12,2.6],[14,7,1.2]],.13);
-          top(alt?'glass':'reed',[[3,64,5,10,69,4],[1,65,6,11,62,3],[0,60,6,8,64,2,11,65,3],[6,67,8]],.079,-.26);
-          if(fold&&n%4===2)v('harp',c[n>>2||4]+12,3,.038,.29);
-        }else if(id===1&&fast){
-          // Eurobeat. Galloping octaves, doubled horn pickups and a
-          // stereo saw chorus, with a drum roll before each hook.
-          if(n%4===0&&!fill)hit('floor',.286,1.14);
-          if(at(4,12)||fill)hit('snare',.235,1.01+(fill?.14*(n-12):0),-.13);
-          if(at(4,12)&&!fill)hit('hand',.211,.97,.15,.009);
-          if(n%4===2)hit('sizzle',.108,1.18,.34);
-          if(n%8===3)hit('hat',.036,1.14,-.27);
-          if(at(2,3,6,10,11,14)&&!fill)v('growl',root+(n%4===2?12:0),at(6,14)?1.4:.82,n%4===2?.145:.11);
-          if(at(2,6,10,14))stab('brass',1.33,.047);
-          if(alt&&n%2===0)k('ivory',c[1+(n/2%4)]+12,1.6,.062,-.35);
-          top('arcSaw',[[0,76,2,3,76,1,5,74,1,6,72,3,10,69,2,13,72,2],[0,77,5,6,76,2,9,72,3,12,69,3],[0,67,2,3,72,3,6,76,2,10,79,5],[0,79,2,2,77,2,5,74,4,10,71,2,13,74,2]],.135);
-          if(at(13,15)&&m===3)k('brass',n===13?62:67,1,.087,-.3);
-        }else if(id===1){
-          // Italo disco. Glass bells answer the warm octave bass.
-          if(!(n%4))hit('kick',.23,.99);
-          if(at(4,12))hit('hand',.277,.88,.13,.01);
-          if(n%4===2)hit('hat',.05,.75,-.3);
-          if(n===15&&m===3)hit('clay',.094,1.34,.33);
-          if(!(n%2))v('round',n%4?root+12:root,1.53,n%4?.101:.135);
-          if(!n||at(7,11)&&!fold)stab('prism',n?1.7:4.7,n?.045:.073);
-          if((n%4===3||m===3&&n%4===1)&&!fold)k('arcBell',c[[2,3,4,2,1,2,3,1][n>>1]]+12,1.92,.066,n%4===1?.4:-.41);
-          top('polysynth',[[0,69,5,8,72,6],[2,69,2,5,65,7],[0,64,7,10,67,3],[1,71,5,9,74,6]],.094);
-        }else if(id===2&&fast){
-          // French touch. Re-cut a clavinet chord into upstrokes. Muted
-          // gaps before the downbeats keep the kick out in front.
-          if(!(n%4)&&!fill)hit('floor',.311,.97);
-          if(at(4,12))hit('hand',.315,1.16,.06,.008);
-          if(n%4===2)hit('sizzle',.112,1.032,.3);
-          if(n%8===3||alt&&n===13)hit('shaker',.084,.89,-.29);
-          if(fill)hit('clay',.118,1.63-(n-12)*.19,n%2?.28:-.24);
-          const chop=(m%2?[2,5,7,10,14]:[1,3,6,9,11,14]).indexOf(n);
-          if(chop>=0&&!fill){
-            stab('arcClav',n%4===2?1.76:.71,n%4===2?.099:.075,.004);
-            k('organ',c[3]+12,1.4,.046,-.42,.009);
-          }
-          bass('growl',m%2?[[0,0,1.5],[3,12,1.1],[6,7,2.6],[10,0,2.4],[14,12,1.71]]:[[0,0,2.5],[5,7,2.1],[8,12,.9],[10,0,4.3]],.158);
-          top('prism',[[2,71,3,6,74,2,10,76,4],[3,72,3,7,71,2,11,69,4],[2,66,2,5,69,2,9,72,2,13,74,2],[1,71,5,9,67,5]],.144);
-        }else if(id===2){
-          // Neo soul. Backbeat laid behind the grid, bass answering the
-          // Rhodes and a dry upper melody just ahead of the snare.
-          if(at(0,3,10)||n===13&&alt)hit('kick',n?.192:.262,.95);
-          if(at(4,12))hit('snare',.201,.838,-.13,.027);
-          if(n%2===0)hit('hat',n%4?.039:.022,.86,.27);
-          if(at(7,15))hit('rim',.062,.83,-.3);
-          if(at(0,7,11)){
-            for(let j=1;j<5;j++)v('rhodes',c[j],n?2.7:6,n?.041:.071,(j-2.5)*.24,.015*j);
-          }
-          bass('upright',[[0,0,5.5],[6,12,1.33],[8,7,2.7],[13,0,2]],.181);
-          top('tine',[[1,67,2,4,71,4,9,74,3],[3,72,3,8,64,4,13,67,2],[5,69,4,11,66,4],[0,62,2,4,66,2,7,67,6]],.134);
-          if(fold&&!n)v('reed',c[3]+12,10,.052,.25);
-        }else if(id===3&&fast){
-          // Chip sprint. Alternate pulse duty, triangle octave runs,
-          // quantised arpeggios and bit-crushed bursts of noise.
-          if(at(0,6,8)||alt&&n===11)hit('kick',.257,1.39);
-          if(at(4,12)||fill)hit('snare',fill?.127:.21,1.51);
-          if(!(n%2))hit('hat',.032,1.37,.28);
-          if(!(n%4))v('round',root,2.4,.142);
-          if(n%4===2)k('arcBit',root+12+(n===10?7:0),1.05,.075,-.12);
-          const seq=alt?[1,2,3,4,3,2,1,2]:[2,3,4,3,1,3,2,3];
-          if(!fill&&(!(n%2)||(m===3&&n===15))){
-            k('arcBit',c[seq[n>>1]]+(n===15?12:0),.88,.036,n%4?.38:-.38);
-          }
-          top('arcBit',[[0,72,2,3,76,2,6,79,3,10,76,2,12,74,1,14,72,2],[0,71,3,4,74,2,7,79,2,10,83,4],[0,81,3,4,76,2,6,72,2,9,69,2,12,72,3],[0,77,4,6,76,2,8,72,3,12,69,3]],.084);
-        }else if(id===3){
-          // Music box. Brass combs, clockwork and a brushed wooden lid.
-          // Unequal gaps in the ostinato stretch the bars over the pulse.
-          if(!n)v('piano',root+12,12,.083,-.18);
-          if(n===8)v('harp',fifth+12,6,.053,.31);
-          if(at(0,6,9,14)){
-            const idx=[0,6,9,14].indexOf(n);
-            k('arcBell',c[(alt?[1,3,4,2]:[2,4,3,1])[idx]],6,.123,idx%2?.42:-.42);
-          }
-          if(n%4===2)hit('rim',.016,n%8===2?1.71:1.04,-.36);
-          if(!n&&line===0)hit('surf',.17,.54,.24);
-          top('arcBell',[[0,79,6,8,76,3,12,72,4],[1,74,6,10,71,4],[0,72,3,4,76,6,12,69,4],[0,65,8,10,69,5]],.144);
-          if(alt&&n===12)v('chime',c[4]+12,6,.03,.35);
-        }else if(id===4&&fast){
-          // Two independently detuned electric guitars play a palm-muted
-          // pattern into an open power chord at the end of each phrase.
-          if(at(0,3,8,10)||m===3&&n===6)hit('kick',.325,1.15);
-          if(at(4,12))hit('snare',.352,.9,.09);
-          if(at(4,12))hit('hand',.119,.78,-.18,.013);
-          if(n%2===0)hit(n===14?'sizzle':'hat',n%4?.067:.046,.91,-.28);
-          if(fill)hit('clay',.19,1.24-.13*(n-12),.47-.27*(n-12));
-          const riff=alt?[0,2,3,6,8,11,14]:[0,3,6,8,10,12,14];
-          if(riff.includes(n)&&!fill){
-            const open=n===0||n===6||n===11;
-            const len=open?2.45:.73;
-            v('growl',n===14?fifth:root,len+.19,.121);
-            for(const x of [-.61,.61]){
-              k('arcAmp',root+12,len,open?.063:.047,x,x<0?0:.012,x*9);
-              k('arcAmp',root+19,len,.043,x,x<0?.008:.017,-x*7);
-            }
-          }
-          top('arcAmp',[[0,66,2,3,69,2,6,71,4,12,74,3],[0,71,6,8,67,3,12,66,3],[0,62,3,4,66,4,10,69,4],[1,73,4,7,69,3,11,64,5]],.136,-.03);
-        }else if(id===4){
-          // Surf ballad. Picked low strings against a single tremolo
-          // guitar, with a second, slightly flat neck in the distance.
-          if(at(0,10))hit('kick',.234,.91);
-          if(at(4,12))hit('brush',.37,.99,.14);
-          if(at(2,6,10,14))hit('shaker',.066,.79,-.23);
-          if(!line&&!n)hit('surf',.212,.64);
-          bass('bass',[[0,0,6.6],[8,7,6]],.118);
-          if(!n||n===7||n===12)stab('arcTwang',n?2.14:5.7,n?.047:.069,.016);
-          if(at(2,6,10,14))v('nylon',c[(alt?4-(n>>2):1+(n>>2))],2.7,.055,-.43);
-          top('arcTwang',[[0,59,3,4,62,3,8,66,7],[1,67,5,8,62,3,12,59,4],[0,57,4,6,62,4,12,66,4],[1,64,7,10,61,4]],.178,.32);
-          if(alt&&n===0)k('arcTwang',c[4]+12,6,.06,-.48,.027,-12);
-        }else if(fast){
-          // Dub breaks. Half-bar bass drops, pitched clay fills and
-          // off-beat drawbar stabs that ricochet from speaker to speaker.
-          if(at(0,3,8,10)||n===14&&alt)hit('floor',.286,.88);
-          if(at(4,12))hit('snare',.301,.88,-.09,.009);
-          if(at(7,11,15))hit('rim',.066+.009*m,1.14,.36);
-          if(n%2===0)hit(n===6?'sizzle':'hat',.062,.83,-.27);
-          if(fill)hit('clay',.13,1.37-(n-12)*.165,(n-13.5)*.24);
-          if(at(2,6,10,14)&&!(answer&&n===6))stab('organ',1.18,.071);
-          bass('sub',m%2?[[0,0,2.4],[5,7,1.6],[8,0,5.6],[14,12,1.5]]:[[0,0,5.8],[7,12,1.6],[10,7,1.65],[13,0,2.5]],.197);
-          if(n===2||n===10&&alt)k('arcClav',c[3],1.7,.107,n===2?-.49:.49);
-          top('reed',[[3,69,4,8,68,2,11,66,4],[2,64,5,9,59,6],[1,62,3,5,66,3,10,69,5],[1,68,8,12,64,3]],.109);
-        }else{
-          // Roots dub. One-drop rhythm. Echoed rim and guitar upstrokes
-          // hang in the empty first beat instead of a four-on-the-floor.
-          if(n===8){hit('kick',.334,.87);hit('rim',.128,.72,.16,.012)}
-          if(at(2,6,10,14))hit('hat',.039,.77,.24);
-          if(at(5,11,15)&&alt)hit('shaker',.088,.88,-.32);
-          if(n===12&&m%2)hit('clay',.113,.87,-.36);
-          if(at(2,6,10,14)&&(!fold||n===6||n===14)){
-            stab('arcTwang',.85,.069,.004);
-            if(alt)k('organ',c[3]+12,1.16,.058,-.32,.014);
-          }
-          bass('round',m%2?[[0,0,3.8],[6,7,1.34],[9,0,4.8]]:[[1,0,3.4],[5,12,2.4],[9,7,2.5],[13,0,2.61]],.159);
-          top('flute',[[0,61,6,9,66,4],[4,64,3,10,68,5],[3,69,7,12,66,4],[0,64,8,11,61,3]],.084);
-          if(n===14&&m===3)k('prism',c[4]+12,2.76,.083,.46);
-        }
-      }
-      return {bpm,play,send,feedback,warmth};
-    }
-    return [[
-      cartridge(0,true,120,.17,.34,1680,.006),
-      cartridge(1,true,118,.104,.23,2830,0),
-      cartridge(2,true,108,.091,.18,1880,.014),
-      cartridge(3,true,112,.108,.19,1930,0),
-      cartridge(4,true,116,.076,.24,2100,.003),
-      cartridge(5,true,100,.216,.36,1420,.019)
-    ],[
-      cartridge(0,false,78,.21,.33,1080,.029),
-      cartridge(1,false,92,.158,.29,1660,.008),
-      cartridge(2,false,76,.143,.24,1190,.039),
-      cartridge(3,false,68,.284,.39,818,.012),
-      cartridge(4,false,84,.238,.34,1220,.012),
-      cartridge(5,false,70,.307,.437,941,.022)
-    ]];
-  })();
-
-  mixes.push(...newDrive);stations.push(...newChill);
+  // Keep the 16 legacy dial positions and saved tempo slots stable.
+  const legacy=values=>values.map(bpm=>({bpm}));
+  mixes.push(...legacy([120,118,108,112,116,100]));
+  stations.push(...legacy([78,92,76,68,84,70]));
   // Each station remembers its two mixes separately. A zero entry
   // follows the composed tempo, including when restoring an older save.
   const bpms = Array(2*stations.length).fill(0);
@@ -1099,8 +585,7 @@
     bpms[slot(i,rally)] = bpm===base ? 0 : bpm;
     return bpm;
   }
-  // Old echoes finish at their original pitch when the tempo changes.
-  let sends, previous;
+  let sends;
   function echoes() {
     echo = gain(program.send + .09 * tunnel);
     sends = [echo];
@@ -1115,56 +600,225 @@
       sends.push(d, tape, feedback);
     }
   }
-  function changeBeat(next) {
-    // All scheduled notes keep their timestamps. Start the new grid on
-    // the next unscheduled quarter note without resetting the song.
-    previous = {beat,downbeat,until:when};
-    retiring.push({end:when + beat*4, channels:sends});
-    beat = next;
-    tick = beat/4;
-    downbeat = when;
-    echoes();
+  // Song rotation and the FM dial are separate. A route/station pair is
+  // a postcard destination, so Auto DJ must not restart a song every 44 s.
+  const recording = (title, file, bpm, frames) =>
+    ({title,file,bpm,seconds:frames/48000,plays:frames<48000*170?3:2});
+  const synth = (title, id, fast, steps) => ({title,id,fast,steps,file:null,plays:2});
+  const tracks = [
+    recording('Velocity Drift','music/velocity-drift.mp3',87,10593103),
+    recording('Speed Trial','music/speed-trial.mp3',110,11729455),
+    synth('Pine Echo',1,false,192),
+    recording('Midnight Ridge','music/midnight-ridge.mp3',120,8832000),
+    synth('Night Ride FM',0,true,1024),
+    recording('Street Arcade','music/street-arcade.mp3',96,9480000),
+    synth('Dune Wave',2,false,256),
+    recording('Midnight Drift','music/midnight-drift.mp3',88,8378182),
+    synth('Skyline FM',4,true,1024),
+    recording('Ridge Racer','music/ridge-racer.mp3',120,8448000),
+    synth('Blue Jazz',5,false,384),
+    recording('Blue Bird Flight','music/blue-bird-flight.mp3',120,9600000),
+    synth('Violet FM',3,true,1024),
+    recording('Street Deck','music/street-deck.mp3',120,5760000),
+    synth('Sea Glass',6,false,512),
+    recording('Apex Shift','music/apex-shift.mp3',135,5461333),
+    synth('Snow Tape',7,true,1024),
+    recording('Speed Rally','music/speed-rally.mp3',85,8673882)
+  ];
+  const featured = station => [0,2,6,3,7,10,11,16,5,14,15,1,13,12,9,17][station];
+  const wrap = i => (i%tracks.length+tracks.length)%tracks.length;
+  const valid = i => Number.isInteger(i) && !!tracks[i];
+  const trackBpm = t => t.bpm || tempo(t.id,t.fast);
+  const length = i => tracks[i].seconds || tracks[i].steps*15/trackBpm(tracks[i]);
+  let music, volume=.84, live, pending, decoder, banner=null, serial=0;
+  let request={index:0,offset:0};
+  const intent = () => request?.index ?? live.index;
+  const elapsed = () => live ? Math.max(0,ctx.currentTime-live.origin) : 0;
+  const cursor = () => request ? request.offset : elapsed();
+  const duration = () => request ? length(request.index) : live.duration;
+  const lap = () => Math.min(tracks[intent()].plays,1+Math.floor(cursor()/duration()));
+  const position = () => cursor()%duration();
+  const snapshot = () => ({index:intent(),seconds:cursor(),volume});
+  function setVolume(value) {
+    if(Number.isFinite(value))volume=Math.max(.05,Math.min(1,value));
+    if(music)music.gain.setTargetAtTime(volume,ctx.currentTime,.025);
+    return volume
   }
 
-  // Each station has its own delay lines. Fade the entire outgoing signal,
-  // including pending notes and tails, while the car and road remain audible.
-  function tune(now) {
-    if (channels) {
-      bus.gain.setTargetAtTime(0, now, .052);
-      retiring.push({ end: now + .45, channels:channels.concat(sends) });
+  // On a first install, let the worker take control so the initial song
+  // can be replayed offline. Music never delays the first driving frame.
+  async function controlled(signal) {
+    const sw=window.navigator?.serviceWorker;
+    if(!sw || sw.controller || document.documentElement?.hasAttribute('data-development'))return;
+    await new Promise(resolve=>{
+      const done=()=>{
+        clearTimeout(timer);
+        sw.removeEventListener('controllerchange',done);
+        signal.removeEventListener('abort',done);
+        resolve()
+      };
+      const timer=setTimeout(done,1500);
+      sw.addEventListener('controllerchange',done);
+      signal.addEventListener('abort',done)
+    })
+  }
+  function cancelLoad() {
+    pending?.abort?.abort();
+    pending=null
+  }
+  // Serialize decodes. Android holds at most the audible recording plus
+  // its crossfade partner, even when the listener skips several times.
+  let decoding=Promise.resolve();
+  async function load(job) {
+    const t=tracks[job.index],signal=job.abort.signal;
+    if(window.location?.protocol==='file:')throw Error('Local edition');
+    await controlled(signal);
+    if(pending!==job)return;
+    const timeout=setTimeout(()=>job.abort.abort(),10000);
+    let bytes;
+    try{
+      const response=await fetch(t.file,{signal,mode:'same-origin',cache:window.navigator?.onLine===false?'only-if-cached':'default'});
+      if(!response.ok)throw Error('Song unavailable');
+      bytes=await response.arrayBuffer()
+    }finally{clearTimeout(timeout)}
+    if(pending!==job)return;
+    const decode=async()=>{
+      if(pending!==job)return;
+      const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      const compact=window.navigator?.deviceMemory<=4||window.matchMedia?.('(pointer:coarse)').matches;
+      if(!decoder)decoder=compact&&Offline?new Offline(2,1,32000):ctx;
+      const buffer=await decoder.decodeAudioData(bytes);
+      if(pending!==job)return;
+      if(Math.abs(buffer.duration-t.seconds)>.1)throw Error('Incomplete song');
+      // Some MP3 decoders leave a nonzero sample at the boundary. A
+      // sub-millisecond window removes that click without shifting time.
+      const edge=Math.ceil(buffer.sampleRate*.0007);
+      for(let c=0;c<buffer.numberOfChannels;c++){
+        const samples=buffer.getChannelData(c);
+        for(let i=0;i<edge;i++){
+          const level=.5-.5*Math.cos(Math.PI*i/edge);
+          samples[i]*=level;
+          samples[samples.length-i-1]*=level
+        }
+      }
+      job.buffer=buffer;job.ready=true
+    };
+    const result=decoding.then(decode);
+    decoding=result.catch(()=>{});
+    await result
+  }
+  function fallback(job) {
+    if(pending!==job)return;
+    job.abort?.abort();
+    do{job.index=wrap(job.index+1)}while(tracks[job.index].file);
+    job.offset=0;job.ready=true;job.fallback=true
+  }
+  function prepare(index,offset) {
+    const job=pending={index,offset,ready:!tracks[index].file};
+    if(job.ready)return;
+    if(live?.index===index&&live.buffer){
+      job.buffer=live.buffer;job.ready=true;return
     }
-    previous = null;
-    active = selected;
-    currentHouse = house;
-    const station = program = currentHouse ? mixes[active] : stations[active];
-    beat = 60 / tempo(active,currentHouse);
-    tick = beat / 4;
-    step = 0;
-    downbeat = when = now + .045;
-    bus = gain(channels ? 0 : 1, mix);
-    bus.gain.setTargetAtTime(active===13?(currentHouse?1.19:1.39):1, now, .061);
-    padBus = lowpass(station.warmth, bus);
-    channels = [bus,padBus];
-    echoes();
+    job.abort=new AbortController();
+    load(job).catch(()=>fallback(job))
+  }
+  function choose(index,offset=0,seek=false) {
+    if(!valid(index))return false;
+    const t=tracks[index],span=length(index);
+    offset=Number.isFinite(offset)&&offset>=0&&offset<span*t.plays?offset:0;
+    request={index,offset,seek};
+    if(pending?.index===index)pending.offset=offset;
+    else cancelLoad();
+    if(ctx?.state==='running'&&enabled&&!paused)schedule();
+    return true
+  }
+  function seek(fraction) {
+    if(!Number.isFinite(fraction))return false;
+    const index=intent(),point=Math.min(.9999,Math.max(0,fraction));
+    return choose(index,(lap()-1+point)*length(index),true)
+  }
+  function restoreSong(save) {
+    setVolume(save?.volume??.84);
+    choose(valid(save?.index)?save.index:0,save?.seconds)
+  }
+
+  function retire(now,fade) {
+    if(!live)return;
+    const node=live.gain.gain;
+    const start=node.value;
+    node.cancelScheduledValues(now);
+    node.setValueAtTime(start,now);
+    node.linearRampToValueAtTime(0,now+fade);
+    if(live.source)live.source.stop(now+fade);
+    retiring.push({end:now+fade+.02,channels:live.channels})
+  }
+  function begin(job,now,fade) {
+    const {index,offset,buffer}=job,t=tracks[index];
+    const start=now+.025;
+    retire(now,fade);
+    bus=gain(0,music);
+    const span=buffer?.duration||length(index);
+    live={index,duration:span,origin:start-offset,buffer,gain:bus,channels:[bus]};
+    echo=null;
+    let level=1;
+    if(buffer){
+      const source=live.source=ctx.createBufferSource();
+      source.buffer=buffer;
+      source.loop=true;
+      source.loopEnd=span;
+      source.connect(bus);
+      source.start(start,offset%span);
+      live.channels.push(source)
+    }else{
+      active=t.id;
+      program=t.fast?mixes[active]:stations[active];
+      beat=60/trackBpm(t);
+      tick=beat/4;
+      step=Math.ceil(offset/tick);
+      when=live.origin+step*tick;
+      padBus=lowpass(program.warmth,bus);
+      echoes();
+      live.channels.push(padBus,...sends);
+      level=t.fast?.84:1
+    }
+    bus.gain.setValueAtTime(0,start);
+    bus.gain.linearRampToValueAtTime(level,start+fade);
+    if(!request?.seek||job.fallback){
+      banner={index,fallback:!!job.fallback,serial:++serial};
+      const status=document.getElementById('now-playing');
+      if(status)status.textContent='Now playing '+t.title
+    }
+    request=pending=null
   }
   function schedule() {
-    const now = ctx.currentTime;
-    for (let i=retiring.length-1;i>=0;i--) {
-      if (retiring[i].end>now) continue;
-      for (const node of retiring[i].channels) node.disconnect();
-      retiring.splice(i,1);
+    if(!enabled||paused||!ctx||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    for(let i=retiring.length-1;i>=0;i--){
+      if(retiring[i].end>now)continue;
+      for(const node of retiring[i].channels)node.disconnect();
+      retiring.splice(i,1)
     }
-    if (selected !== active || currentHouse !== house) tune(now);
-    if (when < now) {
-      // Preserve the grid if a busy render frame holds up the scheduler.
-      const missed = Math.ceil((now + .018 - when) / tick);
-      step += missed; when += missed * tick;
+    // A looping AudioBufferSource repeats on the sample clock, independent
+    // of rendering, throttled timers and transient network delays.
+    const left=live?live.duration*tracks[live.index].plays-elapsed():0;
+    if(!pending){
+      if(request)prepare(request.index,request.offset);
+      else if(left<=12)prepare(wrap(live.index+1),0)
     }
-    const next = 60 / tempo(active,currentHouse);
-    while (when < now + .39) {
-      if (beat!==next && step%4===0) changeBeat(next);
-      (currentHouse && active<10 ? houseStep : program.play)(step++, when);
-      when += tick;
+    // If a seek leaves too little lead time, keep looping while the next file decodes.
+    if(pending?.ready&&(request||left<=.9)){
+      const fade=request?(request.seek||!live ? .065 : .32):Math.max(.06,left);
+      begin(pending,now,fade)
+    }
+    if(!live||live.buffer)return;
+    if(when<now){
+      const missed=Math.ceil((now+.018-when)/tick);
+      step+=missed;when+=missed*tick
+    }
+    const t=tracks[live.index];
+    while(when<now+.39){
+      (t.fast?houseStep:program.play)(step%t.steps,when);
+      step++;when+=tick
     }
   }
   function setup() {
@@ -1175,8 +829,9 @@
     limiter.knee.value = 8;
     limiter.ratio.value = 4;
     limiter.connect(output);
-    filter = lowpass(8700, limiter);
+    filter = lowpass(17500, limiter);
     mix = gain(.88, filter);
+    music = gain(volume, mix);
     const waveform = (...h) => ctx.createPeriodicWave(new Float32Array(h.length + 1), new Float32Array([0, ...h]));
     waves = {
       sub: waveform(1,.51,.34,.06,.12,.028,.026,.037),
@@ -1232,7 +887,7 @@
       (racing ? (stage.off ? .11 : .012) + .1 * stage.slip : 0), lastDrive, .09);
     rumble.gain.setTargetAtTime(.009 + speed * .00006 + tunnel * .012 +
       (racing ? .022 + .023 * throttle : 0), lastDrive, .12);
-    filter.frequency.setTargetAtTime(8700 - tunnel * 5500, lastDrive, .22);
+    filter.frequency.setTargetAtTime((live?.buffer ? 17500 : 8700) * (1 - tunnel * .65), lastDrive, .22);
     if (echo) echo.gain.setTargetAtTime(program.send + .09 * tunnel, lastDrive, .33);
   }
   async function sync() {
@@ -1248,6 +903,7 @@
       }
       output.gain.setTargetAtTime(.83, ctx.currentTime, .099);
     } else {
+      cancelLoad();
       output.gain.setTargetAtTime(0, ctx.currentTime, .042);
       suspendTimer = setTimeout(() => {
         if (enabled && !paused) return;
@@ -1270,7 +926,18 @@
   }
   for (const name of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'])
     window.addEventListener(name, unlock, {capture:true, passive:true});
+
   window.Radio = {
+    tracks, featured, choose, seek, setVolume, snapshot,
+    skip(delta){return choose(wrap(intent()+delta))},
+    get index(){return intent()},
+    get current(){return live?.index??-1},
+    get volume(){return volume},
+    get duration(){return duration()},
+    get position(){return position()},
+    get lap(){return lap()},
+    get loading(){return !!(request&&pending&&!pending.ready)},
+    get banner(){return enabled&&!paused?banner:null},
     select(index) {
       const n = Number(index);
       if (Number.isInteger(n) && n >= 0 && n < stations.length) selected = n;
@@ -1285,19 +952,17 @@
     },
     setHouse(on) { house = !!on; return house; },
     get house() { return house; },
-    get bpm() { return tempo(selected); },
-    get phase() {
-      if (!enabled || paused || !ctx || !program) return 0;
-      const now = ctx.currentTime;
-      const elapsed = previous && now<previous.until
-        ? Math.max(0,now-previous.downbeat)/previous.beat
-        : Math.max(0,now-downbeat)/beat;
-      return elapsed - Math.floor(elapsed);
+
+    get bpm(){return live ? trackBpm(tracks[live.index]) : tempo(selected)},
+    get phase(){
+      if(!enabled||paused||!live||ctx.state!=='running')return 0;
+      return (elapsed()*trackBpm(tracks[live.index])/60)%1
     },
-    restorePlayback(on, hold) {
-      enabled = on;
-      paused = hold;
-      autoplay();
+    restorePlayback(on, hold, song) {
+      enabled=on;
+      paused=hold;
+      restoreSong(song);
+      autoplay()
     },
     toggle() {
       enabled = !enabled;

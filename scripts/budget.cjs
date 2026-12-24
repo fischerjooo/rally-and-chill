@@ -4,11 +4,17 @@ const assert = require('node:assert/strict');
 const {gzipSync} = require('node:zlib');
 const {game} = require('../tests/fixtures/game.cjs');
 
-const budget = {appBytes:2*1024*1024, codeGzipBytes:200*1024, tenMinuteMs:6000, dayAwayMs:1500};
-const totals = {appBytes:0, codeGzipBytes:0};
-for (const file of fs.readdirSync('_site',{recursive:true})) {
+const budget = {appBytes:2*1024*1024, musicBytes:48*1024*1024, codeGzipBytes:200*1024, tenMinuteMs:6000, dayAwayMs:1500};
+const totals = {appBytes:0, musicBytes:0, codeGzipBytes:0};
+for (const name of fs.readdirSync('_site',{recursive:true})) {
+  const file = name.replaceAll('\\','/');
   const full = '_site/'+file;
-  if (!fs.statSync(full).isFile() || file.startsWith('screenshots/')) continue;
+  const stat = fs.statSync(full);
+  if (!stat.isFile() || file.startsWith('screenshots/')) continue;
+  if (/^music\/[a-z0-9]+(?:-[a-z0-9]+)*\.mp3$/.test(file)) {
+    totals.musicBytes += stat.size;
+    continue;
+  }
   const data = fs.readFileSync(full);
   totals.appBytes += data.length;
   if (/\.(js|css|html|webmanifest)$/.test(file)) totals.codeGzipBytes += gzipSync(data).length;

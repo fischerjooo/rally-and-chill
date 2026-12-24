@@ -7,7 +7,7 @@
 3. Branch from the current `main`. Add a regression test that fails for the reported behavior, then implement the change. Keep generated builds, screenshots, saved games and browser profiles out of Git.
 4. Open a PR against `main`. Link each criterion to an assertion, screenshot or manual observation. Review the current beta on desktop and a phone. Record anything untested. Prefer a squash merge for one release increment per PR.
 
-Keep the drive readable at a glance. Give gestures room for small movements and keep failed repairs retryable. Check whether an unattended player can still progress. When adding an asset, list it in `dist/sw.js` so offline restarts still work.
+Keep the drive readable at a glance. Give gestures room for small movements and keep failed repairs retryable. Check whether an unattended player can still progress. List startup assets in `dist/sw.js` so offline restarts still work. Put [recordings](docs/soundtrack.md) in `dist/music/` and register each in `dist/radio.js`. The build creates a separate on-demand cache inventory.
 
 ## Work locally
 
@@ -27,7 +27,7 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | `npm run check` | Syntax, assets, manifest and cache inventory, stable and beta builds, publishing fixtures |
 | `npm test` | Node simulations of credit accrual, save migrations, steering, events, radio settings, repair gestures, car meshes and PWA lifecycle |
 | `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-Rama.html` |
-| `npm run budget` | App up to 2 MiB excluding screenshots, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
+| `npm run budget` | App up to 2 MiB excluding screenshots and on-demand music, music up to 48 MiB, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
 | `npm run playtest` | [Career simulations](docs/gameplay.md) covering four real-time schedules, three ascensions and the finish, plus unattended and offline driving |
 | `npm run playtest:rally` | [Rally simulations](docs/rally.md) with steering delays, clean bonuses, practice unlocks, a failed entry and two matched careers |
 | `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, virtual gamepad input, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
@@ -40,6 +40,7 @@ Record the build version, phone, Android and Chrome versions, orientation and re
 
 - Open the HTTPS beta, install to the home screen, launch standalone and rotate both ways. Check fullscreen exit, safe areas, HUD reachability and text.
 - Start fresh. Before 12 CR, check the title is the only menu target. Try G, W, V, P, X and controller shortcuts. Check for no photos, repairs or race entries. Fit the engine and claim the first distance job.
+- Check the first title appears once. After unlocking Songs, drag near the end of a recording on each lap. Listen at the join and the automatic change. Try rapid skips, volume, mute and a reload. Turn off data and test both a cached song and an unplayed one.
 - After 2.6 km tap once for the 2.4 s burst, try again during cooldown, then repeat after four seconds. Drag and release the car, pinch to zoom and check that canceling a gesture leaves no stuck controls.
 - Enter the cockpit via the wheel icon, turn, let go, and return to the same exterior shot. Test both orientations. Check the horizon, wheel and gauges during a turn.
 - Drag the upper windscreen to look across the cabin. On Pine Bend hold steering and gas together, rotate, pause and return after a phone interruption. Check a free retry, the one-time practice bolt and a paid finish.

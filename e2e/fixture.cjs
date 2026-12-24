@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const gallery = require('./gallery.cjs')
 const mime = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css',
-  '.json':'application/json', '.webmanifest':'application/manifest+json',
+  '.json':'application/json', '.webmanifest':'application/manifest+json', '.mp3':'audio/mpeg',
   '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml'
 }
 
@@ -29,6 +29,7 @@ async function fixture(dir = '_site') {
       return
     }
     res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream')
+    res.setHeader('Content-Length', fs.statSync(file).size)
     res.setHeader('Cache-Control', 'no-store')
     fs.createReadStream(file).pipe(res)
   })
