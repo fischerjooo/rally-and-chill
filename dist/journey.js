@@ -227,9 +227,11 @@ const Trip=(()=>{
     data.charge=Math.min(100,data.charge+18);
     credit(gift,true);show('pace note  +'+fmt(gift)+' CR','#ffda89',1.7);save();return true
   }
-  function tune(i){
-    if(!career.tab(5)||!career.station(i))return false
-    data.station=i;data.dj=0;Radio.select(i);save();return true
+  function tune(i,automatic=false){
+    if(!career.tab(5)||!career.station(i))return false;
+    data.station=i;data.dj=0;Radio.select(i);
+    if(!automatic)Radio.choose(Radio.featured(i));
+    save();return true
   }
   function pin(i){
     if(!career.tab(4)||i!==-1&&!career.scene(i))return false;
@@ -310,7 +312,7 @@ const Trip=(()=>{
     if(!rally&&period()&&(data.auto+=dt)>=period()&&data.shot<.1)snap(true);
     if(data.tree[7]&&(data.dj+=dt)>44){
       const onAir=dial.filter(career.station);
-      tune(onAir[(onAir.indexOf(data.station)+1)%onAir.length])
+      tune(onAir[(onAir.indexOf(data.station)+1)%onAir.length],true)
     }
     if(data.tree[8]&&data.target>=0&&(data.service+=dt)>=3){
       data.service=0;if(can(data.target))buy(data.target,true)
@@ -321,7 +323,7 @@ const Trip=(()=>{
     now=Math.max(now,number(state.time));
     data.builds[data.build]=data.tree.slice();
     return {...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
-      repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,house:Radio.house,bpms:Radio.bpms,director:drive.director};
+      repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,song:Radio.snapshot(),house:Radio.house,bpms:Radio.bpms,director:drive.director};
   }
   let lastWrite=null;
   function persist(candidate){
@@ -366,7 +368,7 @@ const Trip=(()=>{
     // Retain personal preferences. No career values, old timers, photos,
     // station choice, route pins, offline backlog or workshop data carry over.
     const empty={format:2,revision:s.revision,time:s.time,season:0,won:false,
-      music:s.music,house:s.house,bpms:s.bpms,pace:0,style:s.style,
+      music:s.music,song:{volume:s.song.volume},house:s.house,bpms:s.bpms,pace:0,style:s.style,
       paused:s.paused,director:s.director,repairs:{format:2,records:[],sound:s.repairs.sound}};
     if(!adopt(empty,true)){show('save failed  •  progress kept','#ffb18e');return false}
     show('fresh start','#ffda89');
@@ -470,7 +472,7 @@ const Trip=(()=>{
     data.station=Number.isInteger(state.station)&&career.station(state.station)?state.station:0;
     Radio.select(data.station);
     if(!career.has('camera')&&(drive.cam||look.zoom!==1||film.hold))nextCamera(0);
-    Radio.restorePlayback(state.music!==false,drive.pause||document.hidden);
+    Radio.restorePlayback(state.music!==false,drive.pause||document.hidden,state.song);
     drive.auto=true;data.pin=-1;drive.scene=0;
     if(Number.isInteger(state.pin)&&career.scene(state.pin)){
       drive.auto=false;data.pin=drive.scene=state.pin

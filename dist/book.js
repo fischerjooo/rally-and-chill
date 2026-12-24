@@ -2,14 +2,10 @@
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
 const Book=(()=>{
-  let tab=0,part=0,skill=0,road=0,tape=0,page=0,card=0,confirm='',lastKey='';
+  let tab=0,part=0,skill=0,road=0,band=null,songs=true,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
-  const themes=['lo-fi','felt piano','desert flute','synthwave','swing','jazz waltz','bossa','tape beats','city pop','ambient',
-    'trip hop','Italo disco','neo soul','music box','surf guitar','roots dub'];
-  const houseGenres=['rally house','piano house','tribal house','prog house','speed garage','jazz house','Balearic house','deep house','garage house','dream house',
-    'liquid jungle','eurobeat','French touch','chip sprint','rally rock','dub breaks'];
   const sunsets=['#e8998b','#79cd9e','#f79a6a','#f7c581','#9c9aec','#ce89f3','#6bd7e0','#aec6ff','#f2aace','#59e2b9'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
@@ -19,16 +15,16 @@ const Book=(()=>{
   const parts=()=>T.at.map((_,i)=>i).filter(i=>C.part(i));
   const routes=()=>route.filter(i=>C.scene(i));
   const stations=()=>T.dial.filter(i=>C.station(i));
-  const fmBand=()=>floor(max(0,stations().indexOf(tape))/8);
+  const perPage=6;
   const skillRows=()=>min(4,1+Math.ceil((d.tree.findLastIndex(Boolean)+1)/3));
   const catalog=()=>tab===0?parts().length:
     tab===1?2*skillRows()+2*Number(C.has('builds')||skillRows()>1):
     tab===3&&!C.has('shop')?2:tab===6?routes().length:
-    tab===4?routes().length:tab===5?min(8,stations().length-8*fmBand()):
+    tab===4?routes().length:tab===5?perPage:
     tab===7?2+2*C.has('camera')+Number(C.has('pace')):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const pc=n=>Math.round(n*100)+'%';
-  function reset(){tab=part=skill=road=tape=page=card=0;confirm=lastKey=''}
+  function reset(){tab=part=skill=road=page=card=0;band=null;songs=true;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=tabs().length>2;
@@ -53,7 +49,7 @@ const Book=(()=>{
     League.open(review?9:6);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
-    if(i===5)tape=d.station;
+    if(i===5){songs=true;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
     tab=i;confirm='';switchMenu('book')
   }
@@ -62,15 +58,52 @@ const Book=(()=>{
     open(available[mod(available.indexOf(tab)+dir,available.length)])
   }
   function go(){switchMenu('home')}
-  async function listen(){
-    if(!T.tune(tape))return;
-    if(!Radio.playing)await toggleRadio();
-    updateMenu()
+  // Scrub a local preview while dragging. Only the release changes audio.
+  // All pointer coordinates use the safe-area and scale of the HUD.
+  let drag=null;
+  function slider(id,title,x,y,w,h,read,commit,step){
+    button(title,x,y,w,h,()=>{},id);
+    const b=buttons.at(-1),enabled=id!=='seek'||Radio.duration>0&&!Radio.loading;
+    b.setAttribute('role','slider');
+    b.setAttribute('aria-valuemin',id==='volume'?5:0);
+    b.setAttribute('aria-valuemax',100);
+    b.setAttribute('aria-valuenow',Math.round(read()*100));
+    b.setAttribute('aria-disabled',!enabled);
+    b.style.touchAction='none';
+    function change(next){
+      if(!enabled||!buttons.includes(b))return;
+      commit(clamp(next));T.save();dirty=true
+    }
+    function preview(e){
+      if(drag?.b!==b||drag.pointer!==e.pointerId)return;
+      drag.fraction=max(id==='volume'?.05:0,clamp(((e.clientX-hudBounds.left)/k-x)/w));
+      dirty=true
+    }
+    b.addEventListener('pointerdown',e=>{
+      if(!enabled||e.button!==0||e.isPrimary===false||drag||!buttons.includes(b))return;
+      drag={b,pointer:e.pointerId};
+      b.setPointerCapture?.(e.pointerId);preview(e)
+    });
+    b.addEventListener('pointermove',preview);
+    b.addEventListener('pointerup',e=>{
+      if(drag?.b!==b||drag.pointer!==e.pointerId)return;
+      preview(e);const value=drag.fraction;drag=null;change(value)
+    });
+    for(const event of ['pointercancel','lostpointercapture'])
+      b.addEventListener(event,()=>{if(drag?.b===b)drag=null});
+    b.addEventListener('keydown',e=>{
+      const key=e.key;
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(key))return;
+      e.stopPropagation();e.preventDefault();
+      change(key==='Home'?0:key==='End'?1:read()+(key==='ArrowLeft'?-step:step))
+    });
+    // Keyboard activation and a controller's A click have no screen position.
+    b.addEventListener('click',e=>{if(!e.detail)change(read()>=.999?0:read()+step)})
   }
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,Radio.house,Radio.bpm,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.index,tab===5&&Radio.loading,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -313,45 +346,106 @@ const Book=(()=>{
       action('pin','pin route',()=>{if(T.pin(road))go()},true,
         ['tour',drive.auto?'on tour':'auto tour',()=>{T.pin(-1);go()},green],'Pin '+drive.places[road])
     }else if(tab===5){
-      const on=Radio.playing,driveMix=Radio.house;
-      const genres=driveMix?houseGenres:themes;
-      const dial=stations(),band=fmBand(),rh=min(44,mh*.185),split=mw*.24;
-      if(dial.length<=8)text('tempo',X+9,top+rh*.5-7,14,color,split*2-15);
-      else for(let i=0;i<2;i++){
-        press('band'+i,'FM '+(i+1),()=>{
-          tape=Math.floor(dial.indexOf(d.station)/8)===i?d.station:dial[i*8]
-        },[X+split*i,top,split-gap,rh],color,i===band,'FM band '+(i+1))
+      const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=stations();
+      // Follow the playing track unless the listener is browsing a different page.
+      const count=(songs?tracks:dial).length,pages=Math.ceil(count/perPage);
+      const sheet=band??floor(max(0,songs?Radio.index:dial.indexOf(d.station))/perPage);
+      const start=sheet*perPage,total=min(perPage,count-start);
+      const rh=min(43,mh*.22),shift=pages>1?min(151,mw*.46):0,third=(mw-shift)/2;
+      for(let j=0;j<2;j++)press('mode'+j,j?'FM':'songs',()=>{
+        songs=!j;band=null
+      },[X+j*third,top,third-gap,rh],color,songs===!j,j?'FM dial':'Songs');
+      if(pages>1){
+        const ax=X+mw-shift,side=min(48,(shift-39)/2);
+        press('pageLeft','<',()=>{band=mod(sheet-1,pages)},[ax,top,side,rh],color,false,'Previous page');
+        text((sheet+1)+'/'+pages,ax+shift/2,top+rh/2-6,12,light,shift-2*side-3,.5);
+        press('pageRight','>',()=>{band=(sheet+1)%pages},[X+mw-side,top,side,rh],color,false,'Next page')
       }
-      const bx=X+2*split,bw=mw-2*split,side=min(48,bw*.247);
-      const tempo=Radio.tempo(tape,driveMix),base=Radio.preset(tape,driveMix);
-      const adjust=delta=>{
-        Radio.setTempo(tape,driveMix,delta?Radio.tempo(tape,driveMix)+delta:0);
-        T.save()
-      };
-      press('slower','-',()=>adjust(-4),[bx,top,side,rh],tempo<=max(48,base-24)?mute:cyan,false,'Slower tempo');
-      press('tempo',tempo+' bpm',()=>adjust(0),[bx+side+2,top,bw-2*side-4,rh],
-        tempo===base?cyan:gold,false,'Reset tempo to '+base+' bpm');
-      press('faster','+',()=>adjust(4),[bx+bw-side,top,side,rh],tempo>=base+24?mute:cyan,false,'Faster tempo');
-      for(let n=0;n<count;n++){
-        const i=dial[band*8+n],playing=on&&i===d.station;
-        entry(cell(n,rh+gap),'pick'+i,T.stations[i],'FM',
-          ()=>{tape=i;if(on&&i!==d.station)T.tune(i)},i===tape,playing?green:color,
-          playing?(x,y,n)=>{
-            const step=n/5,beat=reduce?0:performance.now()*Radio.bpm/9550;
-            for(let j=0;j<5;j++){
-              const h=step*(1+Math.round(1.7+1.6*cos(j*2.7+beat)));
-              box(x+j*step,y+n/2-h,step-1,h,green)
-            }
-          }:null)
+
+      // Cyan discs and lilac keys distinguish recordings from synth cuts.
+      function badge(track,x,y,n){
+        const p=n/10,mark=(u,v,a,b,c)=>box(x+u*p,y+(v-5)*p,a*p,b*p,c);
+        if(track.file){
+          mark(0,2,10,6,cyan);mark(2,0,6,10,cyan);mark(1,1,8,8,cyan);
+          mark(3,3,4,4,dark);mark(4,4,2,2,cyan);mark(2,1,2,2,white)
+        }else{
+          mark(0,1,10,8,lavender);
+          for(let j=0;j<2;j++)mark(2.5+j*3.5,1,1.5,5,dark)
+        }
       }
-      const playing=on&&d.station===tape;
-      mastery(genres[tape]+'  '+T.frequencies[tape],d.air[tape],playing?green:color);
-      const third=iw*.301;
-      for(let j=0;j<2;j++)press('mix'+j,j?'chill':'rally',()=>{
-        Radio.setHouse(!j);T.save()
-      },[ix+j*third,by,third-4,bh],j?cyan:gold,driveMix===!j,j?'Chill mix':'Rally mix');
-      press('listen',playing?'mute':on?'tune in':'play',playing?toggleRadio:listen,
-        [ix+third*2,by,iw-third*2,bh],playing?white:green,!playing,playing?'mute':'Tune '+T.stations[tape])
+      function levels(x,y,n){
+        const step=n/5,beat=reduce?0:Radio.phase*6.28;
+        for(let j=0;j<5;j++){
+          const h=step*(1+Math.round(1.7+1.6*cos(j*2.7+beat)));
+          box(x+j*step,y+n/2-h,step-1,h,green)
+        }
+      }
+      function listen(play){
+        play();band=null;
+        if(!Radio.playing)toggleRadio();
+        else T.save()
+      }
+      for(let n=0;n<total;n++){
+        const i=songs?start+n:dial[start+n],selected=i===(songs?Radio.index:d.station);
+        const R=rows(n,lines(total),total<=3?1:2,rh+gap,mh-rh-gap);
+        if(n===total-1&&total%2)R[2]=mw;
+        const [u,v,a,b]=R;
+        const name=songs?tracks[i].title:T.stations[i],accent=selected?green:color;
+        tile(R,(songs?'song':'pick')+i,songs?'Play '+name:name,
+          ()=>listen(()=>songs?Radio.choose(i):T.tune(i)),selected,accent);
+        const size=min(19,b*.44),split=songs&&name.length*9>a-size-21&&b>=36;
+        const cy=v+b/2;
+        if(selected&&on&&Radio.index===Radio.current)levels(u+9,cy,size);
+        else if(songs)badge(tracks[i],u+9,cy,size);
+        else pic('FM',u+9,cy-size/2,size,accent);
+        const each=split?name.lastIndexOf(' '):-1;
+        const words=each<0?[name]:[name.slice(0,each),name.slice(each+1)];
+        words.forEach((s,j)=>text(s,u+size+15,cy-(words.length===1?7:15-16*j),a<184?12:14,
+          selected?green:white,a-size-21))
+      }
+
+      if(!songs){
+        mastery(T.stations[d.station]+'  '+T.frequencies[d.station],d.air[d.station],green);
+        const feature=tracks[Radio.featured(d.station)];
+        const over=hit('listen','Play featured song',[ix,by,iw,bh],()=>listen(()=>T.tune(d.station)));
+        box(ix,by,iw,bh,over?white:color);
+        pic('play',ix+12,by+bh/2-8,16,dark);
+        text(feature.title,ix+iw/2+9,by+bh/2-7,14,dark,iw-54,.5)
+      }else{
+        const song=tracks[Radio.index],progress=()=>Radio.duration?clamp(Radio.position/Radio.duration):0;
+        const unit=iw*.31,side=(iw-unit-gap*3)/3;
+        const stacked=flat&&by-iy>86;
+        const mid=iy+(by-iy)*(stacked?.21:.23),trackY=iy+(by-iy)*.73;
+        const badgeSize=min(23,(by-iy)*.34);
+        badge(song,ix,mid,badgeSize);
+        const left=ix+badgeSize+9;
+        text(song.title,left,mid-7,15,on?green:mute,iw-badgeSize-(stacked?9:88));
+        const label=Radio.loading?'loading':'loop '+Radio.lap+'/'+song.plays;
+        text(label,stacked?left:ix+iw,stacked?mid+17:mid-6,12,Radio.loading?gold:color,72,stacked?0:1);
+        function range(id,title,x,y,width,height,read,write,step,tint){
+          if(!draw)slider(id,title,x,y-height/2,width,height,read,write,step);
+          const f=drag?.b.padBox.id===id?drag.fraction:read();
+          if(draw)buttons.find(b=>b.padBox.id===id)?.setAttribute('aria-valuenow',Math.round(f*100));
+          bar(x,y-2,width,f,tint);
+          box(x+(width-6)*f,y-6,6,11,hot===id?white:tint);
+          return f
+        }
+        const offset=iw<243?40:48;
+        const f=range('seek','Seek song',ix+offset,trackY,iw-offset*2,min(44,(by-iy)*.53),progress,v=>Radio.seek(v),.05,cyan);
+        text(timeText(Radio.duration*f),ix,trackY-6,11,white,offset-6);
+        text(timeText(Radio.duration),ix+iw,trackY-6,11,mute,offset-6,1);
+        const playPause=()=>drive.pause&&Radio.playing?setPause(false):toggleRadio();
+        for(let j=0;j<3;j++){
+          const x=ix+j*(side+gap),center=j===1;
+          const name=center?on?'Mute music':'Play music':j?'Next song':'Previous song';
+          const over=hit('transport'+j,name,[x,by,side,bh],center?playPause:()=>listen(()=>Radio.skip(j?1:-1)));
+          box(x,by,side,bh,over?white:center?green:'#3b324e');
+          pic(center?on?'pause':'play':j?'next':'prev',x+side/2-9,by+bh/2-9,18,over||center?dark:light)
+        }
+        const x=ix+iw-unit;
+        pic('sound',x,by+bh/2-8,16,color);
+        range('volume','Music volume',x+22,by+bh/2,unit-22,bh,()=>Radio.volume,v=>Radio.setVolume(v),.1,color)
+      }
     }else if(tab===6){
       const scenes=routes(),id=page*10+card,pair=C.has('radio')&&C.has('map');
       const pg=pair?min(44,mh*.22):0;
@@ -427,7 +521,7 @@ const Book=(()=>{
       if(!flat&&gapTop>10)toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }
-  function buttons(){lastKey=signature();compose(false)}
+  function mount(){drag=null;lastKey=signature();compose(false)}
   function draw(){if(lastKey!==signature())placeButtons();compose(true)}
-  return {open,cycle,buttons,draw,reset,tab:()=>tab,layout}
+  return {open,cycle,buttons:mount,draw,reset,tab:()=>tab,layout}
 })();

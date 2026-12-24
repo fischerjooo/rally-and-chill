@@ -6,10 +6,11 @@ const vm = require('node:vm');
 const source = name => fs.readFileSync('dist/'+name, 'utf8');
 const main = 'https://test.invalid/rally-rama/';
 const beta = main+'beta/pr-7/';
+const song = 'music/velocity-drift.mp3';
 
 // Run the actual worker. Only browser APIs, network availability and the
 // transfer into Cache Storage are simulated. No remote resources required.
-function worker(scope, version, storage, missing) {
+function worker(scope, version, storage, missing, audio={}) {
   const handlers = {};
   const self = {
     registration:{scope}, clients:{claim(){}}, addEventListener:(type,fn)=>handlers[type]=fn
@@ -18,6 +19,7 @@ function worker(scope, version, storage, missing) {
     async keys(){ return [...storage.keys()]; },
     async delete(key){ return storage.delete(key); },
     async open(key) {
+      if (audio.denied && key.includes('@music-')) throw Error('Storage disabled');
       if (!storage.has(key)) storage.set(key,new Map());
       const files = storage.get(key);
       return {
@@ -32,22 +34,34 @@ function worker(scope, version, storage, missing) {
           });
           for (const [url,value] of values) files.set(url,value);
         },
-        async match(url){ return files.get(url); }
+        async match(url){
+          const item = files.get(url);
+          return item?.clone?.() ?? item;
+        },
+        async put(url,value){
+          if (audio.full) throw Error('Quota exceeded');
+          files.set(url,value);
+        }
       };
     }
   };
-  const src = source('sw.js').replace('BUILD_REVISION',version);
-  vm.runInNewContext(src,{self,caches,URL,Request,fetch:()=>{throw Error('offline')}});
+  const src = source('sw.js').replace('BUILD_REVISION',version)
+    .replace('MUSIC_REVISION',audio.revision || 'mix1')
+    .replace('/*MUSIC_FILES*/',JSON.stringify([song,4]));
+  vm.runInNewContext(src,{self,caches,URL,Request,Response,fetch:request=>{
+    if (!audio.reply) throw Error('offline');
+    return audio.reply(request);
+  }});
   function dispatch(type, data) {
     let result;
-    const respond = promise=>{result=promise};
-    handlers[type]({waitUntil:respond,respondWith:respond,...data});
-    return result;
+    const tasks = [];
+    handlers[type]({waitUntil:p=>tasks.push(p),respondWith:p=>{result=p},...data});
+    return tasks.length ? Promise.all([result,...tasks]).then(([response])=>response) : result;
   }
   return {
     install:()=>dispatch('install'),
     activate:()=>dispatch('activate'),
-    get:(path='',method='GET')=>dispatch('fetch',{request:new Request(new URL(path,scope),{method})})
+    get:(path='',method='GET',headers)=>dispatch('fetch',{request:new Request(new URL(path,scope),{method,headers})})
   };
 }
 
@@ -75,6 +89,69 @@ test('main and beta stage independently, keep previous sessions and ignore non-a
   assert.equal(await preview.get('rally.webp'),'pr1/rally.webp');
   assert(keys.has('another-project'));
   assert.equal(keys.size,3);
+});
+
+const clip = (body='loop',status=200,type='audio/mpeg') =>
+  new Response(body,{status,headers:{'Content-Type':type,'Content-Length':String(body.length)}});
+
+test('only requested songs are cached, scoped to the install and the current music revision',async()=>{
+  const keys=new Map(), downloads=[];
+  const audio={reply:req=>{ downloads.push(req.url); return clip() }};
+  const stable=worker(main,'main1',keys,null,audio);
+  await stable.install();
+  await stable.activate();
+  assert.deepEqual(downloads,[]);
+  assert.equal(keys.size,1);
+  assert.equal(stable.get('beta/pr-7/'+song),undefined);
+  assert.equal(stable.get('music/unlisted.mp3'),undefined);
+  assert.equal(stable.get(song+'?unrelated'),undefined);
+  assert.equal(stable.get(song,'GET',{Range:'bytes=0-8'}),undefined);
+  assert.equal(stable.get(song,'POST'),undefined);
+  assert.equal(await (await stable.get(song)).text(),'loop');
+  assert.equal(await (await stable.get(song)).text(),'loop');
+  assert.deepEqual(downloads,[main+song]);
+  const preview=worker(beta,'preview1',keys);
+  await preview.install();
+  await preview.activate();
+  await assert.rejects(preview.get(song),/offline/);
+  const next=worker(main,'main2',keys);
+  await next.install();
+  await next.activate();
+  assert.equal(await (await next.get(song)).text(),'loop');
+  const remix=worker(main,'main3',keys,null,{revision:'mix2'});
+  await remix.install();
+  await remix.activate();
+  await assert.rejects(remix.get(song),/offline/);
+  assert(!keys.has('rally-rama:'+main+'@music-mix1'));
+  assert(keys.has('rally-rama:'+beta+'@music-mix1'));
+});
+
+test('failed or partial transfers never replace an offline track, cache failures still stream',async()=>{
+  const keys=new Map(),audio={};
+  const stable=worker(main,'main1',keys,null,audio);
+  for (const [body,status,type] of [['nope',404],['part',206],['cut',200],['page',200,'text/html']]) {
+    audio.reply=()=>clip(body,status,type);
+    assert.equal(await (await stable.get(song)).text(),body);
+  }
+  for (const failure of ['denied','full']) {
+    audio[failure]=true;
+    audio.reply=()=>clip();
+    assert.equal(await (await stable.get(song)).text(),'loop');
+    audio[failure]=false;
+  }
+  audio.reply=null;
+  await assert.rejects(stable.get(song),/offline/);
+});
+
+test('chunked audio is cached only after all expected bytes arrive',async()=>{
+  const audio={}, headers={'Content-Type':'audio/mpeg'};
+  const stable=worker(main,'main1',new Map(),null,audio);
+  for (const body of ['cut','loop']) {
+    audio.reply=()=>new Response(body,{headers});
+    assert.equal(await (await stable.get(song)).text(),body);
+  }
+  audio.reply=null;
+  assert.equal(await (await stable.get(song)).text(),'loop');
 });
 
 function installedApp({standalone=false,stored=true,secure=true}={}) {

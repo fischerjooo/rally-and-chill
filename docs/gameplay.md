@@ -122,7 +122,7 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 ### Full reset
 
-Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, tempo, camera tour and pause preferences remain. Pace returns to Relax. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
+Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
 ## Balance checks for v1.9
 

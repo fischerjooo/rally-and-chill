@@ -1,6 +1,6 @@
 # Rally Rama
 
-An idle rally game with a moving 3D camera, a low-resolution sunset and 16 instrumental radio stations. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for a one-minute Rally.
+An idle rally game with a moving 3D camera, a low-resolution sunset and an 18-song soundtrack. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for a one-minute Rally.
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
@@ -15,11 +15,19 @@ Let the car drive. The little car at the bottom moves toward **12 CR**. Tap **Fi
 
 These distances measure exploration. It waits for the engine, the first job and the first two plates. Wallet income and actual mileage continue while you are away. A full reset brings back the same quiet start.
 
-Music starts automatically where the browser allows it. Otherwise, tap the road or press a driving key. Tap the title for sound and pause, or press **M** to mute. The game remembers your choice, even offline.
-
 Tap the **small car on the dashboard** to inspect a repair. Green means healthy. Yellow and red show increasing wear. Ignored repairs gradually reduce passive income by up to 40% across all five parts.
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.
+
+## Music on the road
+
+The drive opens with **Velocity Drift**. If your browser holds the music, tap the road or press a driving key. The title menu has sound and pause controls from the first drive. **M** toggles audio.
+
+The playlist mixes [ten recordings](docs/soundtrack.md) with eight of the original synth tracks. Each song plays twice before the next fades in. The two shortest recordings, **Street Deck** and **Apex Shift**, play three times. A small music note and title appear on the road when a new track starts.
+
+At 6 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. The cyan discs are recordings and the lilac keys are synth tracks. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
+
+Tracks download as you listen. The installed game can replay cached songs offline and switches to a synth track when a recording is unavailable. The player remembers your position, volume and mute setting.
 
 ## Take the wheel
 
@@ -67,7 +75,7 @@ Keys and controller shortcuts follow the same unlocks as the icons.
 | Frame a shot | Drag the scenery to orbit. Pinch or scroll to zoom. | C cycles cameras, D selects the driver, + / − zoom, 0 resets zoom |
 | Take a postcard | Tap the camera as the marker crosses green | P |
 | Open garage or pit | Tap the wrench or the dashboard car | B or W |
-| Tune the radio | Tap the music note | R opens stations, M toggles audio |
+| Play music | Tap the music note | R opens Songs, M toggles audio |
 | Settings and fullscreen | Tap the title for settings or the corner brackets for fullscreen | F toggles fullscreen, Space pauses, Esc returns to the road |
 
 Single taps on the scenery leave the HUD visible. Use **H** to hide the controls and tap to bring them back. A quick burst leaves the charged boost available. During a steering event, you can also drag the meter into the green band. The camera tour resumes after 30 seconds of inactivity in the cockpit. Press **A** or switch off the tour in settings to keep your view.
