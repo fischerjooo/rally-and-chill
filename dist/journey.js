@@ -470,19 +470,25 @@ const Trip=(()=>{
     return {...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
       repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,song:Radio.snapshot(),director:drive.director};
   }
-  let lastWrite=null;
+  let lastWrite=null,futureFormat=false;
   // Two tabs may have read the same revision before either writer finished.
   // If another payload won that race, adopt it on resume, even on a tie.
   const diverged=(raw,other)=>lastWrite!==null&&raw!==lastWrite&&
     number(other.revision)===number(state.revision);
+  function requireUpdate(){
+    if(storage)show('update game to save','#ffb18e');
+    storage=false;return false
+  }
   function persist(candidate){
     try{
       // Do not let an old background tab resurrect a retired season. Only
       // parse the (potentially large) postcard archive after another writer.
       const current=window.localStorage.getItem(key);
+      if(futureFormat)return requireUpdate();
       if(current&&current!==lastWrite){
         let other;
         try{other=JSON.parse(current)}catch{}
+        if(other?.format>2)return requireUpdate();
         if(other&&(diverged(current,other)||other.season>data.season||number(other.revision)>number(state.revision))){
           storage=false;show('newer save  •  reload first','#ffb18e');return false
         }
@@ -585,7 +591,9 @@ const Trip=(()=>{
     const now=loadedAt=Date.now();
     try{
       if(!candidate)lastWrite=window.localStorage.getItem(key);
-      state=candidate||JSON.parse(lastWrite)||{}
+      state=candidate||JSON.parse(lastWrite)||{};
+      // Never treat a newer format as one this cached build can overwrite.
+      futureFormat=state.format>2
     }catch{state={};storage=false}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
