@@ -143,8 +143,13 @@ const Book=(()=>{
     }
     function tile(R,id,label,fn,selected=false,accent=color,fill=low){
       const on=hit(id,label,R,fn),[x,y,w,h]=R;
-      box(x,y,w,h,on?'#524463':selected?'#393149':fill);
-      if(selected||on)box(x,y,3,h,accent)
+      box(x,y,w,h,selected?'#41405b':on?'#463853':fill);
+      if(selected){
+        box(x,y,3,h,accent);
+        box(x+3,y,w-3,2,accent);
+        box(x+3,y+h-2,w-3,2,accent);
+        box(x+w-2,y+2,2,h-4,accent)
+      }else if(on)box(x,y,2,h,accent)
     }
     function press(id,label,fn,R,c=color,active=false,title=label){
       const [x,y,w,h]=R,on=hit(id,title,R,fn)&&(id!=='buy'||active);
@@ -211,11 +216,11 @@ const Book=(()=>{
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
     if(nav)for(const [index,i] of available.entries()){
       const tw=w/available.length,tx=X+tw*index,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
-      if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#443550':'#382f4a');
+      if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#372f4e':'#483956');
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
       const side=min(21,nav-19),center=tx+tw/2-1;
-      const ink=i===tab?color:on?white:'#d5cae2';
+      const ink=i===tab?color:on?white:'#e4daef';
       pic(names[i],center-side/2,ty+2,side,ink);
       const caption=tw>=titles[i].length*9+4?titles[i]:shortTabs[i];
       text(caption,center,ty+nav-16,tw<44?11:12,ink,tw-4,.5);
@@ -532,7 +537,11 @@ const Book=(()=>{
         const j=10*page+i,R=rows(n,bands,Math.ceil(count/bands),py,thumbH),[u,v,a,b]=R,img=draw&&T.photo(j);
         tile(R,'card'+j,drive.places[i],()=>{card=i},i===card);
         if(img)print(img,u+4,v+4,a-8,b-8);
-        else if(a>62&&b>=32){
+        else if(a<=62&&b>=48){
+          const size=min(36,a-10,b-24);
+          landscape(i,u+(a-size)/2,v+5+size/2,size);
+          pic(d.cards[j]?'check':'camera',u+a/2-7,v+b-18,14,white)
+        }else if(a>62&&b>=32){
           const size=min(68,a-30,b-10);
           landscape(i,u+(a-size-20)/2,v+b/2,size);
           pic(d.cards[j]?'check':'camera',u+(a+size-16)/2,v+b/2-8,16,white)

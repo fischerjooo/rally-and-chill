@@ -18,7 +18,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 04 Core loop
 - [x] 05 Navigation
 - [x] 06 Art direction
-- [ ] 07 Colour and contrast
+- [x] 07 Colour and contrast
 - [ ] 08 Type and numbers
 - [ ] 09 Controls and components
 - [ ] 10 World and depth
@@ -126,3 +126,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 8 · AD 8.2 · UI 7.5 · UX 7.5 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.2 · DE 7.6 · AC 6 · PE U · ST 7.4 · OP 7.5
 - **Remaining issues** Final two stamps need a later save.
 - **Next priority** Roadbook contrast and selected state.
+
+## ITERATION 07/30
+
+- **Primary focus** Colour and contrast
+- **Playtest performed** Compared ten unlocked routes and the album on a 105 km save at 320×568 and 1280×720. Selected Pine Forest and switched tabs.
+- **Problems discovered** Selection was a thin side strip. At ten routes all phone album stamps disappeared.
+- **Severity** High
+- **Player impact** A completionist lost visual cues as the collection grew.
+- **Changes implemented** Used a closed highlight for selection, a single stripe for hover, brighter tab text and a vertical stamp layout for narrow cells.
+- **Verification performed** Inspected phone and desktop results and verified selected-page semantics. Independent reviewer confirmed icon separation.
+- **Before and after comparison** Ten identifiable thumbnails replace ten identical camera icons.
+- **Quality scores** FI 7.5 · VB 8.1 · AD 8.2 · UI 7.6 · UX 7.6 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.3 · DE 7.6 · AC 6.3 · PE U · ST 7.4 · OP 7.5
+- **Remaining issues** Unfilled mastery stars are faint.
+- **Next priority** Large numbers and HUD spacing.
