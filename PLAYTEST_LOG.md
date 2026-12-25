@@ -29,7 +29,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 15 Audio
 - [x] 16 Early economy
 - [x] 17 Mid-game choices
-- [ ] 18 Long-term play
+- [x] 18 Long-term play
 - [ ] 19 Offline and automation
 - [ ] 20 Goals and prestige
 - [ ] 21 Phone ergonomics
@@ -280,3 +280,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.1 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.6 · EC 7.2 · LT 6.3 · MO 7.8 · DE 7.9 · AC 6.7 · PE U · ST 7.6 · OP 8
 - **Remaining issues** Changing wear or later purchases alter realized payback.
 - **Next priority** Offer an optional objective after Legend.
+
+## ITERATION 18/30
+
+- **Primary focus** Champion goals
+- **Playtest performed** Opened the World Champion finish on a controlled fifth season using touch and mouse at 320×568 and 1280×720.
+- **Problems discovered** The finish offered a replay but buried the rotating sponsor challenge.
+- **Severity** Medium
+- **Player impact** A returning completionist lacked a reason to keep the current car.
+- **Changes implemented** Show sponsor progress and a Track action when eligible. Preserve NG+ and driving. Clarify that medals pay at NG+.
+- **Verification performed** Tracked Long Road on both layouts and asserted no medals were granted. Eight season tests passed. Independent review confirmed banked progress is retained.
+- **Before and after comparison** One tap now tracks the sponsor from the finish screen.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.1 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.8 · EC 7.2 · LT 6.8 · MO 7.8 · DE 7.9 · AC 6.7 · PE U · ST 7.6 · OP 8
+- **Remaining issues** Repeat season appeal remains simulated.
+- **Next priority** Explain credited offline time.
