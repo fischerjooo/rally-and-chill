@@ -135,9 +135,34 @@ function skyline(B,cam){
   const frame=trackFrame(m);
   skybox(B,cam,frame);
   Scenic.peaks(B,frame,cam);
-  if(drive.weights[0]>.01)valleySwifts(B,cam,frame);
+  if(drive.weights[0]>.01){valleySwifts(B,cam,frame);festival(B,cam,frame)}
   town(B,cam,frame);
   Valley.draw(B,cam,frame)
+}
+// A second chase balloon joins the meet after Rookie. Wind follows the
+// valley axis and the low gondolas can disappear behind the pine ridge.
+function festival(B,cam,frame){
+  const angle=.576+frame.yaw,c=cos(angle),s=sin(angle);
+  const old=B.cover,t=reduce?0:drive.time;
+  B.cover=drive.weights[0];
+  const count=Trip.data.cup||Trip.data.season?2:1;
+  for(let i=0;i<count;i++){
+    const u=(i?-21:12)+9*sin(t*.022+i),v=i?136:107;
+    const h=(i?21:17)+1.2*sin(t*.13+i);
+    const point=(x,y,z)=>[cam.x+(u+x)*c-(v+z)*s,cam.eye+h+y,cam.z+(u+x)*s+(v+z)*c];
+    const bands=i?['#78b4b5','#33516a']:['#ffc078','#bd5358'];
+    let last;
+    for(const [y,r] of [[-2.7,.48],[-.35,2.1],[1.2,1.9],[2.25,1],[2.4,0]]){
+      const ring=Array.from({length:8},(_,j)=>point(r*cos(j*.7854),y,r*sin(j*.7854)));
+      if(last)for(let j=0;j<8;j++){
+        const k=(j+1)%8;
+        B.quad(last[j],last[k],ring[k],ring[j],bands[j%2],null,.77+.22*sin(j*.7854),12)
+      }
+      last=ring
+    }
+    B.quad(point(-.39,-3.9,0),point(.39,-3.9,0),point(.48,-3.15,0),point(-.48,-3.15,0),'#3d2232',null,1,12)
+  }
+  B.cover=old
 }
 // A small flock crosses the sunset on a slow arc behind the trees.
 function valleySwifts(B,cam,frame){
