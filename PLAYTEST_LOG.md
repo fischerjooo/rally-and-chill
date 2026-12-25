@@ -954,7 +954,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S25 Friction
 - [x] S26 Performance
 - [x] S27 Save recovery
-- [ ] S28 Pixel inspection
+- [x] S28 Pixel inspection
 - [ ] S29 Independent replay
 - [ ] S30 Release audit
 
@@ -1335,3 +1335,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.7 · OP 8.4
 - **Remaining issues** Local storage still has no atomic cross-tab transaction
 - **Next priority** Pixel inspection
+
+## SUNSET ITERATION 28/30
+
+- **Primary focus** Pixel inspection
+- **Playtest performed** late · 320×568,768×1024,1280×720 · garage → tab1 → tab0
+- **Problems discovered** Dense phone tabs nearly joined icons to labels and touched readiness dots
+- **Severity** Medium
+- **Player impact** Visual grouping was hard to follow at 320 pixels
+- **Changes implemented** #48 Increase compact portrait tab height and separate captions, icons and dots
+- **Verification performed** Inspected the full 320 capture and compared tablet and desktop. Replayed Garage to Skills to Garage and reran navigation tests. Independent AI review — PASS Clear space now separates captions, icons and underlines at 320, 768 and 1280px. The new Spec abbreviation for Skills is less intuitive than its full label.
+- **Before and after comparison** Separate icons, labels and readiness dots on narrow garage tabs
+- **Quality scores** FI 8 · VB 8.7 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.5 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.7 · OP 8.4
+- **Remaining issues** Smallest tabs remain under 44 pixels wide
+- **Next priority** Independent replay

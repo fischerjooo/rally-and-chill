@@ -68,7 +68,7 @@ const Book=(()=>{
     const H=tab===1&&portrait&&!flat?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
-    const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?37:48;
+    const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
     const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
@@ -243,13 +243,13 @@ const Book=(()=>{
       if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#372f4e':'#483956');
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
-      const side=min(21,nav-22),center=tx+tw/2-1;
+      const side=min(20,nav-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       pic(names[i],center-side/2,ty+2,side,ink);
-      const caption=tw>=70?titles[i]:shortTabs[i];
-      text(caption,center,ty+nav-20,tw<44?11:12,ink,tw-4,.5);
+      const caption=tw>=70?titles[i]:tw<40&&i===1?'Spec':shortTabs[i];
+      text(caption,center,ty+nav-19,tw<44?11:12,ink,tw-6,.5);
       if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
-        box(tx+tw-10,ty+4,5,5,gold)
+        box(tx+tw-8,ty+3,4,4,gold)
     }
     const now=performance.now(),tint=i=>T.tints[T.tierFor(i)];
     const pulse=i=>reduce||T.fitted.i!==i?0:sin(Math.PI*clamp((now-T.fitted.at)/460));
