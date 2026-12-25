@@ -1363,3 +1363,14 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.2 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.5 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.8 · OP 8.3
 - **Remaining issues** Independent rating 8.3. Small tabs and high late-game density still limit clarity
 - **Next priority** Release audit
+
+## Maintenance review · cached builds and newer roadbooks
+
+This review does not advance the numbered playthrough or improvement count.
+
+- **Risk and impact** High severity. When an older installed game reads a save from a future format, its next autosave can discard fields it cannot represent. Format 3 is a simulated migration scenario.
+- **Before** The startup test lost the extra garage field. Clearing the cached payload in an initial fix also let 42 credits overwrite a replacement containing 100 at the same revision.
+- **Change** Keep the original payload for conflict detection. Prevent writes from an unsupported restore and check the format of incoming writes from other tabs. Show an update prompt once and leave subsequent notices readable.
+- **Verification** Three regression tests cover restore, background and reopen, a live external write, and a supported replacement at the same revision. Chromium at 320×568 and 1280×720 preserved the simulated newer payload byte for byte after reload and autosave. Independent review confirmed adoption of the 100-credit replacement on resume. Local verification on the code based on #107 passed 236 unit tests, build, budgets, simulations and the WebGL gallery including offline reload.
+- **Release check** On public v1.13.94 the travel job paid 45 CR and one bolt in both sizes without replacing coach text. The browser loaded public files through curl with service workers and music disabled for this check.
+- **Remaining work** Storage lacks atomic cross-tab transactions. No physical device, future production save or screen reader was tested. Scores unchanged. Resume the numbered release audit on the latest validated main.

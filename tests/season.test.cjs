@@ -203,3 +203,39 @@ test('after Evolution the two-clear sponsor rotates without blocking retirement'
   for(const [season,stage] of [[2,-1],[5,1],[6,3],[7,2]])
     assert.equal(game({data:{season}}).Trip.legacy.featured(),stage);
 });
+
+test('opening a save from a newer game never downgrades it on autosave or page hide', () => {
+  const data = {format:3, revision:7, wallet:42, earned:42, futureGarage:['rare']};
+  const tab = game({data});
+  tab.Trip.save();
+  tab.hide(true);
+  tab.hide(false);
+  tab.reload(60).Trip.save();
+  assert.deepEqual(tab.saved(), data);
+  assert.equal(tab.Trip.stored, false);
+});
+
+test('a future format arriving during play is protected even at equal revision', () => {
+  const store = new Map();
+  const tab = game({store, data:{earned:100, wallet:42}});
+  tab.Trip.save();
+  const key = 'watchorama.roadbook.v1';
+  const payload = JSON.stringify({...tab.saved(), format:3, futureGarage:['rare']});
+  store.set(key, payload);
+  assert.equal(tab.Trip.save(), false);
+  assert.equal(tab.Trip.notice.text, 'update game to save');
+  tab.Trip.show('test notice');
+  assert.equal(tab.Trip.save(), false);
+  assert.equal(tab.Trip.notice.text, 'test notice');
+  assert.equal(store.get(key), payload);
+});
+
+test('a supported replacement for a future format still wins a revision tie', () => {
+  const store = new Map();
+  const tab = game({store, data:{format:3, revision:7, earned:42, wallet:42}});
+  const key = 'watchorama.roadbook.v1';
+  const replacement = JSON.stringify({format:2, revision:7, earned:100, wallet:100});
+  store.set(key, replacement);
+  assert.equal(tab.Trip.save(), false);
+  assert.equal(store.get(key), replacement);
+});
