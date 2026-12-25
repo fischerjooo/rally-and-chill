@@ -949,7 +949,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S20 Career goals
 - [x] S21 Thumb reach
 - [x] S22 Desktop
-- [ ] S23 Accessibility
+- [x] S23 Accessibility
 - [ ] S24 Anticipation
 - [ ] S25 Friction
 - [ ] S26 Performance
@@ -1265,3 +1265,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.6 · UX 8.4 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8.6 · AC 8.1 · PE U · ST 8.1 · OP 8.4
 - **Remaining issues** Compact panels need improved keyboard feedback
 - **Next priority** Accessibility
+
+## SUNSET ITERATION 23/30
+
+- **Primary focus** Accessibility
+- **Playtest performed** engineR · 390×844,1280×720 · garage → :Tab
+- **Problems discovered** The first price was only painted and the faint focus ring escaped the panel
+- **Severity** Medium
+- **Player impact** Keyboard users could spend without hearing the cost
+- **Changes implemented** #43 Expose the price and selected part to assistive technology with a high contrast inset focus indicator
+- **Verification performed** Tabbed to Buy in reduced motion and checked the description before and after purchase in the regression test. Independent AI review — PASS The focus ring stays inside both engine buttons and the first-purchase test confirms the price description updates from 12 to 16 credits.
+- **Before and after comparison** Make garage prices and focus clear before a keyboard purchase
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.4 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
+- **Remaining issues** Postcard goal hides its destination
+- **Next priority** Anticipation

@@ -295,6 +295,10 @@ const Book=(()=>{
       const full=level>=T.limit[0];
       press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
         [X+cut,by,w-cut,bh],ready?(level?T.tints[T.tierFor(0,level+1)]:gold):mute,ready,'Buy engine');
+      if(!draw){
+        const info=full?'Fully fitted':price+' credits. '+(level?'Engine level '+level:'Adds 6 kilometres per hour and 0.65 credits per second');
+        buttons.at(-1).setAttribute('aria-description',info)
+      }
       if(!level&&ready&&draw){
         const offset=reduce?0:Math.round(3*sin(now*.007));
         text('>',X+9+offset,by+bh*.5-7,14,dark,14);
@@ -328,6 +332,11 @@ const Book=(()=>{
         const side=min(34,a*.51,b*(named?.34:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.28:.36);
         const info=v+b*(named?.81:.74)-6;
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
+        if(!draw){
+          const b=buttons.at(-1);
+          b.setAttribute('aria-pressed',String(selected));
+          b.setAttribute('aria-description','Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'))
+        }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
         if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
         const available=T.can(i);
