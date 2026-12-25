@@ -936,7 +936,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S07 Lighting and contrast
 - [x] S08 Numbers
 - [x] S09 Components
-- [ ] S10 Scenery
+- [x] S10 Scenery
 - [ ] S11 Press feedback
 - [ ] S12 Motion
 - [ ] S13 Collection
@@ -1083,3 +1083,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.4 · UX 8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 7.9
 - **Remaining issues** The valley sky changes little with career progress
 - **Next priority** Scenery
+
+## SUNSET ITERATION 10/30
+
+- **Primary focus** Scenery
+- **Playtest performed** early · 430×932,1440×900 · cockpit → cockpit
+- **Problems discovered** The original sunset had little visible career change
+- **Severity** Medium
+- **Player impact** Idle players had no distant landmark for their first cup
+- **Changes implemented** #19 Build a striped low-poly balloon with slow wind and lift. #20 Add a chase balloon after Rookie, still in reduced motion
+- **Verification performed** Compared the valley at both widths after a camera switch, checked the silhouette and ran drive tests. Independent AI review — PASS The balloon reads clearly against the sunset on both screens. Its drift stops with reduced motion, and the renderer restores the previous layer opacity.
+- **Before and after comparison** Bring the valley to life with drifting rally balloons that mark career progress
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.4 · UX 8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 8 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
+- **Remaining issues** The car preview can pass behind signs
+- **Next priority** Press feedback
