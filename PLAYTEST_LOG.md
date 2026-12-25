@@ -478,7 +478,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T09 Fuel on the road
 - [x] T10 Pit priorities
 - [x] T11 Welcome
-- [ ] T12 Interactive guide
+- [x] T12 Interactive guide
 - [ ] T13 First engine
 - [ ] T14 First kilometre
 - [ ] T15 Job collection
@@ -651,3 +651,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 7.9 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Reading time varies
 - **Next priority** Interactive guide
+
+## TOURING ITERATION 12/30
+
+- **Primary focus** Interactive guide
+- **Playtest performed** Track live goals during the tour · Chromium phone and desktop, before and after.
+- **Problems discovered** Static hints repeat the welcome
+- **Severity** Medium
+- **Player impact** No sense of distance to the first reward
+- **Changes implemented** Live credit and metre counters plus offline and speed guidance
+- **Verification performed** Advanced through all three cards at both sizes and passed six guide tests
+- **Before and after comparison** Static hints repeat the welcome → Live credit and metre counters plus offline and speed guidance
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Timed cards may pass too quickly
+- **Next priority** First engine

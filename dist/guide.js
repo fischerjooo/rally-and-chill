@@ -106,9 +106,9 @@ const Guide=(()=>{
 
   const slides=[
     ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
-    ['coin','Cruise','The car drives itself. Earn CR as you go.',4300],
-    ['garage','Upgrade','At 12 CR, fit your first engine.',4200],
-    ['jobs','Explore','At 1 km, tap CR to claim a bolt.',4200]
+    ['coin','Cruise','Earn CR even while you’re away.',4300],
+    ['garage','Upgrade','At 12 CR, open Garage for +6 km/h.',4200],
+    ['jobs','First job','At 1 km, tap CR to claim a bolt.',4200]
   ];
   let slide=0,since=0;
   function enter(i){
@@ -188,6 +188,12 @@ const Guide=(()=>{
       money(hw-margin,mt+3,min(270,hw*.53),true);
       icon(image,margin,mt+4,20,color);
       type(slide+' / 3',margin+29,mt+8,13,white)
+      const ratio=done?clamp(d.km):clamp(d.wallet/12),barW=min(180,hw*.44);
+      const marker=done?floor(ratio*1000)+' / 1000 m':floor(ratio*12)+' / 12 CR';
+      const yy=mt+55;
+      type(marker,hw-margin,yy,13,color,barW,1);
+      rect(hw-margin-barW,yy+19,barW,3,'#574359');
+      rect(hw-margin-barW,yy+19,barW*ratio,3,color)
     }
     for(const b of buttons){
       const {id,cx,cy,w:width}=b.padBox,ok=id==='learn';
