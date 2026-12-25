@@ -7,6 +7,19 @@ const Book=(()=>{
   const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
   const shortTabs=['Car','Spec','Log','Crew','Map','FM','Pics','Gear'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
+  // Roadbook stamps in drive.places order. Sky, silhouette, light and midtone.
+  const stamps=[
+    '......../...**.../..****../+.****.+/++.**.++/#++..++#/##++++##/###**###',
+    '....#.../.+..#.../.+.###../+++.#..+/++.###.+/.+#####./####+###/########',
+    '.....**./.++..**./#++...++/###...+#/###..###/##+..###/#+..++##/###++###',
+    '.....**./..#..**./#.#...../#.#.#.../#####.../..#...++/++#.++++/########',
+    '....*.../..#....*/..#..++./+.#..++#/++##.++#/#+*###+#/####*###/########',
+    '++++++++/++####++/+######+/#**##**#/#*####*#/###**###/##*##*##/#*####*#',
+    '.....**./..##.**./##.##.../.#.#..++/...#..../++#++**+/###...../####++++',
+    '.....*../...*..../..***.../.**#*.*./.#++#**+/##+++#++/###++##+/####+###',
+    '..***.../.**+**../**+****./.**#**../..##..*./..#...++/++#..+++/########',
+    '++#++#++/+..++..+/.*....*./+......+/#+....+#/##+..+##/+++**+++/#......#'
+  ].map(pattern=>pattern.split('/'));
   const sunsets=['#e8998b','#79cd9e','#f79a6a','#f7c581','#9c9aec','#ce89f3','#6bd7e0','#aec6ff','#f2aace','#59e2b9'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
@@ -156,14 +169,18 @@ const Book=(()=>{
       if(extra)text(extra,ix,iy+p+extent*.68,extent>76?13:11.8,mute,iw)
     }
     function landscape(i,x,cy,size){
-      // Two hills, a sun and a contrasting foreground in each route's palette.
-      const c=sunsets[i],q=size/8,y=cy-size/2;
-      box(x,y,size,size,c);
-      box(x+q*5,y+q,q*2,q*2,'#ffecb3');
-      for(let j=0;j<8;j++){
-        const h=q*(1+floor(Math.abs(cos(i+j*.51))*3));
-        box(x+q*j,y+size-h,q+.4,h,'#33223e')
-      }
+      const q=size/8,y=cy-size/2;
+      box(x,y,size,size,sunsets[i]);
+      const ink=['#251f39','#fff1c1','#60405a'];
+      stamps[i].forEach((row,j)=>{
+        for(let u=0;u<8;u++){
+          const index='#*+'.indexOf(row[u]);
+          if(index>=0){
+            const l=Math.round(x+u*q),t=Math.round(y+j*q);
+            box(l,t,Math.round(x+(u+1)*q)-l+.35,Math.round(y+(j+1)*q)-t+.35,ink[index])
+          }
+        }
+      })
     }
     function mastery(name,seconds,c){
       const g=T.grade(seconds),time=g===3?'mastered':floor(seconds/60)+'/'+[1,5,20][g]+' min';
@@ -515,10 +532,10 @@ const Book=(()=>{
         const j=10*page+i,R=rows(n,bands,Math.ceil(count/bands),py,thumbH),[u,v,a,b]=R,img=draw&&T.photo(j);
         tile(R,'card'+j,drive.places[i],()=>{card=i},i===card);
         if(img)print(img,u+4,v+4,a-8,b-8);
-        else if(compact&&a>62){
-          const size=min(68,a-14,b-10);
-          landscape(i,u+(a-size)/2,v+b/2,size);
-          pic(d.cards[j]?'check':'camera',u+a/2-9,v+b/2-7,18,white)
+        else if(a>62&&b>=32){
+          const size=min(68,a-30,b-10);
+          landscape(i,u+(a-size-20)/2,v+b/2,size);
+          pic(d.cards[j]?'check':'camera',u+(a+size-16)/2,v+b/2-8,16,white)
         }else pic(d.cards[j]?'check':'camera',u+a/2-8,v+b/2-8,16,d.cards[j]?color:mute);
         if(d.cards[j]===2)pic('star',u+a-17,v+4,13,gold)
       }
