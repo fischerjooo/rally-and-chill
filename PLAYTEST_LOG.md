@@ -917,3 +917,57 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.3 EC 7.4 LT 7.3 MO 8.3 DE 8.1 AC 7.6 PE U ST 8.5 OP 8.2
 - **Remaining issues** Narrowest HUD width 34 px at 320. No physical devices or human panels. Simulation times are CPU checks, not frame rates. Remote CI tracked separately
 - **Next priority** Physical device and player validation.
+
+
+# Sunset drive · 30 new rounds following PR #78
+
+All review and player perspectives here are AI assessments. Browser passes use Chromium touch and mouse emulation, real canvas drawing and the CPU renderer with controlled frames unless noted. MP3 requests are intercepted locally. See GitHub Actions for packaged audio and WebGL checks. Scenarios use fresh profiles or prepared local saves. Scores are provisional judgements out of ten. U means unverified. OP is a holistic judgement.
+
+FI = first impressions · VB = visual beauty · AD = art direction · UI = UI consistency · UX = UX clarity · CG = core gameplay · FF = fun · GF = game feel · AN = animation · RS = rewards · ID = idle · PR = progression · EC = economy · LT = long-term motivation · MO = mobile · DE = desktop · AC = accessibility · PE = performance · ST = stability · OP = overall polish
+
+Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.3 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.4
+
+- [x] S01 First drive audit
+- [ ] S02 Opening seconds
+- [ ] S03 Onboarding
+- [ ] S04 Driving loop
+- [ ] S05 Navigation
+- [ ] S06 Identity
+- [ ] S07 Lighting and contrast
+- [ ] S08 Numbers
+- [ ] S09 Components
+- [ ] S10 Scenery
+- [ ] S11 Press feedback
+- [ ] S12 Motion
+- [ ] S13 Collection
+- [ ] S14 Milestones
+- [ ] S15 Sound
+- [ ] S16 Early spending
+- [ ] S17 Midgame choice
+- [ ] S18 Late scaling
+- [ ] S19 Returning drivers
+- [ ] S20 Career goals
+- [ ] S21 Thumb reach
+- [ ] S22 Desktop
+- [ ] S23 Accessibility
+- [ ] S24 Anticipation
+- [ ] S25 Friction
+- [ ] S26 Performance
+- [ ] S27 Save recovery
+- [ ] S28 Pixel inspection
+- [ ] S29 Independent replay
+- [ ] S30 Release audit
+
+## SUNSET ITERATION 01/30
+
+- **Primary focus** First drive audit
+- **Playtest performed** fresh · 390×844,1280×720 · skip → title → setting5 → close
+- **Problems discovered** Pause still promised income and showed a charge meter
+- **Severity** High
+- **Player impact** New players could mistake a stopped car for passive play
+- **Changes implemented** #1 Replace the frozen rate with paused. #2 Give Resume its own play control
+- **Verification performed** Captured the stopped HUD at zero credits, ran the resume test and removed the paused event hitbox after review. Independent AI review — PASS Resume is distinct at both widths and the paused-wallet test passes. Hide any inert road-event button from tab order while paused.
+- **Before and after comparison** Show paused earnings accurately and make Resume a distinct action
+- **Quality scores** FI 7.4 · VB 8.3 · AD 8.6 · UI 7.7 · UX 6.9 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.3 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.4
+- **Remaining issues** Two welcome timers imply two rewards
+- **Next priority** Opening seconds

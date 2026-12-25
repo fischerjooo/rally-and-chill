@@ -302,7 +302,7 @@ function placeButtons(){
     roadKeys=boxes.map(b=>b[6]).join('.');
     boxes.forEach(b=>button(...b));
     const e=Service.event();
-    if(e&&!e.won)eventControl(e)
+    if(!drive.pause&&e&&!e.won)eventControl(e)
   }
   if(GamepadInput.active)GamepadInput.layout();
   else if(keyboard){
@@ -317,7 +317,7 @@ function placeButtons(){
 function money(r,y,maxW,mini=false){
   const d=Trip.data,small=mini||maxW<202;
   const h=small?16:20;
-  const cash=Trip.credits()+' CR',velocity='+'+Trip.dec(Trip.rate())+'/s';
+  const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
   const unit=small?16:21;
   const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
   const x=r-wb-wa-unit-14;
@@ -652,17 +652,25 @@ function home(now){
   }
   const [,x,y,w,h]=box('boost'),cy=y+h*.5;
   const active=d.boost>0,charged=d.charge>=100,sz=small?21:32;
-  const speed=drive.pause?'pause':Math.round(drive.speed)+'';
+  if(drive.pause){
+    shadow(false);
+    rect(x,cy-18,w-2,36,hot==='boost'?white:green);
+    icon('play',x+6,cy-7,14,'#142124');
+    type('resume',x+24,cy-7,14,'#142124',w-31);
+    toast(now,hw/2,mt+86,min(315,hw-32))
+    return
+  }
+  const speed=Math.round(drive.speed)+'';
   const col=drive.burst?green:active?gold:hot==='boost'?white:cyan;
-  const call=Trip.pace.turn&&!charged&&!drive.pause;
-  icon(drive.pause?'play':call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
-  type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-(drive.pause?23:51):67);
-  if(!drive.pause)type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
+  const call=Trip.pace.turn&&!charged;
+  icon(call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
+  type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
+  type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
   const fy=cy+sz*.5+3;
   rect(x,fy,w-5,3,'#453c52');rect(x,fy,(w-5)*clamp(active?d.boost/Trip.duration():d.charge/100),3,charged||active?gold:lavender);
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
-  if(drive.burstCooldown>0&&!drive.pause){
+  if(drive.burstCooldown>0){
     if(!active)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
