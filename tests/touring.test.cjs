@@ -35,3 +35,13 @@ test('quotes skip flat levels without changing the car',()=>{
   assert.equal(t.speedStep(6,11),null);
   assert.equal(t.cruiseSpeed(),86);
 });
+
+test('speed receipts describe the actual fitted level only',()=>{
+  const t=game().Trip;
+  t.credit(100,true);
+  t.buy(0);
+  assert.match(t.notice.text,/\+6 km\/h/);
+  t.buy(0);
+  assert.equal(t.fitted.speed,0);
+  assert(!t.notice.text.includes('km/h'));
+});

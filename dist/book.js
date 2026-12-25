@@ -355,7 +355,7 @@ const Book=(()=>{
       const evolved=fresh&&l>1&&T.grades(j).includes(l);
       const stepUp=T.speedStep(j);
       const preview=stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
-      const hint=evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
+      const hint=fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
       if(next||fresh)pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);

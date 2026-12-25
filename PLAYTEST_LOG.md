@@ -470,7 +470,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T01 A slower first car
 - [x] T02 Tyres and aero
 - [x] T03 Garage speed estimates
-- [ ] T04 Upgrade receipts
+- [x] T04 Upgrade receipts
 - [ ] T05 A working tank and pit pump
 - [ ] T06 Engine economy
 - [ ] T07 Long absences
@@ -539,3 +539,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Fitted message still hides speed
 - **Next priority** Upgrade receipts
+
+## TOURING ITERATION 04/30
+
+- **Primary focus** Upgrade receipts
+- **Playtest performed** Confirm speed gains on installation · Chromium phone and desktop, before and after.
+- **Problems discovered** Receipts only stated fitted level
+- **Severity** Medium
+- **Player impact** The actual speed gain was easy to miss
+- **Changes implemented** Measure the difference at installation and display it in both the receipt and compact detail
+- **Verification performed** Tyre and wing purchases rendered plus one. Four tests include the no-gain case
+- **Before and after comparison** Receipts only stated fitted level → Measure the difference at installation and display it in both the receipt and compact detail
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** The pit has no fuel service
+- **Next priority** A working tank and pit pump
