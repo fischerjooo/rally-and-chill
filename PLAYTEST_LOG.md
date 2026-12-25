@@ -938,7 +938,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S09 Components
 - [x] S10 Scenery
 - [x] S11 Press feedback
-- [ ] S12 Motion
+- [x] S12 Motion
 - [ ] S13 Collection
 - [ ] S14 Milestones
 - [ ] S15 Sound
@@ -1111,3 +1111,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.4 · UX 8 · CG 7.8 · FF 7.6 · GF 8 · AN 8 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
 - **Remaining issues** Fast tab hops restart the accent from the wrong location
 - **Next priority** Motion
+
+## SUNSET ITERATION 12/30
+
+- **Primary focus** Motion
+- **Playtest performed** mid · 375×812,1366×768 · garage → tab4 → tab1
+- **Problems discovered** A second tap during a tab sweep restarted at the previous target
+- **Severity** Medium
+- **Player impact** The moving accent could jump ahead of the finger
+- **Changes implemented** #23 Carry the active underline through interruptions. #24 Shorten easing and discard obsolete panel coordinates
+- **Verification performed** Switched Garage to Map to Skills and asserted the next sweep started at the displayed intermediate coordinate. Independent AI review — PASS Each new tab transition starts from the painted position and leaves hit targets fixed. Both captures end on Skills. Resetting the origin on resize would also avoid stale horizontal coordinates.
+- **Before and after comparison** Let fast tab changes continue from the last visible frame
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.6 · GF 8.2 · AN 8.3 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
+- **Remaining issues** Reward strips can get cramped on the smallest screen
+- **Next priority** Collection
