@@ -339,11 +339,12 @@ function toast(now,x,y,w){
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
   const reward=Trip.notice.reward;
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
-    const {title,gains}=Trip.notice.away;
-    const width=min(310,w),left=x-width/2,top=y-6;
-    rect(left,top,width,45,'#140f20ed');
+    const {title,gains,fuel}=Trip.notice.away;
+    const width=min(310,w),left=x-width/2,top=min(y-6,hh-(fuel?69:49));
+    rect(left,top,width,fuel?65:45,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
-    type(gains,x,top+23,14,gold,width-12,.5)
+    type(gains,x,top+23,14,gold,width-12,.5);
+    if(fuel)type(fuel,x,top+44,13,white,width-12,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
     const width=min(264,w),left=x-width/2,top=y+rise-8;
