@@ -24,7 +24,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 10 World and depth
 - [x] 11 Input feel
 - [x] 12 Motion and timing
-- [ ] 13 Rewards
+- [x] 13 Rewards
 - [ ] 14 Upgrade feedback
 - [ ] 15 Audio
 - [ ] 16 Early economy
@@ -210,3 +210,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8 · UX 7.9 · CG 7.6 · FF 7.3 · GF 7.9 · AN 7.6 · RS 7.2 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
 - **Remaining issues** Rapid changes can restart from the previous tab. Real hardware FPS unknown.
 - **Next priority** Show the value of a collected reward.
+
+## ITERATION 13/30
+
+- **Primary focus** Resource collection
+- **Playtest performed** Claimed the first distance job at 1.02 km on 320×568 and 1280×720 using a controlled save.
+- **Problems discovered** A single-colour text line and generic confetti made two payouts hard to distinguish.
+- **Severity** Medium
+- **Player impact** The player could miss the bolt or the next goal.
+- **Changes implemented** Show separate coin and nut icons, colour and totals. Give the receipt a short rise and shorten the gold particles after review. Keep green skill feedback.
+- **Verification performed** 23 career and economy tests passed. Replayed both views. Confirmed one job and one bolt. Inspected the next hint after moving particles off it.
+- **Before and after comparison** The 45 CR and one bolt now have separate visual cues.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.6 · FF 7.4 · GF 8 · AN 7.7 · RS 7.6 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
+- **Remaining issues** Small landscape panels still suppress some notices.
+- **Next priority** Distinguish a part evolution from an ordinary level.
