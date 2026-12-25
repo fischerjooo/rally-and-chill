@@ -364,6 +364,12 @@ function toast(now,x,y,w){
     type(title,x,top+5,12,cyan,width-12,.5);
     type(gains,x,top+23,14,gold,width-12,.5);
     if(fuel)type(fuel,x,top+44,13,Trip.fuelFactor()<1?gold:white,width-12,.5)
+  }else if(Trip.notice.plate&&w>=210&&y>=20){
+    const cup=Trip.notice.plate,width=min(310,w),left=x-width/2,top=y-18;
+    rect(left,top,width,47,'#150f23f7');
+    for(let i=0;i<8;i++)rect(left+4+(i%2)*5,top+3+i*5,5,5,i<4?gold:white);
+    type(str,x+6,top+6,14,gold,width-27,.5);
+    type('Cup bonus  +'+25*cup+'% CR',x+6,top+26,12,green,width-27,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
     const width=min(284,w),left=x-width/2,top=y+rise-8;
