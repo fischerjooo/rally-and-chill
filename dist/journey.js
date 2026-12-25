@@ -24,6 +24,18 @@ const Trip=(()=>{
     return [86,106,129][drive.pace]+(engine?6+Math.floor(engine/4):0)
       +Math.ceil(level[4]/2)+Math.ceil(level[6]/2)
   }
+  function speedStep(i,from=data.level[i]){
+    if(![0,4,6].includes(i))return null;
+    const levels=data.level.slice();
+    levels[i]=from;
+    const current=cruiseSpeed(levels);
+    while(levels[i]<limit[i]){
+      levels[i]++;
+      const gain=cruiseSpeed(levels)-current;
+      if(gain>0)return {level:levels[i],gain}
+    }
+    return null
+  }
   const tints=['#d7d9de','#80eb9b','#ffe164','#c195ff','#ff974d','#ff5966'];
   const thresholds={6:[1,2,3,4,5,6],8:[1,2,3,4,6,8],12:[1,2,3,5,8,12],50:[1,2,5,12,25,50]};
   const grades=i=>thresholds[limit[i]];
@@ -604,7 +616,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,cruiseSpeed,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

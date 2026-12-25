@@ -26,3 +26,12 @@ test('tyres and wing raise speed on odd levels and have a finite ceiling',()=>{
   t.data.level=Array.from(t.limit);
   assert.equal(t.cruiseSpeed(),116);
 });
+
+test('quotes skip flat levels without changing the car',()=>{
+  const t=game().Trip;
+  assert.equal(t.speedStep(0).gain,6);
+  assert.equal(t.speedStep(0,1).level,4);
+  assert.equal(t.speedStep(4,1).level,3);
+  assert.equal(t.speedStep(6,11),null);
+  assert.equal(t.cruiseSpeed(),86);
+});
