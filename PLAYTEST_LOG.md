@@ -482,7 +482,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T13 First engine
 - [x] T14 First kilometre
 - [x] T15 Job collection
-- [ ] T16 Next action
+- [x] T16 Next action
 - [ ] T17 Pit introduction
 - [ ] T18 Service overview
 - [ ] T19 Upgrade choices
@@ -707,3 +707,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** The earnings shortcut first opens Journey, requiring a second tap
 - **Next priority** Next action
+
+## TOURING ITERATION 16/30
+
+- **Primary focus** Next action
+- **Playtest performed** Make the post-claim objective concrete · Chromium phone and desktop, before and after.
+- **Problems discovered** Keep driving gave no estimate or reason to keep the bolt
+- **Severity** Medium
+- **Player impact** First claim led to an unclear chapter
+- **Changes implemented** Show remaining metres and explain saving for Rookie
+- **Verification performed** One claim paid 45 CR and one bolt, then showed 750 m remaining on both screens
+- **Before and after comparison** Keep driving gave no estimate or reason to keep the bolt → Show remaining metres and explain saving for Rookie
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** More advanced tasks still compete
+- **Next priority** Pit introduction
