@@ -935,7 +935,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S06 Identity
 - [x] S07 Lighting and contrast
 - [x] S08 Numbers
-- [ ] S09 Components
+- [x] S09 Components
 - [ ] S10 Scenery
 - [ ] S11 Press feedback
 - [ ] S12 Motion
@@ -1069,3 +1069,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.3 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.3 · PE U · ST 7.9 · OP 7.8
 - **Remaining issues** Reset looks like a routine action
 - **Next priority** Components
+
+## SUNSET ITERATION 09/30
+
+- **Primary focus** Components
+- **Playtest performed** late · 390×844,1366×768 · title
+- **Problems discovered** Reset competed with normal settings and camera mode was ambiguous
+- **Severity** Medium
+- **Player impact** A stray tap opened a destructive flow
+- **Changes implemented** #17 Render a tour switch with accessible state. #18 Move reset to a quiet review link with confirmation intact
+- **Verification performed** Toggled the tour twice and cancelled a reset, verified the pressed state and controller cases. Independent AI review — PASS Settings rebuild refreshes aria-pressed on tour selection and the lighter reset link still opens the existing confirmation path.
+- **Before and after comparison** Show camera tour state and demote reset to a quiet review link
+- **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.4 · UX 8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 7.9
+- **Remaining issues** The valley sky changes little with career progress
+- **Next priority** Scenery

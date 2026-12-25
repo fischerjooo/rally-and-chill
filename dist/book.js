@@ -675,11 +675,18 @@ const Book=(()=>{
         tile(R,id,title,fn,false,c);
         const size=min(21,b*.52);
         pic(symbol,u+12,v+(b-size)/2,size,c);
-        text(label,u+size+20,v+b*.5-7,14,white,R[2]-size-27)
+        const toggle=id==='director';
+        text(label,u+size+20,v+b*.5-7,14,white,R[2]-size-(toggle?60:27));
+        if(toggle){
+          if(!draw)buttons.at(-1).setAttribute('aria-pressed',String(drive.director));
+          const end=u+R[2]-36;
+          box(end,v+b/2-7,28,14,drive.director?cyan:edge);
+          box(end+(drive.director?16:2),v+b/2-5,10,10,drive.director?dark:white)
+        }
       };
       let n=0;
       option(n++,'setting5',drive.pause?'play':'pause',drive.pause?'resume':'pause',drive.pause?'drive resume':'drive pause',()=>setPause(!drive.pause),green);
-      if(C.has('camera'))option(n++,'director','camera',drive.director?'auto cam':'manual','Toggle camera tour',()=>{setDirector(!drive.director);T.save()},cyan);
+      if(C.has('camera'))option(n++,'director','camera','tour','Toggle camera tour',()=>{setDirector(!drive.director);T.save()},cyan);
       const camera='camera '+drive.cameras[drive.cam];
       if(C.has('camera'))option(n++,'setting1','cockpit',camera,camera,changeCamera,cyan);
       const app=appAction(),update=app==='update',asc=C.has('ascend');
@@ -688,7 +695,8 @@ const Book=(()=>{
       const split=app?iw*.45:0;
       if(app)press(app,app,RallyApp.apply,[ix,sy,split-5,dy],update?green:cyan,update,
         update?'Update and reload Rally & Chill':'Install Rally & Chill');
-      press('resetSave','reset save',()=>open(2,true),[ix+split,sy,iw-split,dy],pink,false,'Reset all progression')
+      const warning=hit('resetSave','Reset all progression',[ix+split,sy,iw-split,dy],()=>open(2,true));
+      text('Review reset >',ix+(iw+split)/2,sy+dy/2-6,13,warning?white:pink,iw-split-14,.5)
     }
     if(draw){
       const gapTop=portrait?y-36:hh-50;
