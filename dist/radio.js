@@ -1,4 +1,4 @@
-/* Rally Rama • the soundtrack consists exclusively of the ten supplied MP3s. */
+/* Rally Rama • the soundtrack consists exclusively of the supplied MP3s. */
 (() => {
   'use strict';
   let selected=0, ctx, output, music, motor, road, rumble, tyreFilter, filter;
@@ -35,7 +35,17 @@
     recording('Blue Bird Flight','music/blue-bird-flight.mp3',120,9600000),
     recording('Street Deck','music/street-deck.mp3',120,5760000),
     recording('Apex Shift','music/apex-shift.mp3',135,5461333),
-    recording('Speed Rally','music/speed-rally.mp3',85,8673882)
+    recording('Speed Rally','music/speed-rally.mp3',85,8673882),
+    recording('Cyber Scene','music/cyber-scene.mp3',115,10728448),
+    recording('Daybreak','music/daybreak.mp3',130,6523904),
+    recording('Distant Surface','music/distant-surface.mp3',128,8852480),
+    recording('Drifting Currents','music/drifting-currents.mp3',88,10541056),
+    recording('Dusty Groove','music/dusty-groove.mp3',120,8627200),
+    recording('Fast Rally','music/fast-rally.mp3',152,4661248),
+    recording('Funk Royale','music/funk-royale.mp3',118,9498624),
+    recording('Human Unity','music/human-unity.mp3',143,11806720),
+    recording('Keep It Up','music/keep-it-up.mp3',88,10128384),
+    recording('Kick Drum Pulse','music/kick-drum-pulse.mp3',120,7784448)
   ];
   const presets=[0,4,9,2,4,3,6,0,3,6,8,1,7,2,5,9];
   const featured=station=>presets[station];

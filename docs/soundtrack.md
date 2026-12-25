@@ -1,18 +1,20 @@
 # Soundtrack loop notes
 
-The ten recordings in `dist/music/` use only the supplied audio. A single pass through the ten edited loops takes **30 min 11.6 s**, retaining 97.8% of the original running time. Their combined size is 28,994,688 bytes.
+The twenty recordings in `dist/music/` use only the supplied audio. The ten additions retain their full duration and use 80 kbps stereo MP3 to fit the 48 MiB budget. Their tempos are estimates.
+
+A single pass through the original ten edited loops takes **30 min 11.6 s**, retaining 97.8% of the original running time. Their combined size is 28,994,688 bytes.
 
 ## How the player works
 
 Music starts with the drive. The Songs and FM controls appear at 7 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
 
-The playlist contains only the ten MP3s. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
+The playlist contains twenty MP3s. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
 
-The service worker installs only the core game. It caches complete recordings on demand and keeps them across code updates when the album is unchanged. The two release channels have separate caches. The player skips missing or damaged files. Offline, it plays the recordings already in this installation’s cache. A single cached song keeps looping. If the cache is empty, the engine and tyres stay audible and the player retries when the network returns. The separate standalone HTML embeds all ten recordings for local playback.
+The service worker installs only the core game. It caches complete recordings on demand and keeps them across code updates when the album is unchanged. The two release channels have separate caches. The player skips missing or damaged files. Offline, it plays the recordings already in this installation’s cache. A single cached song keeps looping. If the cache is empty, the engine and tyres stay audible and the player retries when the network returns. The separate standalone HTML embeds all twenty recordings for local playback.
 
 Filenames identify songs in saved games. Upgrading from v1.10 preserves the current MP3, its playhead and the volume. If a save referred to one of the removed interludes, the next MP3 starts from its beginning.
 
-## Edits
+## Edits to the original ten tracks
 
 The source files were stereo 48 kHz MP3s. The analysis compared repeating beat intervals in several frequency bands at the beginning, middle and end. The edits align the closing phrase with the opening. The table uses the measured pulse. Some songs also work at double time. The music plays at its original speed.
 

@@ -1,6 +1,6 @@
 # Rally Rama
 
-An idle rally game with a moving 3D camera, a low-resolution sunset and ten MP3 recordings. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for twelve timed Rally courses.
+An idle rally game with a moving 3D camera, a low-resolution sunset and twenty MP3 recordings. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for twelve timed Rally courses.
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
@@ -27,7 +27,7 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 
 The drive opens with **Velocity Drift**. If your browser holds the music, tap the road or press a driving key. The title menu has sound and pause controls from the first drive. **M** toggles audio.
 
-The playlist uses only the [ten looped recordings](docs/soundtrack.md). Each song plays twice before the next fades in. The two shortest recordings, **Street Deck** and **Apex Shift**, play three times. A small music note and title appear on the road when a new track starts.
+The playlist uses only the [twenty recordings](docs/soundtrack.md). Each song plays twice before the next fades in. Tracks under 170 seconds play three times. A small music note and title appear on the road when a new track starts.
 
 At 7 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
 

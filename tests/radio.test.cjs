@@ -54,7 +54,7 @@ async function deck(index=0,hold=false){
   return {drive,r,motor,filters,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
 }
 
-for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,0]])
+for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,10],[19,3,0]])
   test('track '+index+' loops '+plays+' times before fading into '+next,async()=>{
     const {r,requests,starts,to,drive}=await deck(index);
     const span=r.duration,end=plays*span;
@@ -130,16 +130,16 @@ test('missing or incomplete MP3s skip to the next recording, even across a slow 
 
 test('if all MP3s fail, stop after one pass and recover on reconnect',async()=>{
   const {r,requests,tick,drive,starts}=await deck(0,true);
-  for(let i=0;i<10;i++){
+  for(let i=0;i<r.tracks.length;i++){
     requests[i].finish(0);await tick()
   }
   await tick(1800);
-  assert.equal(requests.length,10);
+  assert.equal(requests.length,r.tracks.length);
   assert.equal(r.current,-1);
   assert(r.unavailable);
   assert.equal(starts.length,0);
   drive.window.emit('online');await tick();
-  requests[10].finish();await tick();
+  requests[r.tracks.length].finish();await tick();
   assert.equal(r.current,0);assert(!r.unavailable)
 });
 
