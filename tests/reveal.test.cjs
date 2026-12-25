@@ -273,3 +273,17 @@ test('skills expose selection, dependency and point availability to assistive te
   assert.equal(button('Learn stereo')['aria-disabled'],true);
   assert.match(button('Learn stereo')['aria-description'],/Requires focus/);
 });
+
+test('owned songs keep original IDs, hide locks and allow returning to the catalog',()=>{
+  const {Trip:t,Radio:r,button,placeButtons}=game({data:{cup:1,explored:7,earned:5000,wallet:5000}});
+  t.data.explored=7;
+  placeButtons();
+  button('Radio stations').click();
+  button('Next page').click();
+  button('Owned songs').click();
+  button('Play Apex Shift').click();
+  assert.equal(r.index,8);
+  button('FM dial').click();
+  button('Songs').click();
+  button('Next page');
+});

@@ -2,7 +2,7 @@
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
 const Book=(()=>{
-  let tab=0,part=0,skill=0,road=0,band=null,songs=true,page=0,card=0,confirm='',lastKey='';
+  let tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
   const shortTabs=['Car','Spec','Log','Crew','Map','FM','Pics','Gear'];
@@ -38,7 +38,7 @@ const Book=(()=>{
     tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const pc=n=>Math.round(n*100)+'%';
-  function reset(){tab=part=skill=road=page=card=0;band=null;songs=true;confirm=lastKey=''}
+  function reset(){tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=tabs().length>2;
@@ -65,7 +65,7 @@ const Book=(()=>{
     League.open(review?9:6);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
-    if(i===5){songs=true;band=null}
+    if(i===5){songs=true;owned=false;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
     tab=i;confirm='';switchMenu('book')
   }
@@ -459,13 +459,19 @@ const Book=(()=>{
     }else if(tab===5){
       const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=stations();
       // Follow the playing track unless the listener is browsing a different page.
-      const count=(songs?tracks:dial).length,pages=Math.ceil(count/perPage);
-      const sheet=band??floor(max(0,songs?Radio.index:dial.indexOf(d.station))/perPage);
+      const list=songs?tracks.map((_,i)=>i).filter(i=>!owned||T.ownsSong(i)):dial;
+      const count=list.length,pages=Math.ceil(count/perPage);
+      const current=list.indexOf(songs?Radio.index:d.station);
+      const sheet=min(pages-1,band??floor(max(0,current)/perPage));
       const start=sheet*perPage,total=min(perPage,count-start);
-      const rh=min(43,mh*.22),shift=pages>1?min(151,mw*.46):0,third=(mw-shift)/2;
-      for(let j=0;j<2;j++)press('mode'+j,j?'FM':'songs',()=>{
-        songs=!j;band=null
-      },[X+j*third,top,third-gap,rh],color,songs===!j,j?'FM dial':'Songs');
+      const rh=min(43,mh*.22),shift=pages>1?min(151,mw*.46):0,third=(mw-shift)/3;
+      const mode=!songs?2:owned?1:0;
+      for(let j=0;j<3;j++){
+        press('mode'+j,['all','mine','FM'][j],()=>{
+          songs=j!==2;owned=j===1;band=null
+        },[X+j*third,top,third-gap,rh],color,mode===j,['Songs','Owned songs','FM dial'][j]);
+        if(!draw)buttons.at(-1).setAttribute('aria-pressed',mode===j)
+      }
       if(pages>1){
         const ax=X+mw-shift,side=min(48,(shift-39)/2);
         press('pageLeft','<',()=>{band=mod(sheet-1,pages)},[ax,top,side,rh],color,false,'Previous page');
@@ -491,7 +497,7 @@ const Book=(()=>{
         else T.save()
       }
       for(let n=0;n<total;n++){
-        const i=songs?start+n:dial[start+n],selected=i===(songs?Radio.index:d.station);
+        const i=list[start+n],selected=i===(songs?Radio.index:d.station);
         const R=rows(n,lines(total),total<=3?1:2,rh+gap,mh-rh-gap);
         if(n===total-1&&total%2)R[2]=mw;
         const [u,v,a,b]=R;
