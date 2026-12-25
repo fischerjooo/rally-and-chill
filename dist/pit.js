@@ -3,13 +3,14 @@
 const Pit=(()=>{
   const S=Service,T=Trip,d=T.data;
   const zones=[[105,68,150,76],[32,78,66,79],[267,91,67,71],[178,177,73,32]];
-  let over=-1,pump=false;
+  let over=-1,pump=false,receipt=null;
   const panel='#171524',edge='#534859',ink='#110f19',well='#242132',muted='#c4bbd1',orange='#ffb06e';
   const sizes={clip:28,plug:26,battery:64,filter:62,tyre:171,cap:25,bottle:45,nut:14,lead:28};
   let drag=null,effect=null,badUntil=0,stamp='',audio=null;
   let board,tile,cache='';
   function open(j=S.recommend()>=0?S.recommend():S.enabled(S.state.selected)?S.state.selected:0){
     if(!S.enabled(j))return;
+    receipt=null;
     pump=arguments.length===0&&T.fuelFactor()<1;drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
   }
   function change(n){
@@ -727,16 +728,18 @@ const Pit=(()=>{
         type('fuel tank',sx,sy+4,16,white,bw*.55);
         type(T.dec(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
         const line=bottom-sy,low=d.fuel<=T.reserve;
-        const unit=bw/20;
+        const unit=bw/20,age=receipt?now-receipt.at:Infinity;
+        const confirming=age<2400&&!low;
+        const shown=reduce||age>=460?tank:mix(receipt.start,tank,smooth(clamp(age/460)));
         for(let i=0;i<20;i++){
           const left=sx+unit*i;
           rect(left,sy+27,unit-2,8,i<3?'#71354a':edge);
-          rect(left,sy+27,(unit-2)*clamp(tank*20-i),8,i<3?gold:cyan)
+          rect(left,sy+27,(unit-2)*clamp(shown*20-i),8,i<3?gold:cyan)
         }
-        const status=!d.fuel?'reserve drive':low?'low fuel':'fuel OK';
+        const status=confirming?'+'+T.dec(receipt.litres)+' L':!d.fuel?'reserve drive':low?'low fuel':'fuel OK';
         const loss=Math.round(100*(1-T.fuelFactor()));
         type(status,sx,sy+42,13,colour,bw*.49);
-        type(loss?'-'+loss+'% income':'no penalty',sx+bw,sy+42,13,low?gold:white,bw*.49,1);
+        type(confirming?T.dec(T.rate())+' CR/s':loss?'-'+loss+'% income':'no penalty',sx+bw,sy+42,13,low?gold:white,bw*.49,1);
         if(line>=94){
           const row=sy+59+(line-94)*.21;
           type(T.rangeKm()+' km range',sx,row,14,cyan,bw*.50);
@@ -748,7 +751,13 @@ const Pit=(()=>{
           type(low?'Your car keeps moving':d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.85,12,muted,bw)
         }
       }
-      press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{if(T.refuel())sound('tap')},tank>=1?null:green,'Refuel');
+      press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{
+        const litres=T.capacity-d.fuel;
+        if(T.refuel()){
+          receipt={at:performance.now(),litres,start:1-litres/T.capacity};
+          sound('tap')
+        }
+      },tank>=1?null:green,'Refuel');
       const due=S.recommend();
       if(due>=0&&tank>=1)press('next','repair',[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
       else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
