@@ -5,6 +5,7 @@ const Book=(()=>{
   let tab=0,part=0,skill=0,road=0,band=null,songs=true,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
+  const shortTabs=['Car','Spec','Log','Crew','Map','FM','Pics','Gear'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   const sunsets=['#e8998b','#79cd9e','#f79a6a','#f7c581','#9c9aec','#ce89f3','#6bd7e0','#aec6ff','#f2aace','#59e2b9'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
@@ -195,8 +196,12 @@ const Book=(()=>{
       const tw=w/available.length,tx=X+tw*index,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
       if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#443550':'#382f4a');
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
-      const side=min(22,nav*.52);
-      pic(names[i],tx+(tw-side)/2-1,ty+(nav-side)/2-1,side,i===tab?color:on?white:'#c7bcd6');
+      if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
+      const side=min(21,nav-19),center=tx+tw/2-1;
+      const ink=i===tab?color:on?white:'#d5cae2';
+      pic(names[i],center-side/2,ty+2,side,ink);
+      const caption=tw>=titles[i].length*9+4?titles[i]:shortTabs[i];
+      text(caption,center,ty+nav-16,tw<44?11:12,ink,tw-4,.5);
       if((!i&&T.ready())||(i===1&&T.spare()>0&&d.tree.some((n,k)=>n<T.caps[k]))||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-10,ty+4,5,5,gold)
     }

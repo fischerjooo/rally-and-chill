@@ -16,7 +16,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 02 Opening ten seconds
 - [x] 03 Onboarding
 - [x] 04 Core loop
-- [ ] 05 Navigation
+- [x] 05 Navigation
 - [ ] 06 Art direction
 - [ ] 07 Colour and contrast
 - [ ] 08 Type and numbers
@@ -98,3 +98,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.2 · UX 7.3 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.3
 - **Remaining issues** Optimal tapping frequency needs longer testing.
 - **Next priority** Make the eight roadbook tabs easier to identify.
+
+## ITERATION 05/30
+
+- **Primary focus** Roadbook navigation
+- **Playtest performed** Used a controlled 55 km save to open Journey and change routes on 320×568 and 1280×720.
+- **Problems discovered** Eight unlabeled glyphs offered little help with destinations.
+- **Severity** High
+- **Player impact** Finding a route depended on guessing the map icon.
+- **Changes implemented** Added responsive captions, selected-page semantics and brighter icons. Used Log to avoid a duplicate Tour label after independent review.
+- **Verification performed** 190 Node tests passed before the final caption change. Replayed both layouts, inspected captures and asserted the active route page.
+- **Before and after comparison** Each glyph has a caption and the selected tab exposes aria-current.
+- **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.4 · UX 7.5 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7.1 · DE 7.5 · AC 6 · PE U · ST 7.4 · OP 7.4
+- **Remaining issues** Narrow screens still use abbreviations.
+- **Next priority** Give the roadbook a stronger rally identity.
