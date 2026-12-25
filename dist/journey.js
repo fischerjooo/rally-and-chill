@@ -104,6 +104,12 @@ const Trip=(()=>{
   const spare=()=>skillTotal()-data.tree.reduce((a,b)=>a+b,0);
   const skillCapacity=caps.reduce((sum,n)=>sum+n,0);
   const veteran=()=>Math.max(0,skillTotal()-skillCapacity);
+  // Overflow still earns income. A point above 50 has diminishing
+  // returns so a month of automatic crew trips cannot fill the wallet.
+  function veteranPercent(){
+    const n=veteran();
+    return 2*(Math.min(50,n)+Math.sqrt(Math.max(0,n-50)))
+  }
   const availablePoints=()=>Math.max(0,spare()-veteran());
   const needed=i=>i>=3&&data.tree[i-3]===0;
   const nextPoint=()=>Math.ceil(50*2.04**rank());
@@ -149,7 +155,7 @@ const Trip=(()=>{
   }
   function baseRate(){
     const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery();
-    return motor(data.level)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+.02*veteran())*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
+    return motor(data.level)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranPercent()/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
   // A cup lasts for the season. A promotion fits a new race plate and
   // leaves the crew, car, radio and album intact.
@@ -658,6 +664,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

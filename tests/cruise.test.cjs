@@ -44,3 +44,13 @@ test('automatic mechanic keeps the player eligible for a plate',()=>{
   assert(t.eligible());g.play(3,1);assert(t.eligible());assert.equal(t.data.level[0],4);
   t.data.wallet+=500;g.play(3,1);assert.equal(t.data.level[0],5);
 });
+
+test('veteran taper keeps earned ranks and remains monotone',()=>{
+  const t=game({unlocked:true}).Trip;
+  for(const [n,p] of [[49,98],[50,100],[51,102],[54,104],[150,120]]){
+    t.data.trips=(n+t.caps.reduce((a,b)=>a+b,0))*5;
+    assert.equal(t.veteran(),n);
+    assert.equal(t.veteranPercent(),p);
+    assert(Number.isFinite(t.rate()));
+  }
+});

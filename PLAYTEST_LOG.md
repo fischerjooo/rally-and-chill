@@ -944,7 +944,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S15 Sound
 - [x] S16 Early spending
 - [x] S17 Midgame choice
-- [ ] S18 Late scaling
+- [x] S18 Late scaling
 - [ ] S19 Returning drivers
 - [ ] S20 Career goals
 - [ ] S21 Thumb reach
@@ -1195,3 +1195,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.9 · PR 8.2 · EC 7.6 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.2
 - **Remaining issues** A month of veteran earnings can hit the wallet cap
 - **Next priority** Late scaling
+
+## SUNSET ITERATION 18/30
+
+- **Primary focus** Late scaling
+- **Playtest performed** rich · 390×844,1280×720 · garage → tab1
+- **Problems discovered** Veteran scaling filled both wallets to the hard cap during the month simulation
+- **Severity** High
+- **Player impact** Extra crew trips stopped having value
+- **Changes implemented** #35 Keep the first fifty excess ranks and taper subsequent income using square root growth. #36 Show the actual bonus on screen and to assistive technology
+- **Verification performed** Checked rank thresholds, Skills on a capped save and the 30 day rerun. Active and occasional wallets finished at 272.32T and 62.92T. Independent AI review — PASS Checked 2,000 overflow ranks for strictly rising rates. Large saves retain all points but earn a smaller multiplier, so disclose the rebalance to veteran players.
+- **Before and after comparison** Taper veteran income beyond 50 overflow points without deleting ranks
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 8 · PR 8.3 · EC 7.9 · LT 7.4 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.3
+- **Remaining issues** Existing veterans above 50 will earn at the lower rate. All 186 levels still finish
+- **Next priority** Returning drivers
