@@ -529,7 +529,7 @@ const Trip=(()=>{
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
       const km=preWear?0:active*cruiseSpeed()/10800;
-      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,career.has('pit')?km:0);
+      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,Number.isFinite(state.fuel)&&career.has('pit')?km:0);
       credit(income,true);dispatch(active);
       if(preWear)Service.accrueKits(active);
       // Distance is awarded after payout so an absence cannot retroactively

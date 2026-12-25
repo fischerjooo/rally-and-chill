@@ -129,3 +129,15 @@ test('invalid remaining time cannot extend a saved timer',()=>{
   assert(next.drive.pause);
   near(next.reload(3600).Trip.data.wallet,next.Trip.data.wallet);
 });
+
+test('old saves begin fuel accounting only after the first return',()=>{
+  const g=game({unlocked:true});
+  g.Trip.save();
+  const data=g.saved();
+  delete data.fuel;
+  data.time-=14400000;
+  const next=game({data});
+  assert.equal(next.Trip.data.fuel,48);
+  assert(next.Trip.data.km>100);
+  near(next.reload(3600).Trip.data.fuel,48-86/3*.096);
+});

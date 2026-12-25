@@ -490,7 +490,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T21 Repair guidance
 - [x] T22 Return summary
 - [x] T23 Offline timer
-- [ ] T24 Save migration
+- [x] T24 Save migration
 - [ ] T25 Rapid inputs
 - [ ] T26 Reduced motion
 - [ ] T27 Small screens
@@ -819,3 +819,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.3 OP 8
 - **Remaining issues** Old saves still charged for fuel
 - **Next priority** Save migration
+
+## TOURING ITERATION 24/30
+
+- **Primary focus** Save migration
+- **Playtest performed** Start legacy drivers on a full tank · Chromium phone and desktop, before and after.
+- **Problems discovered** Saves predating fuel lost 11 litres before seeing the pump
+- **Severity** Medium
+- **Player impact** Unexplained penalty on updating
+- **Changes implemented** Skip fuel accounting for the absence preceding migration
+- **Verification performed** Both restored 48 L with 114 km intact. Next absence consumed fuel in regression test
+- **Before and after comparison** Saves predating fuel lost 11 litres before seeing the pump → Skip fuel accounting for the absence preceding migration
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.4 OP 8
+- **Remaining issues** Hardware persistence untested
+- **Next priority** Rapid inputs
