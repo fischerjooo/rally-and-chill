@@ -537,6 +537,7 @@ const Trip=(()=>{
       if(!drive.remaining){drive.timer=0;drive.pause=true;Radio.setPaused(true)}
     }
     if(active>0){
+      const startCrate=data.crate,startHaul=data.haul;
       const startFuel=data.fuel,startWallet=data.wallet,boosted=Math.min(active,data.boost);
       // A returning driver from before wear was introduced keeps all
       // earnings from that absence. Begin the new schedule on return.
@@ -564,7 +565,10 @@ const Trip=(()=>{
         const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
           (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
         show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95',fuel||limited?6:4.2);
-        notice.away={title,gains,fuel}
+        const crew=data.crate>startCrate?'Crew crate  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
+        if(crew)notice.until=performance.now()+8000;
+        notice.away={title,gains,fuel,crew};
+        document.getElementById('coach').textContent=[title,gains,crew,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }

@@ -945,7 +945,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S16 Early spending
 - [x] S17 Midgame choice
 - [x] S18 Late scaling
-- [ ] S19 Returning drivers
+- [x] S19 Returning drivers
 - [ ] S20 Career goals
 - [ ] S21 Thumb reach
 - [ ] S22 Desktop
@@ -1209,3 +1209,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 8 · PR 8.3 · EC 7.9 · LT 7.4 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.3
 - **Remaining issues** Existing veterans above 50 will earn at the lower rate. All 186 levels still finish
 - **Next priority** Returning drivers
+
+## SUNSET ITERATION 19/30
+
+- **Primary focus** Returning drivers
+- **Playtest performed** late · 375×812,1366×768 · title → close → away
+- **Problems discovered** The return report omitted completed crew orders
+- **Severity** Medium
+- **Player impact** Returning players could miss their unclaimed cargo
+- **Changes implemented** #37 Itemise new bolts and haul separately. #38 Give longer reports eight seconds and announce them
+- **Verification performed** A four-hour return showed 240 new bolts. Fixed a review blocker by reserving the full receipt height, then opened Journey while the report was visible. The one-hour test confirmed a single collection across reload. Independent AI review — PASS Revised portrait offset leaves 13px clearance above the panel for the full crew and fuel receipt. Crate delta and single collection test pass.
+- **Before and after comparison** Separate new crew cargo from spendable income after a long absence
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.3 · EC 7.9 · LT 7.4 · MO 8 · DE 8 · AC 7.9 · PE U · ST 8.2 · OP 8.3
+- **Remaining issues** Path progress still requires interpreting several gates
+- **Next priority** Career goals

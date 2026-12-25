@@ -699,7 +699,7 @@ const Book=(()=>{
       text('Review reset >',ix+(iw+split)/2,sy+dy/2-6,13,warning?white:pink,iw-split-14,.5)
     }
     if(draw){
-      const gapTop=portrait?y-36:hh-50;
+      const gapTop=portrait?y-(T.notice.away?92:T.notice.plate?42:36):hh-50;
       if(!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }

@@ -54,3 +54,12 @@ test('veteran taper keeps earned ranks and remains monotone',()=>{
     assert(Number.isFinite(t.rate()));
   }
 });
+
+test('away receipt separates new crew cargo from spendable income',()=>{
+  const g=game({unlocked:true,data:{season:2,crate:4,haul:120}});
+  g.Trip.save();
+  const back=g.reload(3600),t=back.Trip;
+  assert.match(t.notice.away.crew,/60 bolts/);
+  assert.equal(t.data.crate,64);
+  assert(t.collect());assert(!t.collect());assert.equal(back.reload().Trip.data.crate,0);
+});
