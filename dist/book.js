@@ -293,8 +293,13 @@ const Book=(()=>{
         bar(X,by+bh-3,cut-5,d.progress[0],cyan)
       }
       const full=level>=T.limit[0];
-      press('buy',full?'MAX':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
-        [X+cut,by,w-cut,bh],ready?T.tints[T.tierFor(0,level+1)]:mute,ready,'Buy engine');
+      press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
+        [X+cut,by,w-cut,bh],ready?(level?T.tints[T.tierFor(0,level+1)]:gold):mute,ready,'Buy engine');
+      if(!level&&ready&&draw){
+        const offset=reduce?0:Math.round(3*sin(now*.007));
+        text('>',X+9+offset,by+bh*.5-7,14,dark,14);
+        text('<',X+w-21-offset,by+bh*.5-7,14,dark,14)
+      }
       if(!ready&&!full)bar(X+cut,by+bh-3,w-cut,d.wallet/price)
     }else if(tab===0){
       const j=part,l=d.level[j],maxed=l>=T.limit[j],price=T.cost(j);
