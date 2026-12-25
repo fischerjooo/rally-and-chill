@@ -428,7 +428,9 @@ const Trip=(()=>{
     if(!loadedAt||document.hidden&&stamp)return;
     const candidate=snapshot(now);
     if(persist(candidate)){state=candidate;return true}
-    state.time=candidate.time;return false
+    // Resume from the actual pause and timer state, but never claim a
+    // revision that failed to reach storage.
+    state={...candidate,revision:state.revision};return false
   }
   // Replace only our own roadbook. A newer revision protects even a
   // season-zero restart against an older tab with a much higher cup tally.

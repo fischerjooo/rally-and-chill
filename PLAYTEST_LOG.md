@@ -38,7 +38,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 24 Anticipation
 - [x] 25 Reducing friction
 - [x] 26 Performance
-- [ ] 27 Save recovery
+- [x] 27 Save recovery
 - [ ] 28 Pixel inspection
 - [ ] 29 Independent playthrough
 - [ ] 30 Release review
@@ -406,3 +406,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
 - **Remaining issues** Software rendering and single batches cannot establish hardware performance.
 - **Next priority** Failed saves and paused offline credit.
+
+## ITERATION 27/30
+
+- **Primary focus** Save reliability
+- **Playtest performed** Forced storage failure, paused and simulated a one-hour absence and duplicate pageshow at 320×568 and 1280×720.
+- **Problems discovered** Independent AI review identified a stale pause flag. Both runs credited a paused hour.
+- **Severity** High
+- **Player impact** Pause or unpause could yield incorrect offline income.
+- **Changes implemented** Retained the latest in-memory snapshot on write failure with the committed revision for conflict checks.
+- **Verification performed** 24 economy and season tests passed including timer bounds, revision retry and reload. Replayed both browser scenarios and inspected the balances.
+- **Before and after comparison** Paused gain fell from 1260 CR and 30.67 km to zero. Saving succeeded after storage recovered.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8
+- **Remaining issues** Persistent storage denial still prevents saving to disk.
+- **Next priority** Prevent particles crossing skill hints.

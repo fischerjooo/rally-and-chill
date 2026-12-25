@@ -253,3 +253,27 @@ test('rank meter uses fractional season earnings and resets at each boundary',()
   t.data.tourCR=1e15;
   assert.equal(t.rankProgress(),null);
 });
+
+test('failed writes preserve pause and timer semantics without advancing the committed revision',()=>{
+  for(const paused of [true,false]){
+    const tab=game(),{Trip:t,drive,window:w}=tab;
+    drive.pause=!paused;
+    t.save();
+    const rev=tab.saved().revision,write=w.localStorage.setItem;
+    w.localStorage.setItem=()=>{throw Error('quota')};
+    drive.pause=paused;
+    drive.timer=60;drive.remaining=20;
+    const before=t.data.wallet;
+    tab.hide(true);tab.wait(3600);tab.hide(false);
+    const gain=t.data.wallet-before;
+    if(paused)assert.equal(gain,0);
+    else assert(gain>0&&gain<=20);
+    assert(drive.pause);
+    tab.hide(false);
+    assert.equal(t.data.wallet,before+gain);
+    w.localStorage.setItem=write;
+    assert(t.save());
+    assert.equal(tab.saved().revision,rev+1);
+    assert.equal(tab.reload().Trip.data.wallet,t.data.wallet);
+  }
+});
