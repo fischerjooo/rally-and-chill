@@ -132,7 +132,7 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.away=null;notice.reward=null;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   function showReward(cr,bolts){
@@ -169,7 +169,10 @@ const Trip=(()=>{
     if(!eligible())return false;
     const goal=targets();data.bolts-=goal[3][2];data.wallet-=goal[4][2];
     data.cup++;career.finish();if(typeof fitCar==='function')fitCar(true);
-    show(career.prize(),'#ffda89');save();return true
+    show(career.prize(),'#ffda89',4);
+    notice.plate=data.cup;
+    document.getElementById('coach').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
+    save();return true
   }
   const capacity=48,reserve=capacity*.15;
   const consumption=(engine=data.level[0])=>(96-2*Math.floor(engine/5))/10;

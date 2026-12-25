@@ -940,7 +940,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S11 Press feedback
 - [x] S12 Motion
 - [x] S13 Collection
-- [ ] S14 Milestones
+- [x] S14 Milestones
 - [ ] S15 Sound
 - [ ] S16 Early spending
 - [ ] S17 Midgame choice
@@ -1139,3 +1139,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.6 · GF 8.3 · AN 8.3 · RS 8.1 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
 - **Remaining issues** Cup announcements are visually small
 - **Next priority** Milestones
+
+## SUNSET ITERATION 14/30
+
+- **Primary focus** Milestones
+- **Playtest performed** early · 390×844,1280×720 · cash → goal
+- **Problems discovered** The Rookie toast mentioned postcards alone
+- **Severity** Medium
+- **Player impact** The first cup hid its value to an optimizer
+- **Changes implemented** #27 Stamp the cup receipt with a finish flag. #28 Show and speak the cumulative cup bonus
+- **Verification performed** Paid the Rookie fee, confirmed one plate, checked 25 percent and the next dash cam objective. Independent AI review — PASS Rookie ribbon clears the Journey panel in both captures. The announced cumulative bonus matches the current season income formula.
+- **Before and after comparison** Celebrate a new plate with a chequered ribbon and its lasting income bonus
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 7.9 · EC 6.3 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
+- **Remaining issues** Cups share the ordinary claim sound
+- **Next priority** Sound
