@@ -26,7 +26,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 12 Motion and timing
 - [x] 13 Rewards
 - [x] 14 Upgrade feedback
-- [ ] 15 Audio
+- [x] 15 Audio
 - [ ] 16 Early economy
 - [ ] 17 Mid-game choices
 - [ ] 18 Long-term play
@@ -238,3 +238,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.7 · FF 7.5 · GF 8 · AN 7.7 · RS 7.8 · ID 7.2 · PR 7.2 · EC 6.5 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
 - **Remaining issues** No dedicated purchase sound yet.
 - **Next priority** Add restrained mechanical feedback.
+
+## ITERATION 15/30
+
+- **Primary focus** Audio feedback
+- **Playtest performed** Instrumented Web Audio during the engine milestone at 320×568 and 1280×720. Inspected both purchases.
+- **Problems discovered** The motor was the only oscillator on a successful fit.
+- **Severity** Medium
+- **Player impact** The player missed confirmation when watching the car.
+- **Changes implemented** Added an original 70 ms mechanical impulse for fits and a lighter sound for bolt or cup gains. Reuse limiter and mute, disconnect nodes and rate limit to 95 ms.
+- **Verification performed** Both purchases started an additional oscillator ending at 92 Hz. Paused and muted calls created none. Independent review ran 15 radio tests.
+- **Before and after comparison** Purchases now trigger a distinct sound event. No soundtrack changes.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.7 · FF 7.5 · GF 8.1 · AN 7.7 · RS 7.9 · ID 7.2 · PR 7.2 · EC 6.5 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
+- **Remaining issues** Perceived loudness and device vibration unverified. Haptics omitted.
+- **Next priority** Measure the second purchase interval.

@@ -216,9 +216,11 @@ function button(label,x,y,w,h,action,id){
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare(),d.level.slice()];
     action();dirty=true;
-    if(reduce)return;
     const [season,cup,model,medals,won,wallet,bolts,skill,levels]=before;
     const i=Trip.fitted.i;
+    const fit=i>=0&&d.level[i]>levels[i];
+    if(fit||d.bolts>bolts||d.cup>cup)Radio.feedback?.(fit);
+    if(reduce)return;
     if(d.earned===0&&id==='erase')spark=null;
     else if(d.season>season||d.cup>cup||d.model!==model||d.medals!==medals){
       spark={time:performance.now(),big:d.season>season||won!==d.won,c:gold}
