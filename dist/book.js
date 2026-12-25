@@ -283,14 +283,14 @@ const Book=(()=>{
       text(level?'engine  L'+level:'engine',X+93,cy-19,15,c,w-192);
       if(level)ladder(X+w-92,cy-14,94,0);
       const bump=T.speedStep(0);
-      const speed=bump?(bump.level===level+1?'':'L'+bump.level+' ')+'+'+bump.gain+' km/h':T.cruiseSpeed()+' km/h';
-      text((level<T.limit[0]?'+'+T.dec(T.gain(0))+' CR/s  ':'')+speed,X+93,cy+5,13,white,w-95);
+      const speed=level===1&&!d.jobs[0]&&!d.season?T.cruiseSpeed()+' km/h now':bump?(bump.level===level+1?'':'L'+bump.level+' ')+'+'+bump.gain+' km/h':T.cruiseSpeed()+' km/h';
+      text((level===1&&!d.jobs[0]&&!d.season?'fitted  ':level<T.limit[0]?'+'+T.dec(T.gain(0))+' CR/s  ':'')+speed,X+93,cy+5,13,white,w-95);
       const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
       const cut=first?floor(w*.46):0,job=T.claimable(0);
       if(first){
-        press('firstJob',job?'job ready >':'drive 1 km',()=>job?open(2):go(),
+        press('firstJob',job?'job ready >':Math.ceil((1-d.progress[0])*1000)+' m to bolt',()=>job?open(2):go(),
           [X,by,cut-5,bh],job?gold:green,true,job?'View first job':'Drive to first job');
-        bar(X,by+bh-3,cut-5,d.progress[0],cyan)
+        bar(X,by+bh-3,cut-5,clamp(d.progress[0]),cyan)
       }
       const full=level>=T.limit[0];
       press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
