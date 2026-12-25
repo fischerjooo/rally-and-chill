@@ -133,15 +133,16 @@ const Guide=(()=>{
     const splash=slide===0,done=slide===slides.length-1;
     const [image,title,hint,duration]=slides[slide],wide=hw>=750;
     const w=min(hw-2*margin,wide?486:418),x=floor((hw-w)/2);
-    const h=hh<390?40:46,y=floor(hh-mb-h-5);
+    const h=hh<390?44:46,y=floor(hh-mb-h-5);
     const a=wide?138:109,skipWidth=86,mid=hw*.5;
     const back=slide>0;
     const play=splash?'Show me':done?'Drive':'Next';
     if(!ink){
-      button(play,mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
+      const side=min(90,floor((w-a-18)/2)),left=mid-a/2-side-9;
+      button(play,back?mid-a/2+side+9:mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
       if(back){
-        button('Previous tip',mid-(skipWidth+a)/2-9,y,skipWidth,h,()=>{enter(slide-1);updateMenu()},'prev');
-        button('Skip intro',mid-49,y-42-(hh<390?73:90),98,40,skip,'skip')
+        button('Previous tip',left,y,side,h,()=>{enter(slide-1);updateMenu()},'prev');
+        button('Skip intro',left+side+9,y,side,h,skip,'skip')
       }else button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
       return
     }
@@ -203,15 +204,10 @@ const Guide=(()=>{
     for(const b of buttons){
       const {id,cx,cy,w:width}=b.padBox,ok=id==='learn';
       const tint=hot===id?white:ok?gold:'#393049';
-      if(id==='skip'&&back){
-        rect(cx-width/2,cy-19,width,38,'#1c152cdb');
-        type('Skip tour',cx,cy-7,13,hot===id?gold:white,width-8,.5);
-        continue
-      }
       const u=cx-width/2;
       rect(u+3,y,width-6,h,tint);rect(u,y+3,width,h-6,tint);
       const shade=ok||hot===id?'#21172b':white;
-      type(ok?play:back?'Back':'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
+      type(ok?play:id==='prev'?'Back':'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
     if(!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
