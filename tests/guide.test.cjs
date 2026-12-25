@@ -115,7 +115,7 @@ test('the path explains the whole career without granting locked controls or spe
 test('fast returning drivers see the next earned feature and true exploration distance',()=>{
   const fresh=boot();fresh.tap('Skip intro');
   const g=boot(fresh.reload(3600)),{Trip:t,guide}=g;
-  assert(t.data.km>30&&t.data.explored===1);
+  assert(Math.abs(t.data.km-86/3)<.001&&t.data.explored===1);
   assert(t.buy(0));
   const camera=guide.path.find(p=>p[0]==='camera');
   assert.match(guide.gate(camera),/1 job/);

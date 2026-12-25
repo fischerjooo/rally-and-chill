@@ -139,7 +139,7 @@ test('offline distance counts toward one tracked stage with a single payout acro
   tab.Trip.save();
   const returning = tab.reload(9*3600);
   const {Trip:t, Service:s} = returning;
-  near(t.data.km, tab.Trip.data.km + 8*92/3);
+  near(t.data.km, tab.Trip.data.km + 8*86/3);
   near(t.data.progress[0], t.data.km);
   assert(t.stages.ready());
   const before=t.data.wallet, prize=t.stages.reward(0);

@@ -243,7 +243,7 @@ test('tapping the car gives a short, rate-limited kick without using the charged
   near(drive.burst,2.4);
   near(Trip.data.charge,beforeKick);
   play(.7);
-  assert(drive.speed>109);
+  assert(drive.speed>Trip.cruiseSpeed()+17);
   const duringKick=Trip.data.charge;
   near(duringKick,Math.min(100,beforeKick+.7*(Trip.recharge()+4/2.4)));
   tap();
@@ -253,7 +253,7 @@ test('tapping the car gives a short, rate-limited kick without using the charged
   assert.equal(Trip.data.progress[2],0);
   play(4);
   near(drive.burst,0);
-  assert(drive.speed<103);
+  assert(drive.speed<Trip.cruiseSpeed()+11);
 });
 
 test('tapping the car can win a boost event after events unlock', () => {

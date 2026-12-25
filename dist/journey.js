@@ -18,6 +18,11 @@ const Trip=(()=>{
   const prices=[12,32,65,110,155,240,395,620,985,1550];
   const growth=[1.54,1.58,2.25,1.93,1.87,1.86,1.99,2.05,1.95,2.15];
   const limit=[50,50,6,12,12,12,12,12,12,8];
+  // Base touring speed. Temporary acceleration and terrain stay in drive.js.
+  function cruiseSpeed(level=data.level){
+    const engine=level[0];
+    return [86,106,129][drive.pace]+(engine?6+Math.floor(engine/4):0)
+  }
   const tints=['#d7d9de','#80eb9b','#ffe164','#c195ff','#ff974d','#ff5966'];
   const thresholds={6:[1,2,3,4,5,6],8:[1,2,3,4,6,8],12:[1,2,3,5,8,12],50:[1,2,5,12,25,50]};
   const grades=i=>thresholds[limit[i]];
@@ -442,7 +447,7 @@ const Trip=(()=>{
     pending=null;saveAt=loadedAt=stamp=0;pace.turn=pace.window=pace.last=0;
     drive.burst=drive.burstCooldown=drive.age=0;drive.from=null;
     if(clear){
-      drive.meters=0;drive.speed=92;
+      drive.meters=0;drive.speed=86;
       Book.reset();RallyUI.reset()
     }
     restore(next);fitCar(true);
@@ -480,7 +485,7 @@ const Trip=(()=>{
       // A returning driver from before wear was introduced keeps all
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
-      const km=preWear?0:active*[92,106,129][drive.pace]/10800;
+      const km=preWear?0:active*cruiseSpeed()/10800;
       const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true);
       credit(income,true);dispatch(active);
       if(preWear)Service.accrueKits(active);
@@ -573,6 +578,7 @@ const Trip=(()=>{
     if(Number.isInteger(state.pin)&&career.scene(state.pin)){
       drive.auto=false;data.pin=drive.scene=state.pin
     }
+    drive.speed=cruiseSpeed();
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
     Guide.restore(state);
     if(!candidate)settle(now)
@@ -597,7 +603,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,cruiseSpeed,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
