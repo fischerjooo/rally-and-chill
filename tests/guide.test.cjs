@@ -154,3 +154,26 @@ test('reduced motion drivers can read a requested lesson at their own pace',()=>
   g.tap('Skip intro');
   assert.equal(g.menu(),'home');
 });
+
+test('returning to a tip leaves time to reread it without losing the controls',()=>{
+  const g=boot();
+  g.tap('Show me');g.tap('Next');g.tap('Previous tip');
+  g.tick(30);assert.match(g.title(),/Earn CR/);
+  g.tap('Next');g.tick(30);assert.match(g.title(),/12 CR/);
+  g.tap('Next');g.tap('Drive');assert.equal(g.menu(),'home');
+});
+
+test('keyboard navigation holds the tour and moves one lesson in either direction',()=>{
+  const g=boot(),press=key=>g.window.emit('keydown',{key});
+  press('Tab');g.button('Show me').focus();g.tick(10);
+  assert.equal(g.menu(),'welcome');
+  press('ArrowRight');press('ArrowRight');g.tick(10);
+  assert.match(g.title(),/12 CR/);
+  press('ArrowLeft');g.tick(10);assert.match(g.title(),/Earn CR/);
+  g.button('Previous tip').focus();
+  press('ArrowLeft');press('ArrowLeft');g.tick(10);
+  assert.match(g.title(),/Welcome/);
+  assert.equal(g.window.document.activeElement.title,'Show me');
+  press('ArrowRight');assert.equal(g.window.document.activeElement.title,'Next');
+  press('Escape');assert.equal(g.menu(),'home');
+});

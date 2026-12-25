@@ -318,7 +318,8 @@ function placeButtons(){
     // confirmation on Cancel, including reviews opened from a shortcut.
     const cancel=buttons.find(b=>b.padBox.id==='cancel');
     const target=cancel&&previousReview!==cancel.title?cancel:
-      buttons.find(b=>b.padBox.id===old)||buttons.find(b=>b.padBox.id==='goal');
+      buttons.find(b=>b.padBox.id===old)||
+      buttons.find(b=>b.padBox.id===(menu==='welcome'&&old==='prev'?'learn':'goal'));
     target?.focus({preventScroll:true})
   }
 }
@@ -788,11 +789,12 @@ function bindHUDKeys(){
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     const key=e.key.toLowerCase();
     if(menu==='welcome'){
-      if(key==='tab'){keyboard=true;return}
+      if(key==='tab'){Guide.hold();keyboard=true;return}
       if((key==='enter'||key===' ')&&keyboard&&buttons.includes(document.activeElement))return;
       if(e.repeat)return;
       if(key==='escape')Guide.skip();
-      else if(key==='enter'||key===' '||key==='arrowright')Guide.next();
+      else if(key==='arrowleft')Guide.previous();
+      else if(key==='enter'||key===' '||key==='arrowright'){Guide.hold();Guide.next()}
       else if(key==='m')toggleRadio();
       else return;
       e.preventDefault();return

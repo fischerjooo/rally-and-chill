@@ -956,7 +956,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S27 Save recovery
 - [x] S28 Pixel inspection
 - [x] S29 Independent replay
-- [ ] S30 Release audit
+- [x] S30 Release audit
 
 ## SUNSET ITERATION 01/30
 
@@ -1374,3 +1374,19 @@ This review does not advance the numbered playthrough or improvement count.
 - **Verification** Three regression tests cover restore, background and reopen, a live external write, and a supported replacement at the same revision. Chromium at 320×568 and 1280×720 preserved the simulated newer payload byte for byte after reload and autosave. Independent review confirmed adoption of the 100-credit replacement on resume. Local verification on the code based on #107 passed 236 unit tests, build, budgets, simulations and the WebGL gallery including offline reload.
 - **Release check** On public v1.13.94 the travel job paid 45 CR and one bolt in both sizes without replacing coach text. The browser loaded public files through curl with service workers and music disabled for this check.
 - **Remaining work** Storage lacks atomic cross-tab transactions. No physical device, future production save or screen reader was tested. Scores unchanged. Resume the numbered release audit on the latest validated main.
+
+## SUNSET ITERATION 30/30
+
+- **Primary focus** Release audit of the welcome tour, first engine and a restored season-four garage.
+- **Playtest performed** On fresh Chromium profiles at 320×568 with touch and 1280×720 with mouse and keyboard, open Show me, advance, go Back, wait, exit, buy the first engine and reload. Then load a disposable advanced save with 8 trillion CR, open Garage, inspect rally tyres and return to the drive. Repeated before and after. The desktop reviewer separately tested keyboard focus.
+- **Problems discovered** Tab focused Show me but the splash dismissed after 6.5 seconds. Going Back restarted the short timer. Left did nothing, and the first implementation dropped focus when Previous tip disappeared.
+- **Severity** High for keyboard and slower readers. Medium for touch.
+- **Player impact** A player could lose the control they were about to activate or be pushed past instructions they specifically requested.
+- **Changes implemented** #50 Give players control of reading time on Back or keyboard navigation. Left and Right traverse tips. Focus moves to Show me when Back disappears. Unattended opening and touch autoplay still work. No save change.
+- **Verification performed** Independent AI reviewer reproduced both problems, caught the focus regression and passed the corrected build after 7.3 and 5.2 second pauses. Two regression tests failed before the repair. All 238 unit tests passed after it. On the touch layout pass all three controls stayed separate, in bounds and at least 44 CSS pixels on each side across 320×568, 360×800, 375×812, 390×844, 412×915, 430×932, 768×1024, 1024×1366, 1280×720, 1366×768, 1440×900, 1920×1080 and rotated 568×320. Engine level 1 survived reload and the advanced garage returned home. No browser errors in the two playthroughs.
+- **Before and after comparison** Cruise advanced to Upgrade or First job while rereading. With the repair Cruise stayed visible until input. The release simulations used active, occasional and unattended policies at 10s, 30s, 1m, 5m, 15m, 30m, 1h, 4h, 12h, 24h, 3d, 7d and 30d. Unattended gross earnings plateaued at 31,698 CR from 12h through 30d. These are simulated outcomes, not live retention data.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.4 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.5 · DE 8.7 · AC 8.6 · PE U · ST 8.8 · OP 8.4. Editorial estimates carry forward unaffected categories. Physical performance unverified.
+- **Remaining issues** No physical phone, screen reader or human testing. The compact second-engine offer shows the cost without the expected income gain.
+- **Next priority** Compare the value of a second engine with driving to the first bolt. Check the first garage on short screens.
+
+**Sunset checkpoint** 30 logged passes and 50 numbered changes in this series. Items 1–49 come from S01–S29. Earlier series and maintenance PR #108 are excluded. Release status is tracked separately in Actions and the deployed version file. Confirm those before starting the next published pass.
