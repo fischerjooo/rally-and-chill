@@ -105,7 +105,7 @@ const Guide=(()=>{
   }
 
   const slides=[
-    ['flag','Welcome to Rally Rama','',3900],
+    ['flag','Welcome to Rally Rama','Auto-drive. Fit an engine at 12 CR.',3000],
     ['coin','Cruise','The car drives itself. Earn CR as you go.',4300],
     ['garage','Upgrade','At 12 CR, fit your first engine.',4200],
     ['jobs','Explore','At 1 km, tap CR to claim a bolt.',4200]
@@ -142,7 +142,7 @@ const Guide=(()=>{
       return
     }
     const age=max(0,now-since);
-    if(age>=duration&&!document.hidden){next();return}
+    if(age>=duration&&!document.hidden){if(splash)skip();else next();return}
     const reveal=reduce?1:smooth(age/430);
     ui.save();shadow(false);
     // Letterbox the running 3D drive. On phones leave the centre clear so
@@ -171,7 +171,7 @@ const Guide=(()=>{
       rect(u+9,line-11,4,3,'#574359');rect(u,line-7,3,2,pink);rect(u+20,line-8,3,2,gold);
       for(const wheel of [3,16])rect(u+wheel,line-5,4,4,'#191020');
       icon('flag',r-10,line-16,15,gold);
-      type('first drive',mid,y-24,13,white,200,.5)
+      type('Auto-drive. Engine at 12 CR',mid,y-24,13,white,w-12,.5)
     }else{
       const color=[gold,green,cyan][slide-1],s=hh<390?18:22;
       const py=bottom+2,left=mid-82;
@@ -197,7 +197,7 @@ const Guide=(()=>{
       type(ok?play:'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
-    if(!reduce)rect(mid-w*.4,hh-5,w*.8*(slide+age/duration)/slides.length,2,lavender);
+    if(!reduce)rect(mid-w*.4,hh-5,w*.8*(splash?age/duration:(slide-1+age/duration)/(slides.length-1)),2,lavender);
     ui.restore()
   }
   return {start,restore,skip,next,draw,popup,path,hints,gate,complete,pendingAction,symbol}
