@@ -153,7 +153,11 @@ const Book=(()=>{
     }
     function press(id,label,fn,R,c=color,active=false,title=label){
       const [x,y,w,h]=R,on=hit(id,title,R,fn)&&(id!=='buy'||active);
-      box(x,y,w,h,on?white:active?c:'#3b324e');
+      if(active){
+        const face=on?white:c;
+        box(x+3,y,w-6,h,face);box(x,y+3,w,h-6,face);
+        box(x+3,y,w-6,2,'#ffffff60');box(x+3,y+h-3,w-6,3,'#21152f42')
+      }else box(x,y,w,h,on?white:'#3b324e');
       text(label,x+w/2,y+h/2-6.7,min(15,h*.37),on||active?dark:c,w-12,.5)
     }
     // Keep comparisons to a single row. Explain only the selected item below.
@@ -295,15 +299,14 @@ const Book=(()=>{
         const side=min(34,a*.51,b*.44)*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*.36;
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
-        if(selected){
-          box(u+3,v,a-3,2,c);
-          box(u+a-2,v,2,b,c);
-          box(u,v+b-2,a,2,c)
-        }
-        if(T.can(i)&&lev)box(u+a-10,v+5,5,5,gold);
+        const available=T.can(i);
+        if(available&&lev)box(u+a-10,v+5,5,5,gold);
         if(done)pic('check',cx-7,v+b*.75-7,14,c);
         else if(lev)text('L'+lev,cx,v+b*.74-6,12,c,a-5,.5);
-        else pic(T.can(i)?'plus':'coin',cx-6,v+b*.76-6,12,T.can(i)?green:gold)
+        else if(b>=48&&a>=44){
+          const price=T.fmt(T.cost(i));
+          text(price,cx,v+b*.75-6,12,available?green:gold,a-8,.5)
+        }else pic(available?'plus':'coin',cx-6,v+b*.76-6,12,available?green:gold)
       }
       const next=T.nextFit(j),shade=tint(j),goal=T.tints[T.tierFor(j,next)];
       const step=maxed?l:1,gain=T.gain(j);
@@ -339,7 +342,8 @@ const Book=(()=>{
         text('kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
         text(T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }
-      const priceText=maxed?'MAX':(l?'+1 ':j===1?'hire ':'fit ')+T.fmt(price)+' CR';
+      const verb=l?(iw>245&&!alt&&!show?'upgrade ':'+1 '):j===1?'hire ':'fit ';
+      const priceText=maxed?'MAX':verb+T.fmt(price)+' CR';
       const start=flat?0:altW+kitW;
       const ready=T.can(j),accent=T.tints[T.tierFor(j,l+1)];
       press('buy',priceText,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);

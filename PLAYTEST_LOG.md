@@ -20,7 +20,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 06 Art direction
 - [x] 07 Colour and contrast
 - [x] 08 Type and numbers
-- [ ] 09 Controls and components
+- [x] 09 Controls and components
 - [ ] 10 World and depth
 - [ ] 11 Input feel
 - [ ] 12 Motion and timing
@@ -154,3 +154,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 8.1 · AD 8.2 · UI 7.7 · UX 7.7 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.4 · DE 7.6 · AC 6.5 · PE U · ST 7.5 · OP 7.6
 - **Remaining issues** Compact prices still hide exact units.
 - **Next priority** Clarify the garage controls.
+
+## ITERATION 09/30
+
+- **Primary focus** Garage components
+- **Playtest performed** Opened a ten-part garage with 600m CR on 320×568 and 1280×720. Selected and hired a navigator.
+- **Problems discovered** Nine identical plus signs concealed prices. The buy control looked like an inventory tile.
+- **Severity** Medium
+- **Player impact** Comparison required opening every part.
+- **Changes implemented** Show prices where space permits, give active controls stepped corners and a raised face and spell out upgrade when wide enough.
+- **Verification performed** Asserted navigator level one after touch and mouse purchases and inspected before and after frames. Independent review checked prices.
+- **Before and after comparison** 32 CR is visible before hiring. L1 replaces the price on purchase and the next cost becomes 53 CR.
+- **Quality scores** FI 7.5 · VB 8.2 · AD 8.2 · UI 7.9 · UX 7.9 · CG 7.4 · FF 7 · GF 7.4 · AN 7 · RS 7.1 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.5 · DE 7.7 · AC 6.5 · PE U · ST 7.5 · OP 7.7
+- **Remaining issues** Screen reader price context is pending.
+- **Next priority** Add life to the distant valley.
