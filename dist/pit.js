@@ -10,7 +10,7 @@ const Pit=(()=>{
   let board,tile,cache='';
   function open(j=S.recommend()>=0?S.recommend():S.enabled(S.state.selected)?S.state.selected:0){
     if(!S.enabled(j))return;
-    pump=false;drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
+    pump=arguments.length===0&&T.fuelFactor()<1;drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
   }
   function change(n){
     const slots=S.roadOrder.filter(S.enabled);
@@ -749,7 +749,9 @@ const Pit=(()=>{
         }
       }
       press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{if(T.refuel())sound('tap')},tank>=1?null:green,'Refuel');
-      press('drive','drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>switchMenu('home'),null,'Return to road');
+      const due=S.recommend();
+      if(due>=0&&tank>=1)press('next','repair',[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
+      else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
       return
     }
     if(!draw&&a){
@@ -828,7 +830,7 @@ const Pit=(()=>{
       }
     }
   }
-  const key=()=>[S.openCount(),S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
+  const key=()=>[pump,d.fuel>=T.capacity,drive.pause,S.openCount(),S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
   function attach(backing){
     drag=null;stopRev();over=-1;stamp=key();compose(false);
     if(!backing||S.state.selected===4||S.record().bench)return;

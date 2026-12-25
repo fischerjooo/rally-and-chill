@@ -96,3 +96,14 @@ test('wear and reserve compound without cancelling the base drive',()=>{
   near(t.rate(),t.baseRate()*s.output()*.78);
   assert(t.rate()>=t.baseRate()*.46);
 });
+
+test('low fuel opens the pump, explicit repairs still select the job',()=>{
+  const {Trip:t,Pit,button}=game({unlocked:true});
+  t.data.fuel=2;
+  Pit.open();
+  button('Refuel').click();
+  assert.equal(t.data.fuel,48);
+  t.data.fuel=0;
+  Pit.open(0);
+  button('Open garage');
+});
