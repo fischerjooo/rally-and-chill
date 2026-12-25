@@ -34,8 +34,8 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 20 Goals and prestige
 - [x] 21 Phone ergonomics
 - [x] 22 Desktop
-- [ ] 23 Accessibility
-- [ ] 24 Anticipation
+- [x] 23 Accessibility
+- [x] 24 Anticipation
 - [ ] 25 Reducing friction
 - [ ] 26 Performance
 - [ ] 27 Save recovery
@@ -350,3 +350,31 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.9 · EC 7.2 · LT 6.8 · MO 8 · DE 8 · AC 6.5 · PE U · ST 7.8 · OP 8
 - **Remaining issues** Touch users must wait for FM to mute in game. Keyboard M still works. Existing speeds affect mileage.
 - **Next priority** Accessible actions and early audio access.
+
+## ITERATION 23/30
+
+- **Primary focus** Accessibility
+- **Playtest performed** Learned Overrun and attempted a blocked Torque refund at 320×568 and 1280×720. Controlled frame timing and reduced 3D sampling.
+- **Problems discovered** Enter on a focused button opened the garage after mouse input. Screen readers lacked rank and availability.
+- **Severity** High
+- **Player impact** Changing input method could exit the active task.
+- **Changes implemented** Prioritized focused buttons. Exposed levels, selected sets, requirements, available points and unavailable actions following independent AI review.
+- **Verification performed** Replayed with touch, mouse and Enter. Checked both renders and DOM attributes. 198 tests and new accessibility regression passed.
+- **Before and after comparison** Enter stayed on the blocked action. Torque remained level one and five points remained.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.9 · EC 7.2 · LT 6.8 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** No physical screen reader test. Early audio access still limited.
+- **Next priority** Show progress to the next skill point.
+
+## ITERATION 24/30
+
+- **Primary focus** Reward anticipation
+- **Playtest performed** Spent the last point on Overrun and inspected Focus at 150 season CR. Chromium touch at 320×568 and mouse at 1280×720, controlled frames.
+- **Problems discovered** A total threshold required mental subtraction. Wallet spending makes the comparison ambiguous.
+- **Severity** Medium
+- **Player impact** Drivers cannot judge when to return for another point.
+- **Changes implemented** Show remaining season earnings and a progress strip. Used fractional boundaries after independent AI review. Retained dependency warnings.
+- **Verification performed** 15 economy tests passed including rank resets, fractional values and extreme totals. Replayed both views and inspected the disabled action and description.
+- **Before and after comparison** At 150 CR, the hint changed from 209 CR to 59 CR remaining with a partially filled bar.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** Other sources can award a point sooner. The isolated gallery run from iteration 20 restored a repair offline but failed its navigator.onLine assertion.
+- **Next priority** Reduce repetitive actions.

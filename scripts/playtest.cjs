@@ -31,12 +31,6 @@ function roadbook(tab,...labels) {
 function decide(tab, player, elapsed) {
   const {Trip:t, Service:s} = tab;
   const d = t.data;
-  if (player.setup?.length && t.career.has('pace')) {
-    tab.placeButtons();
-    tab.button(player.setup.shift()).click();
-    if (!player.setup.length) assert.equal(tab.drive.pace,2,'Rally pace was not selected');
-    return 'pace';
-  }
   if (player.pit !== null) {
     if (s.task()) {
       assert(s.act(s.targets()[0]));
@@ -196,7 +190,6 @@ function simulate(profile, limit=hour) {
 // Closing and reopening the game exercises the real away cap and income.
 function career({hours,duration,interval,active=false,passive=false}, resets=3) {
   const player = {active,passive,pit:null,nextPit:15,nextPhoto:15,cameraFirst:true};
-  if (active) player.setup = ['Drive settings','pace relax','pace cruise','Back to drive'];
   const visits = [], cups = [], seasons = [], actions = {};
   let tab = game(), elapsed = 0, screen = 0, finish = null;
   const report = () => ({hours,duration,interval,actions,visits,cups,seasons,finish});

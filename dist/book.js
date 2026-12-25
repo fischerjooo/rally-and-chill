@@ -120,7 +120,7 @@ const Book=(()=>{
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
       (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&Radio.tracks.map((_,i)=>+T.ownsSong(i)).join(''),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
-      d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
+      d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
@@ -359,12 +359,16 @@ const Book=(()=>{
         buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
       }
     }else if(tab===1){
+      const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const tree=d.tree;
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=max(0,T.skillTotal()-31);
       const builds=C.has('builds'),depth=skillRows();
       const strip=builds||depth>1?min(47,mh*.185):0,size=mw/4;
       if(skill>=depth*3)skill=0;
-      if(builds)for(let i=0;i<3;i++)press('build'+i,'set '+(i+1),()=>T.build(i),[X+size*i,top,size-gap,strip],color,d.build===i,'Build '+(i+1));
+      if(builds)for(let i=0;i<3;i++){
+        press('build'+i,'set '+(i+1),()=>T.build(i),[X+size*i,top,size-gap,strip],color,d.build===i,'Build '+(i+1));
+        if(!draw)buttons.at(-1).setAttribute('aria-pressed',d.build===i)
+      }
       if(strip)press('confirmReset',confirm==='reset'?'sure?':'reset',()=>{
         if(confirm==='reset'){T.build(d.build,true);confirm=''}else confirm='reset'
       },[X+(builds?3*size:0),top,builds?size:mw,strip],pink,false,confirm==='reset'?'Confirm reset of all skills':'Reset all skills in this set');
@@ -372,6 +376,12 @@ const Book=(()=>{
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
         tile(R,'skill'+i,T.skills[i],()=>{skill=i},i===skill,tint,locked?'#211d31':low);
+        if(!draw){
+          const button=buttons.at(-1);
+          button.setAttribute('aria-pressed',i===skill);
+          const requirement=locked?' Requires '+T.skills[i-3]+'.':'';
+          button.setAttribute('aria-description','Level '+tree[i]+' of '+T.caps[i]+'. '+descs[i]+'.'+requirement)
+        }
         const y=v+b/2+(b>62?11:0);
         if(b>62)pic(locked?'lock':['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i],
           u+a/2-9,y-34,18,locked?edge:tint);
@@ -381,14 +391,23 @@ const Book=(()=>{
         for(let l=0;l<n;l++)box(u+a/2+(bw+3)*(l-n/2),y+8,bw,3,l<tree[i]?tint:edge)
       }
       const i=skill;
-      const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const child=tree[i]===1&&tree[i+3]?T.skills[i+3]:null;
       const refund=tree[i]&&!child?['refundPoint','refund 1',()=>{
         confirm='';T.refundPoint(i)
       },pink,false,'Refund one '+T.skills[i]+' point']:['refundPoint','refund 1',()=>{},mute,false,child?'Refund '+child+' first':'No points to refund'];
-      const tip=child?'Refund '+child+' first':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
+      const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
+      const tip=child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+T.fmt(T.spare())+' pt',descs[i],tip,hue(i));
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i],refund,'Learn '+T.skills[i])
+      const canLearn=!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),canLearn,refund,'Learn '+T.skills[i]);
+      if(progress)bar(ix+min(117,iw*.35),by+bh-3,iw-min(117,iw*.35),progress.fraction,color);
+      if(!draw){
+        const learn=buttons.at(-1),undo=buttons.at(-2);
+        learn.setAttribute('aria-disabled',!canLearn);
+        undo.setAttribute('aria-disabled',!tree[i]||!!child);
+        const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
+        learn.setAttribute('aria-description',reason+'. Points available: '+T.spare()+(progress?'. Next rank at '+T.fmt(T.nextPoint())+' season CR':''))
+      }
     }else if(tab===2){
       League.draw(L,{rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
         visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i)}})

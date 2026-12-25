@@ -212,7 +212,7 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('pointerleave',()=>{if(!GamepadInput.active&&!keyboard&&hot===id){hot='';dirty=true}});
   b.addEventListener('click',ev=>{
     ev.stopPropagation();
-    if(!buttons.includes(b))return;
+    if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare(),d.level.slice()];
     action();dirty=true;
@@ -724,7 +724,7 @@ function bindHUDKeys(){
     if(screenMode){if(!e.repeat&&['f','escape','h','enter'].includes(key)){e.preventDefault();fullScreen()}return}
     if(key==='tab'){keyboard=true;if(hidden)toggleHUD();return}
     if(key==='escape'){switchMenu('home');return}
-    if((key==='enter'||key===' ')&&document.activeElement?.tagName==='BUTTON'&&keyboard)return;
+    if((key==='enter'||key===' ')&&document.activeElement?.tagName==='BUTTON'){keyboard=true;return}
     if(key==='arrowup'||key==='arrowdown'){
       e.preventDefault();keyboard=true;if(hidden)toggleHUD();
       cursor=mod((cursor<0?-1:cursor)+(key==='arrowup'?-1:1),buttons.length);
