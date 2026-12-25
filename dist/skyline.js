@@ -135,8 +135,27 @@ function skyline(B,cam){
   const frame=trackFrame(m);
   skybox(B,cam,frame);
   Scenic.peaks(B,frame,cam);
+  if(drive.weights[0]>.01)valleySwifts(B,cam,frame);
   town(B,cam,frame);
   Valley.draw(B,cam,frame)
+}
+// A small flock crosses the sunset on a slow arc behind the trees.
+function valleySwifts(B,cam,frame){
+  const t=reduce?0:drive.time,angle=.576+frame.yaw;
+  const c=cos(angle),s=sin(angle),ink=tone('#462b41');
+  const cover=B.cover;
+  B.cover=drive.weights[0];
+  for(let j=0;j<5;j++){
+    const x=6+23*sin(.064*t)-j*2.7;
+    const y=14+sin(.35*t+j)+j*.66,z=92+j*2;
+    const stroke=.28+.38*sin(4*t+j*1.7);
+    const point=(u,h)=>[cam.x+(x+u)*c-z*s,cam.eye+y+h,cam.z+(x+u)*s+z*c];
+    for(const dir of [-1,1]){
+      B.quad(point(0,0),point(dir*.77,stroke),point(dir*1.48,stroke-.1),
+        point(dir*.65,stroke-.27),ink,null,1,12)
+    }
+  }
+  B.cover=cover
 }
 function town(B,cam,frame){
   const day=drive.weights[0],night=drive.weights[4]+smooth((drive.weights[5]-.56)/.44);

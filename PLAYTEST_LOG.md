@@ -21,7 +21,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 07 Colour and contrast
 - [x] 08 Type and numbers
 - [x] 09 Controls and components
-- [ ] 10 World and depth
+- [x] 10 World and depth
 - [ ] 11 Input feel
 - [ ] 12 Motion and timing
 - [ ] 13 Rewards
@@ -168,3 +168,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 8.2 · AD 8.2 · UI 7.9 · UX 7.9 · CG 7.4 · FF 7 · GF 7.4 · AN 7 · RS 7.1 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.5 · DE 7.7 · AC 6.5 · PE U · ST 7.5 · OP 7.7
 - **Remaining issues** Screen reader price context is pending.
 - **Next priority** Add life to the distant valley.
+
+## ITERATION 10/30
+
+- **Primary focus** Scene composition
+- **Playtest performed** Watched the valley and dragged over the opening view at 320×568 and 1280×720.
+- **Problems discovered** The distant sky was static even as the foreground moved.
+- **Severity** Low
+- **Player impact** Unattended viewing had little secondary motion.
+- **Changes implemented** Added five swifts with phased wings in the valley depth buffer. Motion stops with reduced motion.
+- **Verification performed** Compared fresh drive captures on both layouts. The independent reviewer checked framing, ten added quads and restored opacity.
+- **Before and after comparison** The flock crosses the sunset behind the trees without obscuring controls.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 7.9 · UX 7.9 · CG 7.4 · FF 7.1 · GF 7.4 · AN 7.3 · RS 7.1 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.5 · DE 7.8 · AC 6.5 · PE U · ST 7.5 · OP 7.8
+- **Remaining issues** Hardware frame pacing unverified.
+- **Next priority** Resolve the gap between tap and drag thresholds.
