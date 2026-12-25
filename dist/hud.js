@@ -611,6 +611,7 @@ function home(now){
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
   if(drive.burstCooldown>0&&!drive.pause){
+    if(!active)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
       const progress=clamp(4-drive.burstCooldown-i);
