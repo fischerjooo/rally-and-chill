@@ -92,7 +92,7 @@ const League=(()=>{
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
     const review=page===5||page>=9;
-    const strip=min(39,max(32,mh*.145)),offset=review?0:strip+gap;
+    const strip=min(44,max(34,mh*.16)),offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,offset,mh-offset);
     const lights=[[0,1,2].some(T.claimable),S.ready(),T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
@@ -106,7 +106,7 @@ const League=(()=>{
     if(!review)for(const [j,i] of visible.entries()){
       const target=[X+tw*j,top,tw-3,strip],active=i===(page>=6?6:min(page,3));
       press('league'+i,['jobs','stages','cups','NG+'][i]||'tour',()=>open(i),
-        target,accents[i]||gold,active,nav[i]||'Career journey');
+        target,active?gold:white,active,nav[i]||'Career journey');
       if(!active&&lights[i])box(target[0]+target[2]-7,top+2,4,4,accents[i]);
       if(!active&&i===3)box(target[0],top+strip-2,target[2]*clamp(d.cup/T.requiredCups()),2,lavender)
     }
