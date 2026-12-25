@@ -317,6 +317,7 @@ function zoomCamera(step){
 // Pick against the exposed body and cabin in the last rendered camera.
 // The same ray works in portrait, chase, orbit and magnified views.
 let lastView=null;
+const tapRadius=8;
 function onCar(px,py){
   if(!lastView||look.close>.15||drive.cam===4||!driving())return false;
   if(drive.cam===5)return true;
@@ -409,7 +410,7 @@ function setupOrbit(){
       setMagnification(pinch.zoom*span()/pinch.span);return
     }
     const dx=p.x-pointer.x,dy=p.y-pointer.y;
-    if(!didDrag&&Math.abs(dx)+Math.abs(dy)<5)return;
+    if(!didDrag&&Math.hypot(dx,dy)<(pointer.car===undefined?5:tapRadius))return;
     if(pointer.car===undefined&&!cameraReady())return;
     didDrag=true;interruptShot(true);
     if(drive.cam===5&&pointer.y<innerHeight*.30){Cockpit.glance(dx/innerWidth,dy/innerHeight);return}
@@ -428,7 +429,7 @@ function setupOrbit(){
     // boost. No spent energy, additional CR multiplier or automatic prize.
     if(flick&&pointer?.car!==undefined&&pointer.id===e.pointerId&&!didDrag&&driving()&&
        (drive.cam!==5||pointer.y>innerHeight*.61)&&!hidden&&!screenMode&&performance.now()-pointer.start<450&&
-       Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<8){
+       Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<tapRadius){
       quickBurst()
     }
     releaseCar(flick);

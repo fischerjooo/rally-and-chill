@@ -267,3 +267,15 @@ test('tapping the car can win a boost event after events unlock', () => {
   assert.equal(Trip.data.charge,100);
   assert.equal(Trip.data.boost,0);
 });
+
+test('a five-pixel diagonal wobble counts as a tap, but dragging back does not',()=>{
+  for(const [dx,expected] of [[4,2.4],[9,0]]){
+    const {view,camera,drive}=game({unlocked:true});
+    const {focusX,focusY}=camera();
+    const p={pointerId:1,button:0,clientX:focusX*390,clientY:focusY*844};
+    view.emit('pointerdown',p);
+    view.emit('pointermove',{...p,clientX:p.clientX+dx,clientY:p.clientY+3});
+    view.emit('pointerup',p);
+    near(drive.burst,expected);
+  }
+});
