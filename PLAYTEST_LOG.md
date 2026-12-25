@@ -934,7 +934,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S05 Navigation
 - [x] S06 Identity
 - [x] S07 Lighting and contrast
-- [ ] S08 Numbers
+- [x] S08 Numbers
 - [ ] S09 Components
 - [ ] S10 Scenery
 - [ ] S11 Press feedback
@@ -1055,3 +1055,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.1 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.6 · DE 8 · AC 7.1 · PE U · ST 7.9 · OP 7.8
 - **Remaining issues** Trip descender touches the selection rule
 - **Next priority** Numbers
+
+## SUNSET ITERATION 08/30
+
+- **Primary focus** Numbers
+- **Playtest performed** rich · 320×568,1280×720 · title → close → cash
+- **Problems discovered** The Trip label met its underline and TOTAL resembled spendable funds
+- **Severity** Medium
+- **Player impact** A completionist comparing large balances could misread progress
+- **Changes implemented** #15 Separate tab icons and descenders. #16 Label the secondary total as earned and soften its colour
+- **Verification performed** Loaded an extreme wallet and checked 999k, 999t, 1q and invalid values with assertions. Independent AI review — PASS Both screenshots distinguish spendable and earned CR at the 1q cap. The phone tabs clear their underline, though their icons still nearly touch the names.
+- **Before and after comparison** Clear the tab underline and distinguish lifetime earnings from the wallet
+- **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.3 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.3 · PE U · ST 7.9 · OP 7.8
+- **Remaining issues** Reset looks like a routine action
+- **Next priority** Components
