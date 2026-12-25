@@ -311,7 +311,7 @@ const Service=(()=>{
     if(!can(i))return false;
     s.kits-=cost(i);T.install(i);
     if(record().paid)record().installed=i;
-    T.show(T.upgrades[i]+'  Lv '+d.level[i]+' fitted',T.tints[T.tierFor(i)],2.2);T.save();return true
+    T.announceFit(i);T.save();return true
   }
   const suggested=()=>{
     const order=[job().part,0,4,3,2,8,6,9,5,7,1];

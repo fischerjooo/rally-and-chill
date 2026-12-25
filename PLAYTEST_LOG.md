@@ -25,7 +25,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 11 Input feel
 - [x] 12 Motion and timing
 - [x] 13 Rewards
-- [ ] 14 Upgrade feedback
+- [x] 14 Upgrade feedback
 - [ ] 15 Audio
 - [ ] 16 Early economy
 - [ ] 17 Mid-game choices
@@ -224,3 +224,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.6 · FF 7.4 · GF 8 · AN 7.7 · RS 7.6 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
 - **Remaining issues** Small landscape panels still suppress some notices.
 - **Next priority** Distinguish a part evolution from an ordinary level.
+
+## ITERATION 14/30
+
+- **Primary focus** Upgrade milestones
+- **Playtest performed** Bought the L12 engine with credits, then repeated with kits on 320×568 and 1280×720.
+- **Problems discovered** A visual change to the car received the same fitted message as an ordinary level.
+- **Severity** Medium
+- **Player impact** The player missed the intake upgrade.
+- **Changes implemented** Name the evolved component, mark mastery and show a star in tight layouts. Independent review identified the kit path, which now shares the message.
+- **Verification performed** 23 economy and career tests passed. Both browsers reported intake upgraded L12 through both paths and showed the new detail.
+- **Before and after comparison** A generic level now identifies the changing component.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.7 · FF 7.5 · GF 8 · AN 7.7 · RS 7.8 · ID 7.2 · PR 7.2 · EC 6.5 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
+- **Remaining issues** No dedicated purchase sound yet.
+- **Next priority** Add restrained mechanical feedback.
