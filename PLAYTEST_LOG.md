@@ -493,7 +493,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T24 Save migration
 - [x] T25 Rapid inputs
 - [x] T26 Reduced motion
-- [ ] T27 Small screens
+- [x] T27 Small screens
 - [ ] T28 Late-game focus
 - [ ] T29 Pacing simulations
 - [ ] T30 Release audit
@@ -861,3 +861,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7.6 PE U ST 8.5 OP 8
 - **Remaining issues** Welcome itself still times out
 - **Next priority** Small screens
+
+## TOURING ITERATION 27/30
+
+- **Primary focus** Small screens
+- **Playtest performed** Separate viewing tools from driving on small phones · Chromium phone and desktop, before and after.
+- **Problems discovered** Seven icons shared one row beside speed
+- **Severity** Medium
+- **Player impact** Tiny shutter and cockpit targets
+- **Changes implemented** Group two 44 unit view controls above speed on narrow advanced layouts
+- **Verification performed** Compared both layouts and passed 17 cockpit tests including shutter width and separation
+- **Before and after comparison** Seven icons shared one row beside speed → Group two 44 unit view controls above speed on narrow advanced layouts
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
+- **Remaining issues** Touch emulation only
+- **Next priority** Late-game focus
