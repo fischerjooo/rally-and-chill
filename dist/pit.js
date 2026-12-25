@@ -3,14 +3,14 @@
 const Pit=(()=>{
   const S=Service,T=Trip,d=T.data;
   const zones=[[105,68,150,76],[32,78,66,79],[267,91,67,71],[178,177,73,32]];
-  let over=-1;
+  let over=-1,pump=false;
   const panel='#171524',edge='#534859',ink='#110f19',well='#242132',muted='#c4bbd1',orange='#ffb06e';
   const sizes={clip:28,plug:26,battery:64,filter:62,tyre:171,cap:25,bottle:45,nut:14,lead:28};
   let drag=null,effect=null,badUntil=0,stamp='',audio=null;
   let board,tile,cache='';
   function open(j=S.recommend()>=0?S.recommend():S.enabled(S.state.selected)?S.state.selected:0){
     if(!S.enabled(j))return;
-    drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
+    pump=false;drag=effect=null;badUntil=0;S.select(j);switchMenu('pit')
   }
   function change(n){
     const slots=S.roadOrder.filter(S.enabled);
@@ -27,7 +27,7 @@ const Pit=(()=>{
     const aw=wide?min(sw*.69,(h-tabs-6)*360/236):sw;
     const ah=wide?h-tabs-6:min(sw*236/360,h-tabs-123);
     const z=min(aw/360,ah/236),bx=l+(aw-z*360)/2,by=t+(ah-z*236)/2;
-    const tx=l,ty=t+ah+6,tw=aw/max(1,S.openCount());
+    const tx=l,ty=t+ah+6,tw=aw/(S.openCount()+1);
     const sx=wide?l+aw+gap:l,sy=wide?t:ty+tabs+gap,bw=l+sw-sx,bh=t+h-sy;
     const compact=bh<255;
     const bhit=min(49,max(30,bh*.18));
@@ -704,7 +704,7 @@ const Pit=(()=>{
       bay(L,now)
     }
     for(const [index,i] of S.roadOrder.filter(S.enabled).entries()){
-      const X=tx+tw*index,w=tw-4,h=tabs,active=j===i,part=S.jobs[i],c=active?gold:hot==='slot'+i?white:S.available(i)?S.color(i):muted;
+      const X=tx+tw*index,w=tw-4,h=tabs,active=!pump&&j===i,part=S.jobs[i],c=active?gold:hot==='slot'+i?white:S.available(i)?S.color(i):muted;
       control('slot'+i,'Repair '+part.name,[X,ty,w,h],()=>open(i));
       if(!draw)continue;
       rect(X,ty,w,h,active?'#493943':hot==='slot'+i?'#3f3446':well);
@@ -716,6 +716,22 @@ const Pit=(()=>{
       else if(S.available(i)){
         const px=X+w-11;rect(px,ty+5,7,7,gold);rect(px+3,ty+6,1,3,ink);rect(px+3,ty+10,1,1,ink)
       }
+    }
+    const fuelX=tx+tw*S.openCount(),tank=d.fuel/T.capacity;
+    const colour=d.fuel<=T.reserve?gold:cyan;
+    press('fuel','fuel',[fuelX,ty,tw-4,tabs],()=>{pump=true},pump?colour:null,'Fuel tank');
+    if(draw)rect(fuelX,ty+tabs-4,(tw-4)*tank,4,pump?ink:colour);
+    if(pump){
+      const bottom=sy+bh-bhit;
+      if(draw){
+        type('fuel tank',sx,sy+4,16,white,bw*.55);
+        type(T.dec(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
+        rect(sx,sy+29,bw,7,well);rect(sx,sy+29,bw*tank,7,colour);
+        type(T.fuelFactor()<1?'income -'+Math.round(100*(1-T.fuelFactor()))+'%':'normal income',sx,sy+44,13,white,bw)
+      }
+      press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{if(T.refuel())sound('tap')},tank>=1?null:green,'Refuel');
+      press('drive','drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>switchMenu('home'),null,'Return to road');
+      return
     }
     if(!draw&&a){
       if(fromTray(a)){

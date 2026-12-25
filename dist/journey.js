@@ -73,7 +73,7 @@ const Trip=(()=>{
   const int=(x,max)=>Math.floor(number(x,max));
   let storage=true,state={},pending=null,saveAt=0,stamp=0,loadedAt=0;
   const images=new Map(),zeros=n=>Array(n).fill(0);
-  const data={recordsBought:[],earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
+  const data={fuel:48,recordsBought:[],earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
@@ -170,10 +170,33 @@ const Trip=(()=>{
     data.cup++;career.finish();if(typeof fitCar==='function')fitCar(true);
     show(career.prize(),'#ffda89');save();return true
   }
-  const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output());
-  function driveIncome(seconds,boosted,away=false){
+  const capacity=48,reserve=capacity*.15;
+  const consumption=()=>9.6;
+  const fuelFactor=()=>!career.has('pit')?1:data.fuel<=0?.78:data.fuel<=reserve?.9:1;
+  function refuel(){
+    if(!career.has('pit')||data.fuel>=capacity)return false;
+    data.fuel=capacity;
+    save();return true
+  }
+  const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output())*fuelFactor();
+  // Integrate wear in chronological order across reserve and empty.
+  function driveIncome(seconds,boosted,away,km){
+    const burn=seconds>0?km*consumption()/100/seconds:0;
     const production=t=>typeof Service==='undefined'?t:Service.tick(t,away);
-    const value=baseRate()*(production(boosted)*surge()+production(seconds-boosted));
+    function run(t){
+      if(!burn)return production(t)*fuelFactor();
+      let paid=0;
+      for(const floor of [reserve,0]){
+        if(data.fuel<=floor||t<=0)continue;
+        const span=(data.fuel-floor)/burn;
+        const used=Math.min(span,t);
+        paid+=production(used)*fuelFactor();
+        data.fuel=used===span?floor:data.fuel-used*burn;
+        t-=used
+      }
+      return paid+production(t)*fuelFactor()
+    }
+    const value=baseRate()*(run(boosted)*surge()+run(seconds-boosted));
     return away?value*awayRate():value
   }
   function credit(value,quiet=false){
@@ -399,12 +422,13 @@ const Trip=(()=>{
   }
   function tick(dt,km,burstTime=0){
     if(document.hidden||drive.pause)return;
+    const fuelKm=career.has('pit')?km:0;
     travel(dt,km);
     const rally=Rally.running();
     if(!rally)readBend(dt);
     data.visits[visible()]+=dt;data.air[data.station]+=dt;
     const over=Math.min(dt,data.boost);
-    const value=driveIncome(dt,over);
+    const value=driveIncome(dt,over,false,fuelKm);
     credit(value);dispatch(dt);
     data.boost-=over;
     // Earn four points over a full burst. Reloading cancels any unearned time.
@@ -501,7 +525,7 @@ const Trip=(()=>{
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
       const km=preWear?0:active*cruiseSpeed()/10800;
-      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true);
+      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,career.has('pit')?km:0);
       credit(income,true);dispatch(active);
       if(preWear)Service.accrueKits(active);
       // Distance is awarded after payout so an absence cannot retroactively
@@ -543,6 +567,7 @@ const Trip=(()=>{
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,28);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
+    data.fuel=Number.isFinite(state.fuel)?number(state.fuel,48):48;
     career.restore(state,int,number);
     data.cards=zeros(albumSize);data.prints={};images.clear();
     const old=state.format!==2;
@@ -618,7 +643,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,capacity,reserve,consumption,fuelFactor,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

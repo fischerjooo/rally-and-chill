@@ -45,3 +45,22 @@ test('speed receipts describe the actual fitted level only',()=>{
   assert.equal(t.fitted.speed,0);
   assert(!t.notice.text.includes('km/h'));
 });
+
+test('fuel is gated, never stalls the car and persists through reload',()=>{
+  const early=game();
+  early.Trip.tick(1,10);
+  assert.equal(early.Trip.data.fuel,48);
+  const g=game({unlocked:true}),t=g.Trip;
+  t.tick(60,450);
+  near(t.data.fuel,4.8);
+  near(t.fuelFactor(),.9);
+  t.tick(10,55);
+  assert.equal(t.data.fuel,0);
+  assert(t.rate()>0);
+  t.save();
+  const next=g.reload().Trip;
+  assert.equal(next.data.fuel,0);
+  assert(next.refuel());
+  assert(!next.refuel());
+  assert.equal(next.data.fuel,48);
+});
