@@ -22,7 +22,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 08 Type and numbers
 - [x] 09 Controls and components
 - [x] 10 World and depth
-- [ ] 11 Input feel
+- [x] 11 Input feel
 - [ ] 12 Motion and timing
 - [ ] 13 Rewards
 - [ ] 14 Upgrade feedback
@@ -182,3 +182,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 7.9 · UX 7.9 · CG 7.4 · FF 7.1 · GF 7.4 · AN 7.3 · RS 7.1 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.5 · DE 7.8 · AC 6.5 · PE U · ST 7.5 · OP 7.8
 - **Remaining issues** Hardware frame pacing unverified.
 - **Next priority** Resolve the gap between tap and drag thresholds.
+
+## ITERATION 11/30
+
+- **Primary focus** Tap responsiveness
+- **Playtest performed** Sent a 4 by 3 pixel wobble with Chromium touch events on 320×568 and mouse input on 1280×720.
+- **Problems discovered** A five-pixel diagonal move cancelled a burst despite falling inside the eight-pixel release radius.
+- **Severity** High
+- **Player impact** Light taps became accidental steering.
+- **Changes implemented** Use a circular eight-pixel car threshold for move and release. Keep a five-pixel radius for camera gestures.
+- **Verification performed** The regression test failed before and all 33 drive and cockpit tests passed after. Independent review checked drag return and cancellation. Inspected both speed indicators.
+- **Before and after comparison** Burst changed from zero to 2.4 seconds on both layouts.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 7.9 · UX 7.9 · CG 7.6 · FF 7.3 · GF 7.8 · AN 7.3 · RS 7.2 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
+- **Remaining issues** Physical thumb jitter unverified.
+- **Next priority** Improve tab motion without moving hit targets.
