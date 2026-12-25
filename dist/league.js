@@ -152,10 +152,21 @@ const League=(()=>{
       const size=min(19,space*.24);
       pic(Guide.symbol(g.id),x+pad,base+space*.14,size,fraction>=1?green:gold);
       text(g.title,x+pad+size+8,base+space*.14,size,white,w-pad*2-size-8);
-      text(value,x+pad,base+space*.54,14,green,w*.57);
+      const road=g.id==='discover'&&space>=76;
+      text(value,x+pad,base+space*(road?.46:.54),14,green,w*.57);
       text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
-      bar(x+pad,y+h-9,w-pad*2,fraction,green);
-      if(!reduce&&fraction>0&&fraction<1){
+      if(road){
+        // Mirror the garage badge so the car travels toward the flag.
+        // Distance alone moves the car. Pausing also stops the lane marks.
+        const left=x+pad,end=x+w-pad-16,track=y+h-5;
+        const car=floor(left+18+(end-left-36)*fraction);
+        box(left,track,end-left,2,'#695776');
+        box(left,track,car-left,2,green);
+        badge((u,v,a,b,c)=>box(2*car-u-a,v,a,b,c),car,floor(track)-9,1,d.model,
+          reduce||drive.pause?0:elapsed);
+        pic('flag',end+2,track-12,13,gold)
+      }else bar(x+pad,y+h-9,w-pad*2,fraction,green);
+      if(!road&&!reduce&&fraction>0&&fraction<1){
         const pos=x+pad+(w-pad*2)*fraction;
         box(pos-1,y+h-12,3,8,white);
         box(pos-3,y+h-10,7,4,green)

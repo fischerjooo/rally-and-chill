@@ -1405,3 +1405,18 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next priority** Confirm release on Pages, then follow the first earned bolt into the expanded garage and inspect how the new controls are introduced.
 
 **Checkpoint** S01–S30 account for 50 items. S31 adds two. Maintenance #108 remains separate. Verify publication against the merged SHA before advancing.
+
+## SUNSET ITERATION 32 · First bolt and the road ahead
+
+- **Primary focus** Help players return to the road and see how far they are from the next discovery.
+- **Playtest performed** Chromium touch at 320×568 and mouse at 1280×720 with a prepared 1 km save. Claim the first travel job, try both destinations, inspect settings and return to the drive. Repeat in reduced motion with the drive paused across the 13 S30 sizes and orientations.
+- **Problems discovered** Two visible “drive” buttons had the same accessible name. The tab opened settings while the action closed Journey. The thin progress line gave distance the same appearance as a generic purchase meter. Returning to a paused road left keyboard focus behind.
+- **Severity and player impact** Medium. New players looking for the cockpit could end up in settings. Keyboard users then had to search for Resume.
+- **Changes implemented** #53 Distinguish Settings from Keep driving. When paused, View road preserves pause and keyboard focus moves to Resume drive. #54 Turn the discovery meter into a short road using the existing pixel car and a finish flag. Distance controls car position. Pause and reduced motion stop the moving road marks. Shallow layouts retain the compact meter.
+- **Before and after comparison** Seven unique names for eight controls became eight distinct names. Both browser paths returned home with one job and one bolt. The driver can now see the car approach the next unlock alongside the exact remaining distance.
+- **Verification performed** Independent AI review confirmed both destinations, the route graphic, and the paused keyboard handoff. After 1.3 seconds the car remained at 1.34549 km until Enter. All 13 paused layouts had distinct names and controls within bounds. 243 unit tests passed. The 39 simulated economy snapshots matched S31 exactly. Compressed code measured 202,220 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.8 · UX 8.6 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.6 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.5. Estimates carry forward unaffected categories. No physical-device or screen-reader verification.
+- **Remaining issues** The smallest Journey sub-tabs measured 34 CSS pixels high. The roadmap needs a return-player check when several rewards coincide.
+- **Next priority** Inspect a long absence with completed crew work and an earned unlock. Verify the receipt remains readable and claims cannot repeat.
+
+**Checkpoint** 32 logged passes, 54 improvements. The initial 30/50 series and the two follow-up passes are distinct. Check Actions and the deployed revision before the next pass.

@@ -44,7 +44,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   play(48,1);
   book.draw();
   assert.equal(w.document.activeElement.title,'Buy engine','adding a tab must preserve focus');
-  assert.deepEqual(list('tab'),['garage','Journey','drive']);
+  assert.deepEqual(list('tab'),['garage','Journey','Drive settings']);
   right();button('Career journey');
   assert.deepEqual(list('league'),['Career journey','Jobs list']);
   assert(t.claim(0));
@@ -57,10 +57,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('part'),['engine','navigator']);
   play(95,1);
   book.draw();
-  assert.deepEqual(list('tab'),['garage','Journey','drive']);
+  assert.deepEqual(list('tab'),['garage','Journey','Drive settings']);
   assert(t.promote());
   book.draw();
-  assert.deepEqual(list('tab'),['garage','Journey','album','drive']);
+  assert.deepEqual(list('tab'),['garage','Journey','album','Drive settings']);
   assert.deepEqual(list('part'),['engine','navigator','dash cam']);
   right();right();
   assert.equal(list('card').length,1);
@@ -82,7 +82,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Learn torque').click();
   assert.equal(list('skill').length,6);
   left();button('Pit stop');
-  assert.deepEqual(list('tab'),['garage','skills','Journey','crew','routes','radio','album','drive']);
+  assert.deepEqual(list('tab'),['garage','skills','Journey','crew','routes','radio','album','Drive settings']);
   left();assert.deepEqual(list('ascend'),[]);
 });
 
@@ -199,7 +199,7 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     const book=roadbook(window);
     placeButtons();button('Garage').click();
     for(const name of ['garage','skills','crew','routes','radio','Next page',
-      'FM dial','Next page','Next page','Songs','album','drive']){
+      'FM dial','Next page','Next page','Songs','album','Drive settings']){
       button(name).click();
       const ink=[];
       window.Pixel.draw=(_,text,x,y,advance,h)=>{
@@ -313,4 +313,33 @@ test('the final spendable rank explains the next automatic bonus',()=>{
   assert.equal(t.skillTotal(),31);
   roadbook(w).open(1);
   assert.match(button('Learn torque')['aria-description'],/Next point adds 2% income/);
+});
+
+test('first bolt separates settings from the return to the road without spending a bolt',()=>{
+  const g=game({data:{earned:60,km:1,level:[1],progress:[1]}});
+  const book=roadbook(g.window);
+  g.placeButtons();g.button('Jobs and earnings').click();g.button('claim job').click();
+  const labels=()=>g.window.document.getElementById('controls').children.map(b=>b.title);
+  assert.equal(new Set(labels()).size,labels().length);
+  g.button('Drive settings').click();assert.equal(book.tab(),7);
+  g.button('drive pause').click();g.button('Journey').click();
+  assert(labels().includes('View road'));
+  g.button('Drive settings').click();g.button('drive resume').click();
+  g.button('Journey').click();g.button('Keep driving').click();
+  assert.equal(vm.runInContext('menu',g.window),'home');
+  assert.equal(g.Trip.data.bolts,1);
+  assert.equal(g.Trip.data.jobs[0],1);
+});
+
+test('keyboard return to a paused road focuses Resume without starting the car',()=>{
+  const g=game({data:{earned:75,km:1.1,level:[1],jobs:[1],bolts:1}});
+  g.window.bindHUDKeys();g.placeButtons();
+  g.button('Drive settings').click();g.button('drive pause').click();
+  g.button('Journey').click();g.window.emit('keydown',{key:'Tab'});
+  const road=g.button('View road');
+  road.focus();road.click();
+  assert.equal(g.drive.pause,true);
+  assert.equal(g.window.document.activeElement.title,'Resume drive');
+  g.window.document.activeElement.click();
+  assert.equal(g.drive.pause,false);
 });
