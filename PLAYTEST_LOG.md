@@ -476,7 +476,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T07 Long absences
 - [x] T08 Low fuel warnings
 - [x] T09 Fuel on the road
-- [ ] T10 Pit priorities
+- [x] T10 Pit priorities
 - [ ] T11 Welcome
 - [ ] T12 Interactive guide
 - [ ] T13 First engine
@@ -623,3 +623,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.8 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Pit still defaults to plugs
 - **Next priority** Pit priorities
+
+## TOURING ITERATION 10/30
+
+- **Primary focus** Pit priorities
+- **Playtest performed** Open the pump first when fuel is low · Chromium phone and desktop, before and after.
+- **Problems discovered** Pit opened healthy spark plugs despite reserve
+- **Severity** Medium
+- **Player impact** A warning led to the wrong service
+- **Changes implemented** Direct unqualified pit visits to Fuel, keep explicit repairs and offer pending work after a fill
+- **Verification performed** At 4 L both pit entries exposed Refuel immediately. Nine tests include explicit job selection
+- **Before and after comparison** Pit opened healthy spark plugs despite reserve → Direct unqualified pit visits to Fuel, keep explicit repairs and offer pending work after a fill
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.9 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** The opening still skips quickly
+- **Next priority** Welcome

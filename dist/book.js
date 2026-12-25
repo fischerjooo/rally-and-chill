@@ -301,10 +301,10 @@ const Book=(()=>{
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;
       const startY=pit?min(41,max(30,mh*.15))+gap:0;
       if(pit){
-        const openJobs=Service.pending(),wear=Service.loss();
-        const strip=startY-gap,hue=openJobs?gold:green,carW=min(64,strip*1.95);
-        const alert=openJobs?openJobs+' due':timeText(Service.wait());
-        tile([X,top,mw,strip],'inspect','Pit stop',()=>Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
+        const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
+        const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(64,strip*1.95);
+        const alert=lowFuel?'fuel':openJobs?openJobs+' due':timeText(Service.wait());
+        tile([X,top,mw,strip],'inspect','Pit stop',()=>lowFuel?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
         if(draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
         const health=Math.round(Service.condition()*100)+'%';
         text(health,X+carW+13,top+strip*.5-6,13,hue,44);
