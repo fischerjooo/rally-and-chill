@@ -21,8 +21,8 @@ function makeWordmark(){
   }
   ctx.putImageData(data,0,0);
   g.drawImage(palm,263,0);
-  Pixel.draw(g,'Rally Rama',3,18,26,29,'#341d39');
-  Pixel.draw(g,'Rally Rama',1,16,26,29,'#fff6f1');
+  Pixel.draw(g,'Rally & Chill',3,18,20,29,'#341d39');
+  Pixel.draw(g,'Rally & Chill',1,16,20,29,'#fff6f1');
   return c
 }
 // Tiny original bitmaps, drawn on a common 14-pixel grid.

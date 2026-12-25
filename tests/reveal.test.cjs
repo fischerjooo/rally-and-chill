@@ -175,7 +175,7 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   w.RallyApp={action:()=>'install',apply(){}};
   placeButtons();
   tap('Drive settings');
-  const initial=['Back to drive','drive pause','Install Rally Rama','Reset all progression'];
+  const initial=['Back to drive','drive pause','Install Rally & Chill','Reset all progression'];
   assert.deepEqual(labels(),initial);
   tap('Reset all progression','Cancel reset');
   assert.deepEqual(labels(),initial);
@@ -220,7 +220,7 @@ test('late game controls and pixel labels fit narrow views even with an availabl
         }
       }
     }
-    button('Ascension');button('Reset all progression');button('Update and reload Rally Rama');
+    button('Ascension');button('Reset all progression');button('Update and reload Rally & Chill');
     const config=window.document.getElementById('controls').children.filter(b=>!/^tab|^close/.test(b.padBox.id));
     assert(config.length<=8);
     assert(config.every(b=>b.padBox.h>=36));

@@ -2,7 +2,7 @@
 // Each Pages preview gets its own cache and worker. The separator after
 // the scope keeps a stable release from deleting nested beta caches.
 const scope = self.registration.scope;
-const prefix = 'rally-rama:' + scope + '@';
+const prefix = 'rally-and-chill:' + scope + '@';
 const cacheName = prefix + 'BUILD_REVISION';
 // Packaging inserts the exact track inventory. A code-only update can
 // keep the music already heard, even when the next drive starts offline.

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = name => fs.readFileSync('dist/'+name, 'utf8');
-const main = 'https://test.invalid/rally-rama/';
+const main = 'https://test.invalid/rally-and-chill/';
 const beta = main+'beta/pr-7/';
 const song = 'music/velocity-drift.mp3';
 
@@ -122,8 +122,8 @@ test('only requested songs are cached, scoped to the install and the current mus
   await remix.install();
   await remix.activate();
   await assert.rejects(remix.get(song),/offline/);
-  assert(!keys.has('rally-rama:'+main+'@music-mix1'));
-  assert(keys.has('rally-rama:'+beta+'@music-mix1'));
+  assert(!keys.has('rally-and-chill:'+main+'@music-mix1'));
+  assert(keys.has('rally-and-chill:'+beta+'@music-mix1'));
 });
 
 test('failed or partial transfers never replace an offline track, cache failures still stream',async()=>{

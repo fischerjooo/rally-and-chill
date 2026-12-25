@@ -25,7 +25,7 @@ const RallyApp = (() => {
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) reg.update().catch(() => {});
       });
-    }).catch(() => console.warn('Rally Rama offline mode unavailable'));
+    }).catch(() => console.warn('Rally & Chill offline mode unavailable'));
   }
   function action() {
     if (registration?.waiting) return 'update';
@@ -36,7 +36,7 @@ const RallyApp = (() => {
     const apple = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     const guide = apple ? 'In Safari, choose Share → Add to Home Screen.' :
       /Android/.test(nav.userAgent) ? 'In Chrome, open ⋮ → Add to Home screen → Install.' :
-        'Open the browser menu and choose Install Rally Rama if available.';
+        'Open the browser menu and choose Install Rally & Chill if available.';
     window.alert(guide);
   }
   async function apply() {

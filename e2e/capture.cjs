@@ -60,7 +60,7 @@ async function start(page, site) {
   assert.equal(info.scope, site.url)
   assert.equal(info.start, site.url)
   assert.equal(info.display, 'standalone')
-  assert(info.caches.some(key => key.startsWith('rally-rama:' + site.url + '@')))
+  assert(info.caches.some(key => key.startsWith('rally-and-chill:' + site.url + '@')))
   for (const [size, role] of [[192,'any'], [512,'any'], [512,'maskable']]) {
     assert(info.icons.some(([w,h,p]) => w === size && h === size && p === role))
   }
@@ -235,7 +235,7 @@ async function desktop(browser, site) {
   await page.keyboard.press('m')
   await page.waitForFunction(() => !Radio.playing)
   await button(page, 'Drive settings').click()
-  await button(page, 'Install Rally Rama').waitFor({state:'visible'})
+  await button(page, 'Install Rally & Chill').waitFor({state:'visible'})
   await capture(page, site, 'Workshop', 'settings', 'Drive settings')
   await page.keyboard.press('Escape')
 

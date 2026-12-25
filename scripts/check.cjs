@@ -28,6 +28,8 @@ function checkShell(root) {
   for (const key of ['scope','start_url']) assert.equal(manifest[key],'./');
   assert(!manifest.id,'Let the start URL identify each install independently');
   assert.equal(manifest.display,'standalone');
+  assert.match(manifest.name,/^Rally & Chill(?: • Beta \d+)?$/);
+  assert.match(html,/<title>Rally &amp; Chill · /);
   for (const size of [192,512]) assert(manifest.icons.some(i=>i.sizes===size+'x'+size && i.purpose==='any'));
   assert(manifest.icons.some(i=>i.purpose==='maskable' && i.sizes==='512x512'));
   for (const {src,sizes} of manifest.icons) {
@@ -35,7 +37,7 @@ function checkShell(root) {
     assert.equal(data.toString('hex',0,8),'89504e470d0a1a0a');
     assert.equal(data.readUInt32BE(16)+'x'+data.readUInt32BE(20),sizes);
   }
-  const scope = 'https://example.test/rally-rama/beta/pr-5/';
+  const scope = 'https://example.test/rally-and-chill/beta/pr-5/';
   const {shell,songs,musicName} = vm.runInNewContext(read('sw.js',root)+'\n({shell,songs,musicName})',{
     URL,self:{registration:{scope},addEventListener(){}}
   });
@@ -75,7 +77,7 @@ try {
   assert.equal(beta.pr,42);
   assert.match(beta.version,/-beta\.42\./);
   assert(read('index.html',destination).includes(beta.version));
-  assert(read('journey.js',destination).includes('rally-rama.beta.42.roadbook.v1'));
+  assert(read('journey.js',destination).includes('rally-and-chill.beta.42.roadbook.v1'));
   assert(!read('journey.js',destination).includes('watchorama.roadbook.v1'));
   assert(read('manifest.webmanifest',destination).includes('Beta 42'));
   assert.throws(()=>build(destination,{PR_NUMBER:'../5'}),/PR_NUMBER/);

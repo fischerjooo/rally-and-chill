@@ -1,6 +1,6 @@
 # The road to Legend
 
-Rally Rama has a finish line. Start with Works, earn three promotions, and choose New Game+ to take Club Hatch into a new season. Ascend again for Alpine Raid, then Evo GT. Win Legend in World Tour to earn championship colours and record a first finish. The road keeps going for anyone who wants to keep this car, try a faster run or complete the album.
+Rally & Chill has a finish line. Start with Works, earn three promotions, and choose New Game+ to take Club Hatch into a new season. Ascend again for Alpine Raid, then Evo GT. Win Legend in World Tour to earn championship colours and record a first finish. The road keeps going for anyone who wants to keep this car, try a faster run or complete the album.
 
 The target is **one to three elapsed days** of short visits. A player can spend the gaps offline, leave the car driving or speed up individual goals through play. The game has no daily login, deadline, calendar gate or automatic reset. The season advances only when the player confirms.
 

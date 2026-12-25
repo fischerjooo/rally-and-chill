@@ -1,8 +1,8 @@
-# Developing Rally Rama
+# Developing Rally & Chill
 
 ## From idea to playable beta
 
-1. Open a [feature or bug issue](https://github.com/fischerjooo/rally-rama/issues/new/choose). Describe what a player does and what they should see. Give each acceptance criterion a reproducible input and expected state.
+1. Open a [feature or bug issue](https://github.com/fischerjooo/rally-and-chill/issues/new/choose). Describe what a player does and what they should see. Give each acceptance criterion a reproducible input and expected state.
 2. Sketch the interaction and its failure cases. For example, a short tap on the car starts a burst, a drag steers, and lifting a finger after a drag should never trigger a burst. Include what happens on cancellation, screen rotation, a background tab and a restored save.
 3. Branch from the current `main`. Add a regression test that fails for the reported behavior, then implement the change. Keep generated builds, screenshots, saved games and browser profiles out of Git.
 4. Open a PR against `main`. Link each criterion to an assertion, screenshot or manual observation. Review the current beta on desktop and a phone. Record anything untested. Prefer a squash merge for one release increment per PR.
@@ -26,7 +26,7 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | --- | --- |
 | `npm run check` | Syntax, assets, manifest and cache inventory, stable and beta builds, publishing fixtures |
 | `npm test` | Node simulations of credit accrual, save migrations, steering, events, radio settings, repair gestures, car meshes and PWA lifecycle |
-| `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-Rama.html` |
+| `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-and-Chill.html` |
 | `npm run budget` | App up to 2 MiB excluding screenshots and on-demand music, music up to 48 MiB, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
 | `npm run playtest` | [Career simulations](docs/gameplay.md) covering four real-time schedules, three ascensions and the finish, plus unattended and offline driving |
 | `npm run playtest:rally` | [Rally simulations](docs/rally.md) with steering delays, clean bonuses, practice unlocks, a failed entry and two matched careers |
@@ -68,4 +68,4 @@ Treat previews as public. They share the Pages origin with main even though the 
 
 `version.json` sets major and minor. Starting at **v1.3.0**, each first-parent commit after the latest change to that file increments the patch. A beta appends `-beta.PR.shortSHA` using the tested revision. The generated `version.json` also records the PR head separately. Full history is required.
 
-After merging, check both workflows and compare [deployed metadata](https://fischerjooo.github.io/rally-rama/version.json) with main. For an expired artifact, rerun **Validate** on main. Retry a transient deployment failure with **Publish Pages**. For a regression, revert through a reviewed PR to retain release history.
+After merging, check both workflows and compare [deployed metadata](https://fischerjooo.github.io/rally-and-chill/version.json) with main. For an expired artifact, rerun **Validate** on main. Retry a transient deployment failure with **Publish Pages**. For a regression, revert through a reviewed PR to retain release history.

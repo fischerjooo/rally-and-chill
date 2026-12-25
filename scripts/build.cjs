@@ -45,7 +45,7 @@ function build(out = '_site', env = process.env) {
   const short = version.slice(1).split('-')[0] + (pr?' b'+pr:'');
   change('index.html',' data-development','');
   change('hud.js',"const RELEASE='"+raw+"'","const RELEASE='"+short+"'");
-  change('index.html','Rally Rama · v'+raw,'Rally Rama · '+version);
+  change('index.html','Rally &amp; Chill · v'+raw,'Rally &amp; Chill · '+version);
   change('sw.js','BUILD_REVISION',revision);
   const album = createHash('sha256');
   const songs = fs.readdirSync(path.join(out,'music')).sort().map(file=>{
@@ -57,12 +57,12 @@ function build(out = '_site', env = process.env) {
   change('sw.js','MUSIC_REVISION',album.digest('hex').slice(0,20));
   change('sw.js','/*MUSIC_FILES*/',songs.map(pair=>JSON.stringify(pair)).join(','));
   if (pr) {
-    change('journey.js','watchorama.roadbook.v1','rally-rama.beta.'+pr+'.roadbook.v1');
+    change('journey.js','watchorama.roadbook.v1','rally-and-chill.beta.'+pr+'.roadbook.v1');
     change('index.html','<head>', '<head>\n<meta name="robots" content="noindex">');
     const file = path.join(out,'manifest.webmanifest');
     const manifest = JSON.parse(fs.readFileSync(file));
-    manifest.name = 'Rally Rama • Beta '+pr;
-    manifest.short_name = 'Rally β'+pr;
+    manifest.name = 'Rally & Chill • Beta '+pr;
+    manifest.short_name = 'Rally & Chill β'+pr;
     fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
   }
   // Omit indentation and standalone developer comments. Keep line numbers

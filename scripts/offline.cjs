@@ -24,5 +24,5 @@ const music=fs.readdirSync('_site/music').sort().map(file=>{
 assert.equal(music.length,26);
 html=html.replace('<body>','<body>\n'+music.join('\n'));
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/Rally-Rama.html',html);
+fs.writeFileSync('artifacts/Rally-and-Chill.html',html);
 console.log('Standalone game',Buffer.byteLength(html),'bytes');
