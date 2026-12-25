@@ -479,7 +479,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T10 Pit priorities
 - [x] T11 Welcome
 - [x] T12 Interactive guide
-- [ ] T13 First engine
+- [x] T13 First engine
 - [ ] T14 First kilometre
 - [ ] T15 Job collection
 - [ ] T16 Next action
@@ -665,3 +665,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Timed cards may pass too quickly
 - **Next priority** First engine
+
+## TOURING ITERATION 13/30
+
+- **Primary focus** First engine
+- **Playtest performed** Spot the first engine purchase · Chromium phone and desktop, before and after.
+- **Problems discovered** Grey first purchase resembled a disabled button
+- **Severity** Medium
+- **Player impact** New players may wait after reaching 12 CR
+- **Changes implemented** Show remaining credits until ready then gold and gently moving chevrons
+- **Verification performed** Opened at 12 and purchased in follow-up play, income reached 1.65
+- **Before and after comparison** Grey first purchase resembled a disabled button → Show remaining credits until ready then gold and gently moving chevrons
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Focus on distance next
+- **Next priority** First kilometre
