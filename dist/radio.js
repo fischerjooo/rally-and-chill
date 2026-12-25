@@ -1,4 +1,4 @@
-/* Rally Rama • the soundtrack consists exclusively of the supplied MP3s. */
+/* Rally & Chill • the soundtrack consists exclusively of the supplied MP3s. */
 (() => {
   'use strict';
   let selected=0, ctx, output, music, motor, road, rumble, tyreFilter, filter;

@@ -16,7 +16,7 @@ module.exports = function gallery(build, views) {
   }).join('')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rally Rama · Screenshots</title>
+  <title>Rally &amp; Chill · Screenshots</title>
   <style>
   *{box-sizing:border-box}body{margin:0 auto;padding:24px 4% 64px;background:#100e18;color:#fff4ea;
     max-width:1512px;font:16px/1.5 ui-monospace,monospace}
@@ -32,8 +32,8 @@ module.exports = function gallery(build, views) {
   .shot:hover,.shot:focus-visible{border-color:currentColor}b{padding-left:4px}small{padding-right:4px}
   img{width:100%;height:clamp(220px,24vw,334px);object-fit:contain;grid-column:1/-1;background:#0d0a11}
   </style></head><body>
-  <nav><a href="../">← Play Rally Rama</a>${nav}</nav>
+  <nav><a href="../">← Play Rally &amp; Chill</a>${nav}</nav>
   <header><em>${escape(build.version)} · ${escape(build.revision.slice(0, 8))}</em>
-  <h1>Rally Rama</h1><p>${views.length} Chromium screenshots from simulated drives. Select a frame for full size.</p></header>
+  <h1>Rally &amp; Chill</h1><p>${views.length} Chromium screenshots from simulated drives. Select a frame for full size.</p></header>
   ${sets}</body></html>\n`
 }

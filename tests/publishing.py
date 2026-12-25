@@ -12,7 +12,7 @@ import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import assemble as pages  # noqa: E402
 
-REPO = 'test-owner/rally-rama'
+REPO = 'test-owner/rally-and-chill'
 MAIN = '1'*40
 HEAD = '2'*40
 MERGE = '3'*40

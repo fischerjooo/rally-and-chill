@@ -1,8 +1,8 @@
-# Rally Rama
+# Rally & Chill
 
 An idle rally game with a moving 3D camera, a low-resolution sunset and 26 MP3 recordings. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for twelve timed Rally courses.
 
-**GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
+**GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-and-chill/) · [PR betas](https://fischerjooo.github.io/rally-and-chill/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-and-chill/screenshots/) · [Actions](https://github.com/fischerjooo/rally-and-chill/actions)
 
 ## Start your journey
 
@@ -121,8 +121,8 @@ If the active controller disconnects during Rally, the clock stops. Center the s
 
 ## Install on Android
 
-1. Open the [main game](https://fischerjooo.github.io/rally-rama/) in Chrome while online. Wait for the road to appear and the app to finish caching.
-2. Tap **Rally Rama** and choose **Install**, or open Chrome’s menu and choose **Add to Home screen** → **Install** when offered.
+1. Open the [main game](https://fischerjooo.github.io/rally-and-chill/) in Chrome while online. Wait for the road to appear and the app to finish caching.
+2. Tap **Rally & Chill** and choose **Install**, or open Chrome’s menu and choose **Add to Home screen** → **Install** when offered.
 3. Launch from the home screen. Portrait and landscape layouts adapt to rotation. Once cached, the game can restart offline. When an update is ready, use **Update** in drive settings between repairs.
 
 ## Saves and privacy

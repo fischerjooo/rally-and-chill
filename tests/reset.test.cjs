@@ -77,7 +77,7 @@ test('the fourth ascent unlocks Proto and keeps driver records, stars and skill 
 });
 
 test('confirmed full reset clears all careers, pending photos and Rally, preserving preferences and sibling installs',()=>{
-  const store=new Map([['another-app','keep'],['rally-rama.beta.14.roadbook.v1','beta']]);
+  const store=new Map([['another-app','keep'],['rally-and-chill.beta.14.roadbook.v1','beta']]);
   const g=game({data:career(),store});
   g.setPause(false);
   g.Trip.snap();
@@ -97,7 +97,7 @@ test('confirmed full reset clears all careers, pending photos and Rally, preserv
   g.Trip.photograph();
   g.Trip.save();
   assert.equal(store.get('another-app'),'keep');
-  assert.equal(store.get('rally-rama.beta.14.roadbook.v1'),'beta');
+  assert.equal(store.get('rally-and-chill.beta.14.roadbook.v1'),'beta');
   const saved=store.get(saveKey);
   assert.equal(stale.Trip.save(),false);
   assert(!stale.Trip.prestige());

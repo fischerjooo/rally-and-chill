@@ -17,7 +17,7 @@ async function fixture(dir = '_site') {
   const build = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'))
   assert.match(build.version, /^v?[0-9][\w.+-]*$/)
   if (build.channel === 'beta') assert.match(String(build.pr), /^[1-9]\d*$/)
-  const prefix = '/rally-rama/' + (build.channel === 'beta' ? 'beta/pr-' + build.pr + '/' : '')
+  const prefix = '/rally-and-chill/' + (build.channel === 'beta' ? 'beta/pr-' + build.pr + '/' : '')
   const server = createServer((req, res) => {
     const name = new URL(req.url, 'http://localhost').pathname
     const rel = name.slice(prefix.length) + (name.endsWith('/') ? 'index.html' : '')

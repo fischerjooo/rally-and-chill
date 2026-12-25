@@ -673,7 +673,7 @@ const Book=(()=>{
       if(asc)press('ascend','Ascension',()=>{open(2);League.open(3)},[ix,sy-dy-6,iw,dy],lavender,true);
       const split=app?iw*.45:0;
       if(app)press(app,app,RallyApp.apply,[ix,sy,split-5,dy],update?green:cyan,update,
-        update?'Update and reload Rally Rama':'Install Rally Rama');
+        update?'Update and reload Rally & Chill':'Install Rally & Chill');
       press('resetSave','reset save',()=>open(2,true),[ix+split,sy,iw-split,dy],pink,false,'Reset all progression')
     }
     if(draw){

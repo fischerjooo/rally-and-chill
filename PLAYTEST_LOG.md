@@ -1,4 +1,4 @@
-# Rally Rama · Studio playthroughs
+# Rally & Chill · Studio playthroughs
 
 Thirty focused passes, starting with v1.12.0 at 54ae25c. Each entry describes a browser playtest before and after the change. The release record is in the corresponding merged pull request and GitHub Actions run. Checklist marks refer to verified implementation. Publication is checked separately against the exact release commit.
 

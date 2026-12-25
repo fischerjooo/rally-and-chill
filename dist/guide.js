@@ -105,7 +105,7 @@ const Guide=(()=>{
   }
 
   const slides=[
-    ['flag','Welcome to Rally Rama','Auto-drive. Fit an engine at 12 CR.',3000],
+    ['flag','Welcome to Rally & Chill','Auto-drive. Fit an engine at 12 CR.',3000],
     ['coin','Cruise','The car drives itself. Earn CR as you go.',4300],
     ['garage','Upgrade','At 12 CR, fit your first engine.',4200],
     ['jobs','Explore','At 1 km, tap CR to claim a bolt.',4200]
