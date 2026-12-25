@@ -86,6 +86,12 @@ const Trip=(()=>{
   const spare=()=>skillTotal()-data.tree.reduce((a,b)=>a+b,0);
   const needed=i=>i>=3&&data.tree[i-3]===0;
   const nextPoint=()=>Math.ceil(50*2.04**rank());
+  function rankProgress(){
+    const level=rank(),end=50*2.04**level,start=level?end/2.04:0;
+    if(end>1e15)return null;
+    return {remaining:Math.max(1,Math.ceil(end-data.tourCR)),
+      fraction:Math.max(0,Math.min(1,(data.tourCR-start)/(end-start)))}
+  }
   const cap=()=>Math.min(24,8+data.level[7]+data.tree[2]+data.perks[1]);
   const awayRate=()=>Math.min(1,.35+.03*data.level[7]+.07*data.tree[2]+.025*data.shop[2]+.04*data.perks[1]+(data.model===2?.2:0));
   const duration=()=>15+3*data.tree[3];
@@ -588,6 +594,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

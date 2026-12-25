@@ -241,3 +241,15 @@ test('one-point refunds preserve dependent skills and other sets across reload',
   assert.ok(saved.refundPoint(8));
   assert.equal(saved.data.target, -1);
 });
+
+test('rank meter uses fractional season earnings and resets at each boundary',()=>{
+  const {Trip:t}=game();
+  for(const [earned,remaining] of [[0,50],[49.9,1],[50,52],[102,107],[207.9,1],[208.09,217]]){
+    t.data.tourCR=earned;
+    const p=t.rankProgress();
+    assert.equal(p.remaining,remaining);
+    assert(p.fraction>=0&&p.fraction<1);
+  }
+  t.data.tourCR=1e15;
+  assert.equal(t.rankProgress(),null);
+});
