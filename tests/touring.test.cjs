@@ -107,3 +107,15 @@ test('low fuel opens the pump, explicit repairs still select the job',()=>{
   Pit.open(0);
   button('Open garage');
 });
+
+test('the repair action survives driving after filling up',()=>{
+  const g=game({unlocked:true});
+  g.Service.tick(300);
+  g.Trip.data.fuel=3;
+  g.Pit.open();
+  g.button('Refuel').click();
+  g.Trip.tick(1,.024);
+  g.placeButtons();
+  g.button('Next repair').click();
+  g.button('Open garage');
+});

@@ -487,7 +487,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T18 Service overview
 - [x] T19 Upgrade choices
 - [x] T20 Attention cues
-- [ ] T21 Repair guidance
+- [x] T21 Repair guidance
 - [ ] T22 Return summary
 - [ ] T23 Offline timer
 - [ ] T24 Save migration
@@ -777,3 +777,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
 - **Remaining issues** Unverified physical audio timing
 - **Next priority** Repair guidance
+
+## TOURING ITERATION 21/30
+
+- **Primary focus** Repair guidance
+- **Playtest performed** Keep repairs reachable after a refill · Chromium phone and desktop, before and after.
+- **Problems discovered** A fraction of a litre burned removed Next repair
+- **Severity** High
+- **Player impact** The next tap could close the pit unexpectedly
+- **Changes implemented** Keep repairs available above reserve when work is due
+- **Verification performed** Drove 24 m after refilling and retained Next repair. Regression clicked through successfully, ten tests passed
+- **Before and after comparison** A fraction of a litre burned removed Next repair → Keep repairs available above reserve when work is due
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.2 OP 8
+- **Remaining issues** Full button still accepts tiny top ups
+- **Next priority** Return summary
