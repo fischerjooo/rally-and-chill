@@ -96,7 +96,7 @@ function createSeason(d) {
       medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
       elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
-      full:d.full,explored:d.explored,earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
+      full:d.full,explored:d.explored,passExplore:d.passExplore,earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
       station:d.station,pin:d.pin,lessons:d.lessons,music:s.music,song:s.song,
       pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
       repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}

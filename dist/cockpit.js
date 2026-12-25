@@ -7,7 +7,21 @@ const Cockpit=(()=>{
   const home=.352;
   let pan=0,tilt=0,drag=null,dx=0,dy=0;
   const racing=()=>Rally.running();
-  function center(){pan=tilt=dx=dy=0;drag=null}
+  let yawRate=0,handRate=0;
+  function center(){pan=tilt=dx=dy=yawRate=handRate=0;drag=null}
+  // Analytic critically damped response. A discontinuous shoulder impulse
+  // or a digital direction change cannot instantly reverse the driver's
+  // hands or head. Physical contact and wheel inputs stay unfiltered.
+  function follow(heading,lock,h,race=false){
+    const freq=race?19:17,e=Math.exp(-freq*h);
+    const delta=steer.heading-heading,v=yawRate+freq*delta;
+    yawRate=(yawRate-h*freq*v)*e;
+    steer.heading=heading+(delta+h*v)*e;
+    const k=race?26:21,f=Math.exp(-k*h);
+    const angle=steer.wheel-lock,w=handRate+k*angle;
+    handRate=(handRate-h*k*w)*f;
+    steer.wheel=lock+(angle+h*w)*f
+  }
   function glance(x,y){
     drag=pointer;
     dx=.83*Math.tanh(x*3.3);
@@ -22,8 +36,8 @@ const Cockpit=(()=>{
     // Look into the next bend rather than chasing each small wheel input.
     // Heading contributes to the projected road already.
     const bend=trackFrame(m).yaw-trackFrame(m+(race?15:21)).yaw;
-    const gaze=moving?(race?.012*steer.wheel+.048*Math.tanh(2*bend):.14*steer.heading+smooth(t)*bend*.75):0;
-    const dive=race&&moving?-.54*Rally.state.pitch:0;
+    const gaze=moving?(race?.006*steer.wheel+.048*Math.tanh(2*bend):smooth(t)*bend*.58):0;
+    const dive=race&&moving?-.31*Rally.state.pitch:0;
     pan=mix(pan,held?dx:glancing?-.78*stick.x:gaze,rate);
     tilt=mix(tilt,held?dy:glancing?.34*stick.y:dive,rate);
     const yaw=look.yaw=Math.PI+pan,ct=cos(tilt),st=sin(tilt),c=cos(yaw),s=sin(yaw);
@@ -456,5 +470,5 @@ const Cockpit=(()=>{
       v[i+7]=v[i+7]*(bright+.07*night)+lamp*(.82+violet)
     }
   }
-  return {lens,draw,dials,glance,center}
+  return {lens,draw,dials,glance,center,follow}
 })();

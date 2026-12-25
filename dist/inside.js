@@ -9,11 +9,9 @@
   const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const tint = (color,k) => '#' + [1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');
 
-  window.rimModel = function(mesh, side, level=0) {
+  window.rimModel = function(mesh, side, level=0,grade=0,alloy='#d7d9de') {
     const N=24;
-    const metal=level>=6?['#6c7776','#bab7a2','#aca989','#f0deba']:
-      level>=3?['#594026','#d39a45','#84592d','#ffcb6b']:
-      ['#42424a','#a19889','#655c53','#cfbaa1'];
+    const metal=[tint(alloy,.33),grade>=3?'#aca48e':tint(alloy,.79),tint(alloy,.64),alloy];
     const at = (x,r,a) => [side*x,r*cos(a),r*sin(a)];
     // Turn the tire, bead, rim lip, inner barrel and brake disc about the axle.
     // Successive rings vary axially as well as radially.
@@ -33,6 +31,10 @@
       for(let j=1;j<profile.length;j++) {
         const [x0,r0]=profile[j-1], [x,r,col]=profile[j];
         let finish=level&&j>=17&&j<21?metal[[2,3,1,0][j-17]]:col;
+        // Painted bead and two opposing sidewall tyre marks. Reuse
+        // existing tread segments to avoid decals fighting the rubber.
+        if(grade>=2&&j===14&&i%12<3)finish='#988c7c';
+        if(grade>=3&&j===16)finish=alloy;
         mesh.quad(at(x0,r0,a),at(x0,r0,b),at(x,r,b),at(x,r,a),tint(finish,.966+.034*sin(3.21*i)));
       }
       mesh.tri(at(-.085,.180,a),at(-.085,.180,b),[-.085*side,0,0],'#151418');
@@ -44,14 +46,15 @@
       }
     }
     // Forged, gravel and lightweight tarmac sets have their own spoke patterns.
-    const spokes=level>=6?12:level>=3?6:8;
+    const spokes=level?[8,5,6,9,10,12][grade]:8;
     for(let i=0;i<spokes;i++) {
-      const a=i*tau/spokes;
       function section(r,x,width) {
+        const sweep=grade===3?.18:grade===4?(i%2?.13:-.13):grade===5?.1:0;
+        const a=i*tau/spokes+sweep*(r-.06)/.14;
         const p=(s,d)=>[side*d,r*cos(a)-s*sin(a), r*sin(a)+s*cos(a)];
         return [p(-width,x-.022),p(-width*.73,x),p(width*.73,x),p(width,x-.022)];
       }
-      const arm=level>=6?.016:level>=3?.034:level?.024:.018;
+      const arm=level?[.024,.039,.033,.021,.015,.013][grade]:.018;
       const rings=[section(.059,.092,.032),section(.13,.102,arm),section(.177,.102,arm+.003),section(.202,.099,arm+.024)];
       for(let j=1;j<rings.length;j++){
         const l=rings[j-1],r=rings[j];
@@ -66,7 +69,7 @@
       }
     };
     hub(0,0,.082,.043,.094,16,'#302b2d',level?metal[2]:'#574e4d');
-    hub(0,0,.028,.094,.1,10,'#373033',level>=3?'#b82e22':'#282528');
+    hub(0,0,.028,.094,.1,10,'#373033',level?alloy:'#282528');
     for(let i=0;i<5;i++){
       const y=.051*cos(i*tau/5),z=.051*sin(i*tau/5);
       hub(y,z,.013,.094,.096,6,'#262327','#1c191d');
@@ -74,7 +77,7 @@
     }
   };
 
-  window.cockpitModel = function(mesh, navigator=0) {
+  window.cockpitModel = function(mesh, navigator=0,grade=0,crew='#d7d9de') {
     const X=.447;
     function connect(a,b,col) {
       for(let i=0;i<a.length;i++){
@@ -408,7 +411,7 @@
     // roadbook, and a microphone turns with the headset and head.
     function seatNavigator(){
       const N=-X+.011;
-      const suit=navigator>=6?'#ad5339':navigator>=3?'#3b7280':'#934437';
+      const suit=grade?tint(crew,.71):'#934437';
       mesh.mode=7;
       mesh.reserve(wheelStart-suitStart);
       const v=mesh.vertices;
@@ -423,14 +426,15 @@
           for(let i=0;i<3;i++)v[dst+5+i]=c[i]*v[j+7]*3.34
         }
       }
-      const glove='#343341',ivory='#d7bd92';
+      const glove='#343341',ivory='#d7bd92',digital=grade>=3;
       const page=(x,y,n=0)=>[N+x,.854+y*.72-n*.695,-.146-y*.695-n*.72+Math.abs(x)*.082];
       for(const s of pairs){
         const shoulder=[N+s*.15,.886,.273],elbow=[N+s*.174,.682,.096];
         const wrist=page(s*.173,-.032,-.043);
         tube(shoulder,elbow,.072,.054,suit,8,true);
         tube(plus(shoulder,[0,.033,.031]),shoulder,.049,.073,suit,8,true);
-        tube(blend(shoulder,elbow,.12),blend(shoulder,elbow,.2),.074,.071,ivory,8);
+        tube(blend(shoulder,elbow,.12),blend(shoulder,elbow,.2),.074,.071,crew,8);
+        if(grade>=2)tube(blend(shoulder,elbow,.22),blend(shoulder,elbow,.26),.072,.069,ivory,8);
         tube(elbow,wrist,.056,.037,suit,8,true);
         tube(blend(elbow,wrist,.86),wrist,.042,.04,glove,7);
         tube(wrist,page(s*.156,.007,.006),.037,.031,glove,6,true);
@@ -440,7 +444,7 @@
           tube(page(s*.166,h,.007),page(s*.128,h,.013),.011,.009,'#494252',5,true);
         }
         // The cover and individual pages bend back slightly at the spine.
-        for(const [w,h,n,col] of [[.155,.155,.005,'#ae9063'],[.147,.149,0,ivory]]){
+        for(const [w,h,n,col] of [[.155,.155,.005,digital?'#242935':'#ae9063'],[.147,.149,0,digital?'#163044':ivory]]){
           mesh.quad(page(0,-h,n),page(s*w,-h,n),page(s*w,h,n),page(0,h,n),col)
         }
         for(let j=0;j<7;j++){
@@ -451,22 +455,22 @@
         const points=s>0?[.08,.063,.078,.054,.096,.12,.105]:[.053,.066,.049,.097,.097,.044,.038];
         const mark=(x,y,w,h,tone)=>mesh.quad(page(s*x,y,.009),page(s*(x+w),y,.009),
           page(s*(x+w),y-h,.009),page(s*x,y-h,.009),tone);
-        mark(.014,.146,.126,.012,'#603827');
+        mark(.014,.146,.126,.012,crew);
         mark(.017,.068,.015,.017,'#304f59');
         mark(.041,.065,.037,.006,'#786048');
         mark(.011,-.038,.017,.041,'#9b7955');
         mark(.014,-.101,.039,.006,'#6a5741');
         for(let j=1;j<points.length;j++){
-          tube(page(s*points[j-1],.17-j*.042,.01),page(s*points[j],.128-j*.042,.01),.003,.003,'#753836',3);
-          if(j===2||j===4)mark(points[j]-.008,.136-j*.042,.016,.016,'#874637')
+          tube(page(s*points[j-1],.17-j*.042,.01),page(s*points[j],.128-j*.042,.01),.003,.003,digital?'#73d3de':'#753836',3);
+          if(j===2||j===4)mark(points[j]-.008,.136-j*.042,.016,.016,digital?crew:'#874637')
         }
       }
       tube(page(0,-.153,.005),page(0,.153,.005),.007,.007,'#524853',6);
-      for(let j=-5;j<=5;j++)tube(page(-.009,j*.026,.013),page(.009,j*.026,.013),.0025,.0025,'#c7af91',4);
-      if(navigator>=3){
+      if(!digital)for(let j=-5;j<=5;j++)tube(page(-.009,j*.026,.013),page(.009,j*.026,.013),.0025,.0025,'#c7af91',4);
+      if(grade){
         mesh.box(N,.893,-.456,.254,.078,.111,'#252537');
         mesh.box(N,.892,-.397,.23,.062,.007,'#346056');
-        mesh.box(N,.894,-.391,.166,.019,.004,'#ffb96a');
+        mesh.box(N,.894,-.391,.166,.019,.004,crew);
         for(let j=-1;j<=1;j++)mesh.box(N+.044*j,.902,-.515,.025,.012,.008,'#aa8c79');
       }
       const start=mesh.length;
@@ -474,19 +478,20 @@
       const buf=mesh.vertices;
       // Retain the sculpt's eyelids and facial planes. Narrow the jaw,
       // shade the hair chestnut and sweep a fringe across the forehead.
-      const hair=tone(navigator>=6?'#d18c56':'#a25232');
+      const hair=tone('#a25232');
       for(let j=headStart;j<headEnd;j+=10){
         const i=j-wheelStart,dst=mesh.length;
         buf.set(source.subarray(i,i+10),dst);mesh.length+=10;
         const x=source[i],y=source[i+1],z=source[i+2];
         buf[dst]=x*(.96-.10*clamp(-y/.085));buf[dst+1]=y*.97;buf[dst+2]=z*.96;
+        if(grade>=4&&y>.044)buf[dst+1]=.043+(y-.044)*.76;
         if(source[i+5]<.24&&(y>.035||z>.01||Math.abs(x)>.077)){
           for(let k=0;k<3;k++)buf[dst+5+k]=hair[k]*source[i+5]*5.41;
         }else{
           buf[dst+5]*=1.27;buf[dst+6]*=1.34;buf[dst+7]*=1.34
         }
       }
-      const accent=navigator>=6?'#d39350':'#a85132';
+      const accent='#a85132';
       const fringe=[[-.074,.028,-.066],[-.061,.045,-.081],[-.039,.044,-.091],
         [-.022,.052,-.094],[.009,.038,-.099],[.024,.047,-.096],[.061,.032,-.077],[.075,.008,-.055]];
       for(let k=1;k<fringe.length;k++){
@@ -496,9 +501,9 @@
       for(const s of pairs){
         const side=[s*.082,-.006,.002],outer=[s*.113,-.006,.002];
         tube(side,outer,.051,.041,'#1c1c27',10,true);
-        tube(outer,plus(outer,[s*.004,0,0]),.035,.034,'#d7c7a6',10,true);
+        tube(outer,plus(outer,[s*.004,0,0]),.035,.034,crew,10,true);
         tube(plus(outer,[s*.005,0,0]),plus(outer,[s*.009,0,0]),.027,.023,'#4c4650',8,true);
-        const band=a=>[s*.104*cos(a),.018+.114*sin(a),.003];
+        const band=a=>[s*(grade>=4?.113:.104)*cos(a),.018+(grade>=4?.127:.114)*sin(a),.003];
         for(let j=0;j<5;j++)tube(band(j*pi/10),band((j+1)*pi/10),.011,.011,'#211d26',5);
         // Swept bob behind the headset cups, trimmed above the collar.
         const locks=[[.056,.05,.058],[.047,.008,.096],[.021,.001,.108],[0,.001,.112]];
@@ -512,9 +517,21 @@
           tube(root,tip,.025,.011,tint(accent,.98-.09*i),6,true);
         }
       }
-      tube([.107,-.015,.001],[.082,-.045,-.083],.004,.004,'#121422',5);
-      tube([.082,-.045,-.083],[.028,-.053,-.119],.004,.004,'#121422',5);
-      tube([.047,-.051,-.108],[.023,-.053,-.119],.012,.011,'#2c2327',7,true);
+      if(grade>=4){
+        // Team cap in head space. The visor follows the navigator's
+        // glance, with the headset band passing above the crown.
+        const loop=(r,y)=>ring(12,a=>[r*.1*cos(a),y,r*.122*sin(a)]);
+        const base=loop(1,.044),seam=loop(.97,.083),top=loop(.69,.114);
+        const panels=i=>i===8||i===9?crew:tint(suit,.7);
+        connect(base,seam,panels);connect(seam,top,panels);
+        cap(top,[0,.125,0],suit);
+        const brim=[[-.081,.044,-.059],[-.063,.036,-.151],[.063,.036,-.151],[.081,.044,-.059]];
+        mesh.quad(...brim,grade===5?crew:'#211d26');
+        if(grade===5)connect(base,loop(1.01,.058),crew)
+      }
+      tube([-.107,-.015,.001],[-.082,-.045,-.083],.004,.004,'#121422',5);
+      tube([-.082,-.045,-.083],[-.028,-.053,-.119],.004,.004,'#121422',5);
+      tube([-.047,-.051,-.108],[-.023,-.053,-.119],.012,.011,'#2c2327',7,true);
       const end=mesh.length,bind=mesh.vertices.slice(start,end);
       mesh.mode=0;
       return function read(time,turn){

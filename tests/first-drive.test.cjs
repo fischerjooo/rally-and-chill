@@ -47,25 +47,25 @@ test('even a long idle return must earn every mode, beginning with a single engi
   t.photograph();
   assert(c.tab(6)&&!c.tab(4)&&!c.tab(5));
   const until=km=>{for(let n=0;n<400&&t.data.explored<km;n++)g.play(1,1);near(Math.floor(t.data.explored*10)/10,km)};
-  until(5);
-  assert(t.pin(1)&&!t.pin(2)&&!t.tune(1));
   until(6);
-  assert(t.tune(1)&&!t.tune(2)&&!t.send(0));
+  assert(t.pin(1)&&!t.pin(2)&&!t.tune(1));
   until(7);
+  assert(t.tune(1)&&!t.tune(2)&&!t.send(0));
+  until(9);
   assert(t.send(0)&&!c.has('pit')&&!s.pending());
-  until(8.5);
+  until(11);
   assert(!s.pending()&&c.pitCount()===1);
   g.play(16,1);
   assert(s.available(0)&&s.record().lesson&&s.task().points.length===1);
   assert(!s.event()&&!c.stages()&&!c.has('ascend')&&!g.Rally.unlocked(0));
-  g.play(300,1);
+  g.play(400,1);
   assert(c.events()&&c.has('skills')&&c.has('shop')&&!g.Rally.unlocked(0));
   assert(controls(g).includes('Take postcard')&&!controls(g).includes('Rally'));
-  assert(t.data.explored===14&&c.pitCount()===1);
+  assert(t.data.explored===20&&c.pitCount()===1);
 });
 
 test('early Touring and retirement carry exploration without opening every repair',()=>{
-  let g=game({data:{full:false,cup:2,km:198,explored:20,earned:1e6,wallet:1e6,
+  let g=game({data:{full:false,cup:2,km:198,passExplore:0,explored:34,earned:1e6,wallet:1e6,
     level:[1],bolts:12,trips:2,cards:[1,1,1,1]}});
   const t=g.Trip;
   assert(t.career.has('rally')&&t.career.stages()&&!t.career.has('builds'));
@@ -75,7 +75,7 @@ test('early Touring and retirement carry exploration without opening every repai
   assert(t.prestige());
   g=g.reload();
   assert.equal(g.Trip.data.km,0);
-  assert.equal(g.Trip.data.explored,20);
+  assert.equal(g.Trip.data.explored,34);
   assert(!g.Trip.career.has('builds'));
   assert.equal(g.Service.openCount(),2);
   g.play(210,1);

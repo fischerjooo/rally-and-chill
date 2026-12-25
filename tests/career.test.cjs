@@ -26,7 +26,7 @@ test('only the next instruction is live, and the career unfolds with the car',()
   assert(t.promote());
   assert(c.tab(6)&&t.buy(2));
   assert(!c.tab(1));
-  g.play(205,2);
+  g.play(330,2);
   assert(c.tab(1)&&t.train(0));
   assert(!t.canPrestige());
 });
@@ -124,7 +124,7 @@ test('only the current chapter shortcut counts, and each shortcut is earned once
   while(a.Service.task())assert(a.Service.act(a.Service.targets()[0]));
   assert(a.Service.test());
   assert.equal(a.Trip.targets()[0][2],3.2);
-  assert.equal(a.reload().Trip.career.distance(2),52);
+  assert.equal(a.reload().Trip.career.distance(2),64);
   const b=game({data:{season:1,earned:50000,km:1}});
   for(let n=0;n<3;n++){
     if(n)b.play(5.1,10);
@@ -132,7 +132,7 @@ test('only the current chapter shortcut counts, and each shortcut is earned once
     assert(b.Trip.perfect()&&b.Trip.snap());
     b.Trip.photograph()
   }
-  assert.equal(b.Trip.career.distance(3),152);
+  assert.equal(b.Trip.career.distance(3),160);
   const c=game({data:{season:2}});
   for(let i=0;i<2;i++){
     c.Service.state.event={kind:'sprint',won:false,left:5};
@@ -213,4 +213,61 @@ test('a first-time driver following only the suggested actions can finish within
     g.Trip.save()
   }
   assert.fail('Tour stalled at '+g.Trip.career.goal().title)
+});
+
+test('legacy saves keep qualified cuts and only the hardware and modes already earned',()=>{
+  for(const [cup,km,old,standard] of [[1,11.3,11.2,16],[2,52.3,52,64],[3,152,152,160]]){
+    const saved={cup,km,passKm:0,won:false,cut:1,explored:km,full:false};
+    const legacy=game({data:saved});
+    assert.equal(legacy.Trip.career.distance(cup),old);
+    legacy.Trip.save();
+    const again=legacy.reload().Trip;
+    near(again.data.km,km);
+    assert.equal(again.career.distance(cup),old);
+    assert.equal(game({data:{...saved,passExplore:0}}).Trip.career.distance(cup),standard);
+  }
+  for(const [km,count,stages] of [[14,2,false],[17.5,2,false],[18,2,true],[37.5,3,true],[38,4,true]]){
+    const g=game({data:{cup:2,km,explored:km,full:false,won:false,passKm:0}}),c=g.Trip.career;
+    assert.equal(c.pitCount(),count);
+    assert(c.has('rally'));
+    assert.equal(c.stages(),stages);
+    assert.equal(g.Trip.data.explored,km);
+    g.Trip.save();
+    assert.equal(g.reload().Trip.career.pitCount(),count);
+  }
+});
+
+test('each physical grade refits once, includes paint changes and quotes actual earnings',()=>{
+  const {Trip:t,window}=game({unlocked:true,data:{wallet:1e15,earned:1e15}});
+  assert.deepEqual([...t.tints],['#d7d9de','#80eb9b','#ffe164','#c195ff','#ff974d','#ff5966']);
+  for(const [i,name] of t.upgrades.entries()){
+    const grades=t.grades(i),refits=[];
+    window.fitCar=paint=>refits.push([t.data.level[i],paint]);
+    assert.equal(6,grades.length);
+    assert.equal(t.nextFit(i),1);
+    for(let l=1;l<=t.limit[i];l++){
+      const before=t.rate(),gain=t.gain(i);
+      assert(t.buy(i),name);
+      near(t.rate()-before,gain,Math.max(1e-6,gain*1e-7));
+      assert.equal(t.tierFor(i),grades.findLastIndex(n=>l>=n));
+      assert.equal(t.nextFit(i),grades.find(n=>n>l));
+    }
+    assert.deepEqual(refits,[...grades].map(l=>[l,i===0||i===9]));
+    assert(!t.buy(i));
+  }
+});
+
+test('garage inspection follows the selected part at rest and preserves the cockpit',()=>{
+  const g=game({unlocked:true,width:390,height:844,data:{earned:1e6,level:[1]}});
+  g.nextCamera(5);
+  g.setPause(true);g.placeButtons();
+  g.button('Garage').click();
+  const nose=g.camera();
+  g.button('aero wing').click();
+  const tail=g.camera();
+  assert(nose.yaw<1&&tail.yaw>2);
+  assert(tail.focusY<.3&&tail.focal>0);
+  assert.equal(g.drive.cam,5);
+  g.button('Back to drive').click();
+  assert(g.camera().cockpit);
 });

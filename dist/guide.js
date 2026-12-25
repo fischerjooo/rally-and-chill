@@ -26,8 +26,8 @@ const Guide=(()=>{
     tune:'Spend medals on lasting upgrades'
   };
   const path=[
-    ['garage',0,'garage','garage'],...C.roads.filter(a=>a[1]<14),
-    ['ascend',0,'NG+ preview','star'],...C.roads.filter(a=>a[1]>=14),
+    ['garage',0,'garage','garage'],...C.roads.filter(a=>a[1]<C.gates.rally),
+    ['ascend',0,'NG+ preview','star'],...C.roads.filter(a=>a[1]>=C.gates.rally),
     ['plus',0,'ascension','flag'],['tune',0,'tuning','settings']
   ];
   function earned(key){
@@ -41,7 +41,7 @@ const Guide=(()=>{
     if(key==='ascend')return 'Club';
     if(key==='plus')return '3 cups';
     if(key==='tune')return 'first NG+';
-    if(km>=14&&!d.season&&d.cup<2)return 'Club + '+km+' km';
+    if(km>=C.gates.rally&&!d.season&&d.cup<2)return 'Club + '+km+' km';
     if(km>=4&&!d.season&&!d.cup)return 'Rookie + '+km+' km';
     if(km>=1.8&&pendingAction('jobs'))return '1 job + '+km+' km';
     if(pendingAction('garage'))return 'engine + 1 km';

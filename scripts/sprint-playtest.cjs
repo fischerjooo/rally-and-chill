@@ -12,6 +12,7 @@ const policies = {
   noSteering: {frames:8, lag:4, pedal:'gas', noise:0},
   learner:    {frames:10, lag:5, pedal:'gas', noise:.85},
   steady:     {frames:8, lag:4, pedal:'coast', noise:.6},
+  quick:      {frames:3, lag:1, pedal:'pace', noise:0},
   precision:  {frames:5, lag:2, pedal:'pace', noise:.2},
   paced:      {frames:5, lag:2, pedal:'pace', noise:.3}
 };
@@ -44,7 +45,7 @@ function qualify() {
   }
   assert(times.rookie<times.club && times.club<=times.rally && times.rally<seconds);
   assert.equal(d.cup,2);
-  assert(d.explored>=18 && d.jobs[0] && t.gallery()>=2 && d.trips);
+  assert(d.explored>=t.career.gates.stages && d.jobs[0] && t.gallery()>=2 && d.trips);
   assert(d.level[0]>=6 && d.level[2] && !d.level[1] && !d.level[4] && !d.tree.some(Boolean));
   assert(t.save());
   const restored=tab.reload();
@@ -85,7 +86,7 @@ function attempt(tab, i, paid, policy, seed=1) {
         seed=(1664525*seed+1013904223)>>>0;
         const error=noise*(seed/2147483648-1);
         if(pedal==='pace'){
-          const {turn,brake,push}=plan(Special,s,{precision:policy==='precision',noise:error});
+          const {turn,brake,push}=plan(Special,s,{precision:policy==='precision',quick:policy==='quick',noise:error});
           wheel=!turn?null:turn<0?'Steer left':'Steer right';
           foot=push?'Accelerate':brake?'Brake':null
         }else{
@@ -118,11 +119,11 @@ function driving() {
   const results = [];
   for (const [i,track] of tab.Rally.tracks.entries()) {
     assert(tab.Rally.unlocked(i));
-    const first = attempt(tab,i,false,i?'paced':'steady');
+    const first = attempt(tab,i,false,i?'quick':'steady');
     assert(first.win && first.bolts===1, 'Unlock '+track.name);
     for (const policy of Object.keys(policies)) {
       const runs = [];
-      for (let seed=1; seed<=(policy==='noSteering'?1:trials); seed++) {
+      for (let seed=1; seed<=(policies[policy].noise?trials:1); seed++) {
         tab=tab.reload();
         const r=attempt(tab,i,false,policy,seed);
         assert.equal(r.cr+r.bolts+r.kits, 0);
@@ -130,7 +131,7 @@ function driving() {
       }
       const wins=runs.filter(r=>r.win);
       if (policy==='noSteering'||policy==='steady'&&i>=3) assert.equal(wins.length, 0);
-      if (policy==='paced'||policy==='precision') assert.equal(wins.length,trials,track.name+' '+policy);
+      if (policy==='quick'||policy==='paced'&&i<3) assert.equal(wins.length,runs.length,track.name+' '+policy);
       results.push({course:track.name, policy, attempts:runs.length, wins:wins.length,
         perfect:wins.filter(r=>r.stars===3).length,
         clean:wins.filter(r=>r.hits===0).length,
@@ -140,6 +141,9 @@ function driving() {
     tab=tab.reload();
     assert.equal(tab.Trip.data.rallyWins[i],0);
   }
+  const late=results.filter(r=>r.policy==='paced').slice(-6);
+  assert(late.some(r=>r.wins<r.attempts) && late.some(r=>r.wins>0),
+    'Late stages should be sensitive to timing and steering errors');
   return results;
 }
 

@@ -100,10 +100,13 @@ function advanceSteer(dt){
     }else steer.x=laneLimit(steer.x+steer.v*h);
     // The cockpit column follows lateral travel. Differentiating a touch
     // target made the driver's hands countersteer on every input sample.
-    const turn=Math.tanh(cockpit?.36*steer.v+.065*desired:.055*dv/h+.17*steer.v);
-    const yaw=cockpit?.105*Math.tanh(steer.v/2.95):.135*Math.tanh(steer.v/1.94);
-    steer.heading=mix(steer.heading,yaw,1-Math.exp(-h*9));
-    steer.wheel=mix(steer.wheel,turn,1-Math.exp(-h*14));
+    const turn=Math.tanh(cockpit?.33*steer.v:.055*dv/h+.17*steer.v);
+    const yaw=cockpit?.072*Math.tanh(steer.v/3.2):.135*Math.tanh(steer.v/1.94);
+    if(cockpit)Cockpit.follow(yaw,turn,h);
+    else{
+      steer.heading=mix(steer.heading,yaw,1-Math.exp(-h*9));
+      steer.wheel=mix(steer.wheel,turn,1-Math.exp(-h*14))
+    }
     steer.lean=mix(steer.lean,.039*turn,1-Math.exp(-h*8));
   }
   if(!active&&Math.abs(steer.x)+Math.abs(steer.v)+Math.abs(steer.wheel)+Math.abs(steer.heading)<.00025){
@@ -160,7 +163,7 @@ function fitCar(paint=false){
 }
 let last=0,loaded=false,t=0,m=0;
 let skyStamp=-Infinity;
-const solidBatch=new Mesh(113000),windowsBatch=new Mesh(3000),lampsBatch=new Mesh(3900);
+const solidBatch=new Mesh(164000),windowsBatch=new Mesh(3000),lampsBatch=new Mesh(3900);
 function buildAtlas(){
   const map=canvas(2048,2048),ctx=map.getContext('2d');
   ctx.drawImage(art.pano,5,367,227,169,0,0,742,630);
@@ -473,7 +476,30 @@ function tourShot(dt){
 // Plan-view outline including the bumper corners, wing, exhaust and mirrors.
 const carOutline=[[.58,2.26,1.31],[.84,2.16,1.31],[.91,1.72,.87],[1,-.55,.97],
   [.92,-1.65,.78],[.81,-2.08,.77],[.71,-2.24,.75],[.17,-2.28,.78]];
+// Orbit the live car in the space beside the parts list. Do not write to
+// the driver's camera, director clock, manual zoom or cockpit controls.
+let inspectAngle=null;
+function inspectCar(L,dt,instant){
+  const part=Book.part(),goal=[.53,-.82,-.24,.32,1.22,2.4,2.61,2.09,1.41,.91][part];
+  const direct=instant||reduce||drive.pause||inspectAngle===null;
+  inspectAngle=direct?goal:inspectAngle+wraps(goal-inspectAngle)*(1-Math.exp(-dt*5.4));
+  const yaw=inspectAngle+(reduce?0:.048*sin(t*.71)),s=sin(yaw),c=cos(yaw);
+  const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.82)/.93);
+  const fw=L.portrait?W:W*(hudBounds.left+k*L.x)/innerWidth;
+  const fh=L.portrait?H*(hudBounds.top+k*L.y)/innerHeight:H;
+  const radius=7.1,tilt=.186-.089*Math.abs(s)+.087*max(0,-s),ct=cos(tilt),st=sin(tilt);
+  const size=min(fw/(4+1.12*Math.abs(s)),fh/2.95);
+  const focal=size*radius,cx=fw*.5+size*.285*sin(2*yaw),cy=fh*.45;
+  const lift=carModel?.lift||0,night=drive.weights[4]+drive.weights[5]+.89*drive.weights[9];
+  const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],[2*focal/W,2*focal/H,.89,m],
+    [night,drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,0,lift]];
+  return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
+    x:s*ct*radius,z:-c*ct*radius,eye:.89+st*radius,focusX:fw*.5/W,focusY:fh*.5/H}
+}
 function lens(dt,now,instant=false){
+  const panel=typeof Book!=='undefined'&&menu==='book'&&Book.tab()===0&&Book.layout();
+  if(panel&&!panel.flat)return inspectCar(panel,dt,instant);
+  inspectAngle=null;
   if(Rally.running())return drive.cam===5?Cockpit.lens(dt,instant):Rally.chase();
   const inMenu=typeof menu!=='undefined'&&menu!=='home';
   film.parkedAt=inMenu?(film.parkedAt??t):null;
@@ -611,7 +637,7 @@ function lens(dt,now,instant=false){
 // Use the road frame for culling and the car frame for projection. This
 // keeps the horizon steady and attaches the shadow to the moving chassis.
 // In first person the origin moves from the car centre to the driver's seat.
-function trackShift(){return 1.49-steer.x-(drive.cam===5?.455:0)}
+function trackShift(){return 1.49-steer.x-(drive.cam===5&&inspectAngle===null?.455:0)}
 function courseCamera(cam){
   const {ct,st,uni}=cam,yaw=cam.yaw+steer.heading,cs=cos(yaw),sn=sin(yaw),radius=uni[2][3];
   return {...cam,yaw,x:sn*ct*radius-trackShift(),z:-cs*ct*radius,
@@ -771,7 +797,8 @@ function drawFrame(dt=0,now=0,instant=false){
     const soft={snow:'snow',ice:'mist',dirt:'earth',gravel:'earth',sand:'earth',wet:'mist'}[race.surface];
     const gain=clamp(race.speed/29)*(.46+.54*race.slip);
     if(soft)roadSpray({kind:soft,gain},cam,glazing,lights);
-    if(race.off||race.surface==='gravel')roadSpray({kind:'gravel',gain:race.off?.84:gain},cam,glazing,lights)
+    const strike=reduce?0:clamp((race.impact||0)/.65);
+    if(strike||race.off||race.surface==='gravel')roadSpray({kind:'gravel',gain:max(strike,race.off?.84:race.surface==='gravel'?gain:0)},cam,glazing,lights)
   }
   if(drive.burst&&!reduce&&event?.kind!=='sprint'){
     roadSpray({kind:'sprint',gain:smooth(drive.burst/.85)},cam,glazing,lights)
@@ -785,7 +812,9 @@ function frame(stamp){
   GamepadInput.poll(stamp);
   const elapsed=last?max(0,(stamp-last)/1000):0;
   const dt=min(.12,elapsed);
-  if(last&&dt<1/65){requestAnimationFrame(frame);return}
+  // A 15 ms frame is common on 60 Hz phones. Dropping one doubles the
+  // next camera step, especially visibly when turning inside the cabin.
+  if(last&&dt<(drive.cam===5?1/105:1/65)){requestAnimationFrame(frame);return}
   last=stamp;
   if(!drive.pause&&!document.hidden){
     // Expensive frames should never reduce the player's income or extend a sleep timer.

@@ -65,15 +65,15 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   right();right();
   assert.equal(list('card').length,1);
   assert.deepEqual(list('pair'),[]);
-  play(87,1);
+  play(129,1);
   book.draw();
   button('Drive pair');
   left();button('Next song');button('FM dial');
   button('FM dial').click();
   assert(list('pick').length>0&&list('pick').length<t.stations.length);
   assert(!list('pick').includes('moon garden'),'the dial respects career unlocks');
-  left();button('Pin sunset valley');
-  play(118,1);
+  left();button('sunset valley').click();button('Pin sunset valley');
+  play(205,1);
   book.draw();
   left();button('Send recon');
   assert.deepEqual(list('shop'),[]);

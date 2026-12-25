@@ -294,7 +294,7 @@ test('fresh saves earn one plug lesson, then individual systems and road events'
   Pit.open(2);
   assert.equal(JSON.stringify(S.state), first);
   assert.equal(S.openCount(), 0);
-  Object.assign(d, {km: 8.5, explored: 8.5, cup: 1});
+  Object.assign(d, {km: 11, explored: 11, passExplore: 0, cup: 1});
   assert.equal(S.openCount(), 1);
   S.tick(14);
   assert.equal(S.available(), false);
@@ -315,7 +315,7 @@ test('fresh saves earn one plug lesson, then individual systems and road events'
   assert.equal(S.state.kits, 1);
   assert.equal(S.state.levels[0], 1);
   d.cup = 2;
-  for (const [i, km] of [14, 24, 38, 55].entries()) {
+  for (const [i, km] of [20, 36, 58, 86].entries()) {
     d.km = d.explored = km;
     assert.equal(S.openCount(), i + 2);
     S.tick(S.state.next);
@@ -334,7 +334,7 @@ const specials = [
 
 function benchOrder(id, seconds = 4000, completed = true, width = 320, height = 568) {
   const levels = completed ? [id === 5 ? 3 : 1, 1, 1, 1, 1] : [];
-  const tab = game({width, height, data: {season: 1, full: true, explored: 55, tourTime: seconds, paused: true,
+  const tab = game({width, height, data: {season: 1, full: true, explored: 86, tourTime: seconds, paused: true,
     repairs: {format: 2, levels, records: []}}});
   tab.Service.tick(900);
   tab.Pit.open(specials[id][2]);
@@ -440,7 +440,7 @@ test('older unfinished repairs keep progress without hidden damage before pit ac
   assert.equal(S.health(1), 1);
   assert.equal(S.state.records[1].wear, .9);
   assert.equal(S.state.selected, 0);
-  Object.assign(Trip.data, {km: 8.5, explored: 8.5, cup: 1});
+  Object.assign(Trip.data, {km: 11, explored: 11, passExplore: 0, cup: 1});
   Pit.open(1);
   assert.equal(S.record().step, 2);
   assert.equal(S.pending(), 1);
@@ -451,10 +451,10 @@ test('older unfinished repairs keep progress without hidden damage before pit ac
 test('a first tour reaches all eleven orders through ordinary fault assignment', () => {
   // A 90 km/h cruise with an enthusiastic mechanic. Time spent repairing
   // is omitted here so this bounds the first possible appearances.
-  const {Trip, Service: S} = game({data: {cup: 1, km: 8.5, explored: 8.5, tourTime: 340}});
+  const {Trip, Service: S} = game({data: {cup: 1, km: 11, explored: 11, passExplore: 0, tourTime: 440}});
   const seen = new Set();
   while (Trip.data.tourTime < 2 * 3600 && seen.size < 11) {
-    if (Trip.data.km >= 14) Trip.data.cup = 2;
+    if (Trip.data.km >= 20) Trip.data.cup = 2;
     const dt = S.state.next + .02;
     Trip.tick(dt, dt / 40);
     const slot = S.recommend();

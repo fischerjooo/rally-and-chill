@@ -4,11 +4,11 @@ The first service ticket arrives after **15 seconds of driving with the pit unlo
 
 | First tour | New tool | Skill to practice |
 | --- | --- | --- |
-| Rookie plate and 8.5 km | Spark plugs | Lift, replace and seat a plug. Later jobs use four sockets. |
-| Second plate and 14 km | Coolant | Turn the cap, drag the bottle over the port and hold to fill. |
-| 24 km | Rally wheel | Turn the wrench and tighten in a star pattern. |
-| 38 km | Battery | Remove and reconnect the two leads in order. |
-| 55 km | Air filter | Slide the clips apart and close them after replacement. |
+| Rookie plate and 11 km | Spark plugs | Lift, replace and seat a plug. Later jobs use four sockets. |
+| Second plate and 20 km | Coolant | Turn the cap, drag the bottle over the port and hold to fill. |
+| 36 km | Rally wheel | Turn the wrench and tighten in a star pattern. |
+| 58 km | Battery | Remove and reconnect the two leads in order. |
+| 86 km | Air filter | Slide the clips apart and close them after replacement. |
 
 These distances use the same exploration progress as the drive screen. New Game+ keeps the systems already earned and carries progress toward the next one. A new fault only appears in an open system. Each successful movement saves immediately. Changing tabs or leaving the game preserves the job, including a pending starter test.
 

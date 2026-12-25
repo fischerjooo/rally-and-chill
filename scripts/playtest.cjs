@@ -269,7 +269,7 @@ function career({hours,duration,interval,active=false,passive=false}, resets=3) 
   return report();
 }
 
-const report = {hz, seasonsToPlay, active:simulate('active'), checkIn:simulate('checkIn'),
+const report = {hz, seasonsToPlay, active:simulate('active'), checkIn:simulate('checkIn',75*60),
   unattended:simulate('unattended'), coldStartAway:away(game(),8),
   commute:commute(false), commuteCameraFirst:commute(true),
   careers:{
@@ -293,6 +293,9 @@ for (const run of [report.active,report.checkIn]) {
   assert(u.rally >= m.cup2 && u.stages > u.rally);
   assert(m.allStations > u.radio && m.allRoutes > u.map);
 }
+assert(report.active.unlocks.rally >= '00:12:00');
+assert(report.active.milestones.allRoutes >= '00:48:00');
+assert(report.checkIn.milestones.allRoutes < '01:15:00');
 assert(report.unattended.afterEightHoursAway.gain>0);
 assert(report.coldStartAway.km>0 && report.coldStartAway.prints===0);
 assert(report.active.checkpoints['01:00:00'].cups>=3);

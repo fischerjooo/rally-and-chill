@@ -154,7 +154,7 @@ test('a fresh drive keeps the classic camera and first valley through every inpu
   assert.equal(drive.cam,4);
   assert.equal(window.nextRoad(),0);
   Trip.data.cup=1;
-  Trip.data.explored=5;
+  Trip.data.explored=6;
   assert.equal(window.nextRoad(),1);
 });
 

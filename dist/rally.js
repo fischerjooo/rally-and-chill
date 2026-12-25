@@ -7,10 +7,11 @@ const Rally=(()=>{
   const tracks=Special.tracks;
   const unlocked=i=>Trip.career.has('rally')&&!!tracks[i]&&Number.isInteger(i)&&(i===0||Trip.data.records[i-1]>0);
   const fee=i=>i+1;
-  // A v1.7 personal best already proves a finish and possibly a par.
-  // Stars belong to the career and never stack twice on a replay.
-  const grade=(i,time,marks=0)=>time?1|(time<=tracks[i].par*1000?2:0)|(marks===2?4:0):0;
-  const stars=i=>Trip.data.stars[i]|grade(i,Trip.data.records[i]);
+  // Records from before the star ledger use the original pace targets.
+  // Keep the stamped stars of newer saves when course targets change.
+  const legacyPar=[41,44,49,51,58,54,67,68,78,84,88,101];
+  const grade=(i,time,marks=0,par=tracks[i].par)=>time?1|(time<=par*1000?2:0)|(marks===2?4:0):0;
+  const stars=i=>Trip.data.stars[i]||grade(i,Trip.data.records[i],0,legacyPar[i]);
   const count=mask=>(mask&1)+(mask>>1&1)+(mask>>2&1);
   const bonus=()=>3*tracks.reduce((n,_,i)=>n+count(stars(i)),0);
   const prize=i=>({
@@ -29,9 +30,9 @@ const Rally=(()=>{
     // A shoulder can reverse the physics heading in a single substep.
     // Dampen the seat and hands only. Line, gate and tyre checks use s.
     const seat=drive.cam===5&&dt>0;
-    steer.wheel=seat?mix(steer.wheel,-s.input,1-Math.exp(-dt*22)):-s.input;
     const heading=s.heading-s.drift;
-    steer.heading=seat?mix(steer.heading,-heading,1-Math.exp(-dt*15)):-heading;
+    if(seat)Cockpit.follow(-heading,-s.input,dt,true);
+    else{steer.heading=-heading;steer.wheel=-s.input}
     steer.lean=reduce?0:-s.roll;
     // The camera is mounted in body space. Smooth the part of its yaw
     // seen by the road, so a kerb strike can rotate the car underneath it.
@@ -58,7 +59,7 @@ const Rally=(()=>{
     for(const key of ['speed','meters','weights','scene','cam','age','portal','from','fade','burst','burstCooldown'])
       previous[key]=drive[key];
     run=Object.assign(s,{entry,prize:prize(i),previous,wasPaused:drive.pause,look:{...look},exterior,film:{...film},
-      countdown:2.5,paused:false,grip:min(1,d.level[4]/6),split:0,flash:0});
+      countdown:2.5,paused:false,grip:min(1,d.level[4]/6),protection:min(.24,d.level[8]*.02),split:0,flash:0});
     clearCameraGesture();clear();
     if(drive.pause)setPause(false);
     drive.scene=tracks[i].scene;
@@ -159,7 +160,9 @@ const Rally=(()=>{
     const yaw=Math.PI-steer.heading+(reduce?0:run.pan),c=cos(yaw),s=sin(yaw);
     const focal=min(H*1.08,W*1.26)*(1-(reduce?0:.038*clamp((run.speed-24)/12)));
     const cx=W*(.5+.027*run.x),cy=H*mix(.579,.55,landscape);
-    const lift=(carModel?.lift||0)+.003*sin(t*4.8);
+    // Let the sprung body rebound over the wheels. Leave the eye steady.
+    const bounce=reduce?0:run.shock*run.impact**2*.21*sin(18*(.65-run.impact));
+    const lift=(carModel?.lift||0)+.003*sin(t*4.8)+bounce;
     const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],
       [2*focal/W,2*focal/H,1.04,m],[drive.weights[4]+.89*drive.weights[9],drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,steer.lean,lift]];
     return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
