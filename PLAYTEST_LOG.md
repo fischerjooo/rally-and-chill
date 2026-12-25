@@ -469,7 +469,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 
 - [x] T01 A slower first car
 - [x] T02 Tyres and aero
-- [ ] T03 Garage speed estimates
+- [x] T03 Garage speed estimates
 - [ ] T04 Upgrade receipts
 - [ ] T05 A working tank and pit pump
 - [ ] T06 Engine economy
@@ -525,3 +525,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.5 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** No speed previews yet
 - **Next priority** Garage speed estimates
+
+## TOURING ITERATION 03/30
+
+- **Primary focus** Garage speed estimates
+- **Playtest performed** Preview the next speed gain in the garage · Chromium phone and desktop, before and after.
+- **Problems discovered** Only income or boost was shown
+- **Severity** Medium
+- **Player impact** Flat levels concealed the next speed reward
+- **Changes implemented** Quote the next speed-changing level from the same model
+- **Verification performed** Fitted the engine in both views. Three tests cover quotes and mutation safety
+- **Before and after comparison** Only income or boost was shown → Quote the next speed-changing level from the same model
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Fitted message still hides speed
+- **Next priority** Upgrade receipts

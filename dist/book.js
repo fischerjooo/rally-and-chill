@@ -282,7 +282,9 @@ const Book=(()=>{
       }
       text(level?'engine  L'+level:'engine',X+93,cy-19,15,c,w-192);
       if(level)ladder(X+w-92,cy-14,94,0);
-      text('+'+T.dec(T.gain(0))+' CR/s',X+93,cy+5,13,white,w-95);
+      const bump=T.speedStep(0);
+      const speed=bump?(bump.level===level+1?'':'L'+bump.level+' ')+'+'+bump.gain+' km/h':T.cruiseSpeed()+' km/h';
+      text((level<T.limit[0]?'+'+T.dec(T.gain(0))+' CR/s  ':'')+speed,X+93,cy+5,13,white,w-95);
       const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
       const cut=first?floor(w*.46):0,job=T.claimable(0);
       if(first){
@@ -351,7 +353,9 @@ const Book=(()=>{
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
       const evolved=fresh&&l>1&&T.grades(j).includes(l);
-      const hint=evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:next?T.parts[j]+' L'+next:'fully fitted';
+      const stepUp=T.speedStep(j);
+      const preview=stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
+      const hint=evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
       if(next||fresh)pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
@@ -374,7 +378,7 @@ const Book=(()=>{
       if(!maxed&&!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
       if(!draw){
         const message=maxed?'Fully fitted':(l?'Upgrade':'Fit')+' for '+price+' CR';
-        buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+        buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
       }
     }else if(tab===1){
       const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
