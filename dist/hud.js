@@ -249,7 +249,8 @@ function homeBoxes(){
   const speed=small?min(88,hw*.227):145;
   const space=right-speed-left;
   const C=Trip.career,early=!C.has('jobs'),first=!Trip.data.level[0]&&early;
-  const count=+C.has('rally')+ +C.tab(0)+ +C.has('pit')+ +C.tab(5)+ +C.has('photo')+2*C.has('camera');
+  const stacked=small&&space<320&&C.has('photo')&&C.has('camera')&&C.has('pit');
+  const count=+C.has('rally')+ +C.tab(0)+ +C.has('pit')+ +C.tab(5)+ +C.has('photo')+2*(!stacked&&C.has('camera'));
   const wide=space>=385,flag=wide?110:min(56,space*.15),pit=wide?74:min(66,space*.171);
   const rest=space-(C.has('rally')?flag:0)-(C.has('pit')?pit:0);
   const col=min(sz,rest/max(1,count- +C.has('rally')- +C.has('pit'))),seat=max(32/k,col);
@@ -265,8 +266,12 @@ function homeBoxes(){
   if(C.has('pit'))add('Pit stop','pit',pit,()=>Pit.open());
   if(C.tab(5))add('Radio stations','fm',slot,()=>Book.open(5));
   if(C.has('photo'))add('Take postcard','shot',slot,()=>{Trip.snap();dirty=true});
-  if(C.has('camera'))add(drive.cam===5?'Exterior view':'Cockpit view','cockpit',seat,toggleCockpit);
-  if(C.has('camera')||isFull())add(isFull()?'Exit full screen':'Full screen','full',slot,fullScreen);
+  function viewControl(label,id,width,action){
+    if(stacked)items.push([label,right+6-(id==='full'?44:88),y-66,44,44,action,id]);
+    else add(label,id,width,action)
+  }
+  if(C.has('camera'))viewControl(drive.cam===5?'Exterior view':'Cockpit view','cockpit',seat,toggleCockpit);
+  if(C.has('camera')||isFull())viewControl(isFull()?'Exit full screen':'Full screen','full',slot,fullScreen);
   if(drive.pause||C.has('boost'))items.push([drive.pause?'Resume drive':'Boost',right-speed,y,speed+6,sz,()=>{
     if(drive.pause)setPause(false);
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
@@ -624,6 +629,9 @@ function home(now){
     }
     if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
     if(key!=='pit'&&!icons[key])continue;
+    if((key==='full'||key==='cockpit')&&h===44){
+      shadow(false);rect(x+2,y+2,w-4,h-4,'#19152b99');shadow()
+    }
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
     if(key==='pit'){conditionButton(x,y,w,h,small);continue}
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;

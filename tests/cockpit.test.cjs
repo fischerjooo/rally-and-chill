@@ -13,7 +13,9 @@ for (const [width,height] of [[320,568],[390,844],[600,320],[844,390],[1280,720]
     const [shutter, seat, full] = ['Take postcard','Cockpit view','Full screen'].map(g.button);
     const x = el => parseFloat(el.style.cssText.match(/left:([.\d]+)/)[1]);
     const w = el => parseFloat(el.style.cssText.match(/width:([.\d]+)/)[1]);
-    assert.ok(x(shutter)+w(shutter) <= x(seat)+.01);
+    const above=seat.padBox.cy+seat.padBox.h/2<=shutter.padBox.cy-shutter.padBox.h/2;
+    assert.ok(above||x(shutter)+w(shutter) <= x(seat)+.01);
+    if(width===320)assert(above&&w(shutter)>=40);
     assert.ok(x(seat)+w(seat) <= x(full)+.01);
     assert.ok(w(seat) >= 32);
     seat.emit('click');
