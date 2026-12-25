@@ -37,7 +37,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 23 Accessibility
 - [x] 24 Anticipation
 - [x] 25 Reducing friction
-- [ ] 26 Performance
+- [x] 26 Performance
 - [ ] 27 Save recovery
 - [ ] 28 Pixel inspection
 - [ ] 29 Independent playthrough
@@ -392,3 +392,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
 - **Remaining issues** The harness reduced background sampling. Audio fidelity unverified.
 - **Next priority** Profile repeated ownership checks.
+
+## ITERATION 26/30
+
+- **Primary focus** Performance
+- **Playtest performed** Paged into Mine and profiled 120 synchronous Book.draw calls per Chromium viewport at 320×568 and 1280×720.
+- **Problems discovered** Each view repeated 6,840 ownership checks and rebuilt lists.
+- **Severity** Low
+- **Player impact** Avoidable work during extended listening.
+- **Changes implemented** Cached IDs and signature by whole km, FM, unlock state and purchased filenames. Independent AI review identified equal-size save swaps.
+- **Verification performed** 12 reveal tests passed including equal-size swaps and distance unlocks. Checked both renders and 20 controls.
+- **Before and after comparison** Repeated ownership checks fell to zero. Draw batches went from 66 to 80 ms on mobile and 47 to 45 ms desktop. No demonstrated frame-time win.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** Software rendering and single batches cannot establish hardware performance.
+- **Next priority** Failed saves and paused offline credit.

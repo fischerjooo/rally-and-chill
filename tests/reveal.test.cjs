@@ -287,3 +287,21 @@ test('owned songs keep original IDs, hide locks and allow returning to the catal
   button('Songs').click();
   button('Next page');
 });
+
+test('owned view refreshes on distance gates and equal-size collection changes',()=>{
+  const {Trip:t,Radio:r,button,placeButtons,window:w}=game({data:{cup:1,earned:5000,wallet:5000}});
+  const book=roadbook(w);
+  w.Pixel.draw=()=>{};
+  t.data.explored=7;
+  t.data.recordsBought=[r.tracks[18].file];
+  placeButtons();
+  button('Radio stations').click();
+  button('Owned songs').click();
+  button('Play '+r.tracks[18].title);
+  t.data.recordsBought[0]=r.tracks[19].file;
+  book.draw();
+  button('Play '+r.tracks[19].title);
+  t.data.explored=10;
+  book.draw();
+  button('Next page');
+});

@@ -30,6 +30,19 @@ const Book=(()=>{
   const routes=()=>route.filter(i=>C.scene(i));
   const stations=()=>T.dial.filter(i=>C.station(i));
   const perPage=6;
+  const trackIds=Radio.tracks.map((_,i)=>i);
+  let collection;
+  function library(){
+    // Exploration gates are whole kilometres. Purchases mutate the array
+    // in place, while restore can swap one collection for another.
+    const km=floor(max(d.explored,d.passExplore)),files=d.recordsBought;
+    if(collection&&collection.km===km&&collection.full===d.full&&
+       collection.fm===d.savedFM&&collection.files.length===files.length&&
+       files.every((file,i)=>file===collection.files[i]))return collection;
+    const ids=trackIds.filter(i=>T.ownsSong(i));
+    collection={km,full:d.full,fm:d.savedFM,files:files.slice(),ids,key:ids.join(',')};
+    return collection
+  }
   const skillRows=()=>min(4,1+Math.ceil((d.tree.findLastIndex(Boolean)+1)/3));
   const catalog=()=>tab===0?parts().length:
     tab===1?2*skillRows()+2*Number(C.has('builds')||skillRows()>1):
@@ -119,7 +132,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&Radio.tracks.map((_,i)=>+T.ownsSong(i)).join(''),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -457,9 +470,9 @@ const Book=(()=>{
       action('pin','pin route',()=>{if(T.pin(road))go()},true,
         ['tour',drive.auto?'on tour':'auto tour',()=>{T.pin(-1);go()},green],'Pin '+drive.places[road])
     }else if(tab===5){
-      const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=stations();
+      const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=songs?null:stations();
       // Follow the playing track unless the listener is browsing a different page.
-      const list=songs?tracks.map((_,i)=>i).filter(i=>!owned||T.ownsSong(i)):dial;
+      const list=songs?(owned?library().ids:trackIds):dial;
       const count=list.length,pages=Math.ceil(count/perPage);
       const current=list.indexOf(songs?Radio.index:d.station);
       const sheet=min(pages-1,band??floor(max(0,current)/perPage));
@@ -502,7 +515,7 @@ const Book=(()=>{
         if(n===total-1&&total%2)R[2]=mw;
         const [u,v,a,b]=R;
         const name=songs?tracks[i].title:T.stations[i],accent=selected?green:color;
-        if(songs&&!T.ownsSong(i)){
+        if(songs&&!owned&&!T.ownsSong(i)){
           const price=T.songPrice(i),key='record'+i,asking=confirm===key;
           const hint=price?(asking?'Confirm ':'Buy ')+T.fmt(price)+' CR':'Explore '+T.songKm[i]+' km';
           const tint=price?gold:mute;
