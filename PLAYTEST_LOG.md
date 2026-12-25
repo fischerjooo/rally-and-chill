@@ -930,7 +930,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S01 First drive audit
 - [x] S02 Opening seconds
 - [x] S03 Onboarding
-- [ ] S04 Driving loop
+- [x] S04 Driving loop
 - [ ] S05 Navigation
 - [ ] S06 Identity
 - [ ] S07 Lighting and contrast
@@ -999,3 +999,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.5 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.5 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 7.1 · PE U · ST 7.9 · OP 7.5
 - **Remaining issues** Skip floats above the tips on short layouts
 - **Next priority** Driving loop
+
+## SUNSET ITERATION 04/30
+
+- **Primary focus** Driving loop
+- **Playtest performed** engine · 375×812,1440×900 · garage → buy
+- **Problems discovered** First fitting immediately advertised level four and repeated a static kilometre
+- **Severity** Medium
+- **Player impact** An impatient player could miss the effect of spending 12 CR
+- **Changes implemented** #7 Display the new cruise speed. #8 Count down actual metres toward the first job
+- **Verification performed** Bought the engine in both profiles and read 92 km/h and the decreasing distance-job counter. Independent AI review — PASS First fit displays the actual 92 km/h and a distinct distance countdown on phone and desktop. Full progress is capped before drawing.
+- **Before and after comparison** Give the first engine a speed receipt and a live distance to the first bolt
+- **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.5 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 7.1 · PE U · ST 7.9 · OP 7.6
+- **Remaining issues** Advanced panels still compete for attention
+- **Next priority** Navigation
