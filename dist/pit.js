@@ -718,7 +718,7 @@ const Pit=(()=>{
       }
     }
     const fuelX=tx+tw*S.openCount(),tank=d.fuel/T.capacity;
-    const colour=d.fuel<=T.reserve?gold:cyan;
+    const colour=!d.fuel?pink:d.fuel<=T.reserve?gold:cyan;
     press('fuel','fuel',[fuelX,ty,tw-4,tabs],()=>{pump=true},pump?colour:null,'Fuel tank');
     if(draw)rect(fuelX,ty+tabs-4,(tw-4)*tank,4,pump?ink:colour);
     if(pump){
@@ -726,14 +726,27 @@ const Pit=(()=>{
       if(draw){
         type('fuel tank',sx,sy+4,16,white,bw*.55);
         type(T.dec(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
-        rect(sx,sy+29,bw,7,well);rect(sx,sy+29,bw*tank,7,colour);
-        const line=bottom-sy;
-        if(line>=88){
-          type(T.rangeKm()+' km range',sx,sy+line*.68,15,cyan,bw*.53);
-          type(T.consumption()+' L/100 km',sx+bw,sy+line*.68,13,white,bw*.46,1)
+        const line=bottom-sy,low=d.fuel<=T.reserve;
+        const unit=bw/20;
+        for(let i=0;i<20;i++){
+          const left=sx+unit*i;
+          rect(left,sy+27,unit-2,8,i<3?'#71354a':edge);
+          rect(left,sy+27,(unit-2)*clamp(tank*20-i),8,i<3?gold:cyan)
         }
-        if(line>=134)type(d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.84,12,muted,bw);
-        type(T.fuelFactor()<1?'income -'+Math.round(100*(1-T.fuelFactor()))+'%':'normal income',sx,sy+44,13,white,bw)
+        const status=!d.fuel?'reserve drive':low?'low fuel':'fuel OK';
+        const loss=Math.round(100*(1-T.fuelFactor()));
+        type(status,sx,sy+42,13,colour,bw*.49);
+        type(loss?'-'+loss+'% income':'no penalty',sx+bw,sy+42,13,low?gold:white,bw*.49,1);
+        if(line>=94){
+          const row=sy+59+(line-94)*.21;
+          type(T.rangeKm()+' km range',sx,row,14,cyan,bw*.50);
+          type(T.consumption()+' L/100 km',sx+bw,row,13,white,bw*.47,1)
+        }
+        if(line>=120){
+          const hint=low?'Fill to restore '+T.dec(T.rate()/T.fuelFactor())+' CR/s':'Below 15%: -10% income';
+          type(hint,sx,sy+line*.69,13,low?green:white,bw);
+          type(low?'Your car keeps moving':d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.85,12,muted,bw)
+        }
       }
       press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{if(T.refuel())sound('tap')},tank>=1?null:green,'Refuel');
       press('drive','drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>switchMenu('home'),null,'Return to road');

@@ -474,7 +474,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T05 A working tank and pit pump
 - [x] T06 Engine economy
 - [x] T07 Long absences
-- [ ] T08 Low fuel warnings
+- [x] T08 Low fuel warnings
 - [ ] T09 Fuel on the road
 - [ ] T10 Pit priorities
 - [ ] T11 Welcome
@@ -595,3 +595,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** The pump should better explain thresholds
 - **Next priority** Low fuel warnings
+
+## TOURING ITERATION 08/30
+
+- **Primary focus** Low fuel warnings
+- **Playtest performed** Explain reserve penalties and show refill income · Chromium phone and desktop, before and after.
+- **Problems discovered** The tank showed only a negative percentage
+- **Severity** Medium
+- **Player impact** Players could mistake low fuel for an imminent stop
+- **Changes implemented** Segment the gauge, mark reserve and quote the rate a fill will restore
+- **Verification performed** At 4 L both panels showed 41 km range, 10% loss and 1.5 CR/s restored. Seven tests passed
+- **Before and after comparison** The tank showed only a negative percentage → Segment the gauge, mark reserve and quote the rate a fill will restore
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.7 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Road view lacks fuel state
+- **Next priority** Fuel on the road
