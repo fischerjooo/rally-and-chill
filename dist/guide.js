@@ -13,7 +13,7 @@ const Guide=(()=>{
     map:'Pick a route for new postcards',
     radio:'Change songs or tune a station',
     crew:'Send a scout to bring back bolts',
-    pit:'Drag parts to restore your income',
+    pit:'Fix parts or fill up free at Pit',
     skills:'Spend points to grow your build',
     pace:'FM aerial boosts radio income',
     events:'Follow the prompt for a reward',

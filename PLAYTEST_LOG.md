@@ -483,7 +483,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T14 First kilometre
 - [x] T15 Job collection
 - [x] T16 Next action
-- [ ] T17 Pit introduction
+- [x] T17 Pit introduction
 - [ ] T18 Service overview
 - [ ] T19 Upgrade choices
 - [ ] T20 Attention cues
@@ -721,3 +721,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** More advanced tasks still compete
 - **Next priority** Pit introduction
+
+## TOURING ITERATION 17/30
+
+- **Primary focus** Pit introduction
+- **Playtest performed** Route a reserve crossing to the pump · Chromium phone and desktop, before and after.
+- **Problems discovered** Garage action retained the fuel level at entry
+- **Severity** High
+- **Player impact** A fuel warning opened spark plugs
+- **Changes implemented** Read fuel on tap and explain the free pump at unlock
+- **Verification performed** At 7.21 L drove 200 m with Garage open. Both layouts now open the 7.19 L fuel view
+- **Before and after comparison** Garage action retained the fuel level at entry → Read fuel on tap and explain the free pump at unlock
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
+- **Remaining issues** Pump needs feedback
+- **Next priority** Service overview
