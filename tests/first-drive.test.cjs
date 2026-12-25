@@ -119,3 +119,38 @@ test('first fit keeps both the next goal and the next purchase in reach',()=>{
   assert.equal(t.data.bolts,1);
   assert(!t.claim(0));
 });
+
+test('the compact garage quotes the next engine level and its real income gain',()=>{
+  const g=game({width:320,height:568,data:{earned:60,wallet:60}}),t=g.Trip;
+  g.placeButtons();g.button('Garage').click();
+  g.button('Buy engine').click();
+  const quote=()=>g.button('Buy engine')['aria-description'];
+  assert.match(quote(),/16 credits.*level 2.*0\.65 credits per second/i);
+  assert.match(quote(),/92 kilometres per hour.*level 4/i);
+  const rate=t.rate(),speed=t.cruiseSpeed(),wallet=t.data.wallet;
+  g.button('Buy engine').click();
+  near(t.rate()-rate,.65);assert.equal(t.cruiseSpeed(),speed);
+  assert.equal(wallet-t.data.wallet,16);
+  assert.match(quote(),/28 credits.*level 3.*0\.65 credits per second/i);
+  g.button('Buy engine').click();
+  assert.match(quote(),/level 4.*adds 1 kilometre per hour/i);
+});
+
+test('a temporary boost never increases the quoted permanent engine benefit',()=>{
+  const g=game({data:{earned:13,wallet:1,level:[1]}});
+  g.Trip.data.boost=5;
+  assert(g.Trip.gain(0)>.65);
+  g.placeButtons();g.button('Garage').click();
+  assert.match(g.button('Buy engine')['aria-description'],/0\.65 credits per second/);
+});
+
+test('the compact garage keeps its purchase, drive and close targets thumb-sized',()=>{
+  for(const [width,height] of [[320,568],[568,320],[390,844]]){
+    const g=game({width,height,data:{earned:28,wallet:16,level:[1]}});
+    g.placeButtons();g.button('Garage').click();
+    for(const name of ['Drive to first job','Buy engine','Back to drive']){
+      const {w,h}=g.button(name).padBox;
+      assert(w>=44&&h>=44,name+' '+width+'×'+height);
+    }
+  }
+});

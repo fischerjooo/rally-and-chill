@@ -1390,3 +1390,18 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next priority** Compare the value of a second engine with driving to the first bolt. Check the first garage on short screens.
 
 **Sunset checkpoint** 30 logged passes and 50 numbered changes in this series. Items 1–49 come from S01–S29. Earlier series and maintenance PR #108 are excluded. Release status is tracked separately in Actions and the deployed version file. Confirm those before starting the next published pass.
+
+## SUNSET ITERATION 31 · First engine follow-up
+
+- **Primary focus** Help a new driver choose between another engine purchase and the first job. This continues after the closed 30/50 milestone.
+- **Playtest performed** Fresh Chromium touch at 320×568 and desktop mouse at 1280×720. Wait for 12 CR, fit the engine, wait for the second purchase, buy again and reload. Inspect the displayed terms and the accessible description before each purchase. Repeat with an isolated level-one save, reduced motion and viewport changes.
+- **Problems discovered** “+1 16 CR” left the unit unclear and the accessible offer described the current level. A player expecting another speed increase could easily mistake the offer. The purchase and first-job buttons measured only 36 px high and Close measured 38 px.
+- **Severity and player impact** Medium. The player has just learned that an engine increases speed. The very next purchase changes income alone, and small targets make this early choice harder on phones.
+- **Changes implemented** #51 Pair the price with the target level and show the normal CR/s gain separately from current speed and the next speed milestone. Include the same facts in the accessible description. #52 Enlarge the compact garage controls while retaining the first-job shortcut and the gap between the actions.
+- **Before and after comparison** The 16 CR offer now quotes L2 and +0.65 CR/s. Actual income rose from 1.65 to 2.30 CR/s, with speed unchanged at 92 km/h. The next speed increase is at L4. A temporary boost does not inflate the quote. All three targets now measure at least 44×44 CSS pixels on the 13 layouts from S30.
+- **Verification performed** Both live local purchase paths restored L2 without browser errors. Independent AI review checked the quote through L4 and tapped all three targets in both phone orientations. 241 unit tests passed. Active, occasional and unattended simulations matched the previous release byte for byte at all 13 horizons. Compressed scripts measured 202,004 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.5 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.6 · DE 8.7 · AC 8.7 · PE U · ST 8.8 · OP 8.4. Editorial estimates carry forward unaltered categories.
+- **Remaining issues** Real thumb reach and speech output need device testing. The L2 receipt says “intake” while the shop says “engine”. Check whether the part name clarifies the visual change before revising it.
+- **Next priority** Confirm release on Pages, then follow the first earned bolt into the expanded garage and inspect how the new controls are introduced.
+
+**Checkpoint** S01–S30 account for 50 items. S31 adds two. Maintenance #108 remains separate. Verify publication against the merged SHA before advancing.
