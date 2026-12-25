@@ -929,7 +929,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 
 - [x] S01 First drive audit
 - [x] S02 Opening seconds
-- [ ] S03 Onboarding
+- [x] S03 Onboarding
 - [ ] S04 Driving loop
 - [ ] S05 Navigation
 - [ ] S06 Identity
@@ -985,3 +985,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 7.9 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.2 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.5 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.5
 - **Remaining issues** The bolt lesson omits a prerequisite
 - **Next priority** Onboarding
+
+## SUNSET ITERATION 03/30
+
+- **Primary focus** Onboarding
+- **Playtest performed** freshR · 360×800,1280×720 · learn → learn → learn
+- **Problems discovered** Distance alone did not open the first job and tips only moved forward
+- **Severity** Medium
+- **Player impact** Readers who missed a step had no way back
+- **Changes implemented** #5 Allow revisiting earlier lessons. #6 Explain both first-job gates
+- **Verification performed** Went back and forward on the reduced motion tour, checked the spoken engine requirement and guide suite. Independent AI review — PASS The final tip names both requirements and Back returns to the preceding live slide. No control overlap in either screenshot.
+- **Before and after comparison** Teach the engine prerequisite and add a way back through the tour
+- **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.5 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.5 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 7.1 · PE U · ST 7.9 · OP 7.5
+- **Remaining issues** Skip floats above the tips on short layouts
+- **Next priority** Driving loop
