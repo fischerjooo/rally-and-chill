@@ -133,7 +133,7 @@ const Book=(()=>{
       if(selected||on)box(x,y,3,h,accent)
     }
     function press(id,label,fn,R,c=color,active=false,title=label){
-      const [x,y,w,h]=R,on=hit(id,title,R,fn);
+      const [x,y,w,h]=R,on=hit(id,title,R,fn)&&(id!=='buy'||active);
       box(x,y,w,h,on?white:active?c:'#3b324e');
       text(label,x+w/2,y+h/2-6.7,min(15,h*.37),on||active?dark:c,w-12,.5)
     }
@@ -232,9 +232,17 @@ const Book=(()=>{
       text(level?'engine  L'+level:'engine',X+93,cy-19,15,c,w-192);
       if(level)ladder(X+w-92,cy-14,94,0);
       text('+'+T.dec(T.gain(0))+' CR/s',X+93,cy+5,13,white,w-95);
-      press('buy',(d.level[0]?'upgrade':'fit engine')+'  '+T.fmt(price)+' CR',()=>T.buy(0),
-        [X,by,w,bh],ready?T.tints[T.tierFor(0,level+1)]:white,ready,'Buy engine');
-      if(!ready)bar(X,by+bh-3,w,d.wallet/price)
+      const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
+      const cut=first?floor(w*.46):0,job=T.claimable(0);
+      if(first){
+        press('firstJob',job?'job ready >':'drive 1 km',()=>job?open(2):go(),
+          [X,by,cut-5,bh],job?gold:green,true,job?'View first job':'Drive to first job');
+        bar(X,by+bh-3,cut-5,d.progress[0],cyan)
+      }
+      const full=level>=T.limit[0];
+      press('buy',full?'MAX':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
+        [X+cut,by,w-cut,bh],ready?T.tints[T.tierFor(0,level+1)]:mute,ready,'Buy engine');
+      if(!ready&&!full)bar(X+cut,by+bh-3,w-cut,d.wallet/price)
     }else if(tab===0){
       const j=part,l=d.level[j],maxed=l>=T.limit[j],price=T.cost(j);
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;

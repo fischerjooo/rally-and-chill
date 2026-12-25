@@ -105,3 +105,17 @@ test('an unattended old repair never penalizes a newly reset driver',()=>{
   g.play(180,1);
   noModes(g);
 });
+
+test('first fit keeps both the next goal and the next purchase in reach',()=>{
+  const g=game({width:320,height:568}),t=g.Trip;
+  g.play(13,1);g.placeButtons();g.button('Garage').click();
+  g.button('Buy engine').click();
+  assert(!t.can(0));
+  g.button('Drive to first job').click();
+  g.play(30,1);g.placeButtons();
+  g.button('Garage').click();
+  g.button('View first job').click();
+  g.button('claim job').click();
+  assert.equal(t.data.bolts,1);
+  assert(!t.claim(0));
+});
