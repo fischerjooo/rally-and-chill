@@ -331,8 +331,13 @@ function money(r,y,maxW,mini=false){
     if(seg>0&&!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
   }
   const tint=hot==='cash'?white:goal.ready?green:gold;
-  const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
+  const firstBolt=goal.id==='job0'&&goal.ready&&!d.jobs[0];
+  const line=(firstBolt?'Claim bolt':goal.label)+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
   const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
+  if(firstBolt){
+    rect(r-width-ht-12,ty+ht+3,width+ht+16,ht+9,'#172a2c');
+    rect(r-width-ht-12,ty+ht+3,2+beat,ht+9,green)
+  }
   icon(Guide.symbol(goal.id),r-width-ht-7-beat/2,ty+ht+6-beat/2,ht+2+beat,tint);
   type(line,r,ty+ht+7,ht+1,tint,width,1)
 }
@@ -516,7 +521,7 @@ function firstMiles(now,garage){
   if(garage&&!d.level[0])return;
   const x=margin+(garage?54:0),y=hh-mb-31,w=min(154,hw-x-margin-88);
   const part=garage?clamp(d.progress[0]):clamp(d.earned/12);
-  const n=garage?Math.ceil((1-part)*1000)+' m to bolt':Math.ceil(12-d.earned)+' CR to go';
+  const n=garage?Math.ceil((1-part)*1000)+' m to bolt':Math.ceil(12-d.earned)+' CR to engine';
   const u=x+(w-39)*part;
   shadow(false);
   rect(x,y+21,w,3,'#6b586b');rect(x,y+21,(w-39)*part,3,green);
