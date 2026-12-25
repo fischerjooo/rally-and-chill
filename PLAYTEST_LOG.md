@@ -462,3 +462,52 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 7 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8.1
 - **Remaining issues** Full local gallery reached 60 captures before the old connectivity assertion. Focused replay passed. Hardware profiling, long memory soaks, screen readers and human retention remain unverified. Entries 1–19 are inherited records. Entries 20–30 are this continuation.
 - **Next priority** Review CI and physical device testing before release.
+
+# Touring, fuel and guidance · second series
+
+Independent AI review and controlled Chromium play. Each pass uses a fresh page before and after the edit, touch emulation at 320×568 and mouse at 1280×720. Screenshots use controlled frames and reduced 3D sampling for interface inspection. Accelerated time and seeded balances are simulations. Scores use the original key, U means unverified. UX is reassessed for late-game complexity.
+
+- [x] T01 A slower first car
+- [ ] T02 Tyres and aero
+- [ ] T03 Garage speed estimates
+- [ ] T04 Upgrade receipts
+- [ ] T05 A working tank and pit pump
+- [ ] T06 Engine economy
+- [ ] T07 Long absences
+- [ ] T08 Low fuel warnings
+- [ ] T09 Fuel on the road
+- [ ] T10 Pit priorities
+- [ ] T11 Welcome
+- [ ] T12 Interactive guide
+- [ ] T13 First engine
+- [ ] T14 First kilometre
+- [ ] T15 Job collection
+- [ ] T16 Next action
+- [ ] T17 Pit introduction
+- [ ] T18 Service overview
+- [ ] T19 Upgrade choices
+- [ ] T20 Attention cues
+- [ ] T21 Repair guidance
+- [ ] T22 Return summary
+- [ ] T23 Offline timer
+- [ ] T24 Save migration
+- [ ] T25 Rapid inputs
+- [ ] T26 Reduced motion
+- [ ] T27 Small screens
+- [ ] T28 Late-game focus
+- [ ] T29 Pacing simulations
+- [ ] T30 Release audit
+
+## TOURING ITERATION 01/30
+
+- **Primary focus** A slower first car
+- **Playtest performed** Make the first engine fit raise touring speed · Chromium phone and desktop, before and after.
+- **Problems discovered** Starting and fitted cars both cruised at 92
+- **Severity** Medium
+- **Player impact** Engine felt like a currency button
+- **Changes implemented** Start at 86 and reach 92 on the first fit. Use the same cruise model for parked mileage
+- **Verification performed** Bought the engine in both views. 31 drive, guide, touring and season tests passed including 93 km/h at level four
+- **Before and after comparison** Starting and fitted cars both cruised at 92 → Start at 86 and reach 92 on the first fit. Use the same cruise model for parked mileage
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.5 CG 7.9 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Other parts still lack speed effects
+- **Next priority** Tyres and aero
