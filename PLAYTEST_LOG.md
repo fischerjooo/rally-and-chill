@@ -13,7 +13,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 ## Checklist
 
 - [x] 01 Baseline audit
-- [ ] 02 Opening ten seconds
+- [x] 02 Opening ten seconds
 - [ ] 03 Onboarding
 - [ ] 04 Core loop
 - [ ] 05 Navigation
@@ -56,3 +56,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores**  FI 6.9 · VB 7.8 · AD 8 · UI 7.1 · UX 6.6 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 6.8 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7
 - **Remaining issues**  The opening slides can outlast the first unlock. Late-game actions are crowded and guidance can recommend the wrong fund.
 - **Next priority**  Shorten the time to a meaningful first choice.
+
+## ITERATION 02/30
+
+- **Primary focus** Opening ten seconds
+- **Playtest performed** Fresh Chromium runs at 320×568 and 1280×720 with controlled time. Inspected both splash screens and opened the garage with touch and mouse.
+- **Problems discovered** The default tour covered the first engine unlock. The splash said only “first drive”.
+- **Severity** High
+- **Player impact** An impatient driver waits through advice before seeing the credit counter.
+- **Changes implemented** Start driving after three seconds. Keep the full guided route behind Show me. State the 12 CR goal immediately and give each route its own progress indicator.
+- **Verification performed** The new timeout test failed before and passed after. All 190 Node tests passed. Replaced an unsupported separator after screenshot review. Replayed both layouts, advanced to 12 CR, bought the engine and inspected the 1 km action. Independent agent reviewed the diff and ran six guide tests.
+- **Before and after comparison** At four seconds the mandatory Cruise slide gave way to a live HUD. Automatic opening length fell from 16.6 to 3 seconds.
+- **Quality scores** FI 7.4 · VB 7.8 · AD 8 · UI 7.1 · UX 7 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 6.9 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.1
+- **Remaining issues** Three seconds is short for slow readers. Physical devices untested.
+- **Next priority** Keep the first goal legible once the splash fades.

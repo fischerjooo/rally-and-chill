@@ -129,3 +129,16 @@ test('fast returning drivers see the next earned feature and true exploration di
   assert(!g.title().includes('bolt'));
   assert(guide.complete('jobs'))
 });
+
+test('first drive starts automatically, with the longer tour available on request',()=>{
+  const auto=boot();
+  auto.tick(3.2);
+  assert.equal(auto.menu(),'home');
+  assert.equal(boot(auto.reload()).menu(),'home');
+  const tour=boot();
+  tour.tap('Show me');
+  tour.tick(3.2);
+  assert.match(tour.title(),/Earn CR/);
+  tour.tick(1.2);
+  assert.match(tour.title(),/12 CR/);
+});
