@@ -21,10 +21,11 @@ const Cockpit=(()=>{
     const rate=instant||reduce?1:1-Math.exp(-dt*(held||glancing?18:7));
     // Look into the next bend rather than chasing each small wheel input.
     // Heading contributes to the projected road already.
-    const bend=race?0:trackFrame(m).yaw-trackFrame(m+21).yaw;
-    const gaze=moving?(race?.023*steer.wheel:.14*steer.heading+smooth(t)*bend*.75):0;
+    const bend=trackFrame(m).yaw-trackFrame(m+(race?15:21)).yaw;
+    const gaze=moving?(race?.012*steer.wheel+.048*Math.tanh(2*bend):.14*steer.heading+smooth(t)*bend*.75):0;
+    const dive=race&&moving?-.54*Rally.state.pitch:0;
     pan=mix(pan,held?dx:glancing?-.78*stick.x:gaze,rate);
-    tilt=mix(tilt,held?dy:glancing?.34*stick.y:0,rate);
+    tilt=mix(tilt,held?dy:glancing?.34*stick.y:dive,rate);
     const yaw=look.yaw=Math.PI+pan,ct=cos(tilt),st=sin(tilt),c=cos(yaw),s=sin(yaw);
     look.tilt=tilt;
     look.magnification=mix(look.magnification,look.zoom,instant||!moving?1:1-Math.exp(-dt*12));
@@ -72,6 +73,8 @@ const Cockpit=(()=>{
     const dark='#100f17',black='#080911',rim='#322b39';
     const race=racing(),lock=race?steer.wheel:cam.steering||0;
     const speed=race?Rally.state.speed*3.6:drive.speed;
+    const boost=Trip.data.boost>0||drive.burst>0;
+    const rpm=race?Rally.state.revs:speed/188+(boost?.11:0);
     const roll=reduce?0:steer.lean*.25,cr=cos(roll),sr=sin(roll);
     const start=B.length;
     const point=(x,y,d)=>[-x*cr-(y-.5)*sr,.5+(y-.5)*cr-x*sr+cam.lift,home-d];
@@ -113,8 +116,9 @@ const Cockpit=(()=>{
     rail(.255,.655,.897,1.562,.824,1.517,sill,warm);
     for(let i=0;i<3;i++)face(.30,.842+i*.014,1.516,.31,.007,black);
     const rain=!race&&Service.event();
-    const sweep=rain?.kind==='rain'&&!reduce?
-      smooth(min(rain.left,rain.duration-rain.left))*(.5-.5*cos(t*5.25)):0;
+    const wet=race?Number(!!Rally.tracks[Rally.state.i].rain):
+      rain?.kind==='rain'?smooth(min(rain.left,rain.duration-rain.left)):0;
+    const sweep=reduce?0:wet*(.5-.5*cos(t*5.25));
     for(const x of [-.213,.527]){
       const a=.063+sweep*1.22;
       const blade=(v,w)=>point(x+v*cos(a)-w*sin(a),.875+v*sin(a)+w*cos(a),1.03-v*sin(a)*.74);
@@ -349,15 +353,15 @@ const Cockpit=(()=>{
         const uv=A=>[tx+119*scale*sin(A),ty-119*scale*cos(A)];
         B.tri(p(a,radius,.668),p(b,radius,.668),p(a,0,.668),'rally',[uv(a),uv(b),[tx,ty]])
       }
-      const boost=Trip.data.boost>0||drive.burst>0;
-      const value=i===0?speed/188+(boost?.11:0):i===1?speed/240:boost?.86:Trip.data.charge/160;
+      const value=i===0?rpm:i===1?speed/240:race?Rally.state.throttle*.88:boost?.86:Trip.data.charge/160;
       const a=(clamp(value)-.5)*4.52;
       B.tri(p(a,radius*.92,.658),p(a+1.86,radius*.075,.658),p(a-1.86,radius*.075,.658),'#ff682e');
       face(x-.004,y-.004,.657,.008,.008,'#ecdbab')
     }
     for(let i=0;i<9;i++){
       const x=-.077+i*.018;
-      face(x,.948,.667,.012,.007,speed<65+i*7?'#34262d':i<5?'#82eba6':i<7?'#ffbf57':'#ff6953')
+      const off=race?rpm<.5+i*.055:speed<65+i*7;
+      face(x,.948,.667,.012,.007,off?'#34262d':i<5?'#82eba6':i<7?'#ffbf57':'#ff6953')
     }
     for(let i=-1;i<=1;i+=2){
       pipe([0,.79,.634],[i*.216,.787,.572],.012,rim);

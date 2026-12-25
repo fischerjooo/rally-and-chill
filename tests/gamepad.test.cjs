@@ -172,7 +172,7 @@ test('one continuous gamepad save can earn, stake and win on the first three roa
     for(const key of [0,6,7])hold(key,0);
     frames();press(0);
   }
-  assert.deepEqual([...Trip.data.rallyWins],[1,1,1,0,0,0]);
+  assert.deepEqual([...Trip.data.rallyWins],Array.from(Rally.tracks).map((_,i)=>+(i<3)));
   assert.equal(Trip.data.bolts,16);
   assert.equal(Service.state.kits,3);
 });

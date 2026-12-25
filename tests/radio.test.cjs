@@ -7,22 +7,24 @@ const {game,near}=require('./fixtures/game.cjs');
 // Advance the audio clock independently of the game's frame rate. Empty
 // buffers and inert nodes exercise scheduling without rendering any audio.
 async function deck(index=0,hold=false){
-  const drive=game({unlocked:true,data:{earned:3e6,song:{index}}});
+  const drive=game({unlocked:true,data:{earned:3e6}});
+  drive.Radio.choose(index);
   const {window:w,Radio:r}=drive,requests=[],starts=[],timers=new Map();
-  const param={setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){},
+  const param={setTargetAtTime(v){this.value=v},cancelScheduledValues(){},setValueAtTime(){},
     linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
   const node=()=>({connect(){},disconnect(){},setPeriodicWave(){},
-    frequency:param,detune:param,gain:{...param},playbackRate:{},Q:{},delayTime:{},
+    frequency:{...param},gain:{...param},Q:{},
     threshold:{},knee:{},ratio:{},
     start(at,offset){if(this.buffer?.duration)starts.push(Object.assign(this,{at,offset}))},
     stop(at){this.end=at}
   });
+  const motor=node(),filters=[];
   const ctx={
     state:'running',currentTime:0,
     async resume(){this.state='running'},async suspend(){this.state='suspended'},
     createBuffer:()=>({getChannelData:()=>[]}),createPeriodicWave(){},
-    createGain:node,createOscillator:node,createBufferSource:node,createDelay:node,
-    createDynamicsCompressor:node,createBiquadFilter:node,
+    createGain:node,createOscillator:()=>motor,createBufferSource:node,
+    createDynamicsCompressor:node,createBiquadFilter(){const f=node();filters.push(f);return f},
     async decodeAudioData(duration){return {duration,numberOfChannels:0,sampleRate:48000}}
   };
   let schedule;
@@ -47,12 +49,12 @@ async function deck(index=0,hold=false){
     schedule?.();await flush()
   }
   w.emit('pointerdown');await tick();
-  if(!hold&&r.tracks[index].file){requests[0].finish();await tick()}
+  if(!hold){requests[0].finish();await tick()}
   await tick(.1);
-  return {drive,r,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
+  return {drive,r,motor,filters,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
 }
 
-for(const [index,plays,next] of [[0,2,1],[13,3,14],[17,2,0]])
+for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,0]])
   test('track '+index+' loops '+plays+' times before fading into '+next,async()=>{
     const {r,requests,starts,to,drive}=await deck(index);
     const span=r.duration,end=plays*span;
@@ -66,11 +68,9 @@ for(const [index,plays,next] of [[0,2,1],[13,3,14],[17,2,0]])
     assert.equal(starts.length,1);
     assert.deepEqual(requests.map(q=>q.file),[r.tracks[index].file]);
     await to(end-11);
-    assert.equal(requests.length,r.tracks[next].file?2:1);
-    if(r.tracks[next].file){
-      assert.equal(requests[1].file,r.tracks[next].file);
-      requests[1].finish()
-    }
+    assert.equal(requests.length,2);
+    assert.equal(requests[1].file,r.tracks[next].file);
+    requests[1].finish();
     await to(end-1);
     assert.equal(r.current,index);assert.equal(r.banner.serial,1);
     await to(end-.8);
@@ -98,7 +98,7 @@ test('a stalled request times out after ten seconds and releases the player',asy
   assert(r.loading);assert(!signal.aborted);
   await tick(.2);await tick();
   assert(signal.aborted);assert(!r.loading);
-  assert.equal(r.current,2);assert(r.banner.fallback)
+  assert.equal(r.current,-1);assert(r.unavailable);assert.equal(r.banner,null)
 });
 
 test('a responsive server can stream the song over a slower connection',async()=>{
@@ -113,22 +113,112 @@ test('a responsive server can stream the song over a slower connection',async()=
   assert.equal(r.current,0);assert(!r.loading)
 });
 
-test('missing and incomplete recordings fall back locally, slow downloads keep playing',async()=>{
+test('missing or incomplete MP3s skip to the next recording, even across a slow transfer',async()=>{
   const {r,requests,to,tick}=await deck(0,true);
-  requests[0].finish(0);await tick();await tick(.1);
-  assert.equal(r.current,2);assert(r.banner.fallback);
+  requests[0].finish(0);await tick();
+  requests[1].finish(1);await tick();
+  requests[2].finish();await tick();
+  assert.equal(r.current,2);
+  assert.equal(r.tracks[r.current].title,'Midnight Ridge');
   const end=r.duration*r.tracks[2].plays;
   await to(end-5);await to(end+.6);
-  assert(!requests[1].signal.aborted);
+  assert(!requests[3].signal.aborted);
   assert.equal(r.current,2);
-  requests[1].finish();await tick();
-  assert.equal(r.current,3);
-  r.choose(5);await tick();
-  requests[2].finish(1);await tick();
-  assert.equal(r.current,6);assert(!r.loading);
-  r.choose(0);await tick();
   requests[3].finish();await tick();
-  assert.equal(r.current,0);assert(!r.banner.fallback)
+  assert.equal(r.current,3)
+});
+
+test('if all MP3s fail, stop after one pass and recover on reconnect',async()=>{
+  const {r,requests,tick,drive,starts}=await deck(0,true);
+  for(let i=0;i<10;i++){
+    requests[i].finish(0);await tick()
+  }
+  await tick(1800);
+  assert.equal(requests.length,10);
+  assert.equal(r.current,-1);
+  assert(r.unavailable);
+  assert.equal(starts.length,0);
+  drive.window.emit('online');await tick();
+  requests[10].finish();await tick();
+  assert.equal(r.current,0);assert(!r.unavailable)
+});
+
+test('offline rotation uses only cached MP3s and loops the last one if isolated',async()=>{
+  const {r,requests,tick,to,drive,starts}=await deck();
+  const saved=new Set([3,5]);
+  const checked=[];
+  drive.window.navigator={onLine:false};
+  drive.window.caches={async match(file){
+    checked.push(file);
+    const index=r.tracks.findIndex(t=>t.file===file);
+    if(saved.has(index))return {arrayBuffer:async()=>r.tracks[index].seconds}
+  }};
+  r.skip(1);await tick();
+  assert.equal(r.current,3);
+  assert.deepEqual(checked,Array.from(r.tracks.slice(1,4),t=>t.file));
+  await to(r.duration*2-8);await to(r.duration*2-.5);
+  assert.equal(r.current,5);
+  saved.delete(3);
+  await to(r.duration*2-8);
+  const once=checked.length;
+  await tick(20);await tick(199);
+  assert.equal(r.current,5);
+  assert.equal(starts.length,3);
+  assert.equal(checked.length,once);
+  assert.equal(requests.length,1);
+  assert(!r.unavailable);
+  drive.window.navigator.onLine=true;
+  drive.window.emit('online');await tick();
+  requests[1].finish();await tick();
+  assert.equal(r.current,6)
+});
+
+test('Previous searches backwards through offline recordings',async()=>{
+  const {r,requests,tick,drive}=await deck(7);
+  drive.window.navigator={onLine:false};
+  drive.window.caches={async match(file){
+    const t=r.tracks.find(track=>track.file===file);
+    if(t===r.tracks[0]||t===r.tracks[2])return {arrayBuffer:async()=>t.seconds}
+  }};
+  r.skip(-1);await tick();
+  assert.equal(r.current,2);
+  assert.equal(requests.length,1)
+});
+
+test('rally shifts change engine pitch and sliding on gravel changes tyre sound',async()=>{
+  const {r,drive,motor,filters,tick}=await deck();
+  assert(drive.Rally.start(0,false));
+  const s=drive.Rally.state;
+  const run=async(revs,surface,slip)=>{
+    Object.assign(s,{revs,surface,slip});
+    await tick(.1);r.setDrive(83);
+    return [motor.frequency.value,filters.at(-1).frequency.value]
+  };
+  const [high,dry]=await run(.95,'tarmac',0);
+  const [low,loose]=await run(.65,'gravel',0);
+  const [,slide]=await run(.65,'gravel',.5);
+  assert(high>low);
+  assert(dry<loose&&loose<slide);
+  assert.equal(r.current,0)
+});
+
+test('v1.10 mixed playlists migrate to MP3 filenames with the right playhead',()=>{
+  const slots=[0,1,3,5,7,9,11,13,15,17];
+  for(let index=0;index<18;index++){
+    const tab=game({data:{song:{index,seconds:60,volume:.31},music:false}});
+    const r=tab.Radio;
+    assert.equal(r.index,slots.findIndex(i=>i>=index));
+    assert.equal(r.position,slots.includes(index)?60:0);
+    assert.equal(r.volume,.31);
+    assert(!r.playing);
+    tab.Trip.save();
+    const song=tab.saved().song;
+    assert.equal(song.file,r.tracks[r.index].file);
+    assert(!('index' in song));
+    assert.equal(tab.reload().Radio.index,r.index)
+  }
+  const stale=game({data:{song:{file:'missing',seconds:80}}}).Radio;
+  assert.equal(stale.index,0);assert.equal(stale.position,0)
 });
 
 test('mute and pause freeze playback without reloading or announcing the song again',async()=>{
@@ -145,16 +235,16 @@ test('mute and pause freeze playback without reloading or announcing the song ag
 });
 
 test('Auto DJ preserves the song and a seek preserves the lap and volume across saves',async()=>{
-  const {r,drive,requests,starts,to,tick}=await deck(13);
+  const {r,drive,requests,starts,to,tick}=await deck(7);
   drive.Trip.data.tree[7]=1;
   drive.play(45,1);
-  assert.notEqual(r.station,0);assert.equal(r.index,13);
+  assert.notEqual(r.station,0);assert.equal(r.index,7);
   await to(r.duration+1);
   r.setVolume(.37);r.seek(.68);await tick(.1);
   assert.equal(requests.length,1);assert.equal(r.banner.serial,1);
   near(starts[1].offset,.68*r.duration);
   drive.Trip.save();
   const restored=drive.reload(60).Radio;
-  assert.equal(restored.index,13);assert.equal(restored.lap,2);
+  assert.equal(restored.index,7);assert.equal(restored.lap,2);
   near(restored.position,r.position);near(restored.volume,.37)
 });

@@ -53,15 +53,10 @@ function createCareer(d){
   // A long absence earns real miles and credits. New lessons wait at
   // the engine, the first job and each of the first two plates, so a
   // returning driver never skips the controls they just earned.
-  function explore(km,live=false){
-    const before=d.explored;
+  function explore(km){
     const limit=club()?55:d.cup===1?14:!d.level[0]?1:!d.jobs[0]?1.8:4;
     d.explored=Math.min(limit,d.explored+km);
     if(d.explored>=55)d.full=true;
-    if(live&&before<25&&Math.floor(before*10)<Math.floor(d.explored*10)){
-      const mode=roads.find(([key,at])=>before<at&&at<=d.explored&&has(key));
-      if(mode&&performance.now()>=Trip.notice.until)Trip.show('+ '+mode[2],'#a6f1c0',1.8)
-    }
   }
   function has(key){
     if(key==='tune')return d.season>0;
@@ -289,7 +284,7 @@ function createCareer(d){
   }
   function hud(){
     const g=goal();
-    return {label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
+    return {id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
   return {explore,has,part,scene,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

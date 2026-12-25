@@ -14,7 +14,7 @@ const Rally=(()=>{
   const count=mask=>(mask&1)+(mask>>1&1)+(mask>>2&1);
   const bonus=()=>3*tracks.reduce((n,_,i)=>n+count(stars(i)),0);
   const prize=i=>({
-    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360,450,560,680][i]*(100+bonus())/100),
+    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360,450,560,680,810,930,1080,1270,1470,1800][i]*(100+bonus())/100),
     bolts:4+3*i
   });
   const control={turn:0,brake:false,push:false};
@@ -30,8 +30,14 @@ const Rally=(()=>{
     // Dampen the seat and hands only. Line, gate and tyre checks use s.
     const seat=drive.cam===5&&dt>0;
     steer.wheel=seat?mix(steer.wheel,-s.input,1-Math.exp(-dt*22)):-s.input;
-    steer.heading=seat?mix(steer.heading,-s.heading,1-Math.exp(-dt*15)):-s.heading;
-    steer.lean=reduce?0:-.065*s.yaw;
+    const heading=s.heading-s.drift;
+    steer.heading=seat?mix(steer.heading,-heading,1-Math.exp(-dt*15)):-heading;
+    steer.lean=reduce?0:-s.roll;
+    // The camera is mounted in body space. Smooth the part of its yaw
+    // seen by the road, so a kerb strike can rotate the car underneath it.
+    const ahead=Special.slope(s.i,s.distance+s.speed*.55)-Special.slope(s.i,s.distance);
+    const target=-.34*heading-.12*ahead;
+    s.pan=dt?mix(s.pan,target,1-Math.exp(-dt*8)):target;
     Radio.setDrive(drive.speed,0)
   }
   function cut(){
@@ -129,6 +135,7 @@ const Rally=(()=>{
     if(s.countdown>0){
       const wait=min(s.countdown,dt);
       s.countdown-=wait;dt-=wait;
+      if(s.countdown<1e-8)s.countdown=0;
       if(dt<=0)return
     }
     const before=s.distance,hits=s.hits,gate=s.gate;
@@ -148,16 +155,17 @@ const Rally=(()=>{
   // the car rotate under the player without yawing the whole landscape.
   function chase(){
     const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.68)/.97);
-    const tilt=.229,ct=cos(tilt),st=sin(tilt),radius=7.6;
-    const yaw=Math.PI-.66*steer.heading,c=cos(yaw),s=sin(yaw);
-    const focal=min(H*1.08,W*1.26)*(1-(reduce?0:.05*clamp((run.speed-24)/9)));
+    const tilt=.229-(reduce?0:run.pitch*.24),ct=cos(tilt),st=sin(tilt),radius=7.6;
+    const yaw=Math.PI-steer.heading+(reduce?0:run.pan),c=cos(yaw),s=sin(yaw);
+    const focal=min(H*1.08,W*1.26)*(1-(reduce?0:.038*clamp((run.speed-24)/12)));
     const cx=W*(.5+.027*run.x),cy=H*mix(.579,.55,landscape);
     const lift=(carModel?.lift||0)+.003*sin(t*4.8);
     const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],
-      [2*focal/W,2*focal/H,1.04,m],[0,0,drive.weights[1],0],[t,reduce?0:drive.style,steer.lean,lift]];
+      [2*focal/W,2*focal/H,1.04,m],[drive.weights[4]+.89*drive.weights[9],drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,steer.lean,lift]];
     return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
       x:s*ct*radius,z:-c*ct*radius,eye:1.04+st*radius,focusX:cx/W,focusY:cy/H}
   }
-  return {running,tracks,prize,fee,stars,count,bonus,unlocked,start,retire,pause,camera,advance,chase,control,
+  const note=()=>run&&Special.note(run,Trip.data.level[1]>0);
+  return {running,note,tracks,prize,fee,stars,count,bonus,unlocked,start,retire,pause,camera,advance,chase,control,
     get state(){return run},get receipt(){return receipt},dismiss(){receipt=null}}
 })();

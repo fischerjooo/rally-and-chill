@@ -13,9 +13,15 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 
 ### First drive
 
+The welcome uses the live drive for its backdrop. It plays once for a fresh install and clears by itself after about 17 seconds. The driver can tap through all three tips or skip immediately. Earnings follow ordinary elapsed time. Returning saves, a full reset and a new season go straight to the road.
+
+As each mechanic opens, its icon and one instruction appear on the drive. The same icon accompanies the next objective under CR. **CR → path** opens a 20-step guide. A tick means a feature is open. The first two steps require the engine purchase and job claim before their ticks appear. Select a row to read its tip, then use the arrows to look ahead. Mileage rows show exploration progress once their prerequisites are met.
+
+Offline returns can earn several features at once. The guide groups batches of three or more into a single notice. Existing players keep previously earned controls without a backlog of old tips. Ascension preserves learned tips. A full reset clears the tips and starts from the first engine again.
+
 | Player moment | New possibility | Why it matters |
 | --- | --- | --- |
-| First frame | Watch the car and steer | Income starts at 1 CR/s. The title opens sound, pause, install or update when available, and full reset. |
+| First frame | Watch the car or skip the welcome | Income starts at 1 CR/s. After the intro, the title opens sound, pause, install or update when available, and full reset. |
 | 12 CR | Fit the engine | The first garage card offers one part. It raises base income to 1.65 CR/s. |
 | Engine and 1 km | Claim the distance job | Tap CR for the first bolt. Save it for Rookie. |
 | 1.8 km | Cockpit and navigator | Change view, zoom, use fullscreen or hire a reader. |
@@ -41,7 +47,7 @@ The same rules apply to the dashboard, keyboard, controller and underlying purch
 - **Cruise.** Steer by dragging the car or use the cockpit, follow pace notes and save a charged boost for a sprint. A quick tap burst and the longer charged multiplier are independent. Changing route or station makes another pairing available.
 - **Explore.** Each of the 160 route and station combinations has one slot. A new print adds 3.2 percentage points to the journal multiplier. A star adds 1.6 more, and a complete set adds 25. A manual shot on green counts toward a star challenge even on a previously seen route. Automatic photos never satisfy manual goals.
 - **Service.** Repair the five systems using tool movements and the starter test. A completed test gives CR, a kit, a bolt and experience. A perfect test gives a second bolt. Training all five jobs enables automated kit production.
-- **Race.** [Rally](rally.md) takes about a minute. A paid win gives CR and bolts. Staying clean gives another 25% CR and a kit. Failing, quitting or reloading costs the stake. Practice is always free. No paid win is mandatory.
+- **Race.** [Rally](rally.md) has twelve timed runs, from about a minute to just under two. Each finish within the limit opens the next route. A paid win gives CR and bolts. Staying clean gives another 25% CR and a kit. Failing, quitting or reloading costs the stake. Practice is always free. No paid win is mandatory.
 
 ## Four different seasons
 
@@ -124,7 +130,7 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
-## Balance checks for v1.9
+## Balance checks for v1.11
 
 Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playtest.json` after building. The runner loads production scripts with browser storage and a virtual clock. It starts empty, earns money normally and uses the actual cup, review, confirmation and finish controls. Browser captures seed selected late states for layout tests. The two kinds of tests serve different purposes.
 

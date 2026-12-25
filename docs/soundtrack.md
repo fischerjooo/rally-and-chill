@@ -6,9 +6,11 @@ The ten recordings in `dist/music/` use only the supplied audio. A single pass t
 
 Music starts with the drive. The Songs and FM controls appear at 6 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
 
-The playlist wraps after 18 tracks. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
+The playlist contains only the ten MP3s. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
 
-The service worker installs only the core game. It caches complete recordings on demand and keeps them across code updates when the album is unchanged. The two release channels have separate caches. When a file is missing, incomplete or times out, the player switches to the next of eight built-in synth tracks. The single-file offline build uses just these eight tracks.
+The service worker installs only the core game. It caches complete recordings on demand and keeps them across code updates when the album is unchanged. The two release channels have separate caches. The player skips missing or damaged files. Offline, it plays the recordings already in this installation’s cache. A single cached song keeps looping. If the cache is empty, the engine and tyres stay audible and the player retries when the network returns. The separate standalone HTML embeds all ten recordings for local playback.
+
+Filenames identify songs in saved games. Upgrading from v1.10 preserves the current MP3, its playhead and the volume. If a save referred to one of the removed interludes, the next MP3 starts from its beginning.
 
 ## Edits
 

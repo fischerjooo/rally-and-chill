@@ -63,7 +63,7 @@ const Book=(()=>{
   let drag=null;
   function slider(id,title,x,y,w,h,read,commit,step){
     button(title,x,y,w,h,()=>{},id);
-    const b=buttons.at(-1),enabled=id!=='seek'||Radio.duration>0&&!Radio.loading;
+    const b=buttons.at(-1),enabled=id!=='seek'||Radio.duration>0&&!Radio.loading&&!Radio.unavailable;
     b.setAttribute('role','slider');
     b.setAttribute('aria-valuemin',id==='volume'?5:0);
     b.setAttribute('aria-valuemax',100);
@@ -103,7 +103,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.index,tab===5&&Radio.loading,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -362,16 +362,10 @@ const Book=(()=>{
         press('pageRight','>',()=>{band=(sheet+1)%pages},[X+mw-side,top,side,rh],color,false,'Next page')
       }
 
-      // Cyan discs and lilac keys distinguish recordings from synth cuts.
-      function badge(track,x,y,n){
+      function disc(x,y,n){
         const p=n/10,mark=(u,v,a,b,c)=>box(x+u*p,y+(v-5)*p,a*p,b*p,c);
-        if(track.file){
-          mark(0,2,10,6,cyan);mark(2,0,6,10,cyan);mark(1,1,8,8,cyan);
-          mark(3,3,4,4,dark);mark(4,4,2,2,cyan);mark(2,1,2,2,white)
-        }else{
-          mark(0,1,10,8,lavender);
-          for(let j=0;j<2;j++)mark(2.5+j*3.5,1,1.5,5,dark)
-        }
+        mark(0,2,10,6,cyan);mark(2,0,6,10,cyan);mark(1,1,8,8,cyan);
+        mark(3,3,4,4,dark);mark(4,4,2,2,cyan);mark(2,1,2,2,white)
       }
       function levels(x,y,n){
         const step=n/5,beat=reduce?0:Radio.phase*6.28;
@@ -396,7 +390,7 @@ const Book=(()=>{
         const size=min(19,b*.44),split=songs&&name.length*9>a-size-21&&b>=36;
         const cy=v+b/2;
         if(selected&&on&&Radio.index===Radio.current)levels(u+9,cy,size);
-        else if(songs)badge(tracks[i],u+9,cy,size);
+        else if(songs)disc(u+9,cy,size);
         else pic('FM',u+9,cy-size/2,size,accent);
         const each=split?name.lastIndexOf(' '):-1;
         const words=each<0?[name]:[name.slice(0,each),name.slice(each+1)];
@@ -417,11 +411,11 @@ const Book=(()=>{
         const stacked=flat&&by-iy>86;
         const mid=iy+(by-iy)*(stacked?.21:.23),trackY=iy+(by-iy)*.73;
         const badgeSize=min(23,(by-iy)*.34);
-        badge(song,ix,mid,badgeSize);
+        disc(ix,mid,badgeSize);
         const left=ix+badgeSize+9;
         text(song.title,left,mid-7,15,on?green:mute,iw-badgeSize-(stacked?9:88));
-        const label=Radio.loading?'loading':'loop '+Radio.lap+'/'+song.plays;
-        text(label,stacked?left:ix+iw,stacked?mid+17:mid-6,12,Radio.loading?gold:color,72,stacked?0:1);
+        const label=Radio.unavailable?'offline':Radio.loading?'loading':'loop '+Radio.lap+'/'+song.plays;
+        text(label,stacked?left:ix+iw,stacked?mid+17:mid-6,12,Radio.loading||Radio.unavailable?gold:color,72,stacked?0:1);
         function range(id,title,x,y,width,height,read,write,step,tint){
           if(!draw)slider(id,title,x,y-height/2,width,height,read,write,step);
           const f=drag?.b.padBox.id===id?drag.fraction:read();

@@ -39,8 +39,9 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 Record the build version, phone, Android and Chrome versions, orientation and results in the PR.
 
 - Open the HTTPS beta, install to the home screen, launch standalone and rotate both ways. Check fullscreen exit, safe areas, HUD reachability and text.
-- Start fresh. Before 12 CR, check the title is the only menu target. Try G, W, V, P, X and controller shortcuts. Check for no photos, repairs or race entries. Fit the engine and claim the first distance job.
-- Check the first title appears once. After unlocking Songs, drag near the end of a recording on each lap. Listen at the join and the automatic change. Try rapid skips, volume, mute and a reload. Turn off data and test both a cached song and an unplayed one.
+- Confirm the welcome animates over the driving scene. Try a manual step, Skip and a fresh profile with no input. Return to the game and check that the welcome stays closed. Verify new feature tips follow actual unlocks and the Journey path remains readable on a short screen.
+- Skip immediately. Before 12 CR, check the title is the only menu target. Try G, W, V, P, X and controller shortcuts. Check for no photos, repairs or race entries. Fit the engine and claim the first distance job.
+- Check the first title appears once. After unlocking Songs, drag near the end of a recording on each lap. Listen at the join and the automatic change. Try rapid skips, volume, mute and a reload. Turn off data and test both a cached song and an unplayed one. The queue should find a cached recording or leave only driving sounds until reconnection.
 - After 2.6 km tap once for the 2.4 s burst, try again during cooldown, then repeat after four seconds. Drag and release the car, pinch to zoom and check that canceling a gesture leaves no stuck controls.
 - Enter the cockpit via the wheel icon, turn, let go, and return to the same exterior shot. Test both orientations. Check the horizon, wheel and gauges during a turn.
 - Drag the upper windscreen to look across the cabin. On Pine Bend hold steering and gas together, rotate, pause and return after a phone interruption. Check a free retry, the one-time practice bolt and a paid finish.

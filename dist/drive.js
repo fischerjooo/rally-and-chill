@@ -741,7 +741,8 @@ function roadSpray(event,cam,mist,lights){
         lights.halo(x,y,z,.037+rand(i+4)*.055,[envelope*.26,envelope*.82,envelope])
       }else{
         const r=.078+u*(dust?.69:.47);
-        const color=rain?[.637,.73,.85,.071*envelope]:[.86,.57,.36,(heat?.038:.103)*envelope];
+        const color=rain||kind==='mist'?[.637,.73,.85,.071*envelope]:
+          kind==='snow'?[.78,.87,1,.13*envelope]:[.86,.57,.36,(heat?.038:.103)*envelope];
         vapor(mist,x,y+.29*u,z,r,r*.84,r*1.55,color,i)
       }
     }
@@ -756,15 +757,22 @@ function drawFrame(dt=0,now=0,instant=false){
   skyline(opaque,course);
   roadCourse(opaque,glazing,lights,course);
   cam.steering=course.steering;cam.gaze=course.gaze;
-  const event=driveWeather(cam,opaque);
+  const race=Rally.state;
+  const event=race&&Rally.tracks[race.i].rain?{kind:'rain',gain:.57}:driveWeather(cam,opaque);
   if(event?.target)racingLine(event,glazing);
   if(cam.cockpit)Cockpit.draw(cam,opaque);
   else{
-    carModel.pose(t,cam.steering,cam.gaze,event);
+    carModel.pose(t,cam.steering,cam.gaze,event,race?.brake);
     opaque.add(carModel.car);glazing.add(carModel.glass);lights.add(carModel.lights)
   }
   if(event?.gain)roadSpray(event,cam,glazing,lights);
-  if(Rally.state?.off&&!cam.cockpit)roadSpray({kind:'gravel',gain:.84},cam,glazing,lights);
+  // Spray follows the rear tyres. Sliding lifts extra dust and gravel.
+  if(race&&!cam.cockpit){
+    const soft={snow:'snow',ice:'mist',dirt:'earth',gravel:'earth',sand:'earth',wet:'mist'}[race.surface];
+    const gain=clamp(race.speed/29)*(.46+.54*race.slip);
+    if(soft)roadSpray({kind:soft,gain},cam,glazing,lights);
+    if(race.off||race.surface==='gravel')roadSpray({kind:'gravel',gain:race.off?.84:gain},cam,glazing,lights)
+  }
   if(drive.burst&&!reduce&&event?.kind!=='sprint'){
     roadSpray({kind:'sprint',gain:smooth(drive.burst/.85)},cam,glazing,lights)
   }
