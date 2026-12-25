@@ -478,13 +478,14 @@ function firstMiles(now,garage){
   if(garage&&!d.level[0])return;
   const x=margin+(garage?54:0),y=hh-mb-31,w=min(154,hw-x-margin-88);
   const part=garage?clamp(d.km):clamp(d.earned/12);
-  const n=garage?'1 km':'12 CR';
-  const u=x+(w-27)*part;
+  const n=garage?'Bolt at 1 km':'Engine at 12 CR';
+  const u=x+(w-39)*part;
   shadow(false);
-  rect(x,y+21,w,3,'#6b586b');rect(x,y+21,(w-27)*part,3,green);
+  rect(x,y+21,w,3,'#6b586b');rect(x,y+21,(w-39)*part,3,green);
   const bob=reduce?0:Math.round(sin(now*.008));
-  icon('flag',x+w-15,y,15,gold);
-  type(n,x+w-23,y,13,gold,w-33,1);
+  icon(garage?'nut':'garage',x+w-15,y+7,15,gold);
+  // Keep the goal above the moving car, including at the finish line.
+  type(n,x,y-9,13,gold,w);
   // A tiny moving coupé with a two-pixel windscreen and blinking tail.
   rect(u,y+15+bob,20,5,white);rect(u+6,y+11+bob,9,5,white);
   rect(u+9,y+12+bob,5,3,'#504264');rect(u,y+16+bob,3,2,pink);

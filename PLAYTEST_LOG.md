@@ -14,7 +14,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 
 - [x] 01 Baseline audit
 - [x] 02 Opening ten seconds
-- [ ] 03 Onboarding
+- [x] 03 Onboarding
 - [ ] 04 Core loop
 - [ ] 05 Navigation
 - [ ] 06 Art direction
@@ -70,3 +70,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.4 · VB 7.8 · AD 8 · UI 7.1 · UX 7 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 6.9 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.1
 - **Remaining issues** Three seconds is short for slow readers. Physical devices untested.
 - **Next priority** Keep the first goal legible once the splash fades.
+
+## ITERATION 03/30
+
+- **Primary focus** Onboarding
+- **Playtest performed** Bought the engine, drove to the first job and opened Journey in Chromium at 320×568 and 1280×720 using accelerated driving.
+- **Problems discovered** 12 CR and 1 km had no explanation after the splash.
+- **Severity** Medium
+- **Player impact** The player sees a threshold without knowing the reward.
+- **Changes implemented** Named both rewards, separated the car from the finish icon and replaced the lightning glyph with the currency nut.
+- **Verification performed** Replayed both sizes with touch and mouse, inspected the road and job card. Independent agent inspected mobile captures and code.
+- **Before and after comparison** The meter now names the engine and bolt before they unlock.
+- **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.2 · UX 7.3 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.8 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.2
+- **Remaining issues** Small pixel text remains dense.
+- **Next priority** Active driving feedback.
