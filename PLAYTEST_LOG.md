@@ -475,7 +475,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T06 Engine economy
 - [x] T07 Long absences
 - [x] T08 Low fuel warnings
-- [ ] T09 Fuel on the road
+- [x] T09 Fuel on the road
 - [ ] T10 Pit priorities
 - [ ] T11 Welcome
 - [ ] T12 Interactive guide
@@ -609,3 +609,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.7 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Road view lacks fuel state
 - **Next priority** Fuel on the road
+
+## TOURING ITERATION 09/30
+
+- **Primary focus** Fuel on the road
+- **Playtest performed** Point low-fuel drivers to the pit from the road · Chromium phone and desktop, before and after.
+- **Problems discovered** A low tank had no road cue
+- **Severity** Medium
+- **Player impact** Reduced production was hard to diagnose
+- **Changes implemented** Added a pixel pump and subtle pit cue on reserve, a compact gauge otherwise and the compounded loss
+- **Verification performed** Returned from Fuel at 4 L and checked both HUDs. Eight tests cover compound rates
+- **Before and after comparison** A low tank had no road cue → Added a pixel pump and subtle pit cue on reserve, a compact gauge otherwise and the compounded loss
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.8 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Pit still defaults to plugs
+- **Next priority** Pit priorities
