@@ -31,6 +31,7 @@ function roadbook(tab,...labels) {
 function decide(tab, player, elapsed) {
   const {Trip:t, Service:s} = tab;
   const d = t.data;
+  if (player.pit === null && t.fuelFactor()<1 && t.refuel()) return 'refuel';
   if (player.pit !== null) {
     if (s.task()) {
       assert(s.act(s.targets()[0]));
@@ -114,7 +115,7 @@ function snapshot({Trip:t,Service:s}) {
   return {
     earned:Math.floor(d.earned), wallet:Math.floor(d.wallet),
     km:+d.km.toFixed(1), cups:d.cup, prints:t.gallery(), trips:d.trips,
-    wearLoss:s.loss(), model:d.model, resets:d.season,
+    fuel:+d.fuel.toFixed(2), cruise:t.cruiseSpeed(), wearLoss:s.loss(), model:d.model, resets:d.season,
     stages:t.stages.count(), medals:d.medals, bolts:d.bolts,
     perks:[...d.perks], auto:t.autoPeriod(), shortcutProgress:d.cut,
     routes:routeCount(t),

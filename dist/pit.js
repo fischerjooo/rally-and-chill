@@ -746,7 +746,10 @@ const Pit=(()=>{
           type(T.consumption()+' L/100 km',sx+bw,row,13,white,bw*.47,1)
         }
         if(line>=120){
-          const hint=low?'Fill to restore '+T.dec(T.rate()/T.fuelFactor())+' CR/s':'Below 15%: -10% income';
+          const distance=(d.fuel-T.reserve)*100/T.consumption();
+          const hours=distance*3/T.cruiseSpeed();
+          const hint=low?'Fill to restore '+T.dec(T.rate()/T.fuelFactor())+' CR/s':
+            hours>=T.cap()?'Enough for '+T.cap()+'h away':floor(hours*60)+' min away to reserve';
           type(hint,sx,sy+line*.69,13,low?green:white,bw);
           type(low?'Your car keeps moving':d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.85,12,muted,bw)
         }

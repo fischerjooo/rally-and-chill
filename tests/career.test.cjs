@@ -204,6 +204,7 @@ test('a first-time driver following only the suggested actions can finish within
         continue
       }
       if(id==='build'){click('Fit team build');orders++}
+      if(id==='fuel'){click('Refuel');assert.equal(t.data.fuel,t.capacity)}
       if(id==='skill')click('Learn torque');
       if(id==='tune'){click('Upgrade power');click('Confirm power')}
       const part=/^(?:part|garage)(\d)$/.exec(id);
