@@ -190,7 +190,7 @@ const Book=(()=>{
     function mastery(name,seconds,c){
       const g=T.grade(seconds),time=g===3?'mastered':floor(seconds/60)+'/'+[1,5,20][g]+' min';
       desc(name,time+(g?'  +'+T.dec(g*2.5)+'% CR':''),'',c);
-      for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<g?gold:edge)
+      for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<g?gold:'#9686a9')
     }
     const action=(id,label,fn,on=true,other=null,title=label)=>{
       const cut=other?min(117,iw*.35):0;

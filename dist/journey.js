@@ -53,10 +53,14 @@ const Trip=(()=>{
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
   const season=createSeason(data),career=createCareer(data);
   const {stages,legacy,requiredCups,canPrestige}=season;
+  const units=['','k','m','b','t','q'];
   const fmt=v=>{
-    if(v<10000)return String(int(v));
-    const i=Math.min(5,Math.floor(Math.log10(v)/3)),q=v/1000**i;
-    return (q>=100?Math.floor(q):(Math.floor(q*10)/10).toFixed(1))+['','k','m','b','t','q'][i]
+    if(!Number.isFinite(v)||v<10000)return String(int(v));
+    // Compare exact tier boundaries. log10 rounds 1e15 - 1 up to 15.
+    let i=1,unit=1000;
+    while(i<units.length-1&&v>=unit*1000){unit*=1000;i++}
+    const scale=v>=100*unit?1:v>=10*unit?10:100;
+    return Math.floor(v/(unit/scale))/scale+units[i]
   };
   const dec=n=>n>=100?fmt(n):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
   const tier=()=>Math.min(60,Math.floor(data.km/5));

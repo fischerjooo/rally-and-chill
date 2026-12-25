@@ -304,24 +304,24 @@ function placeButtons(){
 }
 function money(r,y,maxW,mini=false){
   const d=Trip.data,small=mini||maxW<202;
-  const h=small?15:20;
+  const h=small?16:20;
   const cash=Trip.credits()+' CR',velocity='+'+Trip.dec(Trip.rate())+'/s';
   const unit=small?16:21;
   const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
-  const total='TOTAL '+Trip.fmt(d.earned),ht=small?10:12;
+  const total='TOTAL '+Trip.fmt(d.earned),ht=small?11:12;
   const ty=y+h+7;
   type(total,r,ty,ht,white,maxW,1);
   if(mini||hidden||screenMode||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),gap=min(small?54:78,maxW-total.length*ht*.834-9);
-  const start=r-total.length*ht*.834-9-gap,seg=(gap-10)/6;
+  const start=r-total.length*ht*.834-9-gap,seg=max(0,(gap-10)/6);
   for(let i=0;i<6;i++){
     const left=start+i*(seg+2),fill=clamp(goal.ratio*6-i);
     rect(left,ty,seg,ht,'#544960');
     if(fill)rect(left,ty,seg*fill,ht,goal.ready?green:gold);
-    if(!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
+    if(seg>0&&!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
   }
   const tint=hot==='cash'?white:goal.ready?green:gold;
   const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);

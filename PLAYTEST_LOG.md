@@ -19,7 +19,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 05 Navigation
 - [x] 06 Art direction
 - [x] 07 Colour and contrast
-- [ ] 08 Type and numbers
+- [x] 08 Type and numbers
 - [ ] 09 Controls and components
 - [ ] 10 World and depth
 - [ ] 11 Input feel
@@ -140,3 +140,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 8.1 · AD 8.2 · UI 7.6 · UX 7.6 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.3 · DE 7.6 · AC 6.3 · PE U · ST 7.4 · OP 7.5
 - **Remaining issues** Unfilled mastery stars are faint.
 - **Next priority** Large numbers and HUD spacing.
+
+## ITERATION 08/30
+
+- **Primary focus** Numbers and spacing
+- **Playtest performed** Opened Journey at the 1 quadrillion cap in Chromium at 320×568 and 1280×720. Also injected out-of-range values.
+- **Problems discovered** Logarithmic suffix selection rounds 999999999999999 to the wrong unit. Trailing zeroes consumed space.
+- **Severity** Medium
+- **Player impact** Wallet labels could overstate progress.
+- **Changes implemented** Compare exact units and truncate to three significant digits, enlarge small balances and totals, lighten empty stars and guard zero-width highlights.
+- **Verification performed** 191 Node tests passed before the final shine guard suggested by independent review. Inspected both sizes at cap and below. Added boundary and nonfinite tests.
+- **Before and after comparison** 1.0q becomes 1q. One credit below the cap displays 999t. Wallet cap unchanged.
+- **Quality scores** FI 7.5 · VB 8.1 · AD 8.2 · UI 7.7 · UX 7.7 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.4 · DE 7.6 · AC 6.5 · PE U · ST 7.5 · OP 7.6
+- **Remaining issues** Compact prices still hide exact units.
+- **Next priority** Clarify the garage controls.
