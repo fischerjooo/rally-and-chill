@@ -52,7 +52,7 @@ async function deck(index=0,hold=false){
   w.emit('pointerdown');await tick();
   if(!hold){requests[0].finish();await tick()}
   await tick(.1);
-  return {drive,r,motor,filters,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
+  return {ctx,drive,r,motor,filters,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
 }
 
 for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,10],[19,3,20],[25,3,0]])
@@ -248,4 +248,18 @@ test('Auto DJ preserves the song and a seek preserves the lap and volume across 
   const restored=drive.reload(60).Radio;
   assert.equal(restored.index,7);assert.equal(restored.lap,2);
   near(restored.position,r.position);near(restored.volume,.37)
+});
+
+test('ratchet effects respect pause and prioritise a win over rapid presses',async()=>{
+  const {ctx,r,tick}=await deck();
+  const ends=[];
+  ctx.createOscillator=()=>({frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},
+    connect(){},start(){},stop(at){ends.push(at)}});
+  r.feedback(false,true);r.feedback(true);
+  assert.equal(ends.length,1);near(ends[0]-ctx.currentTime,.14);
+  await tick(.2);r.feedback(true);
+  assert.equal(ends.length,2);near(ends[1]-ctx.currentTime,.07);
+  r.feedback(false,true);assert.equal(ends.length,3);
+  await tick(.2);r.setPaused(true);r.feedback(false);
+  assert.equal(ends.length,3)
 });

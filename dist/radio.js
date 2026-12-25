@@ -414,19 +414,20 @@
       if (ctx && enabled && !paused && ctx.currentTime - lastDrive > .042) updateDrive();
     },
     // Short, damped ratchet impulse through the existing output limiter.
-    feedback(fit) {
+    feedback(fit,plate=false) {
       if(!enabled||paused||!ctx||ctx.state!=='running'||document.hidden)return;
       const at=ctx.currentTime;
-      if(at-lastClick<.095)return;
+      if(!plate&&at-lastClick<.095)return;
       lastClick=at;
-      const click=ctx.createOscillator(),level=gain(.036*volume,filter);
+      const span=plate?.14:.07;
+      const click=ctx.createOscillator(),level=gain((plate?.03:.036)*volume,filter);
       click.type='triangle';
-      click.frequency.setValueAtTime(fit?530:940,at);
-      click.frequency.exponentialRampToValueAtTime(fit?92:310,at+.035);
-      level.gain.exponentialRampToValueAtTime(.0001,at+.066);
+      click.frequency.setValueAtTime(plate?760:fit?530:940,at);
+      click.frequency.exponentialRampToValueAtTime(plate?124:fit?92:310,at+span*.5);
+      level.gain.exponentialRampToValueAtTime(.0001,at+span-.004);
       click.connect(level);
       click.onended=()=>{click.disconnect();level.disconnect()};
-      click.start(at);click.stop(at+.07)
+      click.start(at);click.stop(at+span)
     },
     get playing() { return enabled; }
   };
