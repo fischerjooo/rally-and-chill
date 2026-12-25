@@ -481,7 +481,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T12 Interactive guide
 - [x] T13 First engine
 - [x] T14 First kilometre
-- [ ] T15 Job collection
+- [x] T15 Job collection
 - [ ] T16 Next action
 - [ ] T17 Pit introduction
 - [ ] T18 Service overview
@@ -693,3 +693,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.1 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** First credit countdown needs an explicit destination
 - **Next priority** Job collection
+
+## TOURING ITERATION 15/30
+
+- **Primary focus** Job collection
+- **Playtest performed** Point to the first bolt · Chromium phone and desktop, before and after.
+- **Problems discovered** Generic job label and small earnings target
+- **Severity** Medium
+- **Player impact** Hard to find where to collect
+- **Changes implemented** Pulsing contrast marker and explicit Claim bolt plus jobs page guidance
+- **Verification performed** Both screens switched to the green claim cue after crossing 1 km
+- **Before and after comparison** Generic job label and small earnings target → Pulsing contrast marker and explicit Claim bolt plus jobs page guidance
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** The earnings shortcut first opens Journey, requiring a second tap
+- **Next priority** Next action

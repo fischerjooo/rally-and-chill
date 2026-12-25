@@ -242,7 +242,7 @@ const League=(()=>{
         bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
       if(!C.has('boost')){
-        desc(T.fmt(d.bolts)+' bolts','drive to earn');
+        desc(T.fmt(d.bolts)+' bolts',T.claimable(0)?'tap distance for +1 bolt':d.bolts?'save bolts for Rookie':'drive to earn');
         action('drive','drive',go);return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
