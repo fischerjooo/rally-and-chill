@@ -471,7 +471,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T02 Tyres and aero
 - [x] T03 Garage speed estimates
 - [x] T04 Upgrade receipts
-- [ ] T05 A working tank and pit pump
+- [x] T05 A working tank and pit pump
 - [ ] T06 Engine economy
 - [ ] T07 Long absences
 - [ ] T08 Low fuel warnings
@@ -553,3 +553,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** The pit has no fuel service
 - **Next priority** A working tank and pit pump
+
+## TOURING ITERATION 05/30
+
+- **Primary focus** A working tank and pit pump
+- **Playtest performed** Integrate a free pit pump with touring and parked income · Chromium phone and desktop, before and after.
+- **Problems discovered** Wear was the only service cost
+- **Severity** Medium
+- **Player impact** Driving distance had no fuel consequence
+- **Changes implemented** Unlock a 48 L tank at pit access. Integrate fuel across reserve and empty with wear, boost and capped offline time. Free fill always works
+- **Verification performed** At 3 L the observed rate was 1.35. After Refuel it returned to 1.50 and 48 L on both screens. Five tests include reload and repeated fill
+- **Before and after comparison** Wear was the only service cost → Unlock a 48 L tank at pit access. Integrate fuel across reserve and empty with wear, boost and capped offline time. Free fill always works
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.9 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Range and efficiency need explanation
+- **Next priority** Engine economy
