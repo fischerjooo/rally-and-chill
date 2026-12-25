@@ -951,7 +951,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S22 Desktop
 - [x] S23 Accessibility
 - [x] S24 Anticipation
-- [ ] S25 Friction
+- [x] S25 Friction
 - [ ] S26 Performance
 - [ ] S27 Save recovery
 - [ ] S28 Pixel inspection
@@ -1293,3 +1293,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.5 · CG 8.2 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
 - **Remaining issues** The idle crew action appears tappable but does nothing
 - **Next priority** Friction
+
+## SUNSET ITERATION 25/30
+
+- **Primary focus** Friction
+- **Playtest performed** mid · 390×844,1280×720 · garage → tab3 → collect
+- **Problems discovered** The bottom action said tap to send but called collect on an empty crate
+- **Severity** Medium
+- **Player impact** Players repeatedly pressed a dead control
+- **Changes implemented** #45 Dispatch recon from the idle action and explicitly distinguish busy and collect states
+- **Verification performed** Started recon from the bottom button, simulated completion and collected once. Removed the busy hover highlight and repeated the browser pass. Independent AI review — PASS Idle, busy and collect are distinct in the fixture, with recall still available. Desktop hover still lights the disabled on-tour action.
+- **Before and after comparison** Replace the idle crew button with a working recon dispatch
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
+- **Remaining issues** The balloon mesh allocates ring arrays every frame
+- **Next priority** Performance
