@@ -759,7 +759,7 @@ const Pit=(()=>{
         }
       },tank>=1?null:green,'Refuel');
       const due=S.recommend();
-      if(due>=0&&tank>=1)press('next','repair',[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
+      if(due>=0&&d.fuel>T.reserve)press('next','repair',[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
       else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
       return
     }
@@ -839,7 +839,7 @@ const Pit=(()=>{
       }
     }
   }
-  const key=()=>[pump,d.fuel>=T.capacity,drive.pause,S.openCount(),S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
+  const key=()=>[pump,d.fuel>T.reserve,d.fuel>=T.capacity,drive.pause,S.openCount(),S.state.selected,S.record().step,S.record().bits,S.record().paid,S.record().installed,S.available(),S.recommend(),S.suggested(),S.state.kits,d.level.join()].join('|');
   function attach(backing){
     drag=null;stopRev();over=-1;stamp=key();compose(false);
     if(!backing||S.state.selected===4||S.record().bench)return;
