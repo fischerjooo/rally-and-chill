@@ -149,21 +149,21 @@ Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playt
 
 | Policy | First three ascensions, elapsed h:mm | Visits | Screen time m:ss | Elapsed h:mm:ss |
 | --- | --- | ---: | ---: | ---: |
-| Active | 4:02, 8:00, 16:00 | 8 | 49:09 | 32:00:09 |
+| Active | 4:02, 12:00, 24:00 | 11 | 70:09 | 48:00:09 |
 | Relaxed | 6:02, 24:00, 36:00 | 9 | 40:15 | 60:00:15 |
 | Light | 7:02, 24:00, 39:00 | 9 | 32:18 | 63:00:18 |
 | Twice daily | 12:02, 36:00, 48:03 | 8 | 28:18 | 84:00:18 |
 
-- **Active** opens for seven minutes at hours 0, 4, 8, 12 and 16 of each day, selects Rally pace once available, makes one decision every three seconds, takes photos and repairs the car. It favors Power.
+- **Active** opens for seven minutes at hours 0, 4, 8, 12 and 16 of each day, keeps the default driving speed, makes one decision every three seconds, takes photos and repairs the car. It favors Power.
 - **Relaxed** opens for five minutes at hours 0, 6 and 12, makes a decision every five seconds and prioritizes Endurance. Both of these policies train Relay and Auto DJ.
 - **Light** opens for four minutes at hours 0, 7 and 15 and allows six seconds per decision. It skips Auto DJ and Relay and relies on automatic recon once available. **Twice daily** follows the same strategy at hours 0 and 12. It takes an extra half day and loses some overnight distance to the cap.
 - The three slower policies skip manual photos and repairs. All four buy a camera, reserve bolts for the next plate and try affordable parts. None requires a timed race. Navigation is included in one decision, except that confirming an ascension takes a separate decision. Individual repair movements count as decisions.
 
 The first three schedules must finish in 24–72 hours in CI. The twice-daily case must finish. A fifth regression test follows only the on-screen recommendations on a 320 × 568 layout, including actual team build reviews and medal choices. With five-minute visits three times daily it earned all 20 cups in about 60 hours.
 
-In a continuous active drive, the first engine still took 12 seconds. Rally opened at 14:26, compared with 10:03 before the update. The last route opened at 54:39, up from 35:09. The five-minute check-in simulation ran for 75 minutes to include the last route at 60:45.
+In a continuous active drive, the first engine still took 12 seconds. Rally opened at 14:23, compared with 10:03 before the update. The last route opened at 54:37, up from 35:09. The five-minute check-in simulation ran for 75 minutes to include the last route at 60:45.
 
-Changing to ten updates per second with `PLAYTEST_HZ=10` preserved the first three wall-clock finish times. The twice-daily case took twelve seconds longer. With `PLAYTEST_SEASONS=8` the active player completed eight retirements by hour 96. Continuous foreground tests reached eligibility for the first retirement in 39:36 with frequent interaction and 54:18 with 45-second visits every five minutes. These models test pacing and reachability. They cannot establish enjoyment, predict individual completion times or measure real device performance.
+Removing the speed selector moved the active simulation from 32 to 48 elapsed hours. This run used one update per second. These models test pacing and reachability. They cannot establish enjoyment, predict individual completion times or measure real device performance.
 
 ## Human playtest plan
 

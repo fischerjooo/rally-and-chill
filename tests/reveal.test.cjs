@@ -305,3 +305,12 @@ test('owned view refreshes on distance gates and equal-size collection changes',
   book.draw();
   button('Next page');
 });
+
+test('the final spendable rank explains the next automatic bonus',()=>{
+  const {Trip:t,window:w,button}=game({unlocked:true});
+  t.data.tourCR=50*2.04**30.5;
+  t.data.tree=Array.from(t.caps);
+  assert.equal(t.skillTotal(),31);
+  roadbook(w).open(1);
+  assert.match(button('Learn torque')['aria-description'],/Next point adds 2% income/);
+});

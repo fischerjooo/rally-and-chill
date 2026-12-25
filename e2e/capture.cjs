@@ -700,12 +700,22 @@ async function mobile(browser, site) {
   await capture(page, site, 'Mobile', 'rain', 'Wet stage · full wear')
   await page.keyboard.press('m')
   await page.waitForFunction(() => !Radio.playing)
-  await context.setOffline(true)
+  // A cached document can report navigator.onLine even while disconnected.
+  // Check a real network-only request in the same context. Keep the
+  // deliberate network error separate from the game's console.
+  const probe = await context.newPage()
+  try {
+    const url = new URL('version.json', site.url)
+    assert.equal((await probe.goto(url.href+'?online')).status(), 200)
+    await context.setOffline(true)
+    await assert.rejects(probe.goto(url.href+'?offline'), /ERR_INTERNET_DISCONNECTED/)
+  } finally {
+    await probe.close()
+  }
   const reload = await page.reload({waitUntil:'domcontentloaded'})
   assert(reload?.fromServiceWorker(), 'Offline document missed app cache')
   await ready(page)
   assert.equal(await bits(), 1, 'Offline reload lost repair')
-  assert.equal(await page.evaluate(() => navigator.onLine), false)
   assert.equal(await page.evaluate(() => Radio.playing), false, 'Offline reload lost mute')
   await page.touchscreen.tap(22,210)
   assert.equal(await page.evaluate(() => Radio.playing), false, 'Tap overrode mute')

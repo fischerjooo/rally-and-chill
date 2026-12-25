@@ -41,7 +41,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 27 Save recovery
 - [x] 28 Pixel inspection
 - [x] 29 Independent playthrough
-- [ ] 30 Release review
+- [x] 30 Release review
 
 ## ITERATION 01/30
 
@@ -448,3 +448,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 7 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8.1
 - **Remaining issues** The advanced state was injected. No human long-term study.
 - **Next priority** Check exact capacity, offline verification and release regressions.
+
+## ITERATION 30/30
+
+- **Primary focus** Release audit
+- **Playtest performed** Replayed the engine purchase and a controlled exactly 31-point build on touch 320×568 and mouse 1280×720. Inspected both renders. Tested uncached network failure and cached restart.
+- **Problems discovered** At exact capacity the panel read zero points. The active career runner expected the removed pace selector. The gallery relied on navigator.onLine.
+- **Severity** High
+- **Player impact** The completion reward was unclear and the old scenario no longer described a playable career.
+- **Changes implemented** Show completion and explain the next 2% bonus. Updated career simulation and timings. Independent AI review recommended a dedicated network probe isolated from game console checks.
+- **Verification performed** 205 tests, check, build, budget, career and rally simulations passed. Focused Chromium test blocked an uncached request, loaded the shell from the worker and restored engine level one. Checked all 12 requested sizes in the skills sweep.
+- **Before and after comparison** Exact capacity now reads all max. Active scheduled finish moved from 32 to 48 hours at default speed. First engine at 12 seconds.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 7 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8.1
+- **Remaining issues** Full local gallery reached 60 captures before the old connectivity assertion. Focused replay passed. Hardware profiling, long memory soaks, screen readers and human retention remain unverified. Entries 1–19 are inherited records. Entries 20–30 are this continuation.
+- **Next priority** Review CI and physical device testing before release.
