@@ -17,7 +17,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 03 Onboarding
 - [x] 04 Core loop
 - [x] 05 Navigation
-- [ ] 06 Art direction
+- [x] 06 Art direction
 - [ ] 07 Colour and contrast
 - [ ] 08 Type and numbers
 - [ ] 09 Controls and components
@@ -112,3 +112,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.4 · UX 7.5 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7.1 · DE 7.5 · AC 6 · PE U · ST 7.4 · OP 7.4
 - **Remaining issues** Narrow screens still use abbreviations.
 - **Next priority** Give the roadbook a stronger rally identity.
+
+## ITERATION 06/30
+
+- **Primary focus** Route art direction
+- **Playtest performed** Selected Pine Forest and opened the album in a 55 km save on 320×568 and 1280×720.
+- **Problems discovered** Every landscape used the same hill and sun. Large album cells showed only a camera.
+- **Severity** Medium
+- **Player impact** Destinations felt interchangeable.
+- **Changes implemented** Drew ten route-specific pixel stamps and reused them in the album. Moved the camera beside the art after independent contrast review.
+- **Verification performed** Compared both sets of captures and reran route selection. Eight scenes visible in this save. Reviewer checked ten pattern grids.
+- **Before and after comparison** Pines, cactus, skyline and pass now have distinct silhouettes. Camera marks no longer cover the artwork.
+- **Quality scores** FI 7.5 · VB 8 · AD 8.2 · UI 7.5 · UX 7.5 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 6 · MO 7.2 · DE 7.6 · AC 6 · PE U · ST 7.4 · OP 7.5
+- **Remaining issues** Final two stamps need a later save.
+- **Next priority** Roadbook contrast and selected state.
