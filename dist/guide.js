@@ -105,7 +105,7 @@ const Guide=(()=>{
   }
 
   const slides=[
-    ['flag','Welcome to Rally & Chill','Auto-drive. Fit an engine at 12 CR.',3000],
+    ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
     ['coin','Cruise','The car drives itself. Earn CR as you go.',4300],
     ['garage','Upgrade','At 12 CR, fit your first engine.',4200],
     ['jobs','Explore','At 1 km, tap CR to claim a bolt.',4200]
@@ -171,7 +171,8 @@ const Guide=(()=>{
       rect(u+9,line-11,4,3,'#574359');rect(u,line-7,3,2,pink);rect(u+20,line-8,3,2,gold);
       for(const wheel of [3,16])rect(u+wheel,line-5,4,4,'#191020');
       icon('flag',r-10,line-16,15,gold);
-      type('Auto-drive. Engine at 12 CR',mid,y-24,13,white,w-12,.5)
+      if(hh>=420)type('Your car drives itself',mid,y-49,15,white,w-12,.5);
+      type('Earn 12 CR for your first engine',mid,y-24,13,gold,w-12,.5)
     }else{
       const color=[gold,green,cyan][slide-1],s=hh<390?18:22;
       const py=bottom+2,left=mid-82;

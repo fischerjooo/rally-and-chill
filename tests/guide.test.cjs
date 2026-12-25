@@ -132,7 +132,7 @@ test('fast returning drivers see the next earned feature and true exploration di
 
 test('first drive starts automatically, with the longer tour available on request',()=>{
   const auto=boot();
-  auto.tick(3.2);
+  auto.tick(6.6);
   assert.equal(auto.menu(),'home');
   assert.equal(boot(auto.reload()).menu(),'home');
   const tour=boot();
