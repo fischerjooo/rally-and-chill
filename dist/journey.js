@@ -217,13 +217,15 @@ const Trip=(()=>{
   }
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
+    const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
     if(grades(i).includes(level)&&level>1){
-      show(parts[i]+(level===limit[i]?' mastered':' upgraded')+'  L'+level,tints[tier],2.5)
-    }else if(!automatic||level===1)show(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
+      show(parts[i]+(level===limit[i]?' mastered':' upgraded')+'  L'+level+speed,tints[tier],2.5)
+    }else if(!automatic||level===1)show(upgrades[i]+'  L'+level+(speed||' fitted'),tints[tier],1.9);
   }
   function install(i,defer=false){
+    const before=cruiseSpeed();
     data.level[i]++;
-    Object.assign(fitted,{i,level:data.level[i],at:performance.now()});
+    Object.assign(fitted,{i,speed:cruiseSpeed()-before,level:data.level[i],at:performance.now()});
     if(i===9&&data.level[i]<=4)data.paint=data.level[i];
     if(data.level[i]>=limit[i]&&data.target===i)data.target=-1;
     if(!defer&&typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9)
