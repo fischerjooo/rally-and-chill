@@ -177,8 +177,14 @@ const Trip=(()=>{
       return false
     }
     data.wallet-=cost(i);install(i);
-    if(!automatic||grades(i).includes(data.level[i]))show(upgrades[i]+'  L'+data.level[i]+' fitted',tints[tierFor(i)],1.9);
+    announceFit(i,automatic);
     save();return true
+  }
+  function announceFit(i,automatic=false){
+    const level=data.level[i],tier=tierFor(i);
+    if(grades(i).includes(level)&&level>1){
+      show(parts[i]+(level===limit[i]?' mastered':' upgraded')+'  L'+level,tints[tier],2.5)
+    }else if(!automatic||level===1)show(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
   }
   function install(i,defer=false){
     data.level[i]++;
@@ -556,7 +562,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
+  return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

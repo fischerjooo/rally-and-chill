@@ -330,8 +330,9 @@ const Book=(()=>{
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
-      const hint=fresh?'fitted L'+l:next?T.parts[j]+' L'+next:'fully fitted';
-      if(next||fresh)pic(fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
+      const evolved=fresh&&l>1&&T.grades(j).includes(l);
+      const hint=evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:next?T.parts[j]+' L'+next:'fully fitted';
+      if(next||fresh)pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
       if(show){
