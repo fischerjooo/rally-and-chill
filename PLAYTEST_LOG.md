@@ -30,7 +30,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 16 Early economy
 - [x] 17 Mid-game choices
 - [x] 18 Long-term play
-- [ ] 19 Offline and automation
+- [x] 19 Offline and automation
 - [ ] 20 Goals and prestige
 - [ ] 21 Phone ergonomics
 - [ ] 22 Desktop
@@ -294,3 +294,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.1 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.8 · EC 7.2 · LT 6.8 · MO 7.8 · DE 7.9 · AC 6.7 · PE U · ST 7.6 · OP 8
 - **Remaining issues** Repeat season appeal remains simulated.
 - **Next priority** Explain credited offline time.
+
+## ITERATION 19/30
+
+- **Primary focus** Returning drivers
+- **Playtest performed** Simulated a 12-hour absence by toggling document visibility and advancing Chromium time on 320×568 and 1280×720. Repeated resume and opened the garage.
+- **Problems discovered** The payout omitted how much time counted.
+- **Severity** High
+- **Player impact** A player could interpret the cap as lost progress.
+- **Changes implemented** Split time and earnings into two lines, identify caps and timers and keep capped summaries up longer. Clarified credited time after independent review.
+- **Verification performed** 13 economy tests passed. Both browsers showed 8h credited, 92.2k CR and 245 km. Repeated visibility events left the balance unchanged.
+- **Before and after comparison** The same award now explains why only eight hours counted.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.8 · EC 7.2 · LT 6.8 · MO 7.9 · DE 8 · AC 6.7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** Browser events were simulated, not OS suspension.
+- **Next priority** Clarify skill allocation and reassignment.
