@@ -943,7 +943,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S14 Milestones
 - [x] S15 Sound
 - [x] S16 Early spending
-- [ ] S17 Midgame choice
+- [x] S17 Midgame choice
 - [ ] S18 Late scaling
 - [ ] S19 Returning drivers
 - [ ] S20 Career goals
@@ -1181,3 +1181,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 8 · EC 7.1 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.2
 - **Remaining issues** An automatic order can still consume an earned fee
 - **Next priority** Midgame choice
+
+## SUNSET ITERATION 17/30
+
+- **Primary focus** Midgame choice
+- **Playtest performed** late · 390×844,1280×720 · cash
+- **Problems discovered** Automated purchases could revoke eligibility and useful packs came late
+- **Severity** High
+- **Player impact** Infrequent players lost time to individual upgrades
+- **Changes implemented** #33 Offer team orders from the first unlocked tour with a protected surplus. #34 Reserve an affordable fee during automatic upgrades
+- **Verification performed** Opened a 39 km order with 150k credits then cancelled. Ran auto-spend checks at the fee and with surplus. Independent AI review — PASS A 25% build leaves the full fee at the 4/3 threshold. The automatic mechanic test keeps eligibility and resumes buying once surplus accrues.
+- **Before and after comparison** Offer optional team orders earlier and reserve earned cup fees from automation
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.9 · PR 8.2 · EC 7.6 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.2
+- **Remaining issues** A month of veteran earnings can hit the wallet cap
+- **Next priority** Late scaling

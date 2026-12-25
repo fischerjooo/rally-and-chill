@@ -280,7 +280,7 @@ function createCareer(d){
     const cruise=t.rate()/boost;
     const wait=(price-d.wallet)/cruise;
     const saving=wait<=60;
-    const quote=(!saving||d.season>=2&&d.wallet>=price*4/3&&d.km<km)&&pack();
+    const quote=(!saving||d.wallet>=price*4/3&&d.km<km)&&pack();
     if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
         'up to 25% of your wallet','review build',(_,open)=>open(8),'team build');
     if(d.wallet<price){
