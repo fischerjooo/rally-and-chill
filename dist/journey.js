@@ -470,6 +470,10 @@ const Trip=(()=>{
       repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,song:Radio.snapshot(),director:drive.director};
   }
   let lastWrite=null;
+  // Two tabs may have read the same revision before either writer finished.
+  // If another payload won that race, adopt it on resume, even on a tie.
+  const diverged=(raw,other)=>lastWrite!==null&&raw!==lastWrite&&
+    number(other.revision)===number(state.revision);
   function persist(candidate){
     try{
       // Do not let an old background tab resurrect a retired season. Only
@@ -478,7 +482,7 @@ const Trip=(()=>{
       if(current&&current!==lastWrite){
         let other;
         try{other=JSON.parse(current)}catch{}
-        if(other&&(other.season>data.season||number(other.revision)>number(state.revision))){
+        if(other&&(diverged(current,other)||other.season>data.season||number(other.revision)>number(state.revision))){
           storage=false;show('newer save  •  reload first','#ffb18e');return false
         }
       }
@@ -578,7 +582,10 @@ const Trip=(()=>{
     if(loadedAt)return;
     fitted.i=-1;
     const now=loadedAt=Date.now();
-    try{state=candidate||JSON.parse(window.localStorage.getItem(key))||{}}catch{state={};storage=false}
+    try{
+      if(!candidate)lastWrite=window.localStorage.getItem(key);
+      state=candidate||JSON.parse(lastWrite)||{}
+    }catch{state={};storage=false}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
     data.recordsBought=Radio.tracks.filter((t,i)=>songPrice(i)&&
@@ -652,9 +659,9 @@ const Trip=(()=>{
   }
   function back(){
     if(!stamp)return;
-    let other;
-    try{other=JSON.parse(window.localStorage.getItem(key))}catch{}
-    if(other&&(number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
+    let raw,other;
+    try{raw=window.localStorage.getItem(key);other=JSON.parse(raw)}catch{}
+    if(other&&(diverged(raw,other)||number(other.season)>data.season||number(other.revision)>number(state.revision)||number(other.time)>number(state.time))){
       if(Rally.running())Rally.retire(false);
       loadedAt=stamp=saveAt=0;pending=null;drive.from=null;drive.age=0;
       drive.burst=drive.burstCooldown=pace.turn=pace.window=pace.last=0;
