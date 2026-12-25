@@ -942,7 +942,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S13 Collection
 - [x] S14 Milestones
 - [x] S15 Sound
-- [ ] S16 Early spending
+- [x] S16 Early spending
 - [ ] S17 Midgame choice
 - [ ] S18 Late scaling
 - [ ] S19 Returning drivers
@@ -1167,3 +1167,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 7.9 · EC 6.3 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
 - **Remaining issues** Needs listening on speakers, early advice may waste savings
 - **Next priority** Early spending
+
+## SUNSET ITERATION 16/30
+
+- **Primary focus** Early spending
+- **Playtest performed** early · 390×844,1280×720 · cash
+- **Problems discovered** An 80 CR engine would pay back after the first fee was already affordable
+- **Severity** High
+- **Player impact** Following the suggestion could delay Rookie
+- **Changes implemented** #31 Compare spend against unboosted time to fee. #32 Show an estimated saving time near the target
+- **Verification performed** Replayed a 610 CR wallet. The previous part0 goal became a roughly 67 second wait that stayed stable under boost. Independent AI review — PASS Swept Rookie balances from 0 to 999 CR with and without boost. Advice stayed consistent, recommending the engine at 400 and saving at 650.
+- **Before and after comparison** Use unboosted payback to protect the next cup and show the wait to save
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 8 · EC 7.1 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.2
+- **Remaining issues** An automatic order can still consume an earned fee
+- **Next priority** Midgame choice

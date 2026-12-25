@@ -276,7 +276,10 @@ function createCareer(d){
         'roof rack  •  +1h away','bank up to 12h overnight','view roof rack',visit=>visit(0,7),'roof rack');
     // While driving toward a distant plate, invest only the surplus.
     // Keeping the next fee in reserve avoids a late-season income stall.
-    const saving=price-d.wallet<=60*t.rate();
+    const boost=d.boost>0?t.surge():1;
+    const cruise=t.rate()/boost;
+    const wait=(price-d.wallet)/cruise;
+    const saving=wait<=60;
     const quote=(!saving||d.season>=2&&d.wallet>=price*4/3&&d.km<km)&&pack();
     if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
         'up to 25% of your wallet','review build',(_,open)=>open(8),'team build');
@@ -284,9 +287,9 @@ function createCareer(d){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
       const part=saving?-1:best(d.level,d.wallet);
-      if(part>=0)return item('part'+part,cup+' fund',d.wallet,price,'CR',
+      if(part>=0&&t.cost(part)<wait*t.gain(part)/boost)return item('part'+part,cup+' fund',d.wallet,price,'CR',
         t.upgrades[part]+'  •  '+t.fmt(t.cost(part))+' CR','raise your income or save up','view '+t.upgrades[part],visit=>visit(0,part),t.series[i]+' fund');
-      return item('save',cup+' fund',d.wallet,price,'CR','save for the entry fee',teaser,'view cups',(_,open)=>open(2),t.series[i]+' fund')
+      return item('save',cup+' fund',d.wallet,price,'CR',wait<=120?'save  •  about '+Math.ceil(wait)+'s at cruise':'save for the entry fee',teaser,'view cups',(_,open)=>open(2),t.series[i]+' fund')
     }
     const n=chapter(),attempt=d.cut<count()&&(n!==0||Service.pending());
     const route=['open pit','take photos','drive events','open Rally'];

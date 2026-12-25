@@ -28,3 +28,12 @@ test('one claim announces the paid amount only once',()=>{
   assert.equal(g.window.document.getElementById('coach').textContent,t.notice.text);
   assert(!t.claim(0));assert.equal(t.data.wallet,balance);
 });
+
+test('a short boost cannot flip spending advice near the Rookie fee',()=>{
+  const t=game({data:{earned:4000,wallet:610,jobs:[1],bolts:1,km:4,explored:4,level:[4,3]}}).Trip;
+  const goal=t.career.goal();
+  assert.equal(goal.id,'save');
+  t.data.boost=5;
+  assert.equal(t.career.goal().hint,goal.hint);
+  assert.equal(t.data.wallet,610);
+});
