@@ -932,7 +932,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S03 Onboarding
 - [x] S04 Driving loop
 - [x] S05 Navigation
-- [ ] S06 Identity
+- [x] S06 Identity
 - [ ] S07 Lighting and contrast
 - [ ] S08 Numbers
 - [ ] S09 Components
@@ -1027,3 +1027,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 8 · UX 7.7 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.8 · AC 7.1 · PE U · ST 7.9 · OP 7.7
 - **Remaining issues** Unlabelled parts still require trial taps
 - **Next priority** Identity
+
+## SUNSET ITERATION 06/30
+
+- **Primary focus** Identity
+- **Playtest performed** mid · 412×915,1366×768 · garage
+- **Problems discovered** Silent symbols made the garage a guessing game
+- **Severity** Medium
+- **Player impact** Casual drivers could not tell which parts to compare
+- **Changes implemented** #11 Add part names sized to the grid. #12 Repeat the welcome livery on workshop panels
+- **Verification performed** Checked six labels and prices at 412 and 1366 pixels. Independent AI review — PASS Labels, levels and prices remain distinct in both captures. Width and height thresholds preserve compact tiles when space is limited.
+- **Before and after comparison** Turn anonymous garage tiles into labelled rally parts with matching team stripes
+- **Quality scores** FI 8 · VB 8.5 · AD 8.8 · UI 8.1 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.8 · AC 7.1 · PE U · ST 7.9 · OP 7.7
+- **Remaining issues** Road light makes the bottom controls uneven
+- **Next priority** Lighting and contrast

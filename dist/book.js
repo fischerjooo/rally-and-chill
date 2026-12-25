@@ -229,7 +229,7 @@ const Book=(()=>{
         fade.addColorStop(0,'#09061100');fade.addColorStop(1,'#09061168');box(0,0,hw,hh,fade)
       }
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
-      box(x+5,y+1,W-10,2,edge);box(x+5,y+1,W*.19,2,color);box(x+5,y+H-3,W-10,2,edge);
+      box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
       const cashW=min(236,W*.63-40);
       text(tab===2?League.title():tab===7?'settings':titles[tab],X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
@@ -317,22 +317,26 @@ const Book=(()=>{
         pic('garage',X+mw-92,top+strip*.5-8,16,hue);
         text(alert,X+mw-9,top+strip*.5-6,13,hue,62,1);
       }
-      // Large part badges make the whole kit legible without ten labels.
+      // Compact names leave room for the part level on a five-wide grid.
+      const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
       for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
         const lev=d.level[i],done=lev===T.limit[i],selected=i===j;
         const c=lev?tint(i):mute;
-        const side=min(34,a*.51,b*.44)*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*.36;
+        const named=b>=80&&a>=54;
+        const side=min(34,a*.51,b*(named?.34:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.28:.36);
+        const info=v+b*(named?.81:.74)-6;
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
+        if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
         const available=T.can(i);
         if(available&&lev)box(u+a-10,v+5,5,5,gold);
-        if(done)pic('check',cx-7,v+b*.75-7,14,c);
-        else if(lev)text('L'+lev,cx,v+b*.74-6,12,c,a-5,.5);
+        if(done)pic('check',cx-7,info-1,14,c);
+        else if(lev)text('L'+lev,cx,info,12,c,a-5,.5);
         else if(b>=48&&a>=44){
           const price=T.fmt(T.cost(i));
-          text(price,cx,v+b*.75-6,12,available?green:gold,a-8,.5)
+          text(price,cx,info,12,available?green:gold,a-8,.5)
         }else pic(available?'plus':'coin',cx-6,v+b*.76-6,12,available?green:gold)
       }
       const next=T.nextFit(j),shade=tint(j),goal=T.tints[T.tierFor(j,next)];
