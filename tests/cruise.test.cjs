@@ -86,7 +86,19 @@ test('crew dispatch starts once and collect has a separate state',()=>{
   g.button('Dispatch recon').click();
   assert.equal(g.Trip.data.run,0);
   assert.equal(g.button('Crew on tour')['aria-disabled'],'true');
-  g.play(121,1);g.placeButtons();g.button('Collect trip').click();
+  g.play(121,1);g.placeButtons();const collect=g.button('Collect trip');
+  collect.click();
+  const paid=g.Trip.data.bolts;
+  collect.click();
+  g.placeButtons();
+  const receipt=g.button('Trip collected. Choose a route');
+  assert.equal(receipt['aria-disabled'],'true');
+  receipt.click();
+  assert.equal(g.Trip.data.run,-1);
+  assert.equal(g.Trip.data.bolts,paid);
+  g.button('Send recon').click();
+  assert.equal(g.Trip.data.run,0);
+  assert.equal(g.button('Crew on tour')['aria-disabled'],'true');
   assert.equal(g.Trip.data.trips,1);assert.equal(g.Trip.data.crate,0);
 });
 

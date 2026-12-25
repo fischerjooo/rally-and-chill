@@ -1420,3 +1420,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next priority** Inspect a long absence with completed crew work and an earned unlock. Verify the receipt remains readable and claims cannot repeat.
 
 **Checkpoint** 32 logged passes, 54 improvements. The initial 30/50 series and the two follow-up passes are distinct. Check Actions and the deployed revision before the next pass.
+
+## SUNSET ITERATION 33 · Collect without dispatching
+
+- **Focus and playtest** Simulated a 12-hour absence in season two with four bolts in cargo and six in inventory. Chromium touch at 320×568 and mouse at 1280×720, with an eight-hour earnings cap. Opened Garage and Crew, collected at the same coordinates repeatedly and reloaded.
+- **Problem and severity** High for returning players. A second tap on Collect trip started a two-minute Recon and saved it. The payout happened once, but choosing Service or Enduro now required recall.
+- **Change #55** Keep a noninteractive receipt in the footer after collection. All three route tiles remain immediately usable. Reopening Crew restores the shortcut. No new saved fields or economy changes.
+- **Before and after** Two activations previously left 490 bolts and an unwanted trip. Four now leave 490 bolts and an idle crew after reload. Deliberately sending Recon then reloading preserves the chosen trip.
+- **Verification** All 13 receipt layouts had distinct names and controls inside the viewport. Independent AI replay checked repeated Enter, deliberate Service and collection during a running trip. Review caught a misleading direction in landscape, now removed. Regression coverage includes stale actions and immediate dispatch. All 39 simulated economy samples matched S32. Compressed code measured 202,295 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.8 · UX 8.7 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.6 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.5. Unaffected estimates carried forward. Physical hardware and screen readers unverified.
+- **Remaining issues and next priority** The compact return receipt mixes banked credits, pending cargo and fuel costs in four dense lines. Test whether a returning driver can distinguish spendable earnings from unclaimed cargo before changing the presentation.
+
+**Checkpoint** 33 logged passes, 55 improvements including the initial 30/50 series. Verify PR, main and Pages on their exact revisions before continuing.

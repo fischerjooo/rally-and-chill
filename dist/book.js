@@ -2,7 +2,7 @@
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
 const Book=(()=>{
-  let tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
+  let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','Drive settings'];
   const shortTabs=['Car','Skill','Trip','Crew','Map','FM','Pics','Set'];
@@ -56,7 +56,7 @@ const Book=(()=>{
     const changed=refund?T.refundPoint(i):T.train(i);
     if(changed&&!reduce)skillPulse={i,rank:d.tree[i]-(refund?0:1),refund,at:performance.now()}
   }
-  function reset(){skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  function reset(){collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=tabs().length>2;
@@ -85,7 +85,7 @@ const Book=(()=>{
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=true;owned=false;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
-    skillPulse=null;tab=i;confirm='';switchMenu('book')
+    collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
   function cycle(dir){
     const available=tabs();
@@ -477,7 +477,7 @@ const Book=(()=>{
       const shop=C.has('shop'),section=shop?min(mh*.33,85):mh,line=section+gap,curr=d.run;
       for(let i=0;i<3;i++){
         const R=rows(i,1,3,0,section),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0||d.crate?mute:white;
-        tile(R,'trip'+i,'Send '+T.runs[i],()=>T.send(i),on,gold);
+        tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
         if(!draw)buttons.at(-1).setAttribute('aria-disabled',String(curr>=0||!!d.crate));
         text(T.runs[i],u+a/2,v+b*.17,little?12:14,c,a-12,.5);
         if(on){
@@ -506,10 +506,14 @@ const Book=(()=>{
       const alt=curr>=0?['confirmEnd',confirm==='end'?'sure?':'recall',()=>{
         if(confirm==='end'){T.recall();confirm=''}else confirm='end'
       },pink]:null;
-      const busy=curr>=0&&!d.crate;
-      action('collect',d.crate?'collect':busy?'on tour':'send recon',
-        ()=>d.crate?T.collect():T.send(0),!busy,alt,d.crate?'Collect trip':busy?'Crew on tour':'Dispatch recon');
-      if(!draw&&busy)buttons.at(-1).setAttribute('aria-disabled','true')
+      // Keep the receipt under the collecting finger. Route tiles remain available.
+      const busy=curr>=0&&!d.crate,receipt=collected&&!busy&&!d.crate;
+      if(d.crate)action('collect','collect',()=>{if(T.collect())collected=true},true,alt,'Collect trip');
+      else if(busy||receipt){
+        action('collect',busy?'on tour':'choose a route',()=>{},false,alt,
+          busy?'Crew on tour':'Trip collected. Choose a route');
+        if(!draw)buttons.at(-1).setAttribute('aria-disabled','true')
+      }else action('collect','send recon',()=>T.send(0),true,null,'Dispatch recon')
     }else if(tab===4){
       const scenes=routes();
       for(let n=0;n<count;n++){
