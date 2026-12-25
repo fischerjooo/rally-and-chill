@@ -229,6 +229,11 @@ function createCareer(d){
       d.season?'rebuild for the next cup':'next  •  drive 1 km for a bolt','open garage',visit=>visit(0,0),'fit engine');
     if(!d.season&&!i&&!d.jobs[0])return item('job0','first kilometre',d.progress[0],1,'km','distance job  •  +1 bolt',
       'save your bolt for Rookie',t.claimable(0)?'claim job':'keep driving',(_,__,go)=>{if(!t.claim(0))go()},t.claimable(0)?'claim job':'drive 1 km');
+    if(t.fuelFactor()<1){
+      const loss=Math.round(100*(1-t.fuelFactor()));
+      return item('fuel','free pit stop',Math.floor(d.fuel),t.capacity,'L',
+        'Fuel reduces income by '+loss+'%','Fill up to earn '+t.dec(t.rate()/t.fuelFactor())+' CR/s','open pump',()=>Pit.open(),'refuel free')
+    }
     if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'collect photos as you drive','earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
