@@ -121,11 +121,12 @@ function advance(dt){
   d.time+=dt;
   advanceSteer(dt);
   const t=d.time;
+  const burstTime=min(dt,d.burst);
   d.burst=max(0,d.burst-dt);d.burstCooldown=max(0,d.burstCooldown-dt);
   const kick=24*smooth(d.burst/.9);
   d.speed=mix(d.speed,[92,106,129][d.pace]+kick+(Trip.data.boost>0?16:0)+sin(t*.29)*3+sin(t*.152)*4-sin(t*.82)*.8-d.weights[1]*6-d.weights[5]*3,1-Math.exp(-dt*(kick?3.5:1.6)));
   d.distance+=d.speed*dt/3600;
-  Trip.tick(dt,d.speed*dt/3600);
+  Trip.tick(dt,d.speed*dt/3600,burstTime);
   d.meters+=d.speed*dt*(reduce?.055:.115);
   if(d.from){
     const amt=smooth((d.fade+=dt)/d.duration);

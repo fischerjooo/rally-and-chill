@@ -238,12 +238,17 @@ test('tapping the car gives a short, rate-limited kick without using the charged
   tap(-390);
   tap(0,'pointercancel');
   assert.equal(drive.burst,0);
+  const beforeKick=Trip.data.charge;
   tap();
   near(drive.burst,2.4);
+  near(Trip.data.charge,beforeKick);
   play(.7);
   assert(drive.speed>109);
+  const duringKick=Trip.data.charge;
+  near(duringKick,Math.min(100,beforeKick+.7*(Trip.recharge()+4/2.4)));
   tap();
   near(drive.burst,1.7);
+  near(Trip.data.charge,duringKick);
   assert.equal(Trip.data.boost,0);
   assert.equal(Trip.data.progress[2],0);
   play(4);

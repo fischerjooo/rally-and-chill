@@ -15,7 +15,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 01 Baseline audit
 - [x] 02 Opening ten seconds
 - [x] 03 Onboarding
-- [ ] 04 Core loop
+- [x] 04 Core loop
 - [ ] 05 Navigation
 - [ ] 06 Art direction
 - [ ] 07 Colour and contrast
@@ -84,3 +84,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.2 · UX 7.3 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.8 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.2
 - **Remaining issues** Small pixel text remains dense.
 - **Next priority** Active driving feedback.
+
+## ITERATION 04/30
+
+- **Primary focus** Active driving
+- **Playtest performed** Tapped the car twice at 2.8 km on a controlled save with touch at 320×568 and mouse at 1280×720.
+- **Problems discovered** A short speed kick barely affected progress.
+- **Severity** Medium
+- **Player impact** The active loop lacked a visible payoff.
+- **Changes implemented** Give up to four charge points over 2.4 seconds of burst. Display charge during cooldown. Independent review caught the reload risk in an instant grant, so only elapsed driving time pays.
+- **Verification performed** 32 drive and cockpit tests passed. Replayed both inputs and checked the HUD. A second tap awarded nothing.
+- **Before and after comparison** 10.625% reached 13.25% after 0.7 seconds versus 12.08% at the usual rate. No immediate credit on tap.
+- **Quality scores** FI 7.5 · VB 7.8 · AD 8 · UI 7.2 · UX 7.3 · CG 7.4 · FF 7 · GF 7.3 · AN 7 · RS 7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 7 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7.3
+- **Remaining issues** Optimal tapping frequency needs longer testing.
+- **Next priority** Make the eight roadbook tabs easier to identify.

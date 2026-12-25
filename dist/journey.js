@@ -313,7 +313,7 @@ const Trip=(()=>{
     data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km);
     stages.advance(0,km,away)
   }
-  function tick(dt,km){
+  function tick(dt,km,burstTime=0){
     if(document.hidden||drive.pause)return;
     travel(dt,km);
     const rally=Rally.running();
@@ -323,7 +323,9 @@ const Trip=(()=>{
     const value=driveIncome(dt,over);
     credit(value);dispatch(dt);
     data.boost-=over;
-    if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge());
+    // Earn four points over a full burst. Reloading cancels any unearned time.
+    const bonus=Math.max(0,burstTime-over)*4/2.4;
+    if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge()+bonus);
     if(data.tree[9]&&data.charge>=100&&!(typeof Service!=='undefined'&&Service.event()?.kind==='sprint'&&!Service.event().won))boost(true);
     data.chain=Math.max(0,data.chain-dt);if(!data.chain)data.streak=0;
     data.shot=Math.max(0,data.shot-dt);
