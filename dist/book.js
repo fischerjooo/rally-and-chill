@@ -363,9 +363,9 @@ const Book=(()=>{
       const strip=builds||depth>1?min(47,mh*.185):0,size=mw/4;
       if(skill>=depth*3)skill=0;
       if(builds)for(let i=0;i<3;i++)press('build'+i,'set '+(i+1),()=>T.build(i),[X+size*i,top,size-gap,strip],color,d.build===i,'Build '+(i+1));
-      if(strip)press('confirmReset',confirm==='reset'?'sure?':'refund',()=>{
+      if(strip)press('confirmReset',confirm==='reset'?'sure?':'reset',()=>{
         if(confirm==='reset'){T.build(d.build,true);confirm=''}else confirm='reset'
-      },[X+(builds?3*size:0),top,builds?size:mw,strip],pink,false,'Refund skill points');
+      },[X+(builds?3*size:0),top,builds?size:mw,strip],pink,false,confirm==='reset'?'Confirm reset of all skills':'Reset all skills in this set');
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
@@ -380,9 +380,13 @@ const Book=(()=>{
       }
       const i=skill;
       const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
-      const tip=extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
+      const child=tree[i]===1&&tree[i+3]?T.skills[i+3]:null;
+      const refund=tree[i]&&!child?['refundPoint','refund 1',()=>{
+        confirm='';T.refundPoint(i)
+      },pink,false,'Refund one '+T.skills[i]+' point']:['refundPoint','refund 1',()=>{},mute,false,child?'Refund '+child+' first':'No points to refund'];
+      const tip=child?'Refund '+child+' first':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+T.fmt(T.spare())+' pt',descs[i],tip,hue(i));
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i],null,'Learn '+T.skills[i])
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i],refund,'Learn '+T.skills[i])
     }else if(tab===2){
       League.draw(L,{rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
         visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i)}})

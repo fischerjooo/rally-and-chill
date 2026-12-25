@@ -210,6 +210,13 @@ const Trip=(()=>{
     data.target=data.target===i?-1:i;
     save();return true
   }
+  function refundPoint(i){
+    if(!career.tab(1)||!Number.isInteger(i)||!data.tree[i])return false;
+    if(data.tree[i]===1&&data.tree[i+3])return false;
+    data.tree[i]--;
+    if(i===8&&!data.tree[i])data.target=-1;
+    save();return true
+  }
   function train(i){
     if(!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
     data.tree[i]++;save();return true
@@ -582,5 +589,5 @@ const Trip=(()=>{
   return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

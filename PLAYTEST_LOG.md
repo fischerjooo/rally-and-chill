@@ -31,7 +31,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 17 Mid-game choices
 - [x] 18 Long-term play
 - [x] 19 Offline and automation
-- [ ] 20 Goals and prestige
+- [x] 20 Goals and prestige
 - [ ] 21 Phone ergonomics
 - [ ] 22 Desktop
 - [ ] 23 Accessibility
@@ -308,3 +308,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.8 · EC 7.2 · LT 6.8 · MO 7.9 · DE 8 · AC 6.7 · PE U · ST 7.8 · OP 8
 - **Remaining issues** Browser events were simulated, not OS suspension.
 - **Next priority** Clarify skill allocation and reassignment.
+
+## ITERATION 20/30
+
+- **Primary focus** Skill progression and build experimentation
+- **Playtest performed** Opened skills on a controlled 5k CR save, selected Focus and Torque by touch at 320×568 and mouse at 1280×720. Inspected both renders.
+- **Problems discovered** Moving a point required a full reset. Independent AI review also caught moving button positions during rapid input.
+- **Severity** Medium
+- **Player impact** Players risk losing an automation setup when trying another skill.
+- **Changes implemented** Added individual refunds with prerequisite hints and fixed Learn and Refund positions. Kept confirmed set reset.
+- **Verification performed** Replayed both views. Refunded Torque and Overrun and learned Reserve. Both ended at 1 Torque, 1 Reserve. 198 tests passed including reload, spare points, alternate sets and mechanic targeting. Replayed after fixing button positions. Separate full gallery run interrupted by rebuilding its live fixture, rerunning in isolation.
+- **Before and after comparison** Reassigned points without clearing Torque or switching sets.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.9 · EC 7.2 · LT 6.8 · MO 7.9 · DE 8 · AC 6.7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** Small phone action row is shallow. Physical devices untested.
+- **Next priority** Improve phone touch targets.
