@@ -492,7 +492,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T23 Offline timer
 - [x] T24 Save migration
 - [x] T25 Rapid inputs
-- [ ] T26 Reduced motion
+- [x] T26 Reduced motion
 - [ ] T27 Small screens
 - [ ] T28 Late-game focus
 - [ ] T29 Pacing simulations
@@ -847,3 +847,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.5 OP 8
 - **Remaining issues** Display rounds fractional litres
 - **Next priority** Reduced motion
+
+## TOURING ITERATION 26/30
+
+- **Primary focus** Reduced motion
+- **Playtest performed** Let reduced motion users pace their tour · Chromium phone and desktop, before and after.
+- **Problems discovered** Requested cards advanced while still being read
+- **Severity** Medium
+- **Player impact** Slow readers could miss the explanation
+- **Changes implemented** Keep opted-in cards until Next or Skip with reduced motion and drop shrinking lesson underline
+- **Verification performed** After eight simulated seconds both displays stayed on Cruise. Seven guide tests passed including 30 second holds
+- **Before and after comparison** Requested cards advanced while still being read → Keep opted-in cards until Next or Skip with reduced motion and drop shrinking lesson underline
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7.6 PE U ST 8.5 OP 8
+- **Remaining issues** Welcome itself still times out
+- **Next priority** Small screens
