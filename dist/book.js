@@ -243,11 +243,11 @@ const Book=(()=>{
       if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#372f4e':'#483956');
       if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
-      const side=min(21,nav-19),center=tx+tw/2-1;
+      const side=min(21,nav-22),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       pic(names[i],center-side/2,ty+2,side,ink);
       const caption=tw>=70?titles[i]:shortTabs[i];
-      text(caption,center,ty+nav-16,tw<44?11:13,ink,tw-4,.5);
+      text(caption,center,ty+nav-20,tw<44?11:12,ink,tw-4,.5);
       if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-10,ty+4,5,5,gold)
     }

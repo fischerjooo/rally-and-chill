@@ -323,12 +323,12 @@ function money(r,y,maxW,mini=false){
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
-  const total='TOTAL '+Trip.fmt(d.earned),ht=small?11:12;
+  const total='EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
-  type(total,r,ty,ht,white,maxW,1);
+  type(total,r,ty,ht,mini?lavender:white,maxW,1);
   if(mini||hidden||screenMode||!Trip.career.tab(2))return;
-  const goal=Trip.career.hud(),gap=min(small?54:78,maxW-total.length*ht*.834-9);
-  const start=r-total.length*ht*.834-9-gap,seg=max(0,(gap-10)/6);
+  const goal=Trip.career.hud(),gap=min(small?54:78,maxW-min(maxW,total.length*ht*.834)-9);
+  const start=r-min(maxW,total.length*ht*.834)-9-gap,seg=max(0,(gap-10)/6);
   for(let i=0;i<6;i++){
     const left=start+i*(seg+2),fill=clamp(goal.ratio*6-i);
     rect(left,ty,seg,ht,'#544960');
