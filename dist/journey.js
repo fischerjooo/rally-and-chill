@@ -523,7 +523,7 @@ const Trip=(()=>{
       if(!drive.remaining){drive.timer=0;drive.pause=true;Radio.setPaused(true)}
     }
     if(active>0){
-      const startWallet=data.wallet,boosted=Math.min(active,data.boost);
+      const startFuel=data.fuel,startWallet=data.wallet,boosted=Math.min(active,data.boost);
       // A returning driver from before wear was introduced keeps all
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
@@ -547,8 +547,10 @@ const Trip=(()=>{
         const reason=limited?(active>=cap()*3600?'cap':'timer'):'';
         const title=duration.trim()+' credited'+(reason?' - '+reason:'');
         const gains='+'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':'');
-        show(title+'  '+gains,'#ffdf95',limited?6:4.2);
-        notice.away={title,gains}
+        const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
+          (fuelFactor()<1?'Low fuel  •  Pit to refill':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
+        show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95',fuel||limited?6:4.2);
+        notice.away={title,gains,fuel}
       }
       data.shot=Math.max(0,data.shot-active)
     }

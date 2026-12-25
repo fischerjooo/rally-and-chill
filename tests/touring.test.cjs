@@ -75,3 +75,16 @@ test('engine tuning saves fuel at each fifth level without claiming earlier savi
   t.tick(200,100);
   near(t.data.fuel,40.4);
 });
+
+test('parked fuel scales with credited miles and never pays twice',()=>{
+  const g=game({unlocked:true});
+  g.Trip.data.fuel=8;
+  g.Trip.save();
+  const next=g.reload(14400);
+  assert.match(next.Trip.notice.away.fuel,/Pit/);
+  assert.equal(next.Trip.data.fuel,0);
+  near(next.reload().Trip.data.wallet,next.Trip.data.wallet);
+  const full=game({unlocked:true}).reload(3600);
+  near(full.Trip.data.fuel,48-86/3*.096);
+  assert.match(full.Trip.notice.away.fuel,/km left/);
+});

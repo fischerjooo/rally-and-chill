@@ -473,7 +473,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T04 Upgrade receipts
 - [x] T05 A working tank and pit pump
 - [x] T06 Engine economy
-- [ ] T07 Long absences
+- [x] T07 Long absences
 - [ ] T08 Low fuel warnings
 - [ ] T09 Fuel on the road
 - [ ] T10 Pit priorities
@@ -581,3 +581,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.9 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Return report omits fuel
 - **Next priority** Long absences
+
+## TOURING ITERATION 07/30
+
+- **Primary focus** Long absences
+- **Playtest performed** Report fuel use alongside parked rewards · Chromium phone and desktop, before and after.
+- **Problems discovered** An empty return showed only earnings and distance
+- **Severity** Medium
+- **Player impact** A lower income rate looked unexplained
+- **Changes implemented** Add fuel spent and remaining range or a pit prompt for low fuel
+- **Verification performed** Simulated four hours at 8 L. Both screens credited 4073 CR and showed the refill prompt. Seven tests cover one-time settlement
+- **Before and after comparison** An empty return showed only earnings and distance → Add fuel spent and remaining range or a pit prompt for low fuel
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** The pump should better explain thresholds
+- **Next priority** Low fuel warnings
