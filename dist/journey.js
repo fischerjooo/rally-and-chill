@@ -517,9 +517,10 @@ const Trip=(()=>{
   }
   function settle(now){
     const elapsed=Number.isFinite(state.time)&&state.time>0?Math.max(0,(now-state.time)/1000):0;
-    const active=state.paused?0:Math.min(elapsed,state.timer?number(state.remaining,3600):Infinity,cap()*3600);
-    if(state.timer&&!state.paused){
-      drive.remaining=Math.max(0,number(state.remaining,drive.timer)-elapsed);
+    const timer=number(state.timer,3600),remaining=number(state.remaining,timer);
+    const active=state.paused?0:Math.min(elapsed,timer?remaining:Infinity,cap()*3600);
+    if(timer&&!state.paused){
+      drive.remaining=Math.max(0,remaining-elapsed);
       if(!drive.remaining){drive.timer=0;drive.pause=true;Radio.setPaused(true)}
     }
     if(active>0){

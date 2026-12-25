@@ -119,3 +119,13 @@ test('the repair action survives driving after filling up',()=>{
   g.button('Next repair').click();
   g.button('Open garage');
 });
+
+test('invalid remaining time cannot extend a saved timer',()=>{
+  const g=game({unlocked:true});
+  g.drive.timer=60;g.drive.remaining=3600;
+  g.Trip.save();
+  const next=g.reload(3600);
+  near(next.Trip.data.km-g.Trip.data.km,86*60/10800);
+  assert(next.drive.pause);
+  near(next.reload(3600).Trip.data.wallet,next.Trip.data.wallet);
+});
