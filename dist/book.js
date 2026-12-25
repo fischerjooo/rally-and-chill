@@ -429,8 +429,9 @@ const Book=(()=>{
         confirm='';changeSkill(i,true)
       },pink,false,'Refund one '+T.skills[i]+' point']:['refundPoint','refund 1',()=>{},mute,false,child?'Refund '+child+' first':'No points to refund'];
       const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
-      const tip=child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+extra*2+'% income':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+(points?T.fmt(points)+' pt':extra?'all max':'0 pt'),descs[i],tip,hue(i));
+      const complete=tree.every((n,k)=>n===T.caps[k]);
+      const tip=complete&&!extra?'Next point: +2% income':child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+extra*2+'% income':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+(complete?'all max':T.fmt(points)+' pt'),descs[i],tip,hue(i));
       const canLearn=!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>changeSkill(i),canLearn,refund,'Learn '+T.skills[i]);
       if(progress)bar(ix+min(117,iw*.35),by+bh-3,iw-min(117,iw*.35),progress.fraction,color);
@@ -438,7 +439,7 @@ const Book=(()=>{
         const learn=buttons.at(-1),undo=buttons.at(-2);
         learn.setAttribute('aria-disabled',!canLearn);
         undo.setAttribute('aria-disabled',!tree[i]||!!child);
-        const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
+        const reason=complete&&!extra?'All skills complete. Next point adds 2% income':T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
         learn.setAttribute('aria-description',reason+'. Points available: '+points+(extra?'. Veteran income bonus '+extra*2+'%':'')+(progress?'. Next rank at '+T.fmt(T.nextPoint())+' season CR':''))
       }
     }else if(tab===2){
