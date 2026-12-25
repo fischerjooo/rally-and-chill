@@ -472,7 +472,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T03 Garage speed estimates
 - [x] T04 Upgrade receipts
 - [x] T05 A working tank and pit pump
-- [ ] T06 Engine economy
+- [x] T06 Engine economy
 - [ ] T07 Long absences
 - [ ] T08 Low fuel warnings
 - [ ] T09 Fuel on the road
@@ -567,3 +567,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.9 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Range and efficiency need explanation
 - **Next priority** Engine economy
+
+## TOURING ITERATION 06/30
+
+- **Primary focus** Engine economy
+- **Playtest performed** Tune economy every five engine levels · Chromium phone and desktop, before and after.
+- **Problems discovered** Engine level five still used 9.6 L/100 km
+- **Severity** Medium
+- **Player impact** Upgrades lacked an efficiency payoff
+- **Changes implemented** Reduce consumption 0.2 per five levels down to 7.6. Show range and next tune
+- **Verification performed** Bought level five. Both displays showed 9.4 and 212 km for 20 L. Six tests include all 51 engine states
+- **Before and after comparison** Engine level five still used 9.6 L/100 km → Reduce consumption 0.2 per five levels down to 7.6. Show range and next tune
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.6 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 7.9 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Return report omits fuel
+- **Next priority** Long absences

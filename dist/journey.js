@@ -171,7 +171,8 @@ const Trip=(()=>{
     show(career.prize(),'#ffda89');save();return true
   }
   const capacity=48,reserve=capacity*.15;
-  const consumption=()=>9.6;
+  const consumption=(engine=data.level[0])=>(96-2*Math.floor(engine/5))/10;
+  const rangeKm=()=>Math.floor(100*data.fuel/consumption());
   const fuelFactor=()=>!career.has('pit')?1:data.fuel<=0?.78:data.fuel<=reserve?.9:1;
   function refuel(){
     if(!career.has('pit')||data.fuel>=capacity)return false;
@@ -241,7 +242,9 @@ const Trip=(()=>{
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
     const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
-    if(grades(i).includes(level)&&level>1){
+    if(i===0&&level%5===0&&!automatic){
+      show('engine L'+level+'  '+consumption()+' L/100 km',tints[tier],2.7)
+    }else if(grades(i).includes(level)&&level>1){
       show(parts[i]+(level===limit[i]?' mastered':' upgraded')+'  L'+level+speed,tints[tier],2.5)
     }else if(!automatic||level===1)show(upgrades[i]+'  L'+level+(speed||' fitted'),tints[tier],1.9);
   }
@@ -643,7 +646,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,capacity,reserve,consumption,fuelFactor,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,capacity,reserve,consumption,rangeKm,fuelFactor,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

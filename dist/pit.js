@@ -727,6 +727,12 @@ const Pit=(()=>{
         type('fuel tank',sx,sy+4,16,white,bw*.55);
         type(T.dec(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
         rect(sx,sy+29,bw,7,well);rect(sx,sy+29,bw*tank,7,colour);
+        const line=bottom-sy;
+        if(line>=88){
+          type(T.rangeKm()+' km range',sx,sy+line*.68,15,cyan,bw*.53);
+          type(T.consumption()+' L/100 km',sx+bw,sy+line*.68,13,white,bw*.46,1)
+        }
+        if(line>=134)type(d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.84,12,muted,bw);
         type(T.fuelFactor()<1?'income -'+Math.round(100*(1-T.fuelFactor()))+'%':'normal income',sx,sy+44,13,white,bw)
       }
       press('refuel',tank>=1?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{if(T.refuel())sound('tap')},tank>=1?null:green,'Refuel');
