@@ -347,11 +347,14 @@ const Book=(()=>{
       const priceText=maxed?'MAX':verb+T.fmt(price)+' CR';
       const start=flat?0:altW+kitW;
       const ready=T.can(j),accent=T.tints[T.tierFor(j,l+1)];
-      press('buy',priceText,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);
+      const payback=ready&&gain&&iw-start>=248?T.payback(j):null;
+      const offer=payback?priceText+'  pays in '+payback:priceText;
+      const label=offer.length*11<iw-start-8?offer:payback?T.fmt(price)+' CR  pays in '+payback:priceText;
+      press('buy',label,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);
       if(!maxed&&!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
       if(!draw){
         const message=maxed?'Fully fitted':(l?'Upgrade':'Fit')+' for '+price+' CR';
-        buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(next?'. Next model at level '+next:''))
+        buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
       }
     }else if(tab===1){
       const tree=d.tree;

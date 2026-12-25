@@ -207,3 +207,13 @@ test('first cup spends one fee, retains the album and permanently raises income'
   assert.equal(Trip.promote(), false);
   near(Trip.baseRate(), base * 1.25);
 });
+
+test('part payback excludes temporary boost and non-income parts',()=>{
+  const {Trip:t}=game();
+  assert.equal(t.payback(0),'19s');
+  t.data.boost=5;
+  assert.equal(t.payback(0),'19s');
+  assert.equal(t.payback(2),null);
+  t.data.level[0]=t.limit[0];
+  assert.equal(t.payback(0),null);
+});

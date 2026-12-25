@@ -28,6 +28,14 @@ const Trip=(()=>{
   function nextFit(i,l=data.level[i]){
     return grades(i).find(n=>n>l)
   }
+  // Previous boost bursts should not make an expensive part look cheap.
+  function payback(i){
+    if(data.level[i]>=limit[i])return null;
+    const extra=gain(i)/(data.boost>0?surge():1);
+    if(!(extra>0))return null;
+    const seconds=Math.ceil(cost(i)/extra);
+    return seconds<60?seconds+'s':seconds<3600?Math.ceil(seconds/60)+'m':fmt(Math.ceil(seconds/3600))+'h'
+  }
   function gain(i){
     const l=data.level.slice(),max=l[i]===limit[i];
     const factor=motor(l);
@@ -536,6 +544,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    parts,fitted,gain,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

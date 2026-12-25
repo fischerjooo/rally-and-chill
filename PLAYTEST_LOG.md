@@ -28,7 +28,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 14 Upgrade feedback
 - [x] 15 Audio
 - [x] 16 Early economy
-- [ ] 17 Mid-game choices
+- [x] 17 Mid-game choices
 - [ ] 18 Long-term play
 - [ ] 19 Offline and automation
 - [ ] 20 Goals and prestige
@@ -266,3 +266,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.8 · FF 7.6 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.4 · EC 6.9 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 8
 - **Remaining issues** A scripted optimizer is not a retention study.
 - **Next priority** Communicate investment payback.
+
+## ITERATION 17/30
+
+- **Primary focus** Investment choices
+- **Playtest performed** Compared an L9 engine and first navigator in a controlled 12 km save on both 320×568 and 1280×720. Hired the navigator.
+- **Problems discovered** Raw production and prices concealed large differences in return.
+- **Severity** Medium
+- **Player impact** Saving or buying required mental arithmetic.
+- **Changes implemented** Show estimated payback on full-width income purchases at current wear without temporary boost. Use a short label on phones and include the estimate in the accessible description.
+- **Verification performed** 13 economy tests passed including boost and non-income cases. Independent review identified a missing narrow estimate. Inspected both after shortening.
+- **Before and after comparison** The 786 CR engine shows 14 minutes versus 17 seconds for the navigator.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.1 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.6 · EC 7.2 · LT 6.3 · MO 7.8 · DE 7.9 · AC 6.7 · PE U · ST 7.6 · OP 8
+- **Remaining issues** Changing wear or later purchases alter realized payback.
+- **Next priority** Offer an optional objective after Legend.
