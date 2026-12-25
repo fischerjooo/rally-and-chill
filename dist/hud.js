@@ -317,9 +317,11 @@ function placeButtons(){
     // Keep focus on the same action as the book grows. Enter every
     // confirmation on Cancel, including reviews opened from a shortcut.
     const cancel=buttons.find(b=>b.padBox.id==='cancel');
+    const fallback=menu==='welcome'&&old==='prev'?'learn':
+      menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';
     const target=cancel&&previousReview!==cancel.title?cancel:
       buttons.find(b=>b.padBox.id===old)||
-      buttons.find(b=>b.padBox.id===(menu==='welcome'&&old==='prev'?'learn':'goal'));
+      buttons.find(b=>b.padBox.id===fallback);
     target?.focus({preventScroll:true})
   }
 }

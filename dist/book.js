@@ -4,7 +4,7 @@
 const Book=(()=>{
   let tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
-  const titles=['garage','skills','Journey','crew','routes','radio','album','drive'];
+  const titles=['garage','skills','Journey','crew','routes','radio','album','Drive settings'];
   const shortTabs=['Car','Skill','Trip','Crew','Map','FM','Pics','Set'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   // Roadbook stamps in drive.places order. Sky, silhouette, light and midtone.
@@ -246,7 +246,7 @@ const Book=(()=>{
       const side=min(20,nav-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       pic(names[i],center-side/2,ty+2,side,ink);
-      const caption=tw>=70?titles[i]:tw<40&&i===1?'Spec':shortTabs[i];
+      const caption=i===7&&tw>=70?'settings':tw>=70?titles[i]:tw<40&&i===1?'Spec':shortTabs[i];
       text(caption,center,ty+nav-19,tw<44?11:12,ink,tw-6,.5);
       if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-8,ty+3,4,4,gold)
