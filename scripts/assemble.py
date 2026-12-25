@@ -14,7 +14,7 @@ SITE = Path('_site')
 WORKFLOW = '.github/workflows/ci.yml'
 MAX_ZIP = 32 * 1024**2
 MAX_APP = 40 * 1024**2
-MAX_MUSIC = 48 * 1024**2
+MAX_MUSIC = 64 * 1024**2
 MAX_SITE = 600 * 1024**2
 
 
