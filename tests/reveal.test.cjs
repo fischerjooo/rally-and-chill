@@ -259,3 +259,17 @@ test('a record needs confirmation and is charged only once across reloads',()=>{
   assert.equal(saved.Trip.data.wallet,50);
   assert.equal(saved.Radio.index,18)
 });
+
+test('skills expose selection, dependency and point availability to assistive technology',()=>{
+  const {Trip:t,window:w,button}=game({unlocked:true,data:{earned:5000,wallet:5000,cup:1}});
+  assert(t.train(0));
+  assert(t.train(3));
+  roadbook(w).open(1);
+  assert.equal(button('torque')['aria-pressed'],true);
+  assert.match(button('torque')['aria-description'],/Level 1 of 5/);
+  assert.equal(button('Refund overrun first')['aria-disabled'],true);
+  assert.match(button('Learn torque')['aria-description'],new RegExp('Points available: '+t.spare()));
+  button('stereo').click();
+  assert.equal(button('Learn stereo')['aria-disabled'],true);
+  assert.match(button('Learn stereo')['aria-description'],/Requires focus/);
+});
