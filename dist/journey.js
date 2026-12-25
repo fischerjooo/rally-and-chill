@@ -97,8 +97,12 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.reward=null;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
+  }
+  function showReward(cr,bolts){
+    show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
+    notice.reward={cr,bolts,at:performance.now()}
   }
   function motor(l){
     const s=data.tree;
@@ -186,7 +190,7 @@ const Trip=(()=>{
     if(!claimable(i))return false;
     const amount=reward(i);
     data.progress[i]=0;data.jobs[i]++;data.bolts++;
-    credit(amount,true);show('+'+fmt(amount)+' CR  +1 bolt','#ffdb93');save();return true
+    credit(amount,true);showReward(amount,1);save();return true
   }
   function send(i){
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
@@ -218,7 +222,7 @@ const Trip=(()=>{
   function recall(){data.run=-1;data.left=0;save()}
   function collect(){
     if(!data.crate)return false;
-    data.bolts+=data.crate;credit(data.haul,true);show('+'+fmt(data.haul)+' CR  +'+fmt(data.crate)+' bolts','#ffdb93');
+    data.bolts+=data.crate;credit(data.haul,true);showReward(data.haul,data.crate);
     data.crate=data.haul=0;save();return true
   }
   function invest(i){

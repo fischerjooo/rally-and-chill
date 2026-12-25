@@ -197,7 +197,7 @@ function celebrate(now){
   for(let i=0;i<(big?54:x?10:22);i++){
     const r=rand(i+41),s=rand(i+9),side=i%2?1:-1;
     const dx=x?x+(r-.5)*136*age:big?hw*(.5+.45*side)-side*hw*(.2+.49*r)*age:hw*(.5+(r-.5)*age);
-    const dy=x?y-(.75+s)*48*age*(1.4-age):hh*.48-reach*age*(1.3+s-2.65*age);
+    const dy=x?y-(.75+s)*(spark.reward?18:48)*age*(1.4-age):hh*.48-reach*age*(1.3+s-2.65*age);
     const tint=spark.part?(i%4?c:white):[c,cyan,white,pink,lavender][i%5];
     if(i%4)rect(floor(dx),floor(dy),2+floor(3*s),3+floor(3*r),tint);
     else icon('star',dx,dy,7+floor(5*s),tint)
@@ -226,7 +226,8 @@ function button(label,x,y,w,h,action,id){
       const tile=buttons.find(b=>b.padBox.id==='part'+i)?.padBox;
       spark={time:performance.now(),x:tile?.cx||x+w/2,y:tile?.cy||y,c:Trip.tints[Trip.tierFor(i)],part:true}
     }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts||skill!==Trip.spare())&&menu==='book'){
-      spark={time:performance.now(),x:x+w/2,y,c:green}
+      const reward=d.wallet>wallet||d.bolts>bolts;
+      spark={time:performance.now(),x:x+w/2,y:reward?y+12:y,c:reward?gold:green,part:reward,reward}
     }
   });
   b.addEventListener('focus',()=>{if(keyboard){hot=id;cursor=buttons.indexOf(b);dirty=true}});
@@ -334,7 +335,20 @@ function toast(now,x,y,w){
   if(w<90)return;
   let str=Trip.notice.text,b=min(str.length*11+23,w);
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
-  rect(x-b/2,y-9,b,32,'#140f20e6');type(str,x,y,13,Trip.notice.color,b-15,.5);ui.restore()
+  const reward=Trip.notice.reward;
+  if(reward&&w>=210){
+    const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
+    const width=min(264,w),left=x-width/2,top=y+rise-8;
+    rect(left,top,width,32,'#140f20f7');
+    rect(left,top,3,32,gold);
+    icon('coin',left+10,top+7,18,gold);
+    type('+'+Trip.fmt(reward.cr)+' CR',left+34,top+9,14,gold,width*.53-39);
+    icon('nut',x+6,top+7,18,cyan);
+    type('+'+Trip.fmt(reward.bolts)+(reward.bolts===1?' bolt':' bolts'),x+30,top+9,14,cyan,width/2-36)
+  }else{
+    rect(x-b/2,y-9,b,32,'#140f20e6');type(str,x,y,13,Trip.notice.color,b-15,.5)
+  }
+  ui.restore()
 }
 // A side elevation of the coupe. The lights, apron, hood, cabin and
 // wheels are independently painted from the five live service records.
