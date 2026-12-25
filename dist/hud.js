@@ -212,6 +212,11 @@ function button(label,x,y,w,h,action,id){
   const b=document.createElement('button');
   b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
   b.style.cssText='left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+w*k+'px;height:'+h*k+'px;min-height:0';
+  const release=()=>b.removeAttribute('data-press');
+  b.addEventListener('pointerdown',ev=>{
+    if(ev.button===0&&b.getAttribute?.('aria-disabled')!=='true')b.setAttribute('data-press','')
+  });
+  for(const name of ['pointerup','pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(name,release);
   b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='touch'||GamepadInput.active)return;keyboard=false;hot=id;dirty=true});
   b.addEventListener('pointerleave',()=>{if(!GamepadInput.active&&!keyboard&&hot===id){hot='';dirty=true}});
   b.addEventListener('click',ev=>{

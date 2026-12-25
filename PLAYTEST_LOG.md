@@ -937,7 +937,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S08 Numbers
 - [x] S09 Components
 - [x] S10 Scenery
-- [ ] S11 Press feedback
+- [x] S11 Press feedback
 - [ ] S12 Motion
 - [ ] S13 Collection
 - [ ] S14 Milestones
@@ -1097,3 +1097,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.4 · UX 8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 8 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
 - **Remaining issues** The car preview can pass behind signs
 - **Next priority** Press feedback
+
+## SUNSET ITERATION 11/30
+
+- **Primary focus** Press feedback
+- **Playtest performed** mid · 390×844,1280×720 · garage → part1
+- **Problems discovered** Touch had no visible state before release
+- **Severity** Medium
+- **Player impact** Repeated taps felt uncertain on slower frames
+- **Changes implemented** #21 Give touch a recessed highlight. #22 Clear the highlight on cancellation, leave and focus loss
+- **Verification performed** Selected navigator then dispatched press, cancellation and another press without purchasing. Verified cleared and held states. Independent AI review — PASS The press styling is visual only, leaves click as the sole purchase event, and releases on cancellation, blur and pointer loss.
+- **Before and after comparison** Make touch presses visible immediately and clear them on cancellation
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.4 · UX 8 · CG 7.8 · FF 7.6 · GF 8 · AN 8 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
+- **Remaining issues** Fast tab hops restart the accent from the wrong location
+- **Next priority** Motion
