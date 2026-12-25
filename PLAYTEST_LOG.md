@@ -928,7 +928,7 @@ FI = first impressions · VB = visual beauty · AD = art direction · UI = UI co
 Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.3 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.4
 
 - [x] S01 First drive audit
-- [ ] S02 Opening seconds
+- [x] S02 Opening seconds
 - [ ] S03 Onboarding
 - [ ] S04 Driving loop
 - [ ] S05 Navigation
@@ -971,3 +971,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 7.4 · VB 8.3 · AD 8.6 · UI 7.7 · UX 6.9 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.3 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.4
 - **Remaining issues** Two welcome timers imply two rewards
 - **Next priority** Opening seconds
+
+## SUNSET ITERATION 02/30
+
+- **Primary focus** Opening seconds
+- **Playtest performed** fresh · 320×568,1366×768 · road
+- **Problems discovered** Two timers filled independently of the wallet
+- **Severity** Medium
+- **Player impact** The first apparent finish line was meaningless
+- **Changes implemented** #3 Tie the miniature car to the engine price. #4 Show live credits and speed benefit on the opening screen
+- **Verification performed** Compared a three-second advance at both widths and reran seven guide cases. Independent AI review — PASS Wallet and progress bar now agree. The engine goal and both controls fit at 320px and 1366px.
+- **Before and after comparison** Replace the welcome stopwatch with real engine progress and a live price
+- **Quality scores** FI 7.9 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.2 · CG 7.5 · FF 7.2 · GF 7.6 · AN 7.5 · RS 7.5 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 6.6 · PE U · ST 7.9 · OP 7.5
+- **Remaining issues** The bolt lesson omits a prerequisite
+- **Next priority** Onboarding
