@@ -37,3 +37,10 @@ test('a short boost cannot flip spending advice near the Rookie fee',()=>{
   assert.equal(t.career.goal().hint,goal.hint);
   assert.equal(t.data.wallet,610);
 });
+
+test('automatic mechanic keeps the player eligible for a plate',()=>{
+  const g=game({unlocked:true,data:{earned:1e6,wallet:1000,jobs:[1],bolts:1,km:4,level:[4,3],builds:[[0,0,1,0,0,1,0,0,1]],target:0}});
+  const t=g.Trip;
+  assert(t.eligible());g.play(3,1);assert(t.eligible());assert.equal(t.data.level[0],4);
+  t.data.wallet+=500;g.play(3,1);assert.equal(t.data.level[0],5);
+});

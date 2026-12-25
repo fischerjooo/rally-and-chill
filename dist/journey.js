@@ -451,7 +451,9 @@ const Trip=(()=>{
       tune(onAir[(onAir.indexOf(data.station)+1)%onAir.length],true)
     }
     if(data.tree[8]&&data.target>=0&&(data.service+=dt)>=3){
-      data.service=0;if(can(data.target))buy(data.target,true)
+      data.service=0;
+      // Preserve the entry fee once all other cup conditions are met.
+      if(can(data.target)&&(!eligible()||data.wallet-cost(data.target)>=targets()[4][2]))buy(data.target,true)
     }
     if((saveAt+=dt)>5){saveAt=0;save()}
   }
