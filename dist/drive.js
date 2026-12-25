@@ -14,7 +14,7 @@ const drive={
   burst:0, burstCooldown:0,
   auto:true, scene:0, age:0, from:null, fade:0, duration:0, weights:[1,0,0,0,0,0,0,0,0,0],
   places:['sunset valley','pine forest','red canyon','high desert','night city','violet tunnel','coral coast','frost pass','sakura ridge','aurora fjord'],
-  paceNames:['relax','cruise','rally'], cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
+   cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
 };
 const route=[0,1,2,3,5,4,6,7,8,9], lengths=[26,26,24,24,29,15,31,26,31,32];
 const cameraReady=()=>Trip.career.has('camera');

@@ -35,7 +35,7 @@ const Book=(()=>{
     tab===1?2*skillRows()+2*Number(C.has('builds')||skillRows()>1):
     tab===3&&!C.has('shop')?2:tab===6?routes().length:
     tab===4?routes().length:tab===5?perPage:
-    tab===7?2+2*C.has('camera')+Number(C.has('pace')):10;
+    tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const pc=n=>Math.round(n*100)+'%';
   function reset(){tab=part=skill=road=page=card=0;band=null;songs=true;confirm=lastKey=''}
@@ -119,7 +119,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.tracks.map((_,i)=>+T.ownsSong(i)).join(''),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&Radio.tracks.map((_,i)=>+T.ownsSong(i)).join(''),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -605,10 +605,6 @@ const Book=(()=>{
         text(label,u+size+20,v+b*.5-7,14,white,R[2]-size-27)
       };
       let n=0;
-      const pace=drive.paceNames[drive.pace];
-      if(C.has('pace'))option(n++,'setting0','power','pace '+pace,'pace '+pace,()=>{drive.pace=(drive.pace+1)%3;T.save()},gold);
-      const sound=Radio.playing?'mute':'play';
-      option(n++,'setting3',Radio.playing?'sound':'quiet',sound,'sound '+sound,toggleRadio,lavender);
       option(n++,'setting5',drive.pause?'play':'pause',drive.pause?'resume':'pause',drive.pause?'drive resume':'drive pause',()=>setPause(!drive.pause),green);
       if(C.has('camera'))option(n++,'director','camera',drive.director?'auto cam':'manual','Toggle camera tour',()=>{setDirector(!drive.director);T.save()},cyan);
       const camera='camera '+drive.cameras[drive.cam];

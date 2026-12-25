@@ -54,7 +54,7 @@ function createCareer(d){
     ['photo',4,'postcards','camera'],['map',6,'routes','map'],
     ['radio',7,'radio','FM'],['crew',9,'crew','crew'],
     ['pit',11,'pit stop','garage'],['skills',12,'skills','skills'],
-    ['pace',14,'drive pace','power'],['events',16,'road events','left'],
+    ['pace',14,'FM aerial','FM'],['events',16,'road events','left'],
     ['shop',18,'workshop','nut'],['rally',20,'Rally','flag'],
     ['stages',26,'stages','peak'],['builds',38,'team builds','notes']
   ];

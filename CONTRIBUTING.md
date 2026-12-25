@@ -9,13 +9,6 @@
 
 Keep the drive readable at a glance. Give gestures room for small movements and keep failed repairs retryable. Check whether an unattended player can still progress. List startup assets in `dist/sw.js` so offline restarts still work. Put [recordings](docs/soundtrack.md) in `dist/music/` and register each in `dist/radio.js`. The build creates a separate on-demand cache inventory.
 
-### Changing the soundtrack
-
-- Keep filenames stable. Saves identify purchased records and the current song by filename. Check preset indices and legacy saves before changing playlist order.
-- In `dist/radio.js`, register the title, path, BPM and decoded frame count at 48 kHz. In `dist/journey.js`, the first entries use `songKm` and the remaining entries use `songPrices`. Keep each featured song available when its FM station opens.
-- Update the count in `scripts/check.cjs` and `scripts/offline.cjs`, the [collection tables](docs/soundtrack.md), the README and the page description. Check playlist wraparound and the last menu page with `node --test tests/radio.test.cjs tests/reveal.test.cjs`.
-- Verify that a new season retains purchased filenames and a full reset clears them. Test a locked saved song, a failed save and an unaffordable purchase. A failed purchase must leave both the wallet and ownership unchanged.
-
 ## Work locally
 
 Use a full Git checkout, Node.js 22, npm and Python 3. Edit `dist/` directly. `npm start` serves raw files at <http://127.0.0.1:8000/> without registering a service worker. Use a separate port for the built PWA so its service worker does not control the development URL.
@@ -34,7 +27,7 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | `npm run check` | Syntax, assets, manifest and cache inventory, stable and beta builds, publishing fixtures |
 | `npm test` | Node simulations of credit accrual, save migrations, steering, events, radio settings, repair gestures, car meshes and PWA lifecycle |
 | `npm run build` | Versioned static package, service worker revision, isolated PR save key and standalone `artifacts/Rally-Rama.html` |
-| `npm run budget` | App up to 2 MiB excluding screenshots and on-demand music, music up to 64 MiB, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
+| `npm run budget` | App up to 2 MiB excluding screenshots and on-demand music, music up to 48 MiB, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
 | `npm run playtest` | [Career simulations](docs/gameplay.md) covering four real-time schedules, three ascensions and the finish, plus unattended and offline driving |
 | `npm run playtest:rally` | [Rally simulations](docs/rally.md) with steering delays, clean bonuses, practice unlocks, a failed entry and two matched careers |
 | `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, virtual gamepad input, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
@@ -48,7 +41,6 @@ Record the build version, phone, Android and Chrome versions, orientation and re
 - Open the HTTPS beta, install to the home screen, launch standalone and rotate both ways. Check fullscreen exit, safe areas, HUD reachability and text.
 - Confirm the welcome animates over the driving scene. Try a manual step, Skip and a fresh profile with no input. Return to the game and check that the welcome stays closed. Verify new feature tips follow actual unlocks and the Journey path remains readable on a short screen.
 - Skip immediately. Before 12 CR, check the title is the only menu target. Try G, W, V, P, X and controller shortcuts. Check for no photos, repairs or race entries. Fit the engine and claim the first distance job.
-- On a fresh career, check for five playable tracks when the radio opens at 7 km. Skip in both directions past locked songs. With at least 100 CR, select Keep It Up, check that the wallet is unchanged, then confirm. Reload and verify ownership and a single 100 CR charge.
 - Check the first title appears once. After unlocking Songs, drag near the end of a recording on each lap. Listen at the join and the automatic change. Try rapid skips, volume, mute and a reload. Turn off data and test both a cached song and an unplayed one. The queue should find a cached recording or leave only driving sounds until reconnection.
 - After 2.6 km tap once for the 2.4 s burst, try again during cooldown, then repeat after four seconds. Drag and release the car, pinch to zoom and check that canceling a gesture leaves no stuck controls.
 - Enter the cockpit via the wheel icon, turn, let go, and return to the same exterior shot. Test both orientations. Check the horizon, wheel and gauges during a turn.

@@ -49,7 +49,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('league'),['Career journey','Jobs list']);
   assert(t.claim(0));
   right();button('Reset all progression');
-  assert.deepEqual(list('setting'),['sound mute','drive pause']);
+  assert.deepEqual(list('setting'),['drive pause']);
   play(28,1);
   book.draw();
   button('Toggle camera tour');
@@ -175,7 +175,7 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   w.RallyApp={action:()=>'install',apply(){}};
   placeButtons();
   tap('Drive settings');
-  const initial=['Back to drive','sound mute','drive pause','Install Rally Rama','Reset all progression'];
+  const initial=['Back to drive','drive pause','Install Rally Rama','Reset all progression'];
   assert.deepEqual(labels(),initial);
   tap('Reset all progression','Cancel reset');
   assert.deepEqual(labels(),initial);
