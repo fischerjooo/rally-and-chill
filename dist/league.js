@@ -200,7 +200,14 @@ const League=(()=>{
       box(x,y+height,w,h-height,low);
       text('drive time',x+12,y+height+h*.17-7,14,white,w*.49);
       text(timeText(d.finishTime),x+w-12,y+height+h*.17-8,16,gold,w*.4,1);
-      desc('Gold trim  •  #1','NG+  •  '+(d.season===3?L.models[4]:'more tuning'),'',gold);
+      const optional=featured>=0&&!L.sponsor()&&C.stages();
+      desc('Gold trim  •  #1',optional?sponsor.replace('+2 medals','+2 NG+ medals'):'NG+  •  '+(d.season===3?L.models[4]:'more tuning'),'',gold);
+      if(optional){
+        const cell=(iw-2*gap)/3;
+        press('again','NG+',()=>open(3),[ix,by,cell,bh],lavender,false,'View seasons');
+        press('sponsor','track',()=>{if(S.choose(featured))open(1)},[ix+cell+gap,by,cell,bh],cyan,false,'Track sponsor stage');
+        press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
+      }else
       action('cruise','drive on',go,true,['again','NG+',()=>open(3),lavender,false,'View seasons'],'Keep driving')
     }else if(page===8){
       const offer=quote,parts=offer.levels.filter(Boolean).length;
