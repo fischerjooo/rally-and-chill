@@ -488,7 +488,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T19 Upgrade choices
 - [x] T20 Attention cues
 - [x] T21 Repair guidance
-- [ ] T22 Return summary
+- [x] T22 Return summary
 - [ ] T23 Offline timer
 - [ ] T24 Save migration
 - [ ] T25 Rapid inputs
@@ -791,3 +791,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.2 OP 8
 - **Remaining issues** Full button still accepts tiny top ups
 - **Next priority** Return summary
+
+## TOURING ITERATION 22/30
+
+- **Primary focus** Return summary
+- **Playtest performed** Explain the cost of returning empty · Chromium phone and desktop, before and after.
+- **Problems discovered** Generic low fuel text and a desktop notice at the bottom edge
+- **Severity** Medium
+- **Player impact** Hard to distinguish fuel loss from wear
+- **Changes implemented** Move away report up and quantify penalty with free Pit direction. Keep career repair shortcut explicit
+- **Verification performed** Four-hour simulated return showed 4073 CR, 114 km and a 22% penalty on both layouts
+- **Before and after comparison** Generic low fuel text and a desktop notice at the bottom edge → Move away report up and quantify penalty with free Pit direction. Keep career repair shortcut explicit
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 7.7 OP 8
+- **Remaining issues** Malformed timer overpays separately
+- **Next priority** Offline timer

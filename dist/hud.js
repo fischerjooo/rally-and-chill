@@ -353,7 +353,7 @@ function toast(now,x,y,w){
     rect(left,top,width,fuel?65:45,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
     type(gains,x,top+23,14,gold,width-12,.5);
-    if(fuel)type(fuel,x,top+44,13,white,width-12,.5)
+    if(fuel)type(fuel,x,top+44,13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
     const width=min(264,w),left=x-width/2,top=y+rise-8;
@@ -675,7 +675,7 @@ function home(now){
   // A new fault is already marked on the car while the road prompt is live.
   if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
-  const row=hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
+  const row=Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
