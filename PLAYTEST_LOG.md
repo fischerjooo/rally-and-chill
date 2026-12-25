@@ -941,7 +941,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S12 Motion
 - [x] S13 Collection
 - [x] S14 Milestones
-- [ ] S15 Sound
+- [x] S15 Sound
 - [ ] S16 Early spending
 - [ ] S17 Midgame choice
 - [ ] S18 Late scaling
@@ -1153,3 +1153,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 7.9 · EC 6.3 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
 - **Remaining issues** Cups share the ordinary claim sound
 - **Next priority** Sound
+
+## SUNSET ITERATION 15/30
+
+- **Primary focus** Sound
+- **Playtest performed** engine · 360×800,1366×768 · garage → buy
+- **Problems discovered** Winning a plate sounded identical in code to picking up a bolt
+- **Severity** Medium
+- **Player impact** Rare milestones lacked distinct audio feedback
+- **Changes implemented** #29 Use a longer damped impulse for a plate. #30 Prioritise the win over the click cooldown
+- **Verification performed** Played engine and cup flows, ran 18 scheduling tests including pause and repeat suppression. Removed an unreachable volume check after review. No listening test. Independent AI review — PASS Cup and part durations are distinct and pause plus repeat guards pass. Zero volume is unreachable because setVolume clamps to 5%, so avoid claiming a mute change.
+- **Before and after comparison** Distinguish cup wins from routine mechanical clicks and test rapid sound effects
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.4 · ID 7.6 · PR 7.9 · EC 6.3 · LT 7.1 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
+- **Remaining issues** Needs listening on speakers, early advice may waste savings
+- **Next priority** Early spending

@@ -228,7 +228,7 @@ function button(label,x,y,w,h,action,id){
     const [season,cup,model,medals,won,wallet,bolts,levels]=before;
     const i=Trip.fitted.i;
     const fit=i>=0&&d.level[i]>levels[i];
-    if(fit||d.bolts>bolts||d.cup>cup)Radio.feedback?.(fit);
+    if(fit||d.bolts>bolts||d.cup>cup)Radio.feedback?.(fit,d.cup>cup);
     if(reduce)return;
     if(d.earned===0&&id==='erase')spark=null;
     else if(d.season>season||d.cup>cup||d.model!==model||d.medals!==medals){
