@@ -248,7 +248,7 @@ function createCareer(d){
     if(!has('cups')||i===1&&!has('crew')){
       const [,need,name]=trail();
       return item('discover','next  •  '+name,d.explored,need,'km',
-        i?'reach the crew at 9 km':'keep driving',teaser,'drive',(_,__,go)=>go(),name+'  '+need+' km')
+        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',i?'Crew brings back bolts':'Save your bolt for Rookie','drive',(_,__,go)=>go(),name+'  '+need+' km')
     }
     if(d.bolts<fee){
       const job=[0,1,2].find(t.claimable);
