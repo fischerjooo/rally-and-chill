@@ -217,3 +217,27 @@ test('part payback excludes temporary boost and non-income parts',()=>{
   t.data.level[0]=t.limit[0];
   assert.equal(t.payback(0),null);
 });
+
+test('one-point refunds preserve dependent skills and other sets across reload', () => {
+  const tab = game({unlocked:true, data:{earned:5000, wallet:500, cup:1}});
+  const t = tab.Trip;
+  assert.ok(t.train(1));
+  t.build(1);
+  for (const i of [0,0,3]) assert.ok(t.train(i));
+  const spare = t.spare();
+  assert.ok(t.refundPoint(0));
+  assert.equal(t.spare(), spare + 1);
+  assert.equal(t.refundPoint(0), false);
+  assert.ok(t.refundPoint(3));
+  assert.equal(t.refundPoint(3), false);
+  assert.ok(t.train(2));
+  const saved = tab.reload().Trip;
+  assert.deepEqual(Array.from(saved.data.tree.slice(0,4)), [1,0,1,0]);
+  assert.equal(saved.spare(), spare + 1);
+  saved.build(0);
+  assert.equal(saved.data.tree[1], 1);
+  for (const i of [2,5,8]) assert.ok(saved.train(i));
+  assert.ok(saved.mechanic(0));
+  assert.ok(saved.refundPoint(8));
+  assert.equal(saved.data.target, -1);
+});
