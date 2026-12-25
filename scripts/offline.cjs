@@ -21,7 +21,7 @@ const music=fs.readdirSync('_site/music').sort().map(file=>{
   const bytes=fs.readFileSync('_site/music/'+file);
   return '<script type="application/octet-stream" id="music/'+file+'">'+bytes.toString('base64')+'</script>';
 });
-assert.equal(music.length,10);
+assert.equal(music.length,26);
 html=html.replace('<body>','<body>\n'+music.join('\n'));
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/Rally-Rama.html',html);

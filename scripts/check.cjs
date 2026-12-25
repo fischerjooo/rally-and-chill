@@ -42,7 +42,7 @@ function checkShell(root) {
   const inventory = files(root).map(f=>f.replaceAll(path.sep,'/'));
   const music = inventory.filter(f=>f.startsWith('music/')).sort();
   const playlist = [...read('radio.js',root).matchAll(/['"](music\/[^'"]+\.mp3)['"]/g)].map(m=>m[1]);
-  assert.equal(playlist.length,10,'Expected ten recordings');
+  assert.equal(playlist.length,26,'Expected 26 recordings');
   assert.deepEqual(music,playlist.sort(),'Missing or unlisted recording');
   const expected = ['./',...inventory.filter(f=>!['sw.js','version.json'].includes(f) && !music.includes(f))];
   assert.deepEqual([...shell].sort(),expected.map(f=>new URL(f,scope).href).sort(),'Offline shell mismatch');
