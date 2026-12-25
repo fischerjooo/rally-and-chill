@@ -108,7 +108,7 @@ const Guide=(()=>{
     ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
     ['coin','Cruise','Earn CR even while you’re away.',4300],
     ['garage','Upgrade','At 12 CR, open Garage for +6 km/h.',4200],
-    ['jobs','First job','At 1 km, tap CR to claim a bolt.',4200]
+    ['jobs','First job','Fit engine. At 1 km tap CR for a bolt.',4200]
   ];
   let slide=0,since=0;
   function enter(i){
@@ -135,10 +135,14 @@ const Guide=(()=>{
     const w=min(hw-2*margin,wide?486:418),x=floor((hw-w)/2);
     const h=hh<390?40:46,y=floor(hh-mb-h-5);
     const a=wide?138:109,skipWidth=86,mid=hw*.5;
+    const back=slide>0;
     const play=splash?'Show me':done?'Drive':'Next';
     if(!ink){
       button(play,mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
-      button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
+      if(back){
+        button('Previous tip',mid-(skipWidth+a)/2-9,y,skipWidth,h,()=>{enter(slide-1);updateMenu()},'prev');
+        button('Skip intro',mid-49,y-42-(hh<390?73:90),98,40,skip,'skip')
+      }else button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
       return
     }
     const age=max(0,now-since);
@@ -199,10 +203,15 @@ const Guide=(()=>{
     for(const b of buttons){
       const {id,cx,cy,w:width}=b.padBox,ok=id==='learn';
       const tint=hot===id?white:ok?gold:'#393049';
+      if(id==='skip'&&back){
+        rect(cx-width/2,cy-19,width,38,'#1c152cdb');
+        type('Skip tour',cx,cy-7,13,hot===id?gold:white,width-8,.5);
+        continue
+      }
       const u=cx-width/2;
       rect(u+3,y,width-6,h,tint);rect(u,y+3,width,h-6,tint);
       const shade=ok||hot===id?'#21172b':white;
-      type(ok?play:'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
+      type(ok?play:back?'Back':'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
     if(!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
