@@ -45,12 +45,14 @@ const Book=(()=>{
     const settings=114+52*(Math.ceil(count/2)+Number(C.has('ascend')))+(navOpen?40:0);
     const flat=!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
-    const H=first?min(hh-12,182+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
+    const naturalH=first?min(hh-12,182+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
+    // Leave room for four skill rows and a stable thumb-sized action bar.
+    const H=tab===1&&portrait&&!flat?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?37:48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
-    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(93,h*.31));
+    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
     const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9;
@@ -169,7 +171,7 @@ const Book=(()=>{
       else pic(symbol,x+8,cy-n/2,n,c);
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
-    const bh=min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
