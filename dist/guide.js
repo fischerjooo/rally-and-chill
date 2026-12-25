@@ -165,14 +165,15 @@ const Guide=(()=>{
       ui.globalAlpha=1;
       const l=floor(mid-lw*.45),r=floor(mid+lw*.45),line=top+lh+21;
       for(let j=0;j<3;j++)rect(l+(r-l)*j/3,line,(r-l)/3,3,[pink,gold,cyan][j]);
-      const run=reduce?.62:smooth(age/duration);
+      const run=clamp(d.wallet/12);
+      rect(l,line,(r-l)*run,3,green);
       const u=floor(mix(l,r-23,run));
       rect(u,line-8,22,5,white);rect(u+6,line-12,9,4,white);
       rect(u+9,line-11,4,3,'#574359');rect(u,line-7,3,2,pink);rect(u+20,line-8,3,2,gold);
       for(const wheel of [3,16])rect(u+wheel,line-5,4,4,'#191020');
       icon('flag',r-10,line-16,15,gold);
       if(hh>=420)type('Your car drives itself',mid,y-49,15,white,w-12,.5);
-      type('Earn 12 CR for your first engine',mid,y-24,13,gold,w-12,.5)
+      type(floor(12*run)+' / 12 CR   engine +6 km/h',mid,y-26,15,run===1?green:gold,w-12,.5)
     }else{
       const color=[gold,green,cyan][slide-1],s=hh<390?18:22;
       const py=bottom+2,left=mid-82;
@@ -204,7 +205,7 @@ const Guide=(()=>{
       type(ok?play:'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
-    if(!reduce)rect(mid-w*.4,hh-5,w*.8*(splash?age/duration:(slide-1+age/duration)/(slides.length-1)),2,lavender);
+    if(!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
     ui.restore()
   }
   return {get teaching(){return !!card},start,restore,skip,next,draw,popup,path,hints,gate,complete,pendingAction,symbol}
