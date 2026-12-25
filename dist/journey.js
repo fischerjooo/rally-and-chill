@@ -174,8 +174,9 @@ const Trip=(()=>{
   const consumption=(engine=data.level[0])=>(96-2*Math.floor(engine/5))/10;
   const rangeKm=()=>Math.floor(100*data.fuel/consumption());
   const fuelFactor=()=>!career.has('pit')?1:data.fuel<=0?.78:data.fuel<=reserve?.9:1;
+  const canRefuel=()=>career.has('pit')&&capacity-data.fuel>=.01;
   function refuel(){
-    if(!career.has('pit')||data.fuel>=capacity)return false;
+    if(!canRefuel())return false;
     data.fuel=capacity;
     save();return true
   }
@@ -649,7 +650,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,capacity,reserve,consumption,rangeKm,fuelFactor,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

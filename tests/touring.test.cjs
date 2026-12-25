@@ -141,3 +141,17 @@ test('old saves begin fuel accounting only after the first return',()=>{
   assert(next.Trip.data.km>100);
   near(next.reload(3600).Trip.data.fuel,48-86/3*.096);
 });
+
+test('repeat taps between fractional updates cannot generate a stream of saves',()=>{
+  const g=game({unlocked:true}),t=g.Trip;
+  t.data.fuel=10;
+  assert(t.refuel());
+  const rev=g.saved().revision;
+  for(let i=0;i<100;i++){
+    t.tick(.01,.0003);
+    assert(!t.refuel());
+  }
+  assert.equal(g.saved().revision,rev);
+  t.tick(5,.12);
+  assert(t.refuel());
+});
