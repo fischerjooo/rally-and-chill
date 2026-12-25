@@ -79,3 +79,13 @@ test('Journey tells the driver exactly which postcard the button targets',()=>{
   goal.run(null,null,()=>{});
   assert.equal(t.data.pin,1);assert.equal(t.data.station,0);
 });
+
+test('crew dispatch starts once and collect has a separate state',()=>{
+  const g=game({unlocked:true,data:{km:40,earned:50000}});
+  g.placeButtons();g.button('Garage').click();g.button('crew').click();
+  g.button('Dispatch recon').click();
+  assert.equal(g.Trip.data.run,0);
+  assert.equal(g.button('Crew on tour')['aria-disabled'],'true');
+  g.play(121,1);g.placeButtons();g.button('Collect trip').click();
+  assert.equal(g.Trip.data.trips,1);assert.equal(g.Trip.data.crate,0);
+});

@@ -172,7 +172,7 @@ const Book=(()=>{
       }else if(on)box(x,y,2,h,accent)
     }
     function press(id,label,fn,R,c=color,active=false,title=label){
-      const [x,y,w,h]=R,on=hit(id,title,R,fn)&&(id!=='buy'||active);
+      const [x,y,w,h]=R,on=hit(id,title,R,fn)&&(active||id!=='buy'&&id!=='collect');
       if(active){
         const face=on?white:c;
         box(x+3,y,w-6,h,face);box(x,y+3,w,h-6,face);
@@ -473,6 +473,7 @@ const Book=(()=>{
       for(let i=0;i<3;i++){
         const R=rows(i,1,3,0,section),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0||d.crate?mute:white;
         tile(R,'trip'+i,'Send '+T.runs[i],()=>T.send(i),on,gold);
+        if(!draw)buttons.at(-1).setAttribute('aria-disabled',String(curr>=0||!!d.crate));
         text(T.runs[i],u+a/2,v+b*.17,little?12:14,c,a-12,.5);
         if(on){
           text(timeText(Math.ceil(d.left)),u+a/2,v+b*.57,13,c,a-12,.5);
@@ -500,7 +501,10 @@ const Book=(()=>{
       const alt=curr>=0?['confirmEnd',confirm==='end'?'sure?':'recall',()=>{
         if(confirm==='end'){T.recall();confirm=''}else confirm='end'
       },pink]:null;
-      action('collect',d.crate?'collect':curr>=0?'on tour':'tap to send',()=>T.collect(),!!d.crate,alt,'Collect trip')
+      const busy=curr>=0&&!d.crate;
+      action('collect',d.crate?'collect':busy?'on tour':'send recon',
+        ()=>d.crate?T.collect():T.send(0),!busy,alt,d.crate?'Collect trip':busy?'Crew on tour':'Dispatch recon');
+      if(!draw&&busy)buttons.at(-1).setAttribute('aria-disabled','true')
     }else if(tab===4){
       const scenes=routes();
       for(let n=0;n<count;n++){
