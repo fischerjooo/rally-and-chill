@@ -71,3 +71,11 @@ test('keyboard users can read the first price before buying',()=>{
   g.button('Buy engine').click();
   assert.match(g.button('Buy engine')['aria-description'],/16 credits/);
 });
+
+test('Journey tells the driver exactly which postcard the button targets',()=>{
+  const g=game({unlocked:true,data:{season:2,cup:3,earned:200000,wallet:5000,level:[4,3,1],bolts:42,cards:[1]}});
+  const t=g.Trip,goal=t.career.goal();
+  assert.equal(goal.id,'print1');assert.match(goal.hint,/pine forest.*night ride FM/);
+  goal.run(null,null,()=>{});
+  assert.equal(t.data.pin,1);assert.equal(t.data.station,0);
+});
