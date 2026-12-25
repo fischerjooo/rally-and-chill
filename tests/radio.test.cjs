@@ -7,7 +7,8 @@ const {game,near}=require('./fixtures/game.cjs');
 // Advance the audio clock independently of the game's frame rate. Empty
 // buffers and inert nodes exercise scheduling without rendering any audio.
 async function deck(index=0,hold=false){
-  const drive=game({unlocked:true,data:{earned:3e6}});
+  const drive=game({unlocked:true,data:{earned:3e6,wallet:3e6}});
+  for(let i=18;i<26;i++)assert(drive.Trip.buySong(i));
   drive.Radio.choose(index);
   const {window:w,Radio:r}=drive,requests=[],starts=[],timers=new Map();
   const param={setTargetAtTime(v){this.value=v},cancelScheduledValues(){},setValueAtTime(){},
@@ -54,7 +55,7 @@ async function deck(index=0,hold=false){
   return {drive,r,motor,filters,starts,requests,tick,to:s=>tick(s-r.snapshot().seconds)}
 }
 
-for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,0]])
+for(const [index,plays,next] of [[0,2,1],[7,3,8],[8,3,9],[9,2,10],[19,3,20],[25,3,0]])
   test('track '+index+' loops '+plays+' times before fading into '+next,async()=>{
     const {r,requests,starts,to,drive}=await deck(index);
     const span=r.duration,end=plays*span;
@@ -130,16 +131,16 @@ test('missing or incomplete MP3s skip to the next recording, even across a slow 
 
 test('if all MP3s fail, stop after one pass and recover on reconnect',async()=>{
   const {r,requests,tick,drive,starts}=await deck(0,true);
-  for(let i=0;i<10;i++){
+  for(let i=0;i<r.tracks.length;i++){
     requests[i].finish(0);await tick()
   }
   await tick(1800);
-  assert.equal(requests.length,10);
+  assert.equal(requests.length,r.tracks.length);
   assert.equal(r.current,-1);
   assert(r.unavailable);
   assert.equal(starts.length,0);
   drive.window.emit('online');await tick();
-  requests[10].finish();await tick();
+  requests[r.tracks.length].finish();await tick();
   assert.equal(r.current,0);assert(!r.unavailable)
 });
 
@@ -205,7 +206,7 @@ test('rally shifts change engine pitch and sliding on gravel changes tyre sound'
 test('v1.10 mixed playlists migrate to MP3 filenames with the right playhead',()=>{
   const slots=[0,1,3,5,7,9,11,13,15,17];
   for(let index=0;index<18;index++){
-    const tab=game({data:{song:{index,seconds:60,volume:.31},music:false}});
+    const tab=game({unlocked:true,data:{song:{index,seconds:60,volume:.31},music:false}});
     const r=tab.Radio;
     assert.equal(r.index,slots.findIndex(i=>i>=index));
     assert.equal(r.position,slots.includes(index)?60:0);
