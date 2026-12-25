@@ -137,7 +137,8 @@ const Trip=(()=>{
   }
   function showReward(cr,bolts){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
-    notice.reward={cr,bolts,at:performance.now()}
+    notice.reward={cr,bolts,at:performance.now()};
+    document.getElementById('coach').textContent=notice.text
   }
   function motor(l){
     const s=data.tree;

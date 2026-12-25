@@ -939,7 +939,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S10 Scenery
 - [x] S11 Press feedback
 - [x] S12 Motion
-- [ ] S13 Collection
+- [x] S13 Collection
 - [ ] S14 Milestones
 - [ ] S15 Sound
 - [ ] S16 Early spending
@@ -1125,3 +1125,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.6 · GF 8.2 · AN 8.3 · RS 7.8 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.5 · PE U · ST 8 · OP 8
 - **Remaining issues** Reward strips can get cramped on the smallest screen
 - **Next priority** Collection
+
+## SUNSET ITERATION 13/30
+
+- **Primary focus** Collection
+- **Playtest performed** bolt · 320×568,1280×720 · cash → goal
+- **Problems discovered** A static payout could be overlooked after the goal changed
+- **Severity** Medium
+- **Player impact** There was no spoken receipt for the job
+- **Changes implemented** #25 Count up the receipt without delaying income. #26 Announce final CR and bolts once for assistive technology
+- **Verification performed** Claimed the first bolt, read the live announcement and asserted that a repeated claim paid nothing. Independent AI review — PASS The 320 ms count only affects drawing, the existing coach receives the full amount, and an immediate second claim leaves the balance unchanged.
+- **Before and after comparison** Animate job credits into a clear receipt and announce each payout once
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 7.8 · FF 7.6 · GF 8.3 · AN 8.3 · RS 8.1 · ID 7.6 · PR 7.6 · EC 6.3 · LT 6.9 · MO 8 · DE 8 · AC 7.7 · PE U · ST 8 · OP 8.1
+- **Remaining issues** Cup announcements are visually small
+- **Next priority** Milestones

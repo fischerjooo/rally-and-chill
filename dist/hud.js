@@ -366,11 +366,13 @@ function toast(now,x,y,w){
     if(fuel)type(fuel,x,top+44,13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
-    const width=min(264,w),left=x-width/2,top=y+rise-8;
+    const width=min(284,w),left=x-width/2,top=y+rise-8;
+    const earned=reduce?1:1-(1-clamp((now-reward.at)/320))**3;
     rect(left,top,width,32,'#140f20f7');
     rect(left,top,3,32,gold);
+    rect(left+4,top+30,(width-4)*earned,2,'#766043');
     icon('coin',left+10,top+7,18,gold);
-    type('+'+Trip.fmt(reward.cr)+' CR',left+34,top+9,14,gold,width*.53-39);
+    type('+'+Trip.fmt(floor(reward.cr*earned))+' CR',left+34,top+9,14,gold,width*.53-39);
     icon('nut',x+6,top+7,18,cyan);
     type('+'+Trip.fmt(reward.bolts)+(reward.bolts===1?' bolt':' bolts'),x+30,top+9,14,cyan,width/2-36)
   }else{
