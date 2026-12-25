@@ -486,7 +486,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T17 Pit introduction
 - [x] T18 Service overview
 - [x] T19 Upgrade choices
-- [ ] T20 Attention cues
+- [x] T20 Attention cues
 - [ ] T21 Repair guidance
 - [ ] T22 Return summary
 - [ ] T23 Offline timer
@@ -763,3 +763,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
 - **Remaining issues** Dual milestones still share one preview
 - **Next priority** Attention cues
+
+## TOURING ITERATION 20/30
+
+- **Primary focus** Attention cues
+- **Playtest performed** Give lessons priority over track banners · Chromium phone and desktop, before and after.
+- **Problems discovered** Song titles appeared alongside first objectives and receipts
+- **Severity** Medium
+- **Player impact** Simultaneous messages draw attention away from driving goals
+- **Changes implemented** Defer radio cards through first bolt, road events, receipts and visible lessons
+- **Verification performed** Forced the same track while driving toward first bolt and saw only the goal and engine receipt
+- **Before and after comparison** Song titles appeared alongside first objectives and receipts → Defer radio cards through first bolt, road events, receipts and visible lessons
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
+- **Remaining issues** Unverified physical audio timing
+- **Next priority** Repair guidance

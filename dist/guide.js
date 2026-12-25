@@ -207,5 +207,5 @@ const Guide=(()=>{
     if(!reduce)rect(mid-w*.4,hh-5,w*.8*(splash?age/duration:(slide-1+age/duration)/(slides.length-1)),2,lavender);
     ui.restore()
   }
-  return {start,restore,skip,next,draw,popup,path,hints,gate,complete,pendingAction,symbol}
+  return {get teaching(){return !!card},start,restore,skip,next,draw,popup,path,hints,gate,complete,pendingAction,symbol}
 })();
