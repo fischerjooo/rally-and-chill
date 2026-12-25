@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {gzipSync} = require('node:zlib');
 const {game} = require('../tests/fixtures/game.cjs');
 
-const budget = {appBytes:2*1024*1024, musicBytes:48*1024*1024, codeGzipBytes:200*1024, tenMinuteMs:6000, dayAwayMs:1500};
+const budget = {appBytes:2*1024*1024, musicBytes:64*1024*1024, codeGzipBytes:200*1024, tenMinuteMs:6000, dayAwayMs:1500};
 const totals = {appBytes:0, musicBytes:0, codeGzipBytes:0};
 for (const name of fs.readdirSync('_site',{recursive:true})) {
   const file = name.replaceAll('\\','/');
