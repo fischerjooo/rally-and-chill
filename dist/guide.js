@@ -110,7 +110,14 @@ const Guide=(()=>{
     ['garage','Upgrade','At 12 CR, open Garage for +6 km/h.',4200],
     ['jobs','First job','Fit engine. At 1 km tap CR for a bolt.',4200]
   ];
-  let slide=0,since=0;
+  let slide=0,since=0,manual=false;
+  // Once a driver goes back or starts using the keyboard, keep the
+  // lesson and its controls in place until they choose to continue.
+  function hold(){manual=true}
+  function previous(){
+    if(menu!=='welcome'||slide===0)return;
+    hold();enter(slide-1);updateMenu()
+  }
   function enter(i){
     slide=i;since=performance.now();
     const [,title,hint]=slides[i];
@@ -118,7 +125,7 @@ const Guide=(()=>{
   }
   function start(){
     if(!fresh)return;
-    fresh=false;menu='welcome';enter(0)
+    fresh=false;manual=false;menu='welcome';enter(0)
   }
   function skip(){
     if(menu!=='welcome')return;
@@ -141,13 +148,13 @@ const Guide=(()=>{
       const side=min(90,floor((w-a-18)/2)),left=mid-a/2-side-9;
       button(play,back?mid-a/2+side+9:mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
       if(back){
-        button('Previous tip',left,y,side,h,()=>{enter(slide-1);updateMenu()},'prev');
+        button('Previous tip',left,y,side,h,previous,'prev');
         button('Skip intro',left+side+9,y,side,h,skip,'skip')
       }else button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
       return
     }
     const age=max(0,now-since);
-    if(age>=duration&&!document.hidden&&(splash||!reduce)){if(splash)skip();else next();return}
+    if(!manual&&age>=duration&&!document.hidden&&(splash||!reduce)){if(splash)skip();else next();return}
     const reveal=reduce?1:smooth(age/430);
     ui.save();shadow(false);
     // Letterbox the running 3D drive. On phones leave the centre clear so
@@ -210,8 +217,8 @@ const Guide=(()=>{
       type(ok?play:id==='prev'?'Back':'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
-    if(!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
+    if(!manual&&!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
     ui.restore()
   }
-  return {get teaching(){return !!card},start,restore,skip,next,draw,popup,path,hints,gate,complete,pendingAction,symbol}
+  return {get teaching(){return !!card},start,restore,skip,next,previous,hold,draw,popup,path,hints,gate,complete,pendingAction,symbol}
 })();
