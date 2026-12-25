@@ -947,7 +947,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S18 Late scaling
 - [x] S19 Returning drivers
 - [x] S20 Career goals
-- [ ] S21 Thumb reach
+- [x] S21 Thumb reach
 - [ ] S22 Desktop
 - [ ] S23 Accessibility
 - [ ] S24 Anticipation
@@ -1237,3 +1237,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8 · DE 8 · AC 8 · PE U · ST 8.1 · OP 8.3
 - **Remaining issues** Landscape intro has an awkward floating skip target
 - **Next priority** Thumb reach
+
+## SUNSET ITERATION 21/30
+
+- **Primary focus** Thumb reach
+- **Playtest performed** freshR · 320×568,844×390,1366×768 · learn → learn
+- **Problems discovered** Skip floated across the car in landscape
+- **Severity** Medium
+- **Player impact** Reading a tip required reaching between two rows
+- **Changes implemented** #41 Consolidate Back, Skip and Next into one thumb row
+- **Verification performed** Moved forward and back at 320 portrait, 844 landscape and desktop. Checked a shared centreline and at least 44 CSS pixels of height. Independent AI review — PASS At 320px Back and Skip retain 83px width and 9px gaps. All three actions fit one unobstructed row in both orientations.
+- **Before and after comparison** Keep tour actions in one reachable row across phone rotations
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.6 · UX 8.3 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8 · AC 8 · PE U · ST 8.1 · OP 8.4
+- **Remaining issues** Desktop icons still hide their shortcuts
+- **Next priority** Desktop
