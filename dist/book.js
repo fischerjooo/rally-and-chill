@@ -51,7 +51,12 @@ const Book=(()=>{
     tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const pc=n=>Math.round(n*100)+'%';
-  function reset(){tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  let skillPulse=null;
+  function changeSkill(i,refund=false){
+    const changed=refund?T.refundPoint(i):T.train(i);
+    if(changed&&!reduce)skillPulse={i,rank:d.tree[i]-(refund?0:1),refund,at:performance.now()}
+  }
+  function reset(){skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=tabs().length>2;
@@ -80,7 +85,7 @@ const Book=(()=>{
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=true;owned=false;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
-    tab=i;confirm='';switchMenu('book')
+    skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
   function cycle(dir){
     const available=tabs();
@@ -153,7 +158,7 @@ const Book=(()=>{
       box(x,y,w,3,'#493c58');if(n>0)box(x,y,w*clamp(n),3,c)
     }
     function hit(id,label,R,fn){
-      if(!draw)button(label,...R,()=>{if(!id.startsWith('confirm'))confirm='';fn();if(menu==='book')updateMenu()},id);
+      if(!draw)button(label,...R,()=>{if(!id.startsWith('confirm'))confirm='';skillPulse=null;fn();if(menu==='book')updateMenu()},id);
       return hot===id
     }
     function tile(R,id,label,fn,selected=false,accent=color,fill=low){
@@ -401,18 +406,30 @@ const Book=(()=>{
         text(T.skills[i],u+a/2,y-10,min(13.5,b*.34),locked?mute:tree[i]?tint:white,a-9,.5);
         if(i>=3)box(u+a*.5-1,v-gap,2,gap,locked?edge:tint);
         const n=T.caps[i],bw=min(14,(a-27)/n);
-        for(let l=0;l<n;l++)box(u+a/2+(bw+3)*(l-n/2),y+8,bw,3,l<tree[i]?tint:edge)
+        for(let l=0;l<n;l++){
+          const left=u+a/2+(bw+3)*(l-n/2);
+          box(left,y+8,bw,3,l<tree[i]?tint:edge);
+          if(draw&&skillPulse?.i===i&&skillPulse.rank===l){
+            const fade=1-(now-skillPulse.at)/300;
+            if(fade<=0)skillPulse=null;
+            else{
+              ui.save();ui.globalAlpha*=fade;
+              box(left,y+7,bw,5,skillPulse.refund?pink:white);
+              ui.restore()
+            }
+          }
+        }
       }
       const i=skill;
       const child=tree[i]===1&&tree[i+3]?T.skills[i+3]:null;
       const refund=tree[i]&&!child?['refundPoint','refund 1',()=>{
-        confirm='';T.refundPoint(i)
+        confirm='';changeSkill(i,true)
       },pink,false,'Refund one '+T.skills[i]+' point']:['refundPoint','refund 1',()=>{},mute,false,child?'Refund '+child+' first':'No points to refund'];
       const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
       const tip=child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+T.fmt(T.spare())+' pt',descs[i],tip,hue(i));
       const canLearn=!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),canLearn,refund,'Learn '+T.skills[i]);
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>changeSkill(i),canLearn,refund,'Learn '+T.skills[i]);
       if(progress)bar(ix+min(117,iw*.35),by+bh-3,iw-min(117,iw*.35),progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1),undo=buttons.at(-2);

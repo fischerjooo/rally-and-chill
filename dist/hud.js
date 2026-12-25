@@ -214,9 +214,9 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     hot='';
-    const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare(),d.level.slice()];
+    const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
     action();dirty=true;
-    const [season,cup,model,medals,won,wallet,bolts,skill,levels]=before;
+    const [season,cup,model,medals,won,wallet,bolts,levels]=before;
     const i=Trip.fitted.i;
     const fit=i>=0&&d.level[i]>levels[i];
     if(fit||d.bolts>bolts||d.cup>cup)Radio.feedback?.(fit);
@@ -227,7 +227,7 @@ function button(label,x,y,w,h,action,id){
     }else if(i>=0&&d.level[i]>levels[i]&&menu==='book'){
       const tile=buttons.find(b=>b.padBox.id==='part'+i)?.padBox;
       spark={time:performance.now(),x:tile?.cx||x+w/2,y:tile?.cy||y,c:Trip.tints[Trip.tierFor(i)],part:true}
-    }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts||skill!==Trip.spare())&&menu==='book'){
+    }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts)&&menu==='book'){
       const reward=d.wallet>wallet||d.bolts>bolts;
       spark={time:performance.now(),x:x+w/2,y:reward?y+12:y,c:reward?gold:green,part:reward,reward}
     }
