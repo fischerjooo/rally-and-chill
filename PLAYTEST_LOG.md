@@ -39,7 +39,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 25 Reducing friction
 - [x] 26 Performance
 - [x] 27 Save recovery
-- [ ] 28 Pixel inspection
+- [x] 28 Pixel inspection
 - [ ] 29 Independent playthrough
 - [ ] 30 Release review
 
@@ -420,3 +420,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8
 - **Remaining issues** Persistent storage denial still prevents saving to disk.
 - **Next priority** Prevent particles crossing skill hints.
+
+## ITERATION 28/30
+
+- **Primary focus** Visual refinement
+- **Playtest performed** Spent a point and immediately selected Focus in controlled Chromium views at 320×568 and 1280×720.
+- **Problems discovered** Particles from the previous action crossed the new hint.
+- **Severity** Medium
+- **Player impact** A rapidly changing skill selection obscured instructions.
+- **Changes implemented** Independent AI review favored a local marker flash. Added a 300ms flash, cleared on navigation, skipped with reduced motion. Kept job rewards separate.
+- **Verification performed** Caught and fixed a naming collision during replay. 18 reveal and guide tests passed. Inspected both renders after switching skills.
+- **Before and after comparison** The 59 CR hint stayed clear after switching.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8
+- **Remaining issues** Timing on physical phones unverified.
+- **Next priority** Fresh and advanced saves.
