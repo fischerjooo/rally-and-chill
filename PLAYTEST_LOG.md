@@ -484,7 +484,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T15 Job collection
 - [x] T16 Next action
 - [x] T17 Pit introduction
-- [ ] T18 Service overview
+- [x] T18 Service overview
 - [ ] T19 Upgrade choices
 - [ ] T20 Attention cues
 - [ ] T21 Repair guidance
@@ -735,3 +735,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
 - **Remaining issues** Pump needs feedback
 - **Next priority** Service overview
+
+## TOURING ITERATION 18/30
+
+- **Primary focus** Service overview
+- **Playtest performed** Animate a pump receipt · Chromium phone and desktop, before and after.
+- **Problems discovered** Filling silently changed the status back to OK
+- **Severity** Medium
+- **Player impact** Hard to tell what was restored
+- **Changes implemented** Animate the gauge and show litres added with new income for 2.4 seconds
+- **Verification performed** 3 to 48 L showed +45 L and 1.50 CR/s without spending credits
+- **Before and after comparison** Filling silently changed the status back to OK → Animate the gauge and show litres added with new income for 2.4 seconds
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
+- **Remaining issues** Repair shortcut still transient
+- **Next priority** Upgrade choices
