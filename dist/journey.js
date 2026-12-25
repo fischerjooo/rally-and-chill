@@ -22,6 +22,7 @@ const Trip=(()=>{
   function cruiseSpeed(level=data.level){
     const engine=level[0];
     return [86,106,129][drive.pace]+(engine?6+Math.floor(engine/4):0)
+      +Math.ceil(level[4]/2)+Math.ceil(level[6]/2)
   }
   const tints=['#d7d9de','#80eb9b','#ffe164','#c195ff','#ff974d','#ff5966'];
   const thresholds={6:[1,2,3,4,5,6],8:[1,2,3,4,6,8],12:[1,2,3,5,8,12],50:[1,2,5,12,25,50]};

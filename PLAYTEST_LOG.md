@@ -468,7 +468,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 Independent AI review and controlled Chromium play. Each pass uses a fresh page before and after the edit, touch emulation at 320×568 and mouse at 1280×720. Screenshots use controlled frames and reduced 3D sampling for interface inspection. Accelerated time and seeded balances are simulations. Scores use the original key, U means unverified. UX is reassessed for late-game complexity.
 
 - [x] T01 A slower first car
-- [ ] T02 Tyres and aero
+- [x] T02 Tyres and aero
 - [ ] T03 Garage speed estimates
 - [ ] T04 Upgrade receipts
 - [ ] T05 A working tank and pit pump
@@ -511,3 +511,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.5 CG 7.9 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Other parts still lack speed effects
 - **Next priority** Tyres and aero
+
+## TOURING ITERATION 02/30
+
+- **Primary focus** Tyres and aero
+- **Playtest performed** Give tyres and aero their own touring gains · Chromium phone and desktop, before and after.
+- **Problems discovered** Two fitted parts left cruise at 86
+- **Severity** Medium
+- **Player impact** Speed builds had one choice
+- **Changes implemented** Odd tyre and wing levels each raise cruise by one
+- **Verification performed** Bought both on each layout and measured 88. Two tests cover ceilings and parked distance
+- **Before and after comparison** Two fitted parts left cruise at 86 → Odd tyre and wing levels each raise cruise by one
+- **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.5 CG 8 FF 7.7 GF 8.1 AN 7.9 RS 8.1 ID 7.8 PR 8 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** No speed previews yet
+- **Next priority** Garage speed estimates

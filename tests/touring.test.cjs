@@ -13,3 +13,16 @@ test('first fit and engine tuning improve cruise and parked distance',()=>{
   assert.equal(t.cruiseSpeed(),93);
   near(g.reload(3600).Trip.data.km,31);
 });
+
+test('tyres and wing raise speed on odd levels and have a finite ceiling',()=>{
+  const {Trip:t}=game({unlocked:true});
+  for(const i of [4,6]){
+    const before=t.cruiseSpeed();
+    t.data.level[i]=1;
+    assert.equal(t.cruiseSpeed(),before+1);
+    t.data.level[i]=2;
+    assert.equal(t.cruiseSpeed(),before+1);
+  }
+  t.data.level=Array.from(t.limit);
+  assert.equal(t.cruiseSpeed(),116);
+});
