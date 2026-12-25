@@ -145,7 +145,7 @@ const League=(()=>{
       const step=(w-pad*2+4)/cups;
       if(C.has('cups'))for(let i=0;i<cups;i++)box(x+pad+i*step,base-6,step-4,4,i<d.cup?gold:'#695776');
       const fraction=g.need?clamp(g.have/g.need):1;
-      const amount=g.unit==='km'?floor(min(g.have,g.need)*10)/10:T.fmt(min(g.have,g.need));
+      const amount=g.unit==='L'?T.litres(g.have):g.unit==='km'?floor(min(g.have,g.need)*10)/10:T.fmt(min(g.have,g.need));
       const value=g.id==='collect'?'+'+T.fmt(g.have)+' bolts':g.id==='tune'?medals(g.have):
         amount+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit;
       const score=!C.has('cups')?'':g.unit==='cups'?'+'+medals(L.award()):d.cup+' / '+cups+' cups';

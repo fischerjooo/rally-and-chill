@@ -102,3 +102,13 @@ test('same-revision writer wins a race and survives background resume',()=>{
   assert(g.Trip.save());
   assert.equal(g.reload().Trip.data.wallet,4123);
 });
+
+test('Journey distinguishes a nearly empty tank from a dry one',()=>{
+  const t=game({unlocked:true,data:{level:[1],jobs:[1],fuel:.92}}).Trip;
+  for(const [fuel,label] of [[.92,'0.92'],[.001,'<0.01'],[0,'0']]){
+    t.data.fuel=fuel;
+    const goal=t.career.goal();
+    assert.equal(goal.id,'fuel');assert.equal(t.litres(goal.have),label);
+    assert.equal(t.fuelFactor(),fuel?.9:.78);
+  }
+});

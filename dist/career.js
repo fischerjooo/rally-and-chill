@@ -231,7 +231,7 @@ function createCareer(d){
       'save your bolt for Rookie',t.claimable(0)?'claim job':'keep driving',(_,__,go)=>{if(!t.claim(0))go()},t.claimable(0)?'claim job':'drive 1 km');
     if(t.fuelFactor()<1){
       const loss=Math.round(100*(1-t.fuelFactor()));
-      return item('fuel','free pit stop',Math.floor(d.fuel),t.capacity,'L',
+      return item('fuel','free pit stop',d.fuel,t.capacity,'L',
         'Fuel reduces income by '+loss+'%','Fill up to earn '+t.dec(t.rate()/t.fuelFactor())+' CR/s','open pump',()=>Pit.open(),'refuel free')
     }
     if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',

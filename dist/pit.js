@@ -726,7 +726,7 @@ const Pit=(()=>{
       const bottom=sy+bh-bhit;
       if(draw){
         type('fuel tank',sx,sy+4,16,white,bw*.55);
-        type(T.dec(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
+        type(T.litres(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
         const line=bottom-sy,low=d.fuel<=T.reserve;
         const unit=bw/20,age=receipt?now-receipt.at:Infinity;
         const confirming=age<2400&&!low;
