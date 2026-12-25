@@ -86,23 +86,24 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   left();assert.deepEqual(list('ascend'),[]);
 });
 
-test('all songs are playable once radio opens, separately from postcard stations',()=>{
+test('all owned songs are playable, separately from postcard stations',()=>{
   const {Trip,Radio,window:w,placeButtons,button}=game({unlocked:true,data:{earned:3e6,wallet:3e6}});
   const book=roadbook(w);
   w.Pixel.draw=()=>{};
   const tap=(...names)=>names.forEach(name=>button(name).click());
   const collect=prefix=>{
     const titles=[];
-    for(let i=0;i<(prefix==='song'?4:3);i++){
+    for(let i=0;i<(prefix==='song'?5:3);i++){
       for(const b of w.document.getElementById('controls').children)
         if(b.padBox.id.startsWith(prefix))titles.push(b.title);
       tap('Next page')
     }
     return titles
   };
+  for(let i=18;i<26;i++)assert(Trip.buySong(i));
   placeButtons();tap('Radio stations');
   const songs=Array.from(Radio.tracks,t=>'Play '+t.title);
-  assert.equal(songs.length,20);
+  assert.equal(songs.length,26);
   assert.deepEqual(collect('song'),songs);
   tap(songs[5],'Next song');
   assert.equal(Radio.index,6);
@@ -224,4 +225,37 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     assert(config.length<=8);
     assert(config.every(b=>b.padBox.h>=36));
   }
+});
+
+test('exploration unlocks music and transport skips locked tracks',()=>{
+  const {Trip:t,Radio:r}=game({data:{song:{file:'music/dark-flow.mp3'}}});
+  assert.equal(r.index,0);
+  assert.equal(r.choose(1),false);
+  r.skip(-1);assert.equal(r.index,0);
+  t.data.explored=7;
+  assert(r.choose(4));
+  r.skip(1);assert.equal(r.index,8);
+  r.skip(1);assert.equal(r.index,0);
+  assert.equal(r.choose(20),false);
+  assert.equal(t.buySong(20),false)
+});
+
+test('a record needs confirmation and is charged only once across reloads',()=>{
+  const tab=game({unlocked:true,data:{wallet:150,earned:150}});
+  const {Trip:t,Radio:r,button,placeButtons}=tab;
+  const tap=name=>button(name).click();
+  placeButtons();tap('Radio stations');
+  for(let i=0;i<3;i++)tap('Next page');
+  tap('Keep It Up • Buy 100 CR');
+  assert.equal(t.data.wallet,150);
+  tap('Keep It Up • Confirm 100 CR');
+  assert.equal(t.data.wallet,50);
+  assert.equal(r.index,18);
+  assert(!t.buySong(18));
+  assert(!t.buySong(19));
+  const saved=tab.reload();
+  assert(saved.Trip.ownsSong(18));
+  assert(!saved.Trip.ownsSong(19));
+  assert.equal(saved.Trip.data.wallet,50);
+  assert.equal(saved.Radio.index,18)
 });

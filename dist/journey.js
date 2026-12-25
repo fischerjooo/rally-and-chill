@@ -47,7 +47,7 @@ const Trip=(()=>{
   const int=(x,max)=>Math.floor(number(x,max));
   let storage=true,state={},pending=null,saveAt=0,stamp=0,loadedAt=0;
   const images=new Map(),zeros=n=>Array(n).fill(0);
-  const data={earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
+  const data={recordsBought:[],earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
@@ -148,6 +148,27 @@ const Trip=(()=>{
     for(const s of steps)if(was<s.at&&s.at<=data.earned&&(s.part!=null?career.part(s.part):s.scene!=null?career.scene(s.scene):career.station(s.station)))unlocked=s;
     if(unlocked&&!quiet)show('+ '+unlocked.name,'#ffe09e');
     return !!unlocked
+  }
+  // The first ten rewards arrive by the time their FM presets open.
+  const songKm=[0,2,4,12,7,18,24,16,6,10,28,34,40,46,54,62,72,86];
+  const songPrices=[100,300,800,2000,5000,12000,30000,75000];
+  const songPrice=i=>songPrices[i-songKm.length];
+  const ownsSong=i=>i===0||!!Radio.tracks[i]&&(i<songKm.length?
+    data.full||Math.max(data.explored,data.passExplore)>=songKm[i]||
+      data.savedFM>0&&Radio.featured(data.savedFM)===i:
+    data.recordsBought.includes(Radio.tracks[i].file));
+  function buySong(i){
+    const price=songPrice(i);
+    if(!price||ownsSong(i)||!career.tab(5))return false;
+    if(data.wallet<price){show('need '+fmt(Math.ceil(price-data.wallet))+' CR');return false}
+    const before=data.wallet;
+    data.wallet-=price;
+    data.recordsBought.push(Radio.tracks[i].file);
+    if(!save()){
+      data.recordsBought.pop();data.wallet=before;show('purchase could not be saved');return false
+    }
+    show('owned  •  '+Radio.tracks[i].title);
+    return true
   }
   function buy(i,automatic=false){
     if(!career.part(i))return false;
@@ -318,7 +339,12 @@ const Trip=(()=>{
     img.src=src
   }
   function travel(dt,km,away=false){
+    const before=Math.max(data.explored,data.passExplore);
     data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km);
+    if(!away&&Math.floor(data.explored)>Math.floor(before)){
+      const i=songKm.indexOf(Math.floor(data.explored));
+      if(i>0)show('new song  •  '+Radio.tracks[i].title)
+    }
     stages.advance(0,km,away)
   }
   function tick(dt,km,burstTime=0){
@@ -447,6 +473,8 @@ const Trip=(()=>{
     try{state=candidate||JSON.parse(window.localStorage.getItem(key))||{}}catch{state={};storage=false}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
+    data.recordsBought=Radio.tracks.filter((t,i)=>songPrice(i)&&
+      Array.isArray(state.recordsBought)&&state.recordsBought.includes(t.file)).map(t=>t.file);
     season.restore(state,int,number);
     data.records=arr('records',Special.tracks.length,1e6).map(Math.floor);
     data.rallyWins=arr('rallyWins',Special.tracks.length,1e9).map(Math.floor);
@@ -528,7 +556,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
+  return {data,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
