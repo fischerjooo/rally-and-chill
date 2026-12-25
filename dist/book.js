@@ -63,7 +63,7 @@ const Book=(()=>{
     const settings=114+52*(Math.ceil(count/2)+Number(C.has('ascend')))+(navOpen?40:0);
     const flat=!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
-    const naturalH=first?min(hh-12,182+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
+    const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
     const H=tab===1&&portrait&&!flat?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
@@ -189,7 +189,7 @@ const Book=(()=>{
       else pic(symbol,x+8,cy-n/2,n,c);
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
-    const bh=tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=L.first?44:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -236,7 +236,7 @@ const Book=(()=>{
       money(x+W-53,y+head*.5-16,cashW,true);
       if(flat)box(ix-7,top,1,h,edge);else if(!L.first)box(X,iy-5,w,1,edge)
     }
-    const hovering=hit('close','Back to drive',[x+W-47,y+4,44,head-6],go);
+    const hovering=hit('close','Back to drive',[x+W-47,L.first?y:y+4,44,L.first?head:head-6],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
     if(nav)for(const [index,i] of available.entries()){
       const tw=w/available.length,tx=X+tw*index,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
@@ -280,23 +280,28 @@ const Book=(()=>{
         box(px,cy+dy-5,14,9,c);box(px,cy+dy-5,14,3,light);
         if(dy<=-4)box(px,cy-16,14,3,gold)
       }
-      text(level?'engine  L'+level:'engine',X+93,cy-19,15,c,w-192);
-      if(level)ladder(X+w-92,cy-14,94,0);
-      const bump=T.speedStep(0);
-      const speed=level===1&&!d.jobs[0]&&!d.season?T.cruiseSpeed()+' km/h now':bump?(bump.level===level+1?'':'L'+bump.level+' ')+'+'+bump.gain+' km/h':T.cruiseSpeed()+' km/h';
-      text((level===1&&!d.jobs[0]&&!d.season?'fitted  ':level<T.limit[0]?'+'+T.dec(T.gain(0))+' CR/s  ':'')+speed,X+93,cy+5,13,white,w-95);
       const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
+      const full=level>=T.limit[0],next=level+1,bump=T.speedStep(0);
+      // Quote the normal gain so a temporary boost cannot inflate the offer.
+      const extra=full?'':T.dec(T.gain(0)/(d.boost>0?T.surge():1));
+      const speed=T.cruiseSpeed()+' km/h',titleY=cy-(level&&!full?29:19);
+      text(level?'engine  L'+level:'engine',X+93,titleY,15,c,w-192);
+      if(level)ladder(X+w-92,titleY+5,94,0);
+      if(level&&!full){
+        text('L'+next+'  +'+extra+' CR/s',X+93,cy-6,14,green,w-95);
+        text(speed+(bump?'  +'+bump.gain+' at L'+bump.level:''),X+93,cy+15,12,white,w-95)
+      }else text(full?speed:'+'+extra+' CR/s  +'+bump.gain+' km/h',X+93,cy+5,13,white,w-95);
       const cut=first?floor(w*.46):0,job=T.claimable(0);
       if(first){
         press('firstJob',job?'job ready >':Math.ceil((1-d.progress[0])*1000)+' m to bolt',()=>job?open(2):go(),
           [X,by,cut-5,bh],job?gold:green,true,job?'View first job':'Drive to first job');
         bar(X,by+bh-3,cut-5,clamp(d.progress[0]),cyan)
       }
-      const full=level>=T.limit[0];
-      press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'+1 ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
+      press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'L'+next+'  ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
         [X+cut,by,w-cut,bh],ready?(level?T.tints[T.tierFor(0,level+1)]:gold):mute,ready,'Buy engine');
       if(!draw){
-        const info=full?'Fully fitted':price+' credits. '+(level?'Engine level '+level:'Adds 6 kilometres per hour and 0.65 credits per second');
+        const info=full?'Fully fitted':price+' credits. Engine level '+next+' adds '+extra+' credits per second. '+
+          T.cruiseSpeed()+' kilometres per hour now.'+(bump?' Level '+bump.level+' adds '+bump.gain+' kilometre'+(bump.gain===1?'':'s')+' per hour.':'');
         buttons.at(-1).setAttribute('aria-description',info)
       }
       if(!level&&ready&&draw){
