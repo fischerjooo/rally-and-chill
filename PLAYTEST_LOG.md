@@ -36,7 +36,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 22 Desktop
 - [x] 23 Accessibility
 - [x] 24 Anticipation
-- [ ] 25 Reducing friction
+- [x] 25 Reducing friction
 - [ ] 26 Performance
 - [ ] 27 Save recovery
 - [ ] 28 Pixel inspection
@@ -378,3 +378,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
 - **Remaining issues** Other sources can award a point sooner. The isolated gallery run from iteration 20 restored a repair offline but failed its navigator.onLine assertion.
 - **Next priority** Reduce repetitive actions.
+
+## ITERATION 25/30
+
+- **Primary focus** Reduce browsing friction
+- **Playtest performed** At 7 km opened Songs and advanced a page on 320×568 and 1280×720. Inspected overlays with controlled rendering.
+- **Problems discovered** Only one song on page two was playable.
+- **Severity** Medium
+- **Player impact** Finding earned records required browsing locked entries.
+- **Changes implemented** Added All, Mine and FM modes. Independent AI review recommended explicit modes and retaining source IDs.
+- **Verification performed** 11 reveal tests passed. Replayed both views, checked the five playable titles and absence of pagination in Mine. Tested track 8 and return to catalog.
+- **Before and after comparison** Five available songs from two pages fit one view.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 7.8 · OP 8
+- **Remaining issues** The harness reduced background sampling. Audio fidelity unverified.
+- **Next priority** Profile repeated ownership checks.
