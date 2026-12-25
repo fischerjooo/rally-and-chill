@@ -263,7 +263,7 @@ function createCareer(d){
     if(has('radio')&&t.gallery()<prints){
       const pair=d.cards.findIndex((v,j)=>!v&&station(Math.floor(j/10))&&scene(j%10));
       if(pair>=0)return item('print'+pair,'collect new prints',t.gallery(),prints,'prints',
-        'one print per route + FM','dash cam works while away','drive new pair',(visit,open,go)=>{
+        drive.places[pair%10]+'  +  '+t.stations[Math.floor(pair/10)],'Tap camera or let it auto shoot','drive new pair',(visit,open,go)=>{
           t.pin(pair%10);t.tune(Math.floor(pair/10));go()
         },'new prints')
     }

@@ -950,7 +950,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S21 Thumb reach
 - [x] S22 Desktop
 - [x] S23 Accessibility
-- [ ] S24 Anticipation
+- [x] S24 Anticipation
 - [ ] S25 Friction
 - [ ] S26 Performance
 - [ ] S27 Save recovery
@@ -1279,3 +1279,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.4 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
 - **Remaining issues** Postcard goal hides its destination
 - **Next priority** Anticipation
+
+## SUNSET ITERATION 24/30
+
+- **Primary focus** Anticipation
+- **Playtest performed** late · 360×800,1440×900 · cash
+- **Problems discovered** The next postcard was called a new pair without naming either half
+- **Severity** Medium
+- **Player impact** A collector had no way to anticipate the destination
+- **Changes implemented** #44 Name the route, station and capture method before driving
+- **Verification performed** Read Sunset Valley and Night Ride FM, then tested that a missing Pine Forest print pins the matching route and station. Independent AI review — PASS In 32 controlled Legend goals the displayed route and station matched the actual pin and tuning. The description stays legible at 360px.
+- **Before and after comparison** Preview the actual route and radio pairing for the next missing postcard
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.5 · CG 8.2 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
+- **Remaining issues** The idle crew action appears tappable but does nothing
+- **Next priority** Friction
