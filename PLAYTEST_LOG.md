@@ -933,7 +933,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S04 Driving loop
 - [x] S05 Navigation
 - [x] S06 Identity
-- [ ] S07 Lighting and contrast
+- [x] S07 Lighting and contrast
 - [ ] S08 Numbers
 - [ ] S09 Components
 - [ ] S10 Scenery
@@ -1041,3 +1041,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.5 · AD 8.8 · UI 8.1 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.8 · AC 7.1 · PE U · ST 7.9 · OP 7.7
 - **Remaining issues** Road light makes the bottom controls uneven
 - **Next priority** Lighting and contrast
+
+## SUNSET ITERATION 07/30
+
+- **Primary focus** Lighting and contrast
+- **Playtest performed** late · 360×800,1440×900 · cockpit → cockpit
+- **Problems discovered** Vignette darkened scenery while bright road markings showed through controls
+- **Severity** Medium
+- **Player impact** The eye lost the icons during camera changes
+- **Changes implemented** #13 Recover shadow detail at the edges. #14 Give the controls a local contrast layer
+- **Verification performed** Toggled cockpit twice and compared the controls over the road on both screens. Independent AI review — PASS Road detail survives the vignette and the portrait camera pair stays readable above the strip. Hidden HUD and cinema bypass added shading.
+- **Before and after comparison** Lighten the road and put contrast behind the driving controls
+- **Quality scores** FI 8 · VB 8.6 · AD 8.8 · UI 8.1 · UX 7.8 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.6 · DE 8 · AC 7.1 · PE U · ST 7.9 · OP 7.8
+- **Remaining issues** Trip descender touches the selection rule
+- **Next priority** Numbers
