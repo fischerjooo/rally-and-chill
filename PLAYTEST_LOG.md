@@ -948,7 +948,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S19 Returning drivers
 - [x] S20 Career goals
 - [x] S21 Thumb reach
-- [ ] S22 Desktop
+- [x] S22 Desktop
 - [ ] S23 Accessibility
 - [ ] S24 Anticipation
 - [ ] S25 Friction
@@ -1251,3 +1251,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.6 · UX 8.3 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8 · AC 8 · PE U · ST 8.1 · OP 8.4
 - **Remaining issues** Desktop icons still hide their shortcuts
 - **Next priority** Desktop
+
+## SUNSET ITERATION 22/30
+
+- **Primary focus** Desktop
+- **Playtest performed** late · 390×844,1920×1080 · garage → close
+- **Problems discovered** The desktop icon row offered no keyboard discovery
+- **Severity** Medium
+- **Player impact** Mouse players had to experiment or consult the manual
+- **Changes implemented** #42 Reveal key and action on desktop hover or focus without adding a permanent toolbar
+- **Verification performed** Hovered Garage with a real mouse event in 1920 emulation and checked the shortcut attribute on both profiles. Independent AI review — PASS All seven shortcut labels match the keyboard switch. The B hint clears the desktop toolbar and is absent on touch.
+- **Before and after comparison** Reveal desktop driving shortcuts on hover and keyboard focus
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.6 · UX 8.4 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8.4 · DE 8.6 · AC 8.1 · PE U · ST 8.1 · OP 8.4
+- **Remaining issues** Compact panels need improved keyboard feedback
+- **Next priority** Accessibility
