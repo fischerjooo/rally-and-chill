@@ -485,7 +485,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T16 Next action
 - [x] T17 Pit introduction
 - [x] T18 Service overview
-- [ ] T19 Upgrade choices
+- [x] T19 Upgrade choices
 - [ ] T20 Attention cues
 - [ ] T21 Repair guidance
 - [ ] T22 Return summary
@@ -749,3 +749,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.2 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
 - **Remaining issues** Repair shortcut still transient
 - **Next priority** Upgrade choices
+
+## TOURING ITERATION 19/30
+
+- **Primary focus** Upgrade choices
+- **Playtest performed** Preview engine economy before committing · Chromium phone and desktop, before and after.
+- **Problems discovered** L4 advertised a distant speed bump instead of the next efficiency gain
+- **Severity** Medium
+- **Player impact** Unclear reason to invest in fuel economy
+- **Changes implemented** Prioritise the next consumption value on efficiency levels in the full garage
+- **Verification performed** L4 showed 9.4 L/100km against current 9.6 on both widths. Nine touring tests passed
+- **Before and after comparison** L4 advertised a distant speed bump instead of the next efficiency gain → Prioritise the next consumption value on efficiency levels in the full garage
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.1 OP 8
+- **Remaining issues** Dual milestones still share one preview
+- **Next priority** Attention cues
