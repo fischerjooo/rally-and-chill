@@ -579,6 +579,12 @@ function songCard(now){
 function home(now){
   const boxes=homeBoxes(),small=hw<600,d=Trip.data;
   const box=id=>boxes.find(item=>item[6]===id);
+  // Pool contrast under the controls without darkening the whole road.
+  if(!hidden&&!screenMode&&box('boost')){
+    const strip=ui.createLinearGradient(0,hh-mb-76,0,hh);
+    strip.addColorStop(0,'#100d1c00');strip.addColorStop(.64,'#100d1c9e');strip.addColorStop(1,'#100d1cd9');
+    rect(0,hh-mb-76,hw,mb+76,strip)
+  }
   shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now);
@@ -630,7 +636,7 @@ function home(now){
     if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
     if(key!=='pit'&&!icons[key])continue;
     if((key==='full'||key==='cockpit')&&h===44){
-      shadow(false);rect(x+2,y+2,w-4,h-4,'#19152b99');shadow()
+      shadow(false);rect(x+2,y+2,w-4,h-4,'#19152bdf');shadow()
     }
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
     if(key==='pit'){conditionButton(x,y,w,h,small);continue}
