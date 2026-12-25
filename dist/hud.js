@@ -305,7 +305,10 @@ function placeButtons(){
   else if(!hidden){
     const boxes=homeBoxes();
     roadKeys=boxes.map(b=>b[6]).join('.');
-    boxes.forEach(b=>button(...b));
+    boxes.forEach(b=>{
+      button(...b);
+      if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
+    });
     const e=Service.event();
     if(!drive.pause&&e&&!e.won)eventControl(e)
   }
@@ -591,6 +594,21 @@ function songCard(now){
   }
   ui.restore()
 }
+const shortcuts={garage:'B',rally:'G',pit:'W',fm:'R',shot:'P',cockpit:'V',full:'F'};
+// Mouse and keyboard share the same hint. Keep touch and event lanes clear.
+function shortcutHint(boxes){
+  if(hudBounds.touch||GamepadInput.active||Service.event()||!shortcuts[hot])return;
+  const target=boxes.find(item=>item[6]===hot);
+  if(!target)return;
+  const [label,x,y,w]=target,width=44+label.length*11;
+  const left=max(margin,min(hw-width-margin,x+w/2-width/2));
+  shadow(false);
+  rect(left,y-36,width,31,'#151120fa');
+  rect(left+5,y-31,22,21,gold);
+  type(shortcuts[hot],left+16,y-27,13,'#231830',20,.5);
+  type(label,left+34,y-27,13,white,width-38);
+  shadow()
+}
 function home(now){
   const boxes=homeBoxes(),small=hw<600,d=Trip.data;
   const box=id=>boxes.find(item=>item[6]===id);
@@ -666,6 +684,7 @@ function home(now){
       else{rect(cx-width*band,ty,2*width*band,3,green);rect(left-1+width*Trip.sweep(),ty-2,2,7,white)}
     }
   }
+  shortcutHint(boxes);
   if(!box('boost')){
     if(!Trip.career.tab(2))firstMiles(now,!!box('garage'));
     else type(Math.round(drive.speed)+' km/h',r,hh-mb-28,small?14:19,cyan,105,1);
