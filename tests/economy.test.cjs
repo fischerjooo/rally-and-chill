@@ -277,3 +277,14 @@ test('failed writes preserve pause and timer semantics without advancing the com
     assert.equal(tab.reload().Trip.data.wallet,t.data.wallet);
   }
 });
+
+test('veteran points pay automatically and only refunded ranks remain spendable',()=>{
+  const {Trip:t}=game({unlocked:true,data:{earned:1e14,wallet:1e14}});
+  t.data.tourCR=1e14;
+  t.data.tree=Array.from(t.caps);
+  assert.equal(t.veteran(),9);
+  assert.equal(t.availablePoints(),0);
+  assert(t.refundPoint(0));
+  assert.equal(t.availablePoints(),1);
+  assert.equal(t.veteran(),9);
+});

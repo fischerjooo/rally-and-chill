@@ -607,7 +607,7 @@ function home(now){
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;
     const xx=cx-size/2;
     icon(icons[key],xx,top,size,hover?white:colors[key]);
-    if(key==='garage'&&(Trip.ready()||Trip.career.tab(1)&&Trip.spare()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
+    if(key==='garage'&&(Trip.ready()||Trip.career.tab(1)&&Trip.availablePoints()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
     if(key==='shot'){
       const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
       rect(left,ty,width,3,'#635976');
@@ -687,6 +687,7 @@ function renderHUD(now,force=false){
   else if(menu==='rally')RallyUI.draw(true);
   else if(menu==='pad')GamepadInput.guide(true);
   else home(now);
+  if(spark?.part&&!spark.reward&&(menu!=='book'||Book.tab()!==0))spark=null;
   if(spark)celebrate(now)
 }
 function initHUD(){
