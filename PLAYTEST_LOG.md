@@ -489,7 +489,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T20 Attention cues
 - [x] T21 Repair guidance
 - [x] T22 Return summary
-- [ ] T23 Offline timer
+- [x] T23 Offline timer
 - [ ] T24 Save migration
 - [ ] T25 Rapid inputs
 - [ ] T26 Reduced motion
@@ -805,3 +805,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 7.7 OP 8
 - **Remaining issues** Malformed timer overpays separately
 - **Next priority** Offline timer
+
+## TOURING ITERATION 23/30
+
+- **Primary focus** Offline timer
+- **Playtest performed** Cap saved timer payouts at the timer length · Chromium phone and desktop, before and after.
+- **Problems discovered** 60 second timer with 3600 remaining paid one hour
+- **Severity** High
+- **Player impact** Invalid saves could grant unearned distance and credits
+- **Changes implemented** Clamp remaining and use one timer for pause and payout
+- **Verification performed** Four hour absence now paid 31 CR for 60 s and paused at 0.478 km. Reload regression passed
+- **Before and after comparison** 60 second timer with 3600 remaining paid one hour → Clamp remaining and use one timer for pause and payout
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8.3 OP 8
+- **Remaining issues** Old saves still charged for fuel
+- **Next priority** Save migration
