@@ -477,7 +477,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T08 Low fuel warnings
 - [x] T09 Fuel on the road
 - [x] T10 Pit priorities
-- [ ] T11 Welcome
+- [x] T11 Welcome
 - [ ] T12 Interactive guide
 - [ ] T13 First engine
 - [ ] T14 First kilometre
@@ -637,3 +637,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 7.8 VB 8.3 AD 8.4 UI 8.2 UX 7.9 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** The opening still skips quickly
 - **Next priority** Welcome
+
+## TOURING ITERATION 11/30
+
+- **Primary focus** Welcome
+- **Playtest performed** Give new drivers time to choose a tour · Chromium phone and desktop, before and after.
+- **Problems discovered** Three seconds to parse two actions and a price
+- **Severity** Medium
+- **Player impact** Players can miss the tour
+- **Changes implemented** 6.5 second welcome explaining auto driving and first purchase
+- **Verification performed** Both controls present on both sizes and all six guide tests passed
+- **Before and after comparison** Three seconds to parse two actions and a price → 6.5 second welcome explaining auto driving and first purchase
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 7.9 CG 8.1 FF 7.7 GF 8.1 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** Reading time varies
+- **Next priority** Interactive guide
