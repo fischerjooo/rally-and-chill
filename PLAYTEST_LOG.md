@@ -496,7 +496,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T27 Small screens
 - [x] T28 Late-game focus
 - [x] T29 Pacing simulations
-- [ ] T30 Release audit
+- [x] T30 Release audit
 
 ## TOURING ITERATION 01/30
 
@@ -903,3 +903,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.3 EC 7.4 LT 7.3 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
 - **Remaining issues** 206x one-hour active to occasional earnings gap despite equal cups
 - **Next priority** Release audit
+
+## TOURING ITERATION 30/30
+
+- **Primary focus** Release audit
+- **Playtest performed** Finish touring stats and restore the release size budget · Chromium phone and desktop, before and after.
+- **Problems discovered** Max engine hid economy. Phone event receipts risked covering view tools. Gzipped scripts exceeded budget by 1209 bytes
+- **Severity** High
+- **Player impact** Drivers could lose track of results and builds failed the release guard
+- **Changes implemented** Show maximum cruise and consumption, lift notices, refine sub-minute estimates and bundle adjacent scripts with isolated beta checks
+- **Verification performed** 220 tests, check, production build, fixture, career and rally simulations passed. Compressed code 199372 of 204800 bytes. Ten minute fixture 969 ms, day away 14 ms. Retested bundled intro, pump and L50 in Chromium. All 12 viewport probes toggled cockpit and filled, no offscreen HUD controls
+- **Before and after comparison** Max engine hid economy. Phone event receipts risked covering view tools. Gzipped scripts exceeded budget by 1209 bytes → Show maximum cruise and consumption, lift notices, refine sub-minute estimates and bundle adjacent scripts with isolated beta checks
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.3 EC 7.4 LT 7.3 MO 8.3 DE 8.1 AC 7.6 PE U ST 8.5 OP 8.2
+- **Remaining issues** Narrowest HUD width 34 px at 320. No physical devices or human panels. Simulation times are CPU checks, not frame rates. Remote CI tracked separately
+- **Next priority** Physical device and player validation.
