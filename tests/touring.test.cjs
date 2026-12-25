@@ -155,3 +155,14 @@ test('repeat taps between fractional updates cannot generate a stream of saves',
   t.tick(5,.12);
   assert(t.refuel());
 });
+
+test('Journey suggests a free refill then resumes the previous objective',()=>{
+  const g=game({unlocked:true}),t=g.Trip;
+  t.data.level[0]=1;t.data.jobs[0]=1;
+  const previous=t.career.goal().id;
+  t.data.fuel=4;
+  assert.equal(t.career.goal().id,'fuel');
+  t.career.goal().run();
+  g.button('Refuel').click();
+  assert.equal(t.career.goal().id,previous);
+});

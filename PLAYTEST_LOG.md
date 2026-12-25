@@ -494,7 +494,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T25 Rapid inputs
 - [x] T26 Reduced motion
 - [x] T27 Small screens
-- [ ] T28 Late-game focus
+- [x] T28 Late-game focus
 - [ ] T29 Pacing simulations
 - [ ] T30 Release audit
 
@@ -875,3 +875,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.3 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
 - **Remaining issues** Touch emulation only
 - **Next priority** Late-game focus
+
+## TOURING ITERATION 28/30
+
+- **Primary focus** Late-game focus
+- **Playtest performed** Route Journey to a free recovery · Chromium phone and desktop, before and after.
+- **Problems discovered** At 4 L Journey suggested spending on a dash cam
+- **Severity** Medium
+- **Player impact** Missed a free income restoration
+- **Changes implemented** Prioritise the pump ahead of optional purchases while keeping earned cups first
+- **Verification performed** Both views offered Open pump and the test restored the previous objective after filling
+- **Before and after comparison** At 4 L Journey suggested spending on a dash cam → Prioritise the pump ahead of optional purchases while keeping earned cups first
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
+- **Remaining issues** Fuel can temporarily displace other goals
+- **Next priority** Pacing simulations
