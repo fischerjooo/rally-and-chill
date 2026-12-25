@@ -495,7 +495,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T26 Reduced motion
 - [x] T27 Small screens
 - [x] T28 Late-game focus
-- [ ] T29 Pacing simulations
+- [x] T29 Pacing simulations
 - [ ] T30 Release audit
 
 ## TOURING ITERATION 01/30
@@ -889,3 +889,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.2 EC 7.2 LT 7 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
 - **Remaining issues** Fuel can temporarily displace other goals
 - **Next priority** Pacing simulations
+
+## TOURING ITERATION 29/30
+
+- **Primary focus** Pacing simulations
+- **Playtest performed** Tune late speed and forecast unattended reserve · Chromium phone and desktop, before and after.
+- **Problems discovered** Final route came at 47m35s, before the 48 minute guard, and the pump gave no time estimate
+- **Severity** Medium
+- **Player impact** Late upgrades shortened discovery and long returns were hard to plan
+- **Changes implemented** After L12 add speed every six levels. Forecast parked minutes to reserve. Simulate refills and follow the pump action in guided careers
+- **Verification performed** L5 showed 263 min to reserve. Rerun opened final route at 48m07s and all four policies finished. Guided three-day regression and 14 touring tests passed
+- **Before and after comparison** Final route came at 47m35s, before the 48 minute guard, and the pump gave no time estimate → After L12 add speed every six levels. Forecast parked minutes to reserve. Simulate refills and follow the pump action in guided careers
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.3 UX 8.4 CG 8.1 FF 7.7 GF 8.2 AN 8.1 RS 8.3 ID 8.2 PR 8.3 EC 7.4 LT 7.3 MO 8.3 DE 8 AC 7.6 PE U ST 8.5 OP 8
+- **Remaining issues** 206x one-hour active to occasional earnings gap despite equal cups
+- **Next priority** Release audit

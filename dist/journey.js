@@ -21,7 +21,7 @@ const Trip=(()=>{
   // Base touring speed. Temporary acceleration and terrain stay in drive.js.
   function cruiseSpeed(level=data.level){
     const engine=level[0];
-    return [86,106,129][drive.pace]+(engine?6+Math.floor(engine/4):0)
+    return [86,106,129][drive.pace]+(engine?6+Math.floor(Math.min(12,engine)/4)+Math.floor(Math.max(0,engine-12)/6):0)
       +Math.ceil(level[4]/2)+Math.ceil(level[6]/2)
   }
   function speedStep(i,from=data.level[i]){

@@ -143,7 +143,7 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
-## Balance checks for v1.12
+## Balance checks with touring upgrades
 
 Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playtest.json` after building. The runner loads production scripts with browser storage and a virtual clock. It starts empty, earns money normally and uses the actual cup, review, confirmation and finish controls. Browser captures seed selected late states for layout tests. The two kinds of tests serve different purposes.
 
@@ -152,7 +152,7 @@ Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playt
 | Active | 4:02, 12:00, 24:00 | 11 | 70:09 | 48:00:09 |
 | Relaxed | 6:02, 24:00, 36:00 | 9 | 40:15 | 60:00:15 |
 | Light | 7:02, 24:00, 39:00 | 9 | 32:18 | 63:00:18 |
-| Twice daily | 12:02, 36:00, 48:03 | 8 | 28:18 | 84:00:18 |
+| Twice daily | 12:02, 36:00, 60:00 | 8 | 28:42 | 84:00:42 |
 
 - **Active** opens for seven minutes at hours 0, 4, 8, 12 and 16 of each day, keeps the default driving speed, makes one decision every three seconds, takes photos and repairs the car. It favors Power.
 - **Relaxed** opens for five minutes at hours 0, 6 and 12, makes a decision every five seconds and prioritizes Endurance. Both of these policies train Relay and Auto DJ.
@@ -161,7 +161,7 @@ Run `npm run playtest` for JSON, or `node scripts/playtest.cjs > artifacts/playt
 
 The first three schedules must finish in 24–72 hours in CI. The twice-daily case must finish. A fifth regression test follows only the on-screen recommendations on a 320 × 568 layout, including actual team build reviews and medal choices. With five-minute visits three times daily it earned all 20 cups in about 60 hours.
 
-In a continuous active drive, the first engine still took 12 seconds. Rally opened at 14:23, compared with 10:03 before the update. The last route opened at 54:37, up from 35:09. The five-minute check-in simulation ran for 75 minutes to include the last route at 60:45.
+In a continuous active drive, the first engine still took 12 seconds. Rally opened at 14:00, compared with 10:03 before the update. The last route opened at 48:07, up from 35:09. The five-minute check-in simulation ran for 75 minutes to include the last route at 58:07.
 
 Removing the speed selector moved the active simulation from 32 to 48 elapsed hours. This run used one update per second. These models test pacing and reachability. They cannot establish enjoyment, predict individual completion times or measure real device performance.
 
