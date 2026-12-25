@@ -186,7 +186,7 @@ async function fullScreen(){
 }
 // A handful of pixel stars for a purchase. Cups throw a wider arc and a
 // new chassis or championship gets two showers from the screen edges.
-let spark=null,tabAt=-1,tabTime=0;
+let spark=null,tabAt=-1,tabTime=0,previousTab=-1;
 function celebrate(now){
   const {time,x,y,big,c}=spark;
   const age=max(0,now-time)/(big?1550:x?510:950);
@@ -635,7 +635,8 @@ function home(now){
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
-  if(!force&&!dirty&&now-lastHUD<(spark||menu==='pit'||menu==='rally'?33:drive.pause?150:menu==='home'?50:76))return;
+  const tabMoving=menu==='book'&&!reduce&&tabAt>=0&&now-tabTime<240;
+  if(!force&&!dirty&&now-lastHUD<(tabMoving?16:spark||menu==='pit'||menu==='rally'?33:drive.pause?150:menu==='home'?50:76))return;
   lastHUD=now;dirty=false;if(menu!=='book')tabAt=-1;
   ui.setTransform(1,0,0,1,0,0);ui.clearRect(0,0,hud.width,hud.height);
   ui.setTransform(k*pxRatio,0,0,k*pxRatio,hudBounds.left*pxRatio,hudBounds.top*pxRatio);
@@ -646,13 +647,17 @@ function renderHUD(now,force=false){
     // Keep the actual buttons fixed under the pointer. Draw a brief
     // accent across the selected tab without shifting its touch area.
     if(!reduce){
-      if(tabAt!==Book.tab()){tabAt=Book.tab();tabTime=now}
-      const q=clamp((now-tabTime)/330);
+      if(tabAt!==Book.tab()){
+        previousTab=tabAt;tabAt=Book.tab();tabTime=now
+      }
+      const q=clamp((now-tabTime)/220);
       if(q<1){
-        const tab=buttons.find(b=>b.padBox.id==='tab'+tabAt)?.padBox;
-        if(tab){
-          const {cx,cy,w,h}=tab;
-          rect(cx+(w-10)*(q-.5)-5,cy+h/2-3,8,3,white)
+        const locate=id=>buttons.find(b=>b.padBox.id==='tab'+id)?.padBox;
+        const to=locate(tabAt),from=locate(previousTab)||to;
+        if(to){
+          const x=mix(from.cx,to.cx,1-(1-q)**3);
+          const width=(to.w-4)*(.45+.5*sin(Math.PI*q));
+          rect(x-width/2,to.cy+to.h/2-3,width,3,'rgba(255,255,255,'+(1-q*q)+')')
         }
       }
     }

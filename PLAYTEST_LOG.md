@@ -23,7 +23,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 09 Controls and components
 - [x] 10 World and depth
 - [x] 11 Input feel
-- [ ] 12 Motion and timing
+- [x] 12 Motion and timing
 - [ ] 13 Rewards
 - [ ] 14 Upgrade feedback
 - [ ] 15 Audio
@@ -196,3 +196,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 7.9 · UX 7.9 · CG 7.6 · FF 7.3 · GF 7.8 · AN 7.3 · RS 7.2 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
 - **Remaining issues** Physical thumb jitter unverified.
 - **Next priority** Improve tab motion without moving hit targets.
+
+## ITERATION 12/30
+
+- **Primary focus** Tab motion
+- **Playtest performed** Switched Journey to Routes at 320×568 and 1280×720. Captured the change at short controlled intervals.
+- **Problems discovered** The previous 330 ms glint had a redraw interval of 76 ms and gave no direction.
+- **Severity** Medium
+- **Player impact** The accent jumped and competed with the next selection.
+- **Changes implemented** Ease the underline from the old to new tab over 220 ms. Allow 16 ms refresh only while moving and keep hit areas fixed.
+- **Verification performed** Checked intermediate and settled captures plus aria-current. Independent review confirmed reduced-motion bypass.
+- **Before and after comparison** The underline travels with the selection. Content is immediately actionable.
+- **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8 · UX 7.9 · CG 7.6 · FF 7.3 · GF 7.9 · AN 7.6 · RS 7.2 · ID 7.2 · PR 7.1 · EC 6.5 · LT 6 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
+- **Remaining issues** Rapid changes can restart from the previous tab. Real hardware FPS unknown.
+- **Next priority** Show the value of a collected reward.
