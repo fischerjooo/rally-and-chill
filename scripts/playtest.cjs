@@ -185,7 +185,7 @@ function simulate(profile, limit=hour) {
     }
     if (!milestones.allStations && stationCount(t) === t.stations.length) milestones.allStations = clock(sec);
     if (!milestones.allRoutes && routeCount(t) === t.routeAt.length) milestones.allRoutes = clock(sec);
-    if ([60,300,600,900,1800].includes(sec) || sec%hour === 0) checkpoints[clock(sec)] = snapshot(tab);
+    if ([10,30,60,300,600,900,1800].includes(sec) || sec%hour === 0) checkpoints[clock(sec)] = snapshot(tab);
   }
   return {decisionSlots:visits,actions,milestones,unlocks,checkpoints,
     longestProgressGap:clock(Math.max(longestGap,limit-lastProgress)),afterEightHoursAway:away(tab,8)};

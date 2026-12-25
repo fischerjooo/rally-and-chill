@@ -87,7 +87,7 @@ const Trip=(()=>{
   const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
   const payout=()=>(1+.14*data.level[8]+.2*data.shop[3])*(data.model===4?1.25:1);
   const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*data.perks[2]);
-  const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level*(1+.043*Math.min(8,level)));
+  const cost=(i,level=data.level[i])=>i===0&&level<3?[12,16,28][level]:Math.ceil(prices[i]*growth[i]**level*(1+.043*Math.min(8,level)));
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
   const next=()=>steps.find(s=>s.at>data.earned);
   const can=i=>career.part(i)&&data.level[i]<limit[i]&&data.wallet>=cost(i);

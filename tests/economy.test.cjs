@@ -16,6 +16,8 @@ test('first minute offers the engine and first job without starting wear', () =>
   assert.ok(Trip.buy(0));
   near(Trip.data.wallet, 0);
   near(Trip.rate(), 1.65);
+  assert.equal(Trip.cost(0),16);
+  assert.equal(Trip.cost(0,2),28);
   play(2.95);
   assert.equal(Service.pending(), 0);
   play(.05);

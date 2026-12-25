@@ -27,7 +27,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 13 Rewards
 - [x] 14 Upgrade feedback
 - [x] 15 Audio
-- [ ] 16 Early economy
+- [x] 16 Early economy
 - [ ] 17 Mid-game choices
 - [ ] 18 Long-term play
 - [ ] 19 Offline and automation
@@ -252,3 +252,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.7 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.7 · FF 7.5 · GF 8.1 · AN 7.7 · RS 7.9 · ID 7.2 · PR 7.2 · EC 6.5 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 7.9
 - **Remaining issues** Perceived loudness and device vibration unverified. Haptics omitted.
 - **Next priority** Measure the second purchase interval.
+
+## ITERATION 16/30
+
+- **Primary focus** Early pricing
+- **Playtest performed** Replayed two engine purchases on 320×568 and 1280×720. Advanced in 100 ms increments to affordability.
+- **Problems discovered** The second fit required another 12.1 seconds from zero and competed poorly with waiting.
+- **Severity** Medium
+- **Player impact** The first repeat reward felt slow.
+- **Changes implemented** Set the second and third prices to 16 and 28 CR. Preserved the opening price and later curve. Added 10 and 30 second simulation checkpoints.
+- **Verification performed** Independent review ran 28 targeted tests. Both browsers fell from 111 to 87 simulated ticks after the existing balance. The campaign simulator passed.
+- **Before and after comparison** From an empty wallet L2 takes 9.7 seconds. Simulated active first cup at 4m18s.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8 · CG 7.8 · FF 7.6 · GF 8.1 · AN 7.7 · RS 8 · ID 7.3 · PR 7.4 · EC 6.9 · LT 6.1 · MO 7.8 · DE 7.9 · AC 6.6 · PE U · ST 7.6 · OP 8
+- **Remaining issues** A scripted optimizer is not a retention study.
+- **Next priority** Communicate investment payback.
