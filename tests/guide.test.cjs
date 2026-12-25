@@ -142,3 +142,15 @@ test('first drive starts automatically, with the longer tour available on reques
   tour.tick(1.2);
   assert.match(tour.title(),/12 CR/);
 });
+
+test('reduced motion drivers can read a requested lesson at their own pace',()=>{
+  const g=boot(game({reducedMotion:true}));
+  g.tap('Show me');
+  g.tick(30);
+  assert.match(g.title(),/Earn CR/);
+  g.tap('Next');
+  g.tick(30);
+  assert.match(g.title(),/12 CR/);
+  g.tap('Skip intro');
+  assert.equal(g.menu(),'home');
+});

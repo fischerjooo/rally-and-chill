@@ -95,7 +95,7 @@ const Guide=(()=>{
     ui.save();shadow(false);
     ui.globalAlpha=t;
     rect(x+4,y,w-8,56,'#141121ed');rect(x,y+4,4,48,'#141121ed');rect(x+w-4,y+4,4,48,'#141121ed');
-    rect(x+7,y+54,(w-14)*(1-age/5100),2,green);
+    if(!reduce)rect(x+7,y+54,(w-14)*(1-age/5100),2,green);
     rect(x+10,y+10,36,36,'#33344c');
     icon(image,x+17,y+17,21,green);
     type('NEW',x+55,y+10,11,green);
@@ -142,7 +142,7 @@ const Guide=(()=>{
       return
     }
     const age=max(0,now-since);
-    if(age>=duration&&!document.hidden){if(splash)skip();else next();return}
+    if(age>=duration&&!document.hidden&&(splash||!reduce)){if(splash)skip();else next();return}
     const reveal=reduce?1:smooth(age/430);
     ui.save();shadow(false);
     // Letterbox the running 3D drive. On phones leave the centre clear so
