@@ -117,7 +117,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.pace,drive.scene,Radio.playing,tab===5&&Radio.tracks.map((_,i)=>+T.ownsSong(i)).join(''),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -468,6 +468,21 @@ const Book=(()=>{
         if(n===total-1&&total%2)R[2]=mw;
         const [u,v,a,b]=R;
         const name=songs?tracks[i].title:T.stations[i],accent=selected?green:color;
+        if(songs&&!T.ownsSong(i)){
+          const price=T.songPrice(i),key='record'+i,asking=confirm===key;
+          const hint=price?(asking?'Confirm ':'Buy ')+T.fmt(price)+' CR':'Explore '+T.songKm[i]+' km';
+          const tint=price?gold:mute;
+          tile(R,'confirmSong'+i,name+' • '+hint,()=>{
+            if(!price){confirm='';T.show(hint);return}
+            if(!asking&&d.wallet>=price){confirm=key;return}
+            confirm='';
+            if(T.buySong(i))listen(()=>Radio.choose(i))
+          },asking,tint);
+          const font=min(13,b*.35);
+          text(name,u+7,v+b*.25-font/2,font,light,a-14);
+          text(hint,u+7,v+b*.75-font/2,font,tint,a-14);
+          continue
+        }
         tile(R,(songs?'song':'pick')+i,songs?'Play '+name:name,
           ()=>listen(()=>songs?Radio.choose(i):T.tune(i)),selected,accent);
         const size=min(19,b*.44),split=songs&&name.length*9>a-size-21&&b>=36;

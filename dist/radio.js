@@ -1,4 +1,4 @@
-/* Rally Rama • the soundtrack consists exclusively of the ten supplied MP3s. */
+/* Rally Rama • the soundtrack consists exclusively of the supplied MP3s. */
 (() => {
   'use strict';
   let selected=0, ctx, output, music, motor, road, rumble, tyreFilter, filter;
@@ -35,12 +35,33 @@
     recording('Blue Bird Flight','music/blue-bird-flight.mp3',120,9600000),
     recording('Street Deck','music/street-deck.mp3',120,5760000),
     recording('Apex Shift','music/apex-shift.mp3',135,5461333),
-    recording('Speed Rally','music/speed-rally.mp3',85,8673882)
+    recording('Speed Rally','music/speed-rally.mp3',85,8673882),
+    recording('Cyber Scene','music/cyber-scene.mp3',115,10728448),
+    recording('Daybreak','music/daybreak.mp3',130,6523904),
+    recording('Distant Surface','music/distant-surface.mp3',128,8852480),
+    recording('Drifting Currents','music/drifting-currents.mp3',88,10541056),
+    recording('Dusty Groove','music/dusty-groove.mp3',120,8627200),
+    recording('Fast Rally','music/fast-rally.mp3',152,4661248),
+    recording('Funk Royale','music/funk-royale.mp3',118,9498624),
+    recording('Human Unity','music/human-unity.mp3',143,11806720),
+    recording('Keep It Up','music/keep-it-up.mp3',88,10128384),
+    recording('Kick Drum Pulse','music/kick-drum-pulse.mp3',120,7784448),
+    recording('Atmospheric Drift','music/atmospheric-drift.mp3',109,9735168),
+    recording('Cyber Pulse','music/cyber-pulse.mp3',88,9147392),
+    recording('Dark Flow','music/dark-flow.mp3',120,9296896),
+    recording('Drift Away','music/drift-away.mp3',78,8011776),
+    recording('Glitch Dream','music/glitch-dream.mp3',167,11022336),
+    recording('Resonant Horizon','music/resonant-horizon.mp3',87,6705152)
   ];
   const presets=[0,4,9,2,4,3,6,0,3,6,8,1,7,2,5,9];
   const featured=station=>presets[station];
   const wrap = i => (i%tracks.length+tracks.length)%tracks.length;
   const valid = i => Number.isInteger(i) && !!tracks[i];
+  const available = i => valid(i) && Trip.ownsSong(i);
+  function nextSong(i,direction){
+    do i=wrap(i+direction);while(!available(i));
+    return i
+  }
   const length = i => tracks[i].seconds;
   let request={index:0,offset:0};
   const intent = () => request?.index ?? live.index;
@@ -143,7 +164,7 @@
     // At most one pass. A missing file is skippable. A network failure
     // switches the rest of the search to the on-device collection.
     for(let n=0;n<tracks.length&&pending===job;n++){
-      if(job.index!==live?.index){
+      if(available(job.index)&&job.index!==live?.index){
         const t=tracks[job.index];
         let bytes;
         try{
@@ -177,7 +198,7 @@
     load(job)
   }
   function choose(index,offset=0,seek=false,direction=1) {
-    if(!valid(index))return false;
+    if(!available(index))return false;
     const t=tracks[index],span=length(index);
     offset=Number.isFinite(offset)&&offset>=0&&offset<span*t.plays?offset:0;
     waiting=false;
@@ -196,13 +217,13 @@
     setVolume(save?.volume??.84);
     if(save?.file){
       const index=tracks.findIndex(t=>t.file===save.file);
-      return choose(index<0?0:index,index<0?0:save.seconds)
+      return available(index)?choose(index,save.seconds):choose(0)
     }
     // v1.10 stored the position in a mixed 18-entry playlist. Preserve
     // the time for recordings, or start the next MP3 for removed entries.
     const slots=[0,1,3,5,7,9,11,13,15,17],legacy=save?.index;
     const index=Number.isInteger(legacy)?slots.findIndex(i=>i>=legacy):-1;
-    choose(index<0?0:index,index>=0&&slots[index]===legacy?save.seconds:0)
+    choose(available(index)?index:0,available(index)&&slots[index]===legacy?save.seconds:0)
   }
 
   function retire(now,fade) {
@@ -249,7 +270,10 @@
     const left=live?live.duration*tracks[live.index].plays-elapsed():0;
     if(!pending&&!waiting){
       if(request)prepare(request.index,request.offset,request.direction);
-      else if(left<=12)prepare(wrap(live.index+1),0)
+      else if(left<=12){
+        const next=nextSong(live.index,1);
+        if(next!==live.index)prepare(next,0)
+      }
     }
     // If a seek leaves too little lead time, keep looping while the next file decodes.
     if(pending?.ready&&(request||left<=.9)){
@@ -346,7 +370,7 @@
 
   window.Radio = {
     tracks, featured, choose, seek, setVolume, snapshot,
-    skip(delta){return choose(wrap(intent()+delta),0,false,delta<0?-1:1)},
+    skip(delta){return choose(nextSong(intent(),delta<0?-1:1),0,false,delta<0?-1:1)},
     get index(){return intent()},
     get current(){return live?.index??-1},
     get volume(){return volume},
