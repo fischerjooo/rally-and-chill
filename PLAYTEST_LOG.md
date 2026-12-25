@@ -931,7 +931,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S02 Opening seconds
 - [x] S03 Onboarding
 - [x] S04 Driving loop
-- [ ] S05 Navigation
+- [x] S05 Navigation
 - [ ] S06 Identity
 - [ ] S07 Lighting and contrast
 - [ ] S08 Numbers
@@ -1013,3 +1013,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 7.7 · UX 7.5 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.6 · AC 7.1 · PE U · ST 7.9 · OP 7.6
 - **Remaining issues** Advanced panels still compete for attention
 - **Next priority** Navigation
+
+## SUNSET ITERATION 05/30
+
+- **Primary focus** Navigation
+- **Playtest performed** late · 390×844,1280×720 · cash
+- **Problems discovered** Two rows of multicolour tabs competed with the next action
+- **Severity** Medium
+- **Player impact** A returning player had to scan every highlight
+- **Changes implemented** #9 Use a single selection colour for Journey subtabs. #10 Standardise compact tab identities on both platforms
+- **Verification performed** Compared Journey screens and reran 18 guide and controller tests after correcting an invalid colour reference. Independent AI review — PASS Distinct gold selection separates Journey tasks from tabs. The p in Trip meets its underline at desktop size, worth spacing out in typography review.
+- **Before and after comparison** Keep tab names stable and separate Journey tasks from the main navigation
+- **Quality scores** FI 8 · VB 8.3 · AD 8.6 · UI 8 · UX 7.7 · CG 7.8 · FF 7.4 · GF 7.6 · AN 7.5 · RS 7.8 · ID 7.3 · PR 7.6 · EC 6.3 · LT 6.9 · MO 7.2 · DE 7.8 · AC 7.1 · PE U · ST 7.9 · OP 7.7
+- **Remaining issues** Unlabelled parts still require trial taps
+- **Next priority** Identity
