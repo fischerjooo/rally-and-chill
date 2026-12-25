@@ -44,6 +44,10 @@ function glyph(id,c){
   }
   const inky='#20182c';
   switch(id){
+    case 'fuel':
+      box(1,1,8,11);box(0,12,10,2);cut(3,3,4,3);
+      box(9,7,2,1);box(10,8,1,4);box(11,11,2,1);box(12,4,2,7);
+      box(11,2,2,3);box(10,1,2,1);break;
     case 'engine':
       box(2,4,10,7);box(3,10,7,2);box(0,5,1,5);box(1,7,2,1);box(11,6,3,4);box(13,5,1,6);box(4,1,6,1);box(6,2,2,3);
       cut(4,5,6,5);box(6,5,2,2);box(5,7,4,1);box(6,8,2,2);break;
@@ -398,10 +402,21 @@ const statusCar=(()=>{
   }
 })();
 function conditionButton(x,y,w,h,small){
-  const n=Service.pending(),loss=Service.loss(),cw=min(w-3,small?58:64);
+  const n=Service.pending(),loss=Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
   statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
   if(loss)type('-'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
+  const fuel=Trip.data.fuel/Trip.capacity;
+  if(Trip.fuelFactor()<1){
+    const lift=reduce?0:Math.round(1.5*sin(performance.now()*.005));
+    const tint=fuel?gold:pink;
+    rect(cx-21,y-20+lift,42,18,'#181420');
+    icon('fuel',cx-18,y-18+lift,13,tint);
+    type('pit',cx-2,y-16+lift,11,tint,21)
+  }else{
+    rect(cx-cw/2,y+2,cw,2,'#584660');
+    rect(cx-cw/2,y+2,cw*fuel,2,cyan)
+  }
   if(n||Service.state.kits)rect(cx+cw*.35,cy-cw*.224-4,5,5,n?gold:cyan)
 }
 function rallyButton(x,y,w,h,hover){

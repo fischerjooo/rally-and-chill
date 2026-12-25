@@ -88,3 +88,11 @@ test('parked fuel scales with credited miles and never pays twice',()=>{
   near(full.Trip.data.fuel,48-86/3*.096);
   assert.match(full.Trip.notice.away.fuel,/km left/);
 });
+
+test('wear and reserve compound without cancelling the base drive',()=>{
+  const {Trip:t,Service:s}=game({unlocked:true});
+  s.tick(4000);
+  t.data.fuel=0;
+  near(t.rate(),t.baseRate()*s.output()*.78);
+  assert(t.rate()>=t.baseRate()*.46);
+});
