@@ -395,16 +395,18 @@ const Book=(()=>{
       const refund=tree[i]&&!child?['refundPoint','refund 1',()=>{
         confirm='';T.refundPoint(i)
       },pink,false,'Refund one '+T.skills[i]+' point']:['refundPoint','refund 1',()=>{},mute,false,child?'Refund '+child+' first':'No points to refund'];
-      const tip=child?'Refund '+child+' first':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
+      const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
+      const tip=child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+extra*2+'%':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+T.fmt(T.spare())+' pt',descs[i],tip,hue(i));
       const canLearn=!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>T.train(i),canLearn,refund,'Learn '+T.skills[i]);
+      if(progress)bar(ix+min(117,iw*.35),by+bh-3,iw-min(117,iw*.35),progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1),undo=buttons.at(-2);
         learn.setAttribute('aria-disabled',!canLearn);
         undo.setAttribute('aria-disabled',!tree[i]||!!child);
         const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
-        learn.setAttribute('aria-description',reason+'. Points available: '+T.spare())
+        learn.setAttribute('aria-description',reason+'. Points available: '+T.spare()+(progress?'. Next rank at '+T.fmt(T.nextPoint())+' season CR':''))
       }
     }else if(tab===2){
       League.draw(L,{rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
