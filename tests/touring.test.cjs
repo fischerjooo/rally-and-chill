@@ -64,3 +64,14 @@ test('fuel is gated, never stalls the car and persists through reload',()=>{
   assert(!next.refuel());
   assert.equal(next.data.fuel,48);
 });
+
+test('engine tuning saves fuel at each fifth level without claiming earlier savings',()=>{
+  const t=game({unlocked:true}).Trip;
+  for(let level=0;level<=50;level++){
+    t.data.level[0]=level;
+    near(t.consumption(),9.6-.2*Math.floor(level/5));
+  }
+  assert.equal(t.rangeKm(),631);
+  t.tick(200,100);
+  near(t.data.fuel,40.4);
+});
