@@ -105,7 +105,7 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.reward=null;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.away=null;notice.reward=null;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   function showReward(cr,bolts){
@@ -449,7 +449,16 @@ const Trip=(()=>{
       if(career.has('boost'))data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
       data.boost-=boosted;data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
-      if(active>4)show('away  +'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':''),'#ffdf95',4.2);
+      if(active>4){
+        const hours=Math.floor(active/3600),minutes=Math.floor(active%3600/60);
+        const duration=(hours?hours+'h ':'')+(minutes?minutes+'m':hours?'':Math.floor(active)+'s');
+        const limited=elapsed>active+1;
+        const reason=limited?(active>=cap()*3600?'cap':'timer'):'';
+        const title=duration.trim()+' credited'+(reason?' - '+reason:'');
+        const gains='+'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':'');
+        show(title+'  '+gains,'#ffdf95',limited?6:4.2);
+        notice.away={title,gains}
+      }
       data.shot=Math.max(0,data.shot-active)
     }
     stamp=0;save(now)
