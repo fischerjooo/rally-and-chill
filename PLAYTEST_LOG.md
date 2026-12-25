@@ -953,7 +953,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S24 Anticipation
 - [x] S25 Friction
 - [x] S26 Performance
-- [ ] S27 Save recovery
+- [x] S27 Save recovery
 - [ ] S28 Pixel inspection
 - [ ] S29 Independent replay
 - [ ] S30 Release audit
@@ -1321,3 +1321,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.3 · OP 8.4
 - **Remaining issues** The microbenchmark cannot establish device frame rate
 - **Next priority** Save recovery
+
+## SUNSET ITERATION 27/30
+
+- **Primary focus** Save recovery
+- **Playtest performed** mid · 390×844,1280×720 · garage → buy → close
+- **Problems discovered** A competing tab with the same revision could lose its wallet
+- **Severity** High
+- **Player impact** Progress could silently roll back when a background tab woke up
+- **Changes implemented** #47 Detect diverging equal revisions and load the winning payload when the tab resumes
+- **Verification performed** Reproduced the overwrite in both browsers. The corrected write refused to replace 9000 CR. A hide, resume and reopen test adopted the winning save. All 143 local cases passed. Independent AI review — PASS A changed payload at equal revision prevents overwrite and the resume test adopts its wallet. Storage remains a read then write, without atomic cross-tab locking.
+- **Before and after comparison** Preserve the other tab's save when two writers share a revision
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.7 · OP 8.4
+- **Remaining issues** Local storage still has no atomic cross-tab transaction
+- **Next priority** Pixel inspection

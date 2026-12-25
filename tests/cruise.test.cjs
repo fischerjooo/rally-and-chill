@@ -89,3 +89,16 @@ test('crew dispatch starts once and collect has a separate state',()=>{
   g.play(121,1);g.placeButtons();g.button('Collect trip').click();
   assert.equal(g.Trip.data.trips,1);assert.equal(g.Trip.data.crate,0);
 });
+
+test('same-revision writer wins a race and survives background resume',()=>{
+  const g=game({data:{earned:8000,wallet:600}});
+  const key='watchorama.roadbook.v1';
+  const winner={...g.saved(),wallet:4123};
+  g.window.localStorage.setItem(key,JSON.stringify(winner));
+  assert.equal(g.Trip.save(),false);
+  assert.deepEqual(g.saved(),winner);
+  g.hide(true);g.hide(false);
+  assert.equal(g.Trip.data.wallet,4123);
+  assert(g.Trip.save());
+  assert.equal(g.reload().Trip.data.wallet,4123);
+});
