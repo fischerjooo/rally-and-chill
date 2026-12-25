@@ -30,7 +30,7 @@ Offline returns can earn several features at once. The guide groups batches of t
 | Rookie and 4 km | Postcards and album | Shoot manually or fit the dash cam for 65 CR. |
 | 6, 7 and 9 km | Map, radio, then crew | Explore new pairings for prints. A two-minute recon pays two bolts and CR. |
 | 11 km | First pit ticket after 15 more seconds | Learn one plug before multiple sockets. The car takes no wear before pit access. |
-| 12 and 14 km | Skills, then drive pace | Spend banked points. Each learned row reveals the next. |
+| 12 and 14 km | Skills, then FM aerial eligibility | Spend banked points. Each learned row reveals the next. |
 | 16 and 18 km | Road events, then workshop | Win bolts by responding to a prompt. Reinvest spare bolts. |
 | Club | Next car preview | See the first ascension reward. |
 | Club and 20 km | Rally | Try Pine Bend. Each finish earns access to another course. |
@@ -48,14 +48,6 @@ The same rules apply to the dashboard, keyboard, controller and underlying purch
 - **Explore.** Each of the 160 route and station combinations has one slot. A new print adds 3.2 percentage points to the journal multiplier. A star adds 1.6 more, and a complete set adds 25. A manual shot on green counts toward a star challenge even on a previously seen route. Automatic photos never satisfy manual goals.
 - **Service.** Repair the five systems using tool movements and the starter test. A completed test gives CR, a kit, a bolt and experience. A perfect test gives a second bolt. Training all five jobs enables automated kit production.
 - **Race.** [Rally](rally.md) has twelve timed runs, from about a minute to just under two. Each finish within the limit opens the next route. A paid win gives CR and bolts. Staying clean gives another 25% CR and a kit. Failing, quitting or reloading costs the stake. Practice is always free. No paid win is mandatory.
-
-### Song rewards
-
-Music gives players a reason to return to the radio as the career unfolds. The first four distance rewards arrive at 2, 4, 6 and 7 km. That gives players five choices when the controls open. The final exploration reward is **Human Unity** at 86 km.
-
-The [eight records for sale](soundtrack.md#record-prices) offer a choice between a new song and saving for a part or cup. They grant no income bonus and never block a career milestone. A purchase spends wallet CR once. Lifetime earnings stay unchanged.
-
-**Songs** controls what you hear. **FM** controls which station pairs with the current route for postcards. For example, tune Pine Echo, then choose Speed Trial. You hear Speed Trial and still collect prints for Pine Echo. Tuning a station manually plays its featured song. Auto DJ can change the pairing without interrupting playback.
 
 ## Four different seasons
 
@@ -141,7 +133,7 @@ A retirement pays one medal, one per extra cup above the minimum, one per three 
 
 | Kept | Reset |
 | --- | --- |
-| Lifetime earnings, album, station and route mastery, owned songs, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
+| Lifetime earnings, album, station and route mastery, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
 | Repair skills, permanent abilities, models, medals and tuning | Part upgrades, paint, wear, kits, active tasks and road events |
 | Retired cup tally, best season, records, race wins, Rally stars, championship and first finish | Skills, bolts, workshop, jobs, cups, stages, trips and unclaimed crates |
 
@@ -149,7 +141,7 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 ### Full reset
 
-Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including song purchases, medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
+Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
 ## Balance checks for v1.12
 

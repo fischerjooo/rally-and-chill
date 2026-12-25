@@ -25,19 +25,15 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 
 ## Music on the road
 
-**Velocity Drift** plays on your first drive. If the browser blocks audio, tap the road or press a driving key. Press **M** to toggle sound.
+The drive opens with **Velocity Drift**. If your browser holds the music, tap the road or press a driving key. The title menu has sound and pause controls from the first drive. **M** toggles audio.
 
-At **7 km of exploration**, tap the music note or press **R**. By then you can play five songs, including **Midnight Drift**, which unlocks as the radio opens.
+The playlist uses only the [26 recordings](docs/soundtrack.md). Each song plays twice before the next fades in. Tracks under 170 seconds play three times. A small music note and title appear on the road when a new track starts.
 
-| In the radio | What you can do |
-| --- | --- |
-| **Songs** | Play an owned track, skip, seek or change volume. Locked tracks show the distance or price you need. |
-| **Buy** | Select a price, then **Confirm** to spend wallet CR and play the song. |
-| **FM** | Tune an earned station for postcards. Choosing a song directly keeps your station. |
+**Collect all 26 songs.** Velocity Drift comes with the car. Explore to earn 17 more tracks by 86 km. Buy the remaining eight in Songs with in-game credits. Tap the price twice to confirm. Your collection carries over to the next season.
 
-[Find all 26 songs and their prices](docs/soundtrack.md). Exploration awards 17 tracks by 86 km. The other eight cost **125,200 CR** in total. You can finish the career without buying music.
+At 7 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
 
-The player plays each track twice, or three times for tracks under 170 seconds, before fading to the next owned song. Play a song online first to cache it for offline drives.
+Tracks download as you listen. The installed game replays cached recordings offline. With an empty cache you hear the car and road until the connection returns. The player remembers your position, volume and mute setting.
 
 ## Take the wheel
 
@@ -75,10 +71,10 @@ Every shortcut reduces the season’s distance goals by 20%. Each cup improves i
 
 Tap the **title → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
 
-- **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, owned songs, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
+- **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
 - **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to jobs, stages, crew and Rally CR while equipped.
-- **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, song unlocks and purchases, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
+- **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
 
 ## Controls
 

@@ -15,7 +15,7 @@ const Guide=(()=>{
     crew:'Send a scout to bring back bolts',
     pit:'Drag parts to restore your income',
     skills:'Spend points to grow your build',
-    pace:'Change speed in drive settings',
+    pace:'FM aerial boosts radio income',
     events:'Follow the prompt for a reward',
     shop:'Spend bolts on crew upgrades',
     rally:'Start with a free practice run',
