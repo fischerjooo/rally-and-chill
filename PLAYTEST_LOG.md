@@ -40,7 +40,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 26 Performance
 - [x] 27 Save recovery
 - [x] 28 Pixel inspection
-- [ ] 29 Independent playthrough
+- [x] 29 Independent playthrough
 - [ ] 30 Release review
 
 ## ITERATION 01/30
@@ -434,3 +434,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 6.9 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8
 - **Remaining issues** Timing on physical phones unverified.
 - **Next priority** Fresh and advanced saves.
+
+## ITERATION 29/30
+
+- **Primary focus** Fresh and advanced saves
+- **Playtest performed** In new Chromium profiles credited 12 CR and bought an engine, then loaded controlled 100 trillion CR progression and switched builds on 320×568 and 1280×720.
+- **Problems discovered** Fully invested sets advertised nine unusable points. Engine particles persisted into other tabs.
+- **Severity** Medium
+- **Player impact** Completionists chase impossible purchases.
+- **Changes implemented** Separated veteran and usable totals, removed false dots and empty reset actions, and cleared garage particles outside the garage. Independent AI review verified engine math.
+- **Verification performed** 29 tests passed. Replayed both views. Fresh engine rate was 1.65 CR/s. Checked maximum rank text, accessible state and screenshots.
+- **Before and after comparison** Nine points became all max, zero available, +18% income.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.2 · UX 8.3 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.9 · RS 8.1 · ID 7.8 · PR 8 · EC 7.2 · LT 7 · MO 8 · DE 8 · AC 7 · PE U · ST 8 · OP 8.1
+- **Remaining issues** The advanced state was injected. No human long-term study.
+- **Next priority** Check exact capacity, offline verification and release regressions.
