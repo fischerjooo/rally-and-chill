@@ -946,7 +946,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S17 Midgame choice
 - [x] S18 Late scaling
 - [x] S19 Returning drivers
-- [ ] S20 Career goals
+- [x] S20 Career goals
 - [ ] S21 Thumb reach
 - [ ] S22 Desktop
 - [ ] S23 Accessibility
@@ -1223,3 +1223,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.3 · EC 7.9 · LT 7.4 · MO 8 · DE 8 · AC 7.9 · PE U · ST 8.2 · OP 8.3
 - **Remaining issues** Path progress still requires interpreting several gates
 - **Next priority** Career goals
+
+## SUNSET ITERATION 20/30
+
+- **Primary focus** Career goals
+- **Playtest performed** mid · 320×568,1366×768 · cash → path → later → earlier
+- **Problems discovered** The path only showed a list index
+- **Severity** Medium
+- **Player impact** Completionists could not distinguish a preview from earned progress
+- **Changes implemented** #39 Track actual path completion in Journey. #40 Show remaining metres or the selected prerequisite in Path and publish the 13 checkpoint simulation
+- **Verification performed** Browsed both directions at 320 and 1366. A guide regression exposed shared announcements, now split into receipt and tutorial regions. Reran guide and payout tests. Independent AI review — PASS The 320px and desktop path views show remaining metres and the same gate. A distinct receipt live region avoids overwriting guide announcements. The simulation explicitly separates independent offline samples.
+- **Before and after comparison** Track career discoveries and show what each selected milestone still needs
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.5 · UX 8 · CG 8.2 · FF 7.8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.4 · PR 8.5 · EC 7.9 · LT 7.7 · MO 8 · DE 8 · AC 8 · PE U · ST 8.1 · OP 8.3
+- **Remaining issues** Landscape intro has an awkward floating skip target
+- **Next priority** Thumb reach

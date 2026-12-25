@@ -25,7 +25,7 @@ test('one claim announces the paid amount only once',()=>{
   const t=g.Trip;
   assert(t.claim(0));
   const balance=t.data.wallet;
-  assert.equal(g.window.document.getElementById('coach').textContent,t.notice.text);
+  assert.equal(g.window.document.getElementById('receipt').textContent,t.notice.text);
   assert(!t.claim(0));assert.equal(t.data.wallet,balance);
 });
 

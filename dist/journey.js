@@ -144,7 +144,7 @@ const Trip=(()=>{
   function showReward(cr,bolts){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
     notice.reward={cr,bolts,at:performance.now()};
-    document.getElementById('coach').textContent=notice.text
+    document.getElementById('receipt').textContent=notice.text
   }
   function motor(l){
     const s=data.tree;
@@ -177,7 +177,7 @@ const Trip=(()=>{
     data.cup++;career.finish();if(typeof fitCar==='function')fitCar(true);
     show(career.prize(),'#ffda89',4);
     notice.plate=data.cup;
-    document.getElementById('coach').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
+    document.getElementById('receipt').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
     save();return true
   }
   const capacity=48,reserve=capacity*.15;
@@ -568,7 +568,7 @@ const Trip=(()=>{
         const crew=data.crate>startCrate?'Crew crate  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
         if(crew)notice.until=performance.now()+8000;
         notice.away={title,gains,fuel,crew};
-        document.getElementById('coach').textContent=[title,gains,crew,fuel].filter(Boolean).join('. ')
+        document.getElementById('receipt').textContent=[title,gains,crew,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }

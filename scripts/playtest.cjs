@@ -263,6 +263,9 @@ function career({hours,duration,interval,active=false,passive=false}, resets=3) 
   return report();
 }
 
+// Other probes can reuse these policies without running the entire suite.
+if(require.main !== module){module.exports={decide,snapshot};return}
+
 const report = {hz, seasonsToPlay, active:simulate('active'), checkIn:simulate('checkIn',75*60),
   unattended:simulate('unattended'), coldStartAway:away(game(),8),
   commute:commute(false), commuteCameraFirst:commute(true),

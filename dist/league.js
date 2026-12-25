@@ -163,7 +163,7 @@ const League=(()=>{
       desc(g.hint,g.next,'',cyan);
       action('goal',g.action,()=>advance(()=>g.run(visit,open,go)),true,
         C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
-        ['path','path',()=>open(12),cyan,false,'Progression path'])
+        ['path','path '+Guide.path.filter(([key])=>Guide.complete(key)).length+'/'+Guide.path.length,()=>open(12),cyan,false,'Progression path'])
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -188,8 +188,11 @@ const League=(()=>{
           if(km&&!task&&active)bar(x+47,y+h-5,w-57,d.explored/km,gold)
         }
       }
-      const [key,,name]=path[stepIndex],ready=Guide.complete(key);
-      desc((stepIndex+1)+'/'+N+'  '+name,Guide.hints[key],'',ready?green:gold);
+      const [key,km,name]=path[stepIndex],ready=Guide.complete(key);
+      const left=Math.ceil((km-d.explored)*1000);
+      const state=ready?'earned':Guide.pendingAction(key)||(
+        km&&left>0&&Guide.gate(path[stepIndex]).includes(' / ')?T.fmt(left)+' m left':Guide.gate(path[stepIndex]));
+      desc((stepIndex+1)+'/'+N+'  '+name,Guide.hints[key],state,ready?green:gold);
       const side=min(iw*.24,74);
       press('earlier','<',()=>{stepIndex=mod(stepIndex-1,N)},[ix,by,side,bh],cyan,false,'Previous milestone');
       press('goal','journey',()=>open(6),[ix+side+gap,by,iw-2*(side+gap),bh],gold,true,'Back to journey');
