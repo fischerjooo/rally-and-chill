@@ -74,6 +74,12 @@ class Release(unittest.TestCase):
         self.assertNotIn('pr-7/',self.publish())
         self.assertFalse(Path('_site/beta/pr-7').exists())
 
+    def test_release_soundtrack_fits_pages(self):
+        music = Path(__file__).resolve().parents[1] / 'dist' / 'music'
+        tracks = list(music.glob('*.mp3'))
+        self.assertTrue(tracks)
+        self.assertLessEqual(sum(track.stat().st_size for track in tracks), pages.MAX_MUSIC)
+
     def test_isolation_and_versioned_links(self):
         index = self.publish(self.preview)
         self.assertIn('pr-7/',index)
