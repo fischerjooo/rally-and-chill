@@ -172,8 +172,8 @@ const RallyUI=(()=>{
     type('km/h',cx+31,cy-9,11,white,33);
     const loss=s.off||s.slip>.3;
     const stopped=!track.assist&&s.speed<3.5&&!input.push;
-    const state=stopped?'hold gas':s.off?'edge':loss?'slide':surface;
-    const tint=stopped?green:loss?pink:ash;
+    const state=s.impact?'impact':stopped?'hold gas':s.off?'edge':loss?'slide':surface;
+    const tint=s.impact?pink:stopped?green:loss?pink:ash;
     icon(stopped?'power':'grip',cx-27,cy+7,11,tint);
     type(state,cx-10,cy+7,10,tint,74);
     for(let j=0;j<13;j++)
@@ -216,7 +216,23 @@ const RallyUI=(()=>{
       // tracks the car's centre. Gold marks the optional precision line.
       const distance=track.length*(s.gate+1)/3-s.distance;
       const right=hw-x;
-      if(s.gate<2&&distance<max(62,s.speed*2.7)){
+      const hazard=track.hazards[s.hazard],ahead=hazard?.d-s.distance;
+      const range=max(54,s.speed*(Trip.data.level[1]?3.4:2.6));
+      const split=s.gate<2&&distance<max(62,s.speed*2.7);
+      if(ahead>=0&&ahead<range&&(!split||distance>ahead)){
+        // The arrow is the escape side, the same in chase and cockpit.
+        // For a full-width dip the crew calls the speed to carry instead.
+        const {type:kind,speed}=hazard,dip=kind==='dip';
+        const wc=compact?72:94,xx=right-wc/2,yy=line;
+        const risk=Special.unsafe(hazard,s.x,s.speed),col=risk?pink:green;
+        rect(right-wc,yy,wc,51,'#100e20e8');
+        rect(right-wc,yy,wc,15,col);
+        type(kind==='hole'?'pothole':kind,xx,yy+2,11,'#181426',wc-5,.5);
+        if(dip)type(speed+' km/h',xx,yy+17,12,col,wc-6,.5);
+        else icon(risk?hazard.x>0?'left':'right':'check',right-wc+3,yy+21,21,col);
+        type(Math.ceil(ahead)+'m',dip?xx:right-4,yy+(dip?32:25),dip?11:13,white,dip?wc-6:wc-28,dip?.5:1);
+        rect(right-wc,yy+48,wc*(1-ahead/range),3,col)
+      }else if(split){
         const ww=compact?68:86,xx=right-ww/2,yy=line+6,side=Special.side(s.i,s.gate+1);
         const {inner,outer}=Special.zone,scale=ww/5.5;
         rect(right-ww,yy,ww,13,'#231b2f');
@@ -260,6 +276,10 @@ const RallyUI=(()=>{
     rect(x+6,yy(0)-3,7,7,white);
     icon('flag',xx(120)-7,yy(120)-7,14,white);
     for(const j of [40,80])rect(xx(j)-3,yy(j)-3,7,7,gold);
+    for(const hazard of track.hazards){
+      const j=120*hazard.d/track.length;
+      rect(xx(j)-1,y+h-8,3,7,pink)
+    }
     if(!reduce){
       const j=floor(performance.now()/32)%121;
       rect(xx(j)-4,yy(j)-4,9,9,'#171323');rect(xx(j)-3,yy(j)-3,7,7,white)
@@ -269,7 +289,7 @@ const RallyUI=(()=>{
     const s=Rally.state,result=Rally.receipt;
     if(s&&!s.paused){driveHUD(ink,s);return}
     const i=s?.i??result?.i??selected,track=Rally.tracks[i],c=track.color,d=Trip.data;
-    const w=min(430,hw-20),h=min(hh-12,s?236:result?260:376);
+    const w=min(430,hw-20),h=min(hh-12,s?258:result?260:376);
     const a=hw>=930?hw-w-margin:(hw-w)/2,b=hh>560&&hw<600?hh-h-24:(hh-h)/2;
     const x=a+16,y=b+14,r=a+w-16,inner=w-32;
     const foot=b+h-62,width=(inner-8)*.5;
@@ -322,7 +342,9 @@ const RallyUI=(()=>{
         icon('right',x,y+93,16,gold);
         type('1 tight  •  6 fast',x+23,y+94,13,white,inner-25);
         icon('grip',x,y+119,16,cyan);
-        type(track.assist?'auto gas  •  brake for bends':'hold gas  •  lift to coast',x+23,y+120,13,white,inner-25)
+        type(track.assist?'auto gas  •  brake for bends':'hold gas  •  lift to coast',x+23,y+120,13,white,inner-25);
+        icon('left',x,y+145,16,pink);
+        type('pass on arrow side  •  slow at dips',x+23,y+146,12,white,inner-25)
       }
       first('Retire from Rally',Rally.retire,'retire');
       second('Resume Rally',()=>Rally.pause(false),'resume');
@@ -349,7 +371,7 @@ const RallyUI=(()=>{
         const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':
           !result.win?(i>2&&!result.hits?'gas on the straights':i?'lift before sharp bends':'aim ahead  •  short taps'):
           result.fresh&&Rally.bonus()===9*Rally.tracks.length?'all stars  •  Rally master':result.fresh?'+'+3*Rally.count(result.fresh)+'% Rally CR forever':
-          result.unlocked?Rally.tracks[i+1].name+' unlocked':result.clean?'clean run':'edge penalty';
+          result.unlocked?Rally.tracks[i+1].name+' unlocked':result.clean?'clean run':'time penalty';
         type(tip,x,y+139,12,white,inner*.76);
         type(result.hits?'+'+result.hits+'s':result.record?'PB':'',r,y+137,14,result.hits?pink:c,inner*.22,1)
       }

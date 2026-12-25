@@ -272,7 +272,7 @@ async function desktop(browser, site) {
   // each control around a season boundary without driving for hours.
   await page.evaluate(() => {
     const d=Trip.data
-    d.km=65; d.trips=2; d.bolts=12
+    d.km=80; d.trips=2; d.bolts=12
     d.cards.fill(1,0,14)
     Trip.stages.advance(0,4)
     nextCamera(0)
@@ -622,12 +622,19 @@ async function mobile(browser, site) {
   // a narrow screen, then erase this scope offline and verify a new start.
   await page.evaluate(()=>{
     Object.assign(Trip.data,{season:4,model:4,won:true,earned:9e12,wallet:8e12,cup:8,medals:12,bolts:1200})
-    Trip.data.level.fill(6);Trip.data.records[0]=39000;Trip.data.stars[0]=7
+    Trip.data.level=[12,25,2,1,11,8,2,0,5,4];Trip.data.records[0]=39000;Trip.data.stars[0]=7
     Trip.data.cards.fill(1);Trip.save();fitCar(true)
   })
   const tap=name=>button(page,name).tap()
   await tap('Garage')
-  await capture(page,site,'Mobile','late','Garage · late career')
+  await capture(page,site,'Mobile','late','Garage · the next part grade')
+  await tap('rally tyres')
+  await page.evaluate(()=>{window.previousMesh=carModel})
+  await tap('Buy rally tyres')
+  assert(await page.evaluate(()=>Trip.data.level[4]===12 && Trip.tierFor(4)===5 && carModel!==window.previousMesh))
+  await capture(page,site,'Mobile','wheels','Tyres · final wheel and trim')
+  await tap('aero wing')
+  await capture(page,site,'Mobile','wing','Garage · rear wing inspection')
   await tap('drive')
   await capture(page,site,'Mobile','options','Settings · small phone')
   await tap('Ascension')

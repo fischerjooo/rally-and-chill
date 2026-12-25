@@ -4,7 +4,7 @@ The ten recordings in `dist/music/` use only the supplied audio. A single pass t
 
 ## How the player works
 
-Music starts with the drive. The Songs and FM controls appear at 6 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
+Music starts with the drive. The Songs and FM controls appear at 7 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
 
 The playlist contains only the ten MP3s. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
 

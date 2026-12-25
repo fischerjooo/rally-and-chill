@@ -112,6 +112,33 @@ test('clean payout locks at the start, pays once, advances Pace Setter and keeps
   assert(next.Rally.unlocked(1));
 });
 
+test('suspension cushions rough surfaces by 2% per level without waiving contact penalties',()=>{
+  function cross(i,level){
+    const g=game({unlocked:true,data:{records:[40000,44000,49000],level:[0,0,0,0,0,0,0,0,level]}});
+    const r=g.Rally;
+    assert(r.start(i,false));
+    const s=r.state,h=r.tracks[i].hazards[0];
+    assert.equal(s.protection,.02*level);
+    s.distance=h.d-.02;s.speed=30;s.x=h.x;
+    r.advance(2.5);
+    r.advance(1/120);
+    assert.equal(s.hits,1);
+    assert.equal(s.penalty,1);
+    return s;
+  }
+  for(const i of [0,1,3]){
+    const stock=cross(i,0),half=cross(i,6),max=cross(i,12);
+    if(i===3){ // Rock
+      assert.equal(stock.speed,max.speed);
+      assert.equal(max.shock,1);
+    }else{
+      assert(stock.speed<half.speed&&half.speed<max.speed);
+      near(max.shock,.76);
+      near(max.yaw,stock.yaw*.76);
+    }
+  }
+});
+
 test('a shoulder contact forfeits the kit and 25% premium, not the race',()=>{
   const tab=game({unlocked:true,data:{bolts:1}}),r=tab.Rally;
   const prize=r.prize(0);
@@ -224,12 +251,23 @@ test('older personal bests count toward mastery without replaying or duplicating
   assert(again.Rally.unlocked(3));
 });
 
+test('new times use the current par and the next load keeps earned stars',()=>{
+  const g=game({unlocked:true,data:{records:[40000],stars:[1]}});
+  assert.equal(g.Rally.stars(0),1);
+  assert.equal(g.reload().Rally.stars(0),1);
+  const old=game({unlocked:true,data:{records:[40000]}});
+  assert.equal(old.Rally.stars(0),3);
+  assert(old.Rally.start(0,false));
+  assert.equal(finish(old).fresh&3,0);
+  assert.equal(old.reload().Rally.stars(0)&3,3);
+});
+
 test('missing the deadline forfeits the stars even with two precision gates',()=>{
   const g=game({unlocked:true});
   assert(g.Rally.start(0,false));
   const s=g.Rally.state;
   s.gate=s.marks=2;
-  s.distance=920;s.time=52;
+  s.distance=920;s.time=g.Rally.tracks[0].limit-1;
   g.play(5);
   assert(!g.Rally.receipt.win);
   assert.equal(g.Rally.receipt.earned,0);
@@ -246,11 +284,11 @@ test('one starter bolt can fund all twelve paid wins and 36 stars on a stock car
     const quote=r.prize(i);
     assert(r.start(i,true));
     g.play(2.5);
-    // Quarter-second analogue corrections. Follow the line but target
-    // the middle of the gold lane when it comes into view.
-    for(let n=0;n<=r.tracks[i].limit*4&&r.running();n++){
-      Object.assign(r.control,plan(s,r.state,{analog:true,precision:true,attack:2.6}));
-      g.play(.25)
+    // Apply analogue corrections every 150 ms, previewing the next bend,
+    // lane obstruction, speed warning and gold stripe.
+    for(let n=0;n<=r.tracks[i].limit/.15&&r.running();n++){
+      Object.assign(r.control,plan(s,r.state,{analog:true,precision:true,attack:2}));
+      g.play(.15)
     }
     const result=r.receipt;
     assert(result.win&&result.clean,r.tracks[i].name);

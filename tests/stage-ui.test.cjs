@@ -2,6 +2,7 @@
 
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const vm=require('node:vm');
 const {game}=require('./fixtures/game.cjs');
 
 function stage(width,height){
@@ -61,6 +62,22 @@ test('stage route, pace note, pedals and retry fit at phone and desktop sizes',(
     assert(notes.includes('brake'));
     assert(notes.includes('12m'));
     assert(notes.includes(bend.speed+' km/h'));
+    for(const [j,hazard] of track.hazards.entries()){
+      s.hazard=j;s.distance=hazard.d-29;
+      s.gate=Math.floor(3*s.distance/track.length);
+      s.x=hazard.x;
+      const cues=panel();
+      assert(cues.includes(hazard.type==='hole'?'pothole':hazard.type));
+      assert(cues.includes('29m'));
+      if(hazard.speed)assert(cues.includes(hazard.speed+' km/h'));
+      s.x=-hazard.x;
+      panel()
+    }
+    s.hazard=0;s.distance=0;s.impact=.5;s.flash=.8;
+    const contact=panel();
+    assert(contact.includes('impact'));
+    assert(contact.includes('+1s'));
+    s.impact=s.flash=s.x=s.gate=0;
     s.distance=track.length/3-14;
     panel();
     button('Pause Rally').click();
@@ -69,6 +86,44 @@ test('stage route, pace note, pedals and retry fit at phone and desktop sizes',(
     s.time=track.limit-.01;
     advance(.1);panel();
     button('Retry free practice')
+  }
+});
+
+test('road mesh follows the measured clearance and the signed obstacle contact point',()=>{
+  const g=game({unlocked:true});
+  g.Trip.data.records.fill(40500);
+  const draw=vm.runInContext(`()=>{
+    m=drive.meters;
+    const B=new Mesh();
+    roadCourse(B,new Mesh(),new Mesh(),courseCamera(Rally.chase()));
+    return B.vertices.subarray(0,B.length)
+  }`,g.window);
+  const track=g.Special.tracks.findIndex(t=>new Set(t.hazards.map(h=>h.type)).size===4);
+  assert(g.Rally.start(track,false));
+  const seen=new Set();
+  for(const h of g.Special.tracks[track].hazards){
+    if(seen.has(h.type))continue;
+    seen.add(h.type);
+    g.Rally.state.distance=g.drive.meters=h.d;
+    const v=draw(),row=[],obstacle=[];
+    assert(v.every(Number.isFinite));
+    // At the contact line, the chase camera sees the road in body
+    // coordinates. Positive steering points toward negative body X.
+    for(let i=0;i<v.length;i+=10){
+      if(v[i+9]!==2||Math.abs(v[i+2])>.12)continue;
+      row.push(v[i]);
+      if(Math.abs(v[i]+h.x)<.22)obstacle.push(v[i+1])
+    }
+    const width=g.Special.edge(track,h.d);
+    assert(Math.abs(Math.max(...row)-width-1.075)<.01);
+    assert(Math.abs(Math.min(...row)+width+1.095)<.01);
+    if(h.type==='hole')assert(Math.min(...obstacle)<-.12);
+    if(h.type==='bump')assert(Math.max(...obstacle)>.13);
+    if(h.type==='rock')assert(Math.max(...obstacle)>.42);
+    if(h.type==='dip'){
+      const sample=d=>g.Special.height(track,h.d+d);
+      assert(sample(0)+.07<(sample(-5)+sample(5))*.5)
+    }
   }
 });
 

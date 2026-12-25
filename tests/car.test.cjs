@@ -4,6 +4,33 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {game} = require('./fixtures/game.cjs');
 
+// Compare XYZ only. A change to UVs or vertex colours alone doesn't
+// count as another model. Keep the rest of the car exactly stock.
+test('all ten parts change shape and carry the garage hue at each grade', () => {
+  const {Trip,buildCelica}=game({unlocked:true});
+  const stock=buildCelica().car;
+  for(const [part,name] of Trip.upgrades.entries()){
+    let before=stock;
+    for(const [grade,level] of Trip.grades(part).entries()){
+      Trip.data.level[part]=level;
+      const {car}=buildCelica();
+      const v=car.vertices;
+      const rgb=Trip.tints[grade].slice(1).match(/../g).map(c=>parseInt(c,16)/255);
+      let shape=car.length!==before.length,paint=false;
+      for(let j=0;j<car.length&&(!shape||!paint);j+=10){
+        if(!shape)shape=v[j]!==before.vertices[j]||v[j+1]!==before.vertices[j+1]||v[j+2]!==before.vertices[j+2];
+        // Shading may vary. Check the RGB proportions on lit panels.
+        const gain=v[j+5]/rgb[0];
+        if(gain>.65&&Math.abs(v[j+6]-gain*rgb[1])<.006&&Math.abs(v[j+7]-gain*rgb[2])<.006)paint=true;
+      }
+      assert.ok(shape,name+' at level '+level+' needs a physical change');
+      assert.ok(paint,name+' at level '+level+' missing grade colour');
+      before=car;
+    }
+    Trip.data.level[part]=0;
+  }
+});
+
 // Compare the vertex streams passed to the renderer at exactly the same
 // pose. Copy the active range because the meshes reuse their buffers.
 function snapshot(model, weather = null) {

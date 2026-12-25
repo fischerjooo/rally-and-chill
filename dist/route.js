@@ -21,7 +21,10 @@ function roadCourse(B,T,L,cam){
   const [valley,pines,red,sand,city,tunnel,coast=0,frost=0,cherry=0,aurora=0]=drive.weights;
   const leftEdge=-3.29,rightEdge=2.86,lane=(leftEdge+rightEdge)*.5;
   const dry=red+sand,night=city+tunnel+aurora*.89,sea=coast+aurora;
-  const z0=-145,z1=145;
+  const race=Rally.state;
+  // Both rally cameras face forward, so omit the rear sections and spend
+  // their triangle budget on road damage and detailed banks in front.
+  const z0=-145,z1=race?48:145;
   const lo=tunnel===0?300:drive.portal?.[0]??-146;
   const hi=tunnel===0?-300:drive.portal?.[1]??146;
   const inVault=z=>z>=lo&&z<=hi;
@@ -31,19 +34,35 @@ function roadCourse(B,T,L,cam){
   // Evaluate the forward curve in the car's frame for the driver animation.
   const lateral=z=>cs*centre(z)-sn*z;
   const bend=Math.tanh(lateral(-17)*1.14);
-  const race=Rally.state;
-  const angle=race?Math.atan(Special.grade(race.i,m)*cs):0;
+  // The seat rides through short depressions without pitching the horizon.
+  const angle=race?Math.atan(Special.grade(race.i,m,true)*cs):0;
   const cp=cos(angle),sp=sin(angle);
   cam.steering=race?1.38*steer.wheel:max(-1.6,min(1.6,bend+1.44*steer.wheel));
   cam.gaze=Math.tanh(lateral(-27)*.62+steer.wheel*.75);
   cam.uni[4][3]=(race?0:bend*.127/11)+steer.wheel*.188;
   // A road section is perpendicular to its tangent. Fade the correction
   // outside the verges so the far terrain never folds over a hairpin.
+  const sections=new Map();
+  function section(z){
+    let row=sections.get(z);
+    if(!row){
+      const slope=Special.slope(race.i,m-z),c=1/Math.sqrt(1+slope*slope);
+      row={x:centre(z),y:hill(z),c,s:slope*c,extra:Special.edge(race.i,m-z)-Special.zone.outer};
+      sections.set(z,row)
+    }
+    return row
+  }
+  // Move both edge stripes, shoulders, rails and markers in unison. Absorb
+  // the change out on the grassy verge, leaving the tree line in place.
+  function curb(x,z){
+    if(!race||Math.abs(x-lane)<2.6)return x;
+    return x+Math.sign(x-lane)*section(z).extra*clamp((4.8-Math.abs(x-lane))/.82)
+  }
   function at(x,y,z){
-    if(race&&Math.abs(x)<11){
+    if(race){
       const offset=x*clamp((11-Math.abs(x))/7);
-      const turn=Math.atan(Special.slope(race.i,m-z));
-      return [centre(z)+x+(cos(turn)-1)*offset,hill(z)+y,z-sin(turn)*offset]
+      const row=section(z);
+      return [row.x+x+(row.c-1)*offset,row.y+y,z-row.s*offset]
     }
     return [centre(z)+x,hill(z)+y,z]
   }
@@ -64,7 +83,7 @@ function roadCourse(B,T,L,cam){
   }
   function sheet(a,b,x1,y1,x2,y2,c,mode=0,repeat=1){
     const tex=mode?[[0,(a-m)/repeat],[1,(a-m)/repeat],[1,(b-m)/repeat],[0,(b-m)/repeat]]:null;
-    quad([x1,y1,a],[x2,y2,a],[x2,y2,b],[x1,y1,b],c,tex,1,mode)
+    quad([curb(x1,a),y1,a],[curb(x2,a),y2,a],[curb(x2,b),y2,b],[curb(x1,b),y1,b],c,tex,1,mode)
   }
   function tint(c,d,delta){
     let u=tone(c),v=tone(d);return [mix(u[0],v[0],delta),mix(u[1],v[1],delta),mix(u[2],v[2],delta),1]
@@ -84,9 +103,11 @@ function roadCourse(B,T,L,cam){
   const top=tint('#89756f','#907fad',night);
   // Heights are referenced to the track, so the terrain and roots use
   // precisely the same ground profile on bends and grades.
-  const bank=z=>.21+.11*sin((z-m)*.227)+.052*sin((z-m)*.85);
-  const ridge=z=>1.09+.42*sin((z-m)*.221)+.18*sin((z-m)*.35);
-  const dunes=z=>.82+sin((z-m)*.08)*.71;
+  const cutHeight=race?(1-city)*(1.2+dry+frost+race.i*.075):0;
+  const swell=z=>cutHeight?smooth(.38+.56*sin((z-m)*.049+race.i)+.19*sin((z-m)*.123))*cutHeight:0;
+  const bank=z=>.21+.11*sin((z-m)*.227)+.052*sin((z-m)*.85)+swell(z)*.35;
+  const ridge=z=>1.09+.42*sin((z-m)*.221)+.18*sin((z-m)*.35)+swell(z);
+  const dunes=z=>.82+sin((z-m)*.08)*.71+swell(z)*.38;
   const land=palette(tint(tint('#343526','#a36340',dry),'#23253c',city),'#735338','#a1b5d7','#563743','#6484a9');
   const silt=palette(tint(tint('#262b23','#754935',dry),'#201d32',city),'#60483e','#899abb','#472c3c','#4f709a');
   const water=palette(tint('#14312f','#11142b',city),'#2d6d76','#39496b','#493954','#154563');
@@ -98,27 +119,58 @@ function roadCourse(B,T,L,cam){
   };
   const courseAt=z=>Special.surface(race.i,m-z);
   const paved=name=>name==='tarmac'||name==='wet';
-  function ruts(a,b,name){
-    const base=surfaces[name],wet=name==='wet',repeat=wet?8:5.7;
+  const damage=race?Special.tracks[race.i].hazards.filter(h=>m-h.d>z0-8&&m-h.d<z1+8):[];
+  const galleries=[];
+  if(race&&(race.i===11||city))runEvery(city?147:218,65,z=>galleries.push(z));
+  function ruts(a,b,name,h){
+    const tar=name==='tarmac',base=tar?asphalt:surfaces[name],wet=name==='wet',repeat=tar?7.56:wet?8:5.7;
     const turn=z=>Special.slope(race.i,m-z-16)-Special.slope(race.i,m-z+16);
     const line=z=>lane+turn(z)+.15*sin(.046*(z-m))+.033*sin(.54*(z-m));
-    const from=line(a),to=line(b);
+    const from=tar?lane:line(a),to=tar?lane:line(b);
     const radius=wet?.37:.25;
     const shade=wet?1.29:name==='ice'?.71:.8;
-    const path=(axis,j)=>j===5?rightEdge+.2:axis+(j<3?-.765:.765)+(j%2?-radius:radius);
-    let x=leftEdge-.22,u=x;
-    for(let j=1;j<=5;j++){
-      const y=path(from,j),v=path(to,j);
-      const tex=(l,z)=>[(l+3.51)/6.57,(z-m)/repeat];
-      quad([x,0,a],[y,0,a],[v,0,b],[u,0,b],base,
-        [tex(x,a),tex(y,a),tex(v,b),tex(u,b)],j%2?1:shade,2);
+    const roof=galleries.some(z=>a<z+2&&a>z-(city?2.5:25))?.58:1;
+    const path=(axis,j,z)=>j===5?curb(rightEdge+.2,z):axis+(j<3?-.765:.765)+(j%2?-radius:radius);
+    const tex=(l,z)=>[(l+3.51)/6.57,(z-m)/repeat];
+    let x=curb(leftEdge-.22,a),u=curb(leftEdge-.22,b);
+    for(let j=tar?5:1;j<=5;j++){
+      const y=path(from,j,a),v=path(to,j,b),light=roof*(j%2?1:shade);
+      const strip=(p,q,r,s,col,gain,depth=()=>0)=>{
+        quad([p,depth(p,a),a],[q,depth(q,a),a],[r,depth(r,b),b],[s,depth(s,b),b],col,
+          [tex(p,a),tex(q,a),tex(r,b),tex(s,b)],gain,2)
+      };
+      if(!h)strip(x,y,v,u,base,light);
+      else if(h.type==='dip'){
+        const depth=clamp(1-Math.abs((a+b)*.5-m+h.d)/5);
+        strip(x,y,v,u,base,light*(1-.59*depth))
+      }else{
+        // Cut the tyre strips themselves. The broken rim rises from the
+        // road and the bowl extends below it. There is no flat cap at y=0.
+        const mid=lane-h.x,rock=h.type==='rock',pit=h.type==='hole';
+        const dist=(l,z)=>Math.hypot(l-mid,(z-m+h.d)*.71)/h.r;
+        const profile=(l,z)=>{
+          const d=dist(l,z);
+          if(pit)return .047*clamp((1.17-d)*3.5)-.24*clamp((.88-d)*3.9);
+          return (rock?.57:.19)*clamp((1.08-d)*(rock?1.67:1.04))
+        };
+        let p=x,s=u;
+        for(const cut of [-1.2,-.91,-.62,-.28,.13,.55,.88,1.21,16]){
+          const l=mid+h.r*cut,q=min(y,max(l,x)),r=min(v,max(l,u));
+          if(q===p&&r===s)continue;
+          const d=dist((p+q+r+s)*.25,(a+b)*.5);
+          const gain=pit?d<.8?.18:1.74:((p+s)*.5<mid?.78:1.11)+(a>m-h.d?-.23:.14);
+          if(d>1.17)strip(p,q,r,s,base,light,profile);
+          else strip(p,q,r,s,rock?[2.67,2.1,1.73]:pit?base:[3.25,2.38,1.53],gain,profile);
+          p=q;s=r
+        }
+      }
       x=y;u=v
     }
   }
-  const trackBand=(a,b)=>{
+  const trackBand=(a,b,h)=>{
     const road=race?courseAt((a+b)*.5):'tarmac';
-    if(road==='tarmac')sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
-    else ruts(a,b,road);
+    if(!race)sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
+    else ruts(a,b,road,h);
     if(paved(road)){
       sheet(a,b,leftEdge,.009,leftEdge+.087,.009,whiteLine);
       sheet(a,b,rightEdge,.009,rightEdge-.105,.009,whiteLine)
@@ -153,7 +205,20 @@ function roadCourse(B,T,L,cam){
   };
   // Anchor the tessellation grid to the course too, so no triangle has
   // to change length as it goes from the horizon to the foreground.
-  runEvery(1.82,.12,z=>trackBand(z,z+1.82));
+  runEvery(1.82,.12,z=>{
+    const end=z+1.82;
+    const h=damage.find(item=>Math.abs(z+.91-m+item.d)<.91+(item.type==='dip'?5:1.75*item.r));
+    if(h){
+      // Subdivide only the short damaged section, fixed to its contact
+      // point even between frames or when crossing it at speed.
+      const step=h.type==='dip'?1:.35*h.r;
+      for(let j=-5;j<=5;j++){
+        const cut=m-h.d+j*step;
+        if(cut>z&&cut<end){trackBand(z,cut,h);z=cut}
+      }
+    }
+    trackBand(z,end,h)
+  });
   // A second, coarser mesh extends under the two horizons. The river
   // sits in a depression in this mesh and recedes between sloped banks.
   const byWater=valley+city+sea;
@@ -220,7 +285,7 @@ function roadCourse(B,T,L,cam){
     B.cover=1
   });
   runEvery(4.88,1.7,(z,i)=>{
-    if(race&&!paved(courseAt(z)))return;
+    if(race&&(!paved(courseAt(z))||damage.some(h=>Math.abs(z-m+h.d+1.1)<(h.type==='dip'?6.1:2.8))))return;
     const len=2.15;
     for(let j=0;j<2;j++)sheet(z+j*len/2,z+(j+1)*len/2,lane-.048,.014,lane+.048,.014,centreLine)
   });
@@ -229,7 +294,7 @@ function roadCourse(B,T,L,cam){
     for(let dir of [-1,1]){
       B.cover=dir===1?city+red:1;
       if(B.cover<.001)continue;
-      let x=dir<0?leftEdge-(race?.717:.427):rightEdge+(race?.717:.427);
+      let x=curb(dir<0?leftEdge-(race?.717:.427):rightEdge+(race?.717:.427),z);
       box(x,.285,z,.092,.567,.084,rail);
       if(i%2===0)box(x-dir*.095,.465,z,.032,.039,.071,dir<0?'#d6976f':'#e5be81')
     }
@@ -239,19 +304,140 @@ function roadCourse(B,T,L,cam){
     // Stakes and warning boards are anchored to the same spline used for
     // tyre contact. The chevrons face the driver on the outside of a bend.
     const id=race.i,course=Special.tracks[id],accent=course.color;
+    // Repeated building sections follow the gradient and the local road
+    // tangent, including the underside seen from the driver's seat.
+    function beam(x,y,z,w,h,d,c){
+      const face=q=>[at(x-w/2,y-h/2,q),at(x+w/2,y-h/2,q),at(x+w/2,y+h/2,q),at(x-w/2,y+h/2,q)];
+      const low=face(z-d/2),high=face(z+d/2);
+      B.quad(...low,c);B.quad(...high,c);
+      for(let j=0;j<4;j++){
+        const n=(j+1)%4;
+        B.quad(low[j],low[n],high[n],high[j],c,null,[.42,.71,1.18,.92][j])
+      }
+    }
+    // Timber landings on the forest road. Hexagonal bark, inset end
+    // grain, retaining stakes and irregular lengths form one log pile.
+    if(pines)runEvery(id===0?122:84,39,(z,i)=>{
+      for(let row=0;row<3;row++)for(let col=0;col<3-row;col++){
+        const x=-6.66+(col+row*.5-1)*.52,y=-.05+row*.45;
+        const end=z+2.55+.45*rand(i+row+4*col);
+        const point=(k,a,r)=>at(x+r*cos(k*TAU/6),y+r*sin(k*TAU/6),a);
+        const centre=at(x,y,end+.012);
+        for(let k=0;k<6;k++){
+          const a=point(k,end,.261),b=point(k+1,end,.261);
+          B.quad(a,b,point(k+1,z-2.6,.261),point(k,z-2.6,.261),'#593b2e',null,.94+.37*sin(k));
+          B.tri(a,b,centre,'#6d4032');
+          B.tri(point(k,end+.012,.21),point(k+1,end+.012,.21),centre,'#d99b69',null,.79+.2*rand(col+2*row))
+        }
+      }
+      for(const sign of [-1,1])box(-5.83,.21,z+sign*1.72,.1,1.42,.11,'#97614a')
+    });
+    // The final mountain course cuts through open-sided snow sheds.
+    // The night stage passes beneath much shorter neon viaducts.
+    for(const z of galleries){
+      for(let j=0;j<(city?1:6);j++){
+        const a=z-j*4.5;
+        beam(lane,5.63,a,city?138:12.4,.74,4.5,city?'#37334b':'#616682');
+        beam(lane,6.1,a,city?138:12.6,.2,4.5,city?'#ae55d1':'#cbdcf1');
+        for(const dir of [-1,1]){
+          const x=lane+dir*5.31;
+          if(city){
+            for(const outer of [20,36,52])beam(lane+dir*outer,1.72,a,1.2,7.18,1.6,'#26233a');
+            beam(lane,6.47,a+dir*2.08,138,.59,.22,'#363048')
+          }
+          beam(x,2.1,a,.77,6.34,.9,city?'#242039':'#626887');
+          beam(x,1.88,a,.84,.23,.94,city?'#7ecaff':'#f3bf52');
+          beam(x-dir*1.21,5.19,a,.32,.16,2.57,city?'#8ce9ff':'#ffe094');
+          glow(x-dir*1.21,5.1,a,1.73,city?'#6ac9ff':'#f8b576')
+        }
+      }
+    }
+    // Cross the ravine through an ochre steel truss. Alternate the
+    // diagonal braces and leave the open water visible between them.
+    if(valley)runEvery(556,174,z=>{
+      for(let j=0;j<=5;j++){
+        const a=z-j*5;
+        beam(lane,5.2,a,9.78,.26,.38,'#884638');
+        for(const dir of [-1,1]){
+          const x=lane+dir*4.54,col='#ac6245';
+          beam(x,2.14,a,.39,6.17,.43,col);
+          beam(x,1.08,a,.43,.27,.46,'#ffb665');
+          if(j===5)continue;
+          beam(x,4.96,a-2.5,.37,.31,5,col);
+          beam(x,.47,a-2.5,.49,.5,5,'#5e3a34');
+          const y=j%2?.62:4.85,v=5.47-y;
+          quad([x,y,a],[x,y+.37,a],[x,v+.37,a-5],[x,v,a-5],col);
+          quad([x,y,a],[x+dir*.2,y,a],[x+dir*.2,v,a-5],[x,v,a-5],'#6f3a29')
+        }
+      }
+    });
+    if(cherry)runEvery(704,458,z=>{
+      const lacquer='#cb362b',ebony='#342035';
+      for(const dir of [-1,1]){
+        const x=lane+dir*4.43;
+        beam(x,2.86,z,.54,6.32,.54,lacquer);
+        beam(x,.53,z,.67,1.4,.67,ebony);
+        beam(x,5.91,z,.89,.23,.89,ebony);
+        beam(x-dir*.78,4.18,z,.39,.61,.39,'#ffa178');
+        glow(x-dir*.78,4.18,z+.19,1.24,'#ff774f')
+      }
+      beam(lane,4.85,z,10.8,.31,.43,lacquer);
+      beam(lane,5.62,z,.91,1.42,.51,ebony);
+      beam(lane,5.47,z+.29,.66,.82,.078,'#efbf6d');
+      beam(lane,6.17,z,11.67,.43,.74,lacquer);
+      beam(lane,6.57,z,12.58,.38,.97,ebony)
+    });
+    // Short, battered rock cuts deliberately leave long open vistas
+    // between them. The face is steeper in the quarry than on the mesa.
+    if(dry||frost||aurora||valley||coast)runEvery(5,0,(z,j)=>{
+      const high=id===9||aurora,span=high?8:4,q=mod(j+id*3,17);
+      if(q>=span)return;
+      const side=coast||aurora||valley?1:-1;
+      const toe=(high?5.3:6.14)*side,snow=frost+aurora;
+      const color=snow?'#9baecb':dry?'#a56446':'#675142';
+      const crest=snow?'#deedff':dry?'#c08865':'#73644d';
+      const face=(a,n)=>{
+        const scale=min(1,n*.64,(span-n)*.64);
+        const h=scale*(high?5.2:2.6)*(.62+.52*rand(j+n-q+84));
+        return [[toe,-1.23,a],[toe+side*.6,h*.68,a],[toe+side*1.15,h*.73,a],
+          [toe+side*1.28,h,a],[toe+side*4,h*.97,a],[toe+side*5,-1,a]]
+      };
+      const a=face(z,q),b=face(z+5,q+1);
+      for(let k=0;k<5;k++)quad(a[k],a[k+1],b[k+1],b[k],k%2?crest:color,
+        [[0,0],[1,0],[1,1],[0,1]],(.77+.21*rand(j+41))*(k%2?1.12:.84),5)
+    });
+    for(const h of damage){
+      // One marker on the damaged side. A dip gets a matching pair.
+      for(const dir of h.x?[-Math.sign(h.x)]:[-1,1]){
+        const z=m-h.d+3.6,x=curb(lane+dir*3.47,z);
+        box(x,.67,z,.066,1.34,.066,'#413a43');
+        const p=(u,v,d)=>at(x+u,1.48+v,z+d);
+        for(const [w,d,c] of [[.61,.07,'#e0352e'],[.43,.09,'#ffe692']])
+          B.tri(p(0,w,d),p(w,-w*.61,d),p(-w,-w*.61,d),c);
+        for(const [v,y] of [[-.19,-.11],[-.064,.19]])
+          B.quad(p(-.05,v,.11),p(.05,v,.11),p(.05,y,.11),p(-.05,y,.11),'#221926');
+        for(const dz of [0,-1.7]){
+          const a=z+dz-3.1,q=curb(lane+dir*3.01,a);
+          box(q,.15,a,.185,.3,.19,'#ff5426');
+          box(q,.34,a,.145,.12,.15,'#fff6d5');
+          box(q,.49,a,.112,.18,.11,'#ff5426')
+        }
+      }
+    }
     runEvery(12,0,(z,j)=>{
       const d=m-z;
       if(d<6||d>course.length-8)return;
       const curve=Special.slope(id,d+10)-Special.slope(id,d-10);
       const side=Math.sign(curve);
       for(const dir of [-1,1]){
-        const x=lane+dir*3.59;
+        if(damage.some(h=>Math.abs(h.d-d-3.6)<2.1&&h.x*dir<=0))continue;
+        const x=curb(lane+dir*3.59,z);
         box(x,.34,z,.067,.68,.079,'#181926');
         box(x,.59,z,.084,.3,.085,dir<0?'#ec6750':'#eedbb5');
         box(x,.64,z,.089,.056,.09,'#fff6b8');
         if(dir!==side||Math.abs(curve)<.089)continue;
         if(j%2===0){
-          const a=lane+dir*3.88;
+          const a=curb(lane+dir*3.88,z);
           box(a,.69,z,.08,1.38,.086,'#383142');
           const plate=(u,v)=>at(a-dir*u,1.25+v,z+.046);
           B.quad(plate(-.42,-.35),plate(.42,-.35),plate(.42,.35),plate(-.42,.35),'#191821');
@@ -268,8 +454,8 @@ function roadCourse(B,T,L,cam){
       const d=m-z,turn=Special.slope(id,d+12)-Special.slope(id,d-12);
       if(Math.abs(turn)<.23)return;
       const x=lane+Math.sign(turn)*4.34;
-      box(x,.52,z,.05,1.04,.05,'#b38858');
-      box(x,.52,z+6,.05,1.04,.05,'#b38858');
+      box(curb(x,z),.52,z,.05,1.04,.05,'#b38858');
+      box(curb(x,z+6),.52,z+6,.05,1.04,.05,'#b38858');
       for(let k=0;k<8;k++){
         const a=z+k*.75;
         sheet(a,a+.75,x,.82,x,.934,k%2?'#c2393c':'#f6edd1')
@@ -393,6 +579,7 @@ function roadCourse(B,T,L,cam){
   runEvery(3.91,2.1,(z,i)=>{
     const r=rand(i*3),q=rand(i+24);
     if(!woods&&!dry)return;
+    if(race&&sin(i*.74+race.i)+r<.37)return;
     const x=4.52+q*.96;
     const h=.34+.48*r,y=.043;
     grove(q>.52?5:4,x,y,z,h,i,woods);

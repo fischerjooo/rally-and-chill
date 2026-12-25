@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.11.0';
+const RELEASE='1.12.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -198,7 +198,7 @@ function celebrate(now){
     const r=rand(i+41),s=rand(i+9),side=i%2?1:-1;
     const dx=x?x+(r-.5)*136*age:big?hw*(.5+.45*side)-side*hw*(.2+.49*r)*age:hw*(.5+(r-.5)*age);
     const dy=x?y-(.75+s)*48*age*(1.4-age):hh*.48-reach*age*(1.3+s-2.65*age);
-    const tint=[c,cyan,white,pink,lavender][i%5];
+    const tint=spark.part?(i%4?c:white):[c,cyan,white,pink,lavender][i%5];
     if(i%4)rect(floor(dx),floor(dy),2+floor(3*s),3+floor(3*r),tint);
     else icon('star',dx,dy,7+floor(5*s),tint)
   }
@@ -214,13 +214,17 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b))return;
     hot='';
-    const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare()];
+    const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,Trip.spare(),d.level.slice()];
     action();dirty=true;
     if(reduce)return;
-    const [season,cup,model,medals,won,wallet,bolts,skill]=before;
+    const [season,cup,model,medals,won,wallet,bolts,skill,levels]=before;
+    const i=Trip.fitted.i;
     if(d.earned===0&&id==='erase')spark=null;
     else if(d.season>season||d.cup>cup||d.model!==model||d.medals!==medals){
       spark={time:performance.now(),big:d.season>season||won!==d.won,c:gold}
+    }else if(i>=0&&d.level[i]>levels[i]&&menu==='book'){
+      const tile=buttons.find(b=>b.padBox.id==='part'+i)?.padBox;
+      spark={time:performance.now(),x:tile?.cx||x+w/2,y:tile?.cy||y,c:Trip.tints[Trip.tierFor(i)],part:true}
     }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts||skill!==Trip.spare())&&menu==='book'){
       spark={time:performance.now(),x:x+w/2,y,c:green}
     }
@@ -316,11 +320,13 @@ function money(r,y,maxW,mini=false){
   for(let i=0;i<6;i++){
     const left=start+i*(seg+2),fill=clamp(goal.ratio*6-i);
     rect(left,ty,seg,ht,'#544960');
-    if(fill)rect(left,ty,seg*fill,ht,['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i])
+    if(fill)rect(left,ty,seg*fill,ht,goal.ready?green:gold);
+    if(!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
   }
   const tint=hot==='cash'?white:goal.ready?green:gold;
   const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
-  icon(Guide.symbol(goal.id),r-width-ht-7,ty+ht+6,ht+2,tint);
+  const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
+  icon(Guide.symbol(goal.id),r-width-ht-7-beat/2,ty+ht+6-beat/2,ht+2+beat,tint);
   type(line,r,ty+ht+7,ht+1,tint,width,1)
 }
 function toast(now,x,y,w){

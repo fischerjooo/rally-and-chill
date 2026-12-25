@@ -155,6 +155,11 @@ const League=(()=>{
       text(value,x+pad,base+space*.54,14,green,w*.57);
       text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
       bar(x+pad,y+h-9,w-pad*2,fraction,green);
+      if(!reduce&&fraction>0&&fraction<1){
+        const pos=x+pad+(w-pad*2)*fraction;
+        box(pos-1,y+h-12,3,8,white);
+        box(pos-3,y+h-10,7,4,green)
+      }
       desc(g.hint,g.next,'',cyan);
       action('goal',g.action,()=>advance(()=>g.run(visit,open,go)),true,
         C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
@@ -172,6 +177,10 @@ const League=(()=>{
         if(i<N-1)box(mx-1,cy+size/2+3,2,h*.5-size/2-3+gap/2,Guide.complete(path[i+1][0])?green:muted);
         pic(icon,mx-size/2,cy-size/2,size,tint);
         text(name,x+47,cy-7,min(15,h*.37),white,(w-66)*.49);
+        if(active&&!reduce&&!ready){
+          const n=3+sin(performance.now()*.005)*2;
+          box(x+1,cy-n,5,2*n,tint)
+        }
         if(ready)pic('check',x+w-30,cy-8,16,green);
         else{
           const task=Guide.pendingAction(key);
@@ -200,9 +209,10 @@ const League=(()=>{
         if(!levels)return;
         const [x,y,w,h]=slot(row++,parts),size=min(22,h*.62);
         box(x,y,w,h,low);
-        pic(T.actions[i],x+10,y+(h-size)/2,size,green);
+        const tint=T.tints[T.tierFor(i,d.level[i]+levels)];
+        pic(T.actions[i],x+10,y+(h-size)/2,size,tint);
         text(T.upgrades[i],x+size+20,y+h/2-7,14,white,w*.55);
-        text('+'+levels+' Lv',x+w-11,y+h/2-7,14,green,w*.27,1)
+        text('L'+d.level[i]+' > '+(d.level[i]+levels),x+w-11,y+h/2-7,14,tint,w*.31,1)
       });
       desc('+'+Math.round((offer.ratio-1)*100)+'% drive CR',
         offer.count+' upgrades  •  '+offer.price+' CR','',green);
@@ -292,11 +302,12 @@ const League=(()=>{
     }else if(page===4){
       for(let i=0;i<3;i++){
         const R=slot(i,3),[x,y,w,h]=R;
-        tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,gold);
-        pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,gold);
+        const tint=T.rankTint(d.perks[i],L.limits[i]);
+        tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,tint);
+        pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,tint);
         text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-42);
         text(L.effects[i],x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
-        bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],gold)
+        bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],tint)
       }
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
       desc(medals(d.medals),'permanent  •  '+(d.season?'NG+ tuning':'ascend to earn medals'),'',gold);

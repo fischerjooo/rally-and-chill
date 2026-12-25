@@ -12,8 +12,8 @@ The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fi
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
-- Routes open at 5 km, station selection at 6 km and crew trips at 7 km.
-- The **pit** opens at 8.5 km. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
+- Routes open at 6 km, station selection at 7 km and crew trips at 9 km.
+- The **pit** opens at 11 km. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
 
 New features appear with a matching symbol and a short tip. At 1 km with the engine fitted, tap **CR → path** to revisit tips and see the next requirement. Use the arrows to browse milestones. Looking ahead never spends credits.
 
@@ -29,27 +29,32 @@ The drive opens with **Velocity Drift**. If your browser holds the music, tap th
 
 The playlist uses only the [ten looped recordings](docs/soundtrack.md). Each song plays twice before the next fades in. The two shortest recordings, **Street Deck** and **Apex Shift**, play three times. A small music note and title appear on the road when a new track starts.
 
-At 6 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
+At 7 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
 
 Tracks download as you listen. The installed game replays cached recordings offline. With an empty cache you hear the car and road until the connection returns. The player remembers your position, volume and mute setting.
 
 ## Take the wheel
 
-Earn **Club** and reach **14 km** of exploration. Tap the **gold flag** or press **G**. Choose **Practice**. Finish inside the time limit to open the next course. The first six range from Pine Bend to Aurora Pass. Six longer mixed-surface stages follow, ending at White Crown.
+Earn **Club** and reach **20 km** of exploration. Tap the **gold flag** or press **G**. Choose **Practice**. Finish inside the time limit to open the next course. The first six range from Pine Bend to Aurora Pass. Six longer mixed-surface stages follow, ending at White Crown.
 
 - **Read the bend.** The arrow shows the direction. 1 means tight and 6 means fast. The distance counts down to the apex. Check the suggested speed and ease off before a sharp turn.
 - **Brake, turn, accelerate.** Straight-line braking leaves more grip for the corner. A crest unloads the tyres. If the car runs wide, ease off the throttle and unwind some steering. Crossing the shoulder costs one second.
+- **Watch for hazards.** Follow the pass arrow around potholes, bumps and rocks. Brake for a full-width dip. Each hit costs a second and the clean bonus. Suspension softens the loss of grip over holes and bumps.
 - **Listen to the engine.** Shifts briefly interrupt power. The first three courses maintain a rolling pace while you learn to steer. From Coast Dash onward, hold gas on the straights and lift to coast. Look for changes in surface, especially on snow and ice.
 
-A first clearance in practice earns one bolt. Paid entries cost 1–12 bolts up front. Win for CR and 4–37 bolts, with an extra 25% CR and a kit for staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
+A first clearance in practice earns one bolt. Paid entries cost 1–12 bolts up front. Win for CR and 4–37 bolts, with an extra 25% CR and a kit for avoiding hits and staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
 
 Each course awards three stars. Finish, beat the target time and hit both precision lanes. You can earn them across different wins, including free practice. Each of the 36 stars adds 3% to future paid Rally CR. Times, stars and course unlocks stay with you through New Game+. See the [course guide and driving simulations](docs/rally.md).
 
 In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
 
+## Reading the garage
+
+Select a part to inspect it on the moving car. The six bars show its grade, from **white → green → yellow → purple → orange → red**. The level beside the arrow marks the next visible change. The number under the part name shows what one more level buys. A small gold square means you can afford a level. The condition car still uses red for damage.
+
 ## Four chapters to Legend
 
-The career is designed for **one to three days** with breaks. Three simulated schedules of four to seven minutes per visit finished in about 32, 54 and 63 hours. Two visits a day took about 84 hours. [See the milestones, reset rules and playtests](docs/gameplay.md).
+The career is designed for **one to three days** with breaks. Three simulated schedules of four to seven minutes per visit finished in about 32, 60 and 63 hours. Two visits a day took about 84 hours. [See the milestones, reset rules and playtests](docs/gameplay.md).
 
 | Chapter | Goal | Optional shortcut | Reward |
 | --- | --- | --- | --- |
@@ -58,7 +63,7 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 | High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 9 km and team builds at 25 km. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km and team builds at 38 km. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
 ## Ascension and resets
 

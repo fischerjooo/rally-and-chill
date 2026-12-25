@@ -154,16 +154,16 @@ test('one continuous gamepad save can earn, stake and win on the first three roa
     press(0);
     const course=Math.max(i,0);
     assert.equal(Rally.state.i,course);
-    for(let n=0;n<230 && Rally.running();n++){
-      // Update the analog aim every 300 ms. Lift through medium bends.
-      const s=Rally.state,d=s.distance,l=s.speed*.6;
-      const aim=Special.line(course,d+l)-Special.line(course,d)-Special.slope(course,d)*l-s.x-s.heading*l;
-      const curve=Math.abs(Special.slope(course,d+22)-Special.slope(course,d+4));
-      device.axes[0]=Math.abs(aim)<.2?0:Math.sign(aim)*(.16+.84*Math.min(1,Math.abs(aim)));
-      hold(7,curve<.17?.85:0);
-      hold(6,curve>.22&&s.speed>26?.85:0);
-      if(d>Rally.tracks[course].length-50)hold(0);
-      frames(6);
+    for(let n=0;n<550 && Rally.running();n++){
+      // Plan from the visible corner and hazards, then drive through
+      // the normal stick dead zone, independent triggers and buttons.
+      const s=Rally.state;
+      const {turn,brake,push}=require('./fixtures/rally-driver.cjs')(Special,s,{analog:true,attack:2});
+      device.axes[0]=turn?Math.sign(turn)*(.16+.84*Math.abs(turn)):0;
+      hold(7,push?1:0);
+      hold(6,brake?1:0);
+      if(s.distance>Rally.tracks[course].length-50)hold(0);
+      frames(3);
     }
     frames(12);
     assert(Rally.receipt?.win && Rally.receipt.clean);

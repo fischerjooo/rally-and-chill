@@ -47,13 +47,13 @@ test('New Game+ silhouettes differ in 3D with the same paint and equipment', () 
   assert.deepEqual(envelope(buildCelica()),stock);
 });
 
-test('engine, lighting, wing and cargo milestones fit each car and grow in three steps', () => {
+test('engine, lighting, wing and cargo grow at all six garage grades on every shell', () => {
   const {Trip,buildCelica}=game({data:{season:4,won:true}});
   for(const [id,name] of Trip.legacy.models.entries()){
     if(id)assert.ok(Trip.legacy.select(id));
     let previous;
-    for(const level of [0,1,3,6]){
-      for(const slot of [0,3,6,7])Trip.data.level[slot]=level;
+    for(let grade=-1;grade<Trip.tints.length;grade++){
+      for(const slot of [0,3,6,7])Trip.data.level[slot]=Trip.grades(slot)[grade]??0;
       const {car}=buildCelica(), v=car.vertices;
       const shape={scoop:0,lamps:0,blade:0,cargo:0};
       for(let i=0;i<car.length;i+=10){
@@ -65,7 +65,7 @@ test('engine, lighting, wing and cargo milestones fit each car and grow in three
         if(x<.58&&z>.25&&z<.77)shape.cargo=Math.max(shape.cargo,y)
       }
       if(previous)for(const part of Object.keys(shape)){
-        assert.ok(shape[part]>previous[part],name+' '+part+' level '+level)
+        assert.ok(shape[part]>previous[part],name+' '+part+' grade '+grade)
       }
       previous=shape;
     }
@@ -74,12 +74,13 @@ test('engine, lighting, wing and cargo milestones fit each car and grow in three
 
 test('upgraded chassis keep working lights and rain rig at full equipment', () => {
   const {Trip,Service,buildCelica} = game({data:{season:4,cup:8,won:true,paint:4}});
-  Trip.data.level.fill(6);
+  Trip.data.level.splice(0,Trip.limit.length,...Trip.limit);
   const stock = buildCelica().car.length;
   for (const id of [1,2,3,4]) {
     assert.ok(Trip.legacy.select(id));
     const model = buildCelica();
     assert.ok(model.car.length < stock*1.05, 'Keep vertex growth below 5%');
+    assert.ok(model.car.length < 64000*10, 'Equipped mesh fits its initial buffer');
     const snapshot = event => {
       model.pose(2.4,.05,0,event);
       const {vertices,length} = model.car;
@@ -105,8 +106,8 @@ test('reloading between wing milestones keeps the mounted wing at the same heigh
       Trip.data.level[6]=level;
       return envelope(buildCelica()).wing;
     };
-    assert.equal(height(1),height(2));
     assert.equal(height(3),height(4));
-    assert.equal(height(3),height(5));
+    assert.equal(height(5),height(7));
+    assert.equal(height(8),height(11));
   }
 });

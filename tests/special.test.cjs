@@ -24,21 +24,19 @@ function attempt(i, {interval = 18, lag = 0, mode = 'cruise', grip = 0} = {}) {
       const ahead = s.speed * .55;
       const error = line(i, d+ahead) - line(i, d) - slope(i, d)*ahead - s.x - s.heading*ahead;
       const side = Math.abs(error) > .55 ? Math.sign(error) : 0;
-      const bend = Math.abs(slope(i, d+22) - slope(i, d+4));
       if (mode === 'coast') next = [0, false, false];
       if (mode === 'gasOnly') next = [0, false, true];
       if (mode === 'lock') next = [1, false, true];
       if (mode === 'cruise') next = [side, false, false];
       if (mode === 'push') next = [side, false, true];
-      if (mode === 'pace') next = [side, bend > .22 && s.speed > 26, bend < .17];
-      if (mode === 'notes') {
-        const {turn,brake,push}=plan(model,s);
-        next=[turn,brake,push]
+      if (mode === 'assist' || mode === 'notes' || mode === 'quick') {
+        const {turn,brake,push}=plan(model,s,{quick:mode!=='notes'});
+        next=[turn,brake,mode!=='assist'&&push]
       }
     }
     if (frame % interval === lag) keys = next;
     step(s, 1/60, ...keys);
-    assert.ok(Math.abs(s.x) <= 2.45);
+    assert.ok(Math.abs(s.x) <= model.edge(i,s.distance)+.25);
     if (s.distance === track.length || s.time === track.limit) return s;
   }
   assert.fail('stage did not terminate');
@@ -54,7 +52,74 @@ test('the drawn line and the tangent used by tyres agree at every bend and both 
       assert.ok(Math.abs(derivative) < .62);
       const vertical=(height(i,d+.001)-height(i,d-.001))/.002;
       assert.ok(Math.abs(vertical-grade(i,d))<1e-8);
-      assert.ok(Math.abs(vertical)<.11);
+      assert.ok(Math.abs(vertical)<.16);
+    }
+  }
+});
+
+test('narrow sections leave room to evade every marked obstacle and recover before a gate',()=>{
+  const counts={};
+  for(const [i,t] of tracks.entries()){
+    let minWidth=Infinity;
+    for(let d=0;d<t.length;d++){
+      const width=model.edge(i,d);
+      assert(width>=1.6&&width<=model.zone.outer);
+      assert(Math.abs(width-model.edge(i,d+1))<.03);
+      minWidth=Math.min(minWidth,width);
+    }
+    if(i>=7)assert(minWidth<1.75);
+    for(const f of [1,2])assert.equal(model.edge(i,t.length*f/3),model.zone.outer);
+    let last=-Infinity;
+    for(const h of t.hazards){
+      counts[h.type]=(counts[h.type]||0)+1;
+      assert(h.d-last>=110);
+      for(const f of [0,1,2,3])assert(Math.abs(t.length*f/3-h.d)>=75);
+      last=h.d;
+      if(h.type==='dip'){
+        assert(h.speed>=65&&h.speed<=95);
+        assert(!model.unsafe(h,1,(h.speed+.4)/3.6));
+        assert(model.unsafe(h,-1,(h.speed+.6)/3.6));
+        assert(grade(i,h.d-2)<grade(i,h.d-2,true)-.04);
+        assert(grade(i,h.d+2)>grade(i,h.d+2,true)+.04);
+        for(const edge of [h.d-5,h.d+5])assert.equal(grade(i,edge),grade(i,edge,true));
+      }else{
+        assert(model.unsafe(h,h.x,1));
+        assert(!model.unsafe(h,-Math.sign(h.x),40));
+      }
+    }
+  }
+  for(const type of ['hole','bump','rock','dip'])assert(counts[type]>=10);
+});
+
+test('every obstacle uses the same swept crossing at 10 and 120 Hz, charges once and recovers',()=>{
+  for(const [i,t] of tracks.entries())for(const [j,h] of t.hazards.entries()){
+    function crossing(hz,avoid){
+      const s=create(i);
+      s.hazard=j;
+      s.distance=h.d-.02;
+      s.speed=avoid&&h.speed?h.speed/3.6:34;
+      s.x=avoid?-Math.sign(h.x):h.x;
+      for(let f=0;f<hz/10;f++)step(s,1/hz);
+      assert.equal(s.hazard,j+1);
+      assert.equal(s.hits,avoid?0:1);
+      assert.equal(s.penalty,s.hits);
+      assert.equal(s.impact>0,!avoid);
+      assert(Math.abs(s.time-s.hits-.1)<1e-8);
+      return s;
+    }
+    for(const avoid of [true,false]){
+      const slow=crossing(10,avoid),fast=crossing(120,avoid);
+      for(const key of ['speed','x','heading','impact'])assert(Math.abs(slow[key]-fast[key])<1e-8);
+      if(!avoid){
+        if(h.type==='dip')assert(fast.speed<=h.speed/3.6+1);
+        else{
+          assert(Math.abs(fast.speed-34*({bump:.86,hole:.8,rock:.66})[h.type])<1);
+          const direction=h.type==='hole'?1:-1;
+          assert.equal(Math.sign(fast.yaw),direction*Math.sign(h.x));
+        }
+        step(fast,.6);
+        assert.equal(fast.impact,0);
+      }
     }
   }
 });
@@ -74,12 +139,12 @@ test('each rally requires steering, even with full tyres and the accelerator pin
   }
 });
 
-test('the first three courses teach steering before nine stages require throttle and braking', () => {
+test('three rolling starts teach steering and braking before nine stages require throttle', () => {
   for (const [i, track] of tracks.entries()) {
-    const s = attempt(i);
+    const s = attempt(i,{mode:'assist',interval:9,lag:3});
     if(i>2){
       assert.ok(s.distance<track.length && s.time===track.limit);
-      const fast=attempt(i,{mode:'notes'});
+      const fast=attempt(i,{mode:'quick',interval:9,lag:3});
       assert.equal(fast.distance,track.length);
       assert.ok(fast.time<track.limit);
       continue;
@@ -93,14 +158,14 @@ test('the first three courses teach steering before nine stages require throttle
   }
 });
 
-test('lifting and braking before the ice bends beat flat out steering with delayed inputs', () => {
+test('reading hazards and braking before the snow bends beat flat out steering with delayed inputs', () => {
   // Decisions every 400 ms take 250 ms to reach the car.
   const delayed = {interval:24, lag:15};
   const beginner = attempt(0, {...delayed, mode:'push'});
   assert.equal(beginner.distance, tracks[0].length);
   assert.ok(beginner.hits > 0 && beginner.time < tracks[0].limit);
   const push = attempt(2, {...delayed, mode:'push'});
-  const pace = attempt(2, {...delayed, mode:'pace'});
+  const pace = attempt(2, {...delayed, mode:'notes'});
   assert.ok(pace.hits < push.hits);
   assert.equal(pace.distance, tracks[2].length);
   assert.ok(pace.time < push.time);
@@ -277,7 +342,7 @@ test('at the same entry speed a crest, a slick surface or hard braking leaves le
 
 test('a late stage punishes full gas, a paced stock driver can still win on digital controls',()=>{
   for (const i of [9,10,11]){
-    const flat=attempt(i,{mode:'push'}),paced=attempt(i,{mode:'notes'});
+    const flat=attempt(i,{mode:'push'}),paced=attempt(i,{mode:'quick',interval:9,lag:3});
     assert(flat.hits>paced.hits);
     assert.equal(paced.distance,tracks[i].length);
     assert(paced.time<flat.time)

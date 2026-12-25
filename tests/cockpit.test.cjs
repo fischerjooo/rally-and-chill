@@ -228,3 +228,29 @@ test('hitting a shoulder eases the Rally seat without changing the race',()=>{
   assert.deepEqual(seat.result,chase.result);
   assert.ok(seat.peak<chase.peak*.3);
 });
+
+test('moving finger noise stays damped through changes of direction at 20–90 Hz',()=>{
+  for(const [width,hz] of [[320,20],[390,60],[844,30],[1280,90]]){
+    const g=game({unlocked:true,width,height:844});
+    g.nextCamera(5);g.camera();
+    const x=width*.6,scale=Math.min(width*.142,130);
+    const finger=(kind,X)=>g.view.emit(kind,{pointerId:6,button:0,clientX:X,clientY:410});
+    const projected=vm.runInContext(
+      'dt=>{t=drive.time;m=drive.meters;return courseCamera(lens(dt,performance.now())).yaw}',g.window);
+    const yaw=[],hands=[];
+    finger('pointerdown',x);
+    for(let i=0;i<5*hz;i++){
+      finger('pointermove',x-scale*(.8+.43*Math.sin(4*i/hz))+2*Math.sin(i*1.1));
+      g.play(1/hz,hz);
+      yaw.push(projected(1/hz));hands.push(g.steer.wheel);
+    }
+    // Exclude the initial grab. A disconnected column would also have
+    // low acceleration, so require a full response in both directions.
+    function rms(samples){
+      const error=samples.slice(hz).map((v,i)=>v-2*samples[i+hz-1]+samples[i+hz-2]);
+      return Math.sqrt(error.reduce((sum,n)=>sum+n*n,0)/error.length)*hz*hz;
+    }
+    assert(Math.max(...hands)>.55 && Math.min(...hands)<-.36);
+    assert(rms(yaw)<.95 && rms(hands)<16,hz+' Hz acceleration');
+  }
+});

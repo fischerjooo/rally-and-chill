@@ -18,6 +18,22 @@ const Trip=(()=>{
   const prices=[12,32,65,110,155,240,395,620,985,1550];
   const growth=[1.54,1.58,2.25,1.93,1.87,1.86,1.99,2.05,1.95,2.15];
   const limit=[50,50,6,12,12,12,12,12,12,8];
+  const tints=['#d7d9de','#80eb9b','#ffe164','#c195ff','#ff974d','#ff5966'];
+  const thresholds={6:[1,2,3,4,5,6],8:[1,2,3,4,6,8],12:[1,2,3,5,8,12],50:[1,2,5,12,25,50]};
+  const grades=i=>thresholds[limit[i]];
+  const tierFor=(i,l=data.level[i])=>Math.max(0,grades(i).findLastIndex(n=>l>=n));
+  const rankTint=(n,cap)=>tints[n?Math.ceil(5*n/cap):0];
+  const parts=['intake','navigator','dash cam','light pod','wheels','aerial','spoiler','roof rack','ride height','team paint'];
+  const fitted={i:-1,level:0,at:0};
+  function nextFit(i,l=data.level[i]){
+    return grades(i).find(n=>n>l)
+  }
+  function gain(i){
+    const l=data.level.slice(),max=l[i]===limit[i];
+    const factor=motor(l);
+    l[i]=max?0:l[i]+1;
+    return rate()*Math.abs(motor(l)/factor-1)
+  }
   const actions=['power','notes','timer','beam','grip','tune','wind','sleep','spring','paint'];
   const tasks=['travel','photos','boosts'];
   const runs=['recon','service','enduro'],minutes=[2,10,60],bolts=[2,7,30],rewards=[28,112,510];
@@ -67,7 +83,7 @@ const Trip=(()=>{
   const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
   const payout=()=>(1+.14*data.level[8]+.2*data.shop[3])*(data.model===4?1.25:1);
   const journeyTime=i=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*data.perks[2]);
-  const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level);
+  const cost=(i,level=data.level[i])=>Math.ceil(prices[i]*growth[i]**level*(1+.043*Math.min(8,level)));
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
   const next=()=>steps.find(s=>s.at>data.earned);
   const can=i=>career.part(i)&&data.level[i]<limit[i]&&data.wallet>=cost(i);
@@ -132,13 +148,15 @@ const Trip=(()=>{
       return false
     }
     data.wallet-=cost(i);install(i);
-    if(!automatic)show(upgrades[i]+'  Lv '+data.level[i]);save();return true
+    if(!automatic||grades(i).includes(data.level[i]))show(upgrades[i]+'  L'+data.level[i]+' fitted',tints[tierFor(i)],1.9);
+    save();return true
   }
   function install(i,defer=false){
     data.level[i]++;
+    Object.assign(fitted,{i,level:data.level[i],at:performance.now()});
     if(i===9&&data.level[i]<=4)data.paint=data.level[i];
     if(data.level[i]>=limit[i]&&data.target===i)data.target=-1;
-    if(!defer&&typeof fitCar==="function"&&(i===9?data.level[i]<=4||data.level[i]===6:[1,3,6].includes(data.level[i])))fitCar(i===9)
+    if(!defer&&typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9)
   }
   function paint(i){
     if(!paints[i]||i>data.level[9])return false;
@@ -414,6 +432,7 @@ const Trip=(()=>{
   }
   function restore(candidate){
     if(loadedAt)return;
+    fitted.i=-1;
     const now=loadedAt=Date.now();
     try{state=candidate||JSON.parse(window.localStorage.getItem(key))||{}}catch{state={};storage=false}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
@@ -501,6 +520,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,credit,install,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,needed,nextPoint,cap,awayRate,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
