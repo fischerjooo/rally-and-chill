@@ -1,0 +1,58 @@
+# Rally Rama · Studio playthroughs
+
+Thirty focused passes, starting with v1.12.0 at 54ae25c. Each entry describes a browser playtest before and after the change. The release record is in the corresponding merged pull request and GitHub Actions run. Checklist marks refer to verified implementation. Publication is checked separately against the exact release commit.
+
+All personas are critical perspectives simulated by software agents. Screenshots use Chromium and WebGL with software graphics. Tests combine real pointer, keyboard and touch events with controlled saves, animation frames and time jumps. Hardware performance, human enjoyment and real-world accessibility outcomes remain unverified. Scores are editorial assessments out of ten, not participant ratings. Unchanged scores carry forward the latest evidence. U indicates insufficient evidence. Overall polish is a separate judgement, with 9.5 reserved for exceptional release quality.
+
+## Score key
+
+FI First impressions · VB Visual beauty · AD Art direction · UI UI consistency · UX UX clarity · CG Core gameplay · FF Fun factor · GF Game feel · AN Animation quality · RS Reward satisfaction · ID Idle experience · PR Progression · EC Economy balance · LT Long-term motivation · MO Mobile experience · DE Desktop experience · AC Accessibility · PE Performance · ST Stability · OP Overall polish
+
+**Baseline**  FI 6.7 · VB 7.8 · AD 8 · UI 7.1 · UX 6.1 · CG 7 · FF 6.8 · GF 7 · AN 7 · RS 6.7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 6.6 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 6.9
+
+## Checklist
+
+- [x] 01 Baseline audit
+- [ ] 02 Opening ten seconds
+- [ ] 03 Onboarding
+- [ ] 04 Core loop
+- [ ] 05 Navigation
+- [ ] 06 Art direction
+- [ ] 07 Colour and contrast
+- [ ] 08 Type and numbers
+- [ ] 09 Controls and components
+- [ ] 10 World and depth
+- [ ] 11 Input feel
+- [ ] 12 Motion and timing
+- [ ] 13 Rewards
+- [ ] 14 Upgrade feedback
+- [ ] 15 Audio
+- [ ] 16 Early economy
+- [ ] 17 Mid-game choices
+- [ ] 18 Long-term play
+- [ ] 19 Offline and automation
+- [ ] 20 Goals and prestige
+- [ ] 21 Phone ergonomics
+- [ ] 22 Desktop
+- [ ] 23 Accessibility
+- [ ] 24 Anticipation
+- [ ] 25 Reducing friction
+- [ ] 26 Performance
+- [ ] 27 Save recovery
+- [ ] 28 Pixel inspection
+- [ ] 29 Independent playthrough
+- [ ] 30 Release review
+
+## ITERATION 01/30
+
+- **Primary focus**  Baseline audit
+- **Playtest performed**  Played a clean install through the first fit. Reviewed an advanced save, inspected the renderer, PWA, roadbook, save and test architecture, and compared findings with an independent newcomer review.
+- **Problems discovered**  After the first purchase, the only prominent action asked for 20 CR with less than 2 CR left. Its white hover state suggested it would work.
+- **Severity**  High
+- **Player impact**  A new player loses the next objective immediately after the first success.
+- **Changes implemented**  Split the first fitted card between driving and upgrades. A live kilometre bar leads into the actual job. Unaffordable buys stay subdued on hover. Kept manual purchases available instead of forcing the player back to the road.
+- **Verification performed**  Retried the first purchase, returned to driving, reopened the garage and claimed one bolt. The second claim failed as intended. All 23 targeted tests passed. Chromium at 1280×720, 320×568. 4 captures. No page, console or WebGL errors in the recorded checks.
+- **Before and after comparison**  The next action stays visible beside the rising price. The previously blank part of the button now shows progress to 1 km.
+- **Quality scores**  FI 6.9 · VB 7.8 · AD 8 · UI 7.1 · UX 6.6 · CG 7.1 · FF 6.8 · GF 7 · AN 7 · RS 6.7 · ID 7 · PR 7.1 · EC 6.5 · LT 5.9 · MO 6.8 · DE 7.3 · AC 5.8 · PE U · ST 7.4 · OP 7
+- **Remaining issues**  The opening slides can outlast the first unlock. Late-game actions are crowded and guidance can recommend the wrong fund.
+- **Next priority**  Shorten the time to a meaningful first choice.

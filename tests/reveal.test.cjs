@@ -39,7 +39,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Buy engine').click();
   t.credit(5000,true);
   book.draw();
-  assert.deepEqual(list(''),['Back to drive','Buy engine'],'cash cannot skip the opening lesson');
+  assert.deepEqual(list(''),['Back to drive','Drive to first job','Buy engine'],'cash cannot skip the opening lesson');
 
   play(48,1);
   book.draw();

@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.12.0';
+const RELEASE='1.13.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
