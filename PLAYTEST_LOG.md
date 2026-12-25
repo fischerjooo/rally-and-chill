@@ -955,7 +955,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S26 Performance
 - [x] S27 Save recovery
 - [x] S28 Pixel inspection
-- [ ] S29 Independent replay
+- [x] S29 Independent replay
 - [ ] S30 Release audit
 
 ## SUNSET ITERATION 01/30
@@ -1349,3 +1349,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.7 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.5 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.7 · OP 8.4
 - **Remaining issues** Smallest tabs remain under 44 pixels wide
 - **Next priority** Independent replay
+
+## SUNSET ITERATION 29/30
+
+- **Primary focus** Independent replay
+- **Playtest performed** late · 320×568,1366×768 · cash
+- **Problems discovered** An independent AI playthrough found 0.92 L reported as empty in Journey
+- **Severity** Medium
+- **Player impact** The wrong fuel reading obscured why income was down ten percent
+- **Changes implemented** #49 Share an accurate low-fuel formatter across Journey and the pump
+- **Verification performed** Independent normal-time fresh run earned the first bolt and reloaded. Advanced runs refuelled, opened Rally and reloaded. Reproduced the fraction in both browsers and tested 0.92, 0.001 and empty. Independent AI review — PASS Both panels use the same litre formatter, the less-than glyph exists and near-zero and empty fuel remain distinct in tested income factors.
+- **Before and after comparison** Match Journey fuel readings to the pump down to the last fraction of a litre
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.2 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.5 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.8 · OP 8.3
+- **Remaining issues** Independent rating 8.3. Small tabs and high late-game density still limit clarity
+- **Next priority** Release audit
