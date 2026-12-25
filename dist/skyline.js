@@ -141,6 +141,12 @@ function skyline(B,cam){
 }
 // A second chase balloon joins the meet after Rookie. Wind follows the
 // valley axis and the low gondolas can disappear behind the pine ridge.
+const balloonShape=[[-2.7,.48],[-.35,2.1],[1.2,1.9],[2.25,1],[2.4,0]].map(
+  ([y,r])=>Array.from({length:8},(_,j)=>{
+    const a=j*.7854;
+    return {x:r*Math.cos(a),y,z:r*Math.sin(a),shade:.77+.22*Math.sin(a),p:[0,0,0]}
+  }));
+// Mesh.quad copies positions immediately, so both balloons share one scratch mesh.
 function festival(B,cam,frame){
   const angle=.576+frame.yaw,c=cos(angle),s=sin(angle);
   const old=B.cover,t=reduce?0:drive.time;
@@ -152,11 +158,16 @@ function festival(B,cam,frame){
     const point=(x,y,z)=>[cam.x+(u+x)*c-(v+z)*s,cam.eye+h+y,cam.z+(u+x)*s+(v+z)*c];
     const bands=i?['#78b4b5','#33516a']:['#ffc078','#bd5358'];
     let last;
-    for(const [y,r] of [[-2.7,.48],[-.35,2.1],[1.2,1.9],[2.25,1],[2.4,0]]){
-      const ring=Array.from({length:8},(_,j)=>point(r*cos(j*.7854),y,r*sin(j*.7854)));
+    for(const ring of balloonShape){
+      for(const node of ring){
+        const {p,x,y,z}=node;
+        p[0]=cam.x+(u+x)*c-(v+z)*s;
+        p[1]=cam.eye+h+y;
+        p[2]=cam.z+(u+x)*s+(v+z)*c
+      }
       if(last)for(let j=0;j<8;j++){
         const k=(j+1)%8;
-        B.quad(last[j],last[k],ring[k],ring[j],bands[j%2],null,.77+.22*sin(j*.7854),12)
+        B.quad(last[j].p,last[k].p,ring[k].p,ring[j].p,bands[j%2],null,ring[j].shade,12)
       }
       last=ring
     }

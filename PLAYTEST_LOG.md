@@ -952,7 +952,7 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - [x] S23 Accessibility
 - [x] S24 Anticipation
 - [x] S25 Friction
-- [ ] S26 Performance
+- [x] S26 Performance
 - [ ] S27 Save recovery
 - [ ] S28 Pixel inspection
 - [ ] S29 Independent replay
@@ -1307,3 +1307,17 @@ Baseline FI 7.4 · VB 8.3 · AD 8.6 · UI 7.6 · UX 6.6 · CG 7.5 · FF 7.2 · G
 - **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE U · ST 8.1 · OP 8.4
 - **Remaining issues** The balloon mesh allocates ring arrays every frame
 - **Next priority** Performance
+
+## SUNSET ITERATION 26/30
+
+- **Primary focus** Performance
+- **Playtest performed** late · 360×800,1280×720 · garage → close
+- **Problems discovered** The festival mesh remade ten ring arrays per frame
+- **Severity** Medium
+- **Player impact** Idle viewing incurred avoidable allocation and geometry cost
+- **Changes implemented** #46 Precompute the balloon shape and reuse transformed vertices across both meshes
+- **Verification performed** Compared renders, 3960 vertex values and aggregate output. In three 3000-frame isolated samples the median fell from 267 to 83 ms and counted ring allocations from 30000 to zero. Gzip 201203 bytes. Independent AI review — PASS Mesh.vertex copies all coordinates immediately into the vertex buffer, so shared points cannot alias prior draws. Both balloon silhouettes survived on phone and desktop.
+- **Before and after comparison** Reuse the valley mesh between frames and eliminate repeated trigonometry
+- **Quality scores** FI 8 · VB 8.8 · AD 8.9 · UI 8.7 · UX 8.6 · CG 8.4 · FF 8.1 · GF 8.3 · AN 8.3 · RS 8.5 · ID 8.5 · PR 8.5 · EC 7.9 · LT 7.9 · MO 8.4 · DE 8.7 · AC 8.4 · PE 7.6 · ST 8.3 · OP 8.4
+- **Remaining issues** The microbenchmark cannot establish device frame rate
+- **Next priority** Save recovery
