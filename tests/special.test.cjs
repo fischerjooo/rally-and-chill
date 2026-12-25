@@ -7,7 +7,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../dist/special.js'), 'utf8');
-const {tracks, create, line, slope, step} = vm.runInNewContext(source + '\nSpecial');
+const model = vm.runInNewContext(source + '\nSpecial');
+const {tracks, create, line, slope, step, grade, height, surface, note} = model;
+const plan = require('./fixtures/rally-driver.cjs');
 
 // A test driver can only look down the road and tap the steering buttons.
 // Sample a point just over half a second ahead and estimate where the car
@@ -29,6 +31,10 @@ function attempt(i, {interval = 18, lag = 0, mode = 'cruise', grip = 0} = {}) {
       if (mode === 'cruise') next = [side, false, false];
       if (mode === 'push') next = [side, false, true];
       if (mode === 'pace') next = [side, bend > .22 && s.speed > 26, bend < .17];
+      if (mode === 'notes') {
+        const {turn,brake,push}=plan(model,s);
+        next=[turn,brake,push]
+      }
     }
     if (frame % interval === lag) keys = next;
     step(s, 1/60, ...keys);
@@ -45,7 +51,10 @@ test('the drawn line and the tangent used by tyres agree at every bend and both 
     for (let d = 0; d <= track.length; d++) {
       const derivative = (line(i,d+.001)-line(i,d-.001))/.002;
       assert.ok(Math.abs(derivative-slope(i,d)) < 1e-8);
-      assert.ok(Math.abs(derivative) < .45);
+      assert.ok(Math.abs(derivative) < .62);
+      const vertical=(height(i,d+.001)-height(i,d-.001))/.002;
+      assert.ok(Math.abs(vertical-grade(i,d))<1e-8);
+      assert.ok(Math.abs(vertical)<.11);
     }
   }
 });
@@ -55,7 +64,9 @@ test('each rally requires steering, even with full tyres and the accelerator pin
     for (const mode of ['coast', 'gasOnly', 'lock']) {
       const s = attempt(i, {mode, grip:1});
       assert.equal(s.time, track.limit);
-      assert.ok(s.distance < track.length && s.hits > 0);
+      assert.ok(s.distance < track.length);
+      if (mode!=='coast'||track.assist) assert.ok(s.hits>0);
+      else assert.equal(s.speed,0);
       const stopped = {...s};
       step(s, .1, -1, false, true);
       assert.deepEqual({...s}, stopped);
@@ -63,12 +74,12 @@ test('each rally requires steering, even with full tyres and the accelerator pin
   }
 });
 
-test('the first three courses teach steering before the last three require speed', () => {
+test('the first three courses teach steering before nine stages require throttle and braking', () => {
   for (const [i, track] of tracks.entries()) {
     const s = attempt(i);
     if(i>2){
       assert.ok(s.distance<track.length && s.time===track.limit);
-      const fast=attempt(i,{mode:'pace'});
+      const fast=attempt(i,{mode:'notes'});
       assert.equal(fast.distance,track.length);
       assert.ok(fast.time<track.limit);
       continue;
@@ -195,5 +206,80 @@ test('precision gates alternate, count the centre exactly once and use road side
         assert.equal(car.marks,direction===1?gate:0);
       }
     }
+  }
+});
+
+test('every note agrees with the bend, changes in road grip, and the navigator lead',()=>{
+  let earlier=0;
+  for(const [i,t] of tracks.entries()){
+    const s=create(i);
+    assert.equal(t.assist,i<3);
+    for(const hint of t.notes){
+      s.distance=hint.apex-1;
+      const n=note(s);
+      assert.equal(n.distance,1);
+      assert.equal(n.surface,surface(i,hint.apex));
+      assert.equal(n.heading,Math.sign(slope(i,hint.apex+2)-slope(i,hint.apex-2)));
+      assert(n.speed>=40&&n.speed<=150&&n.severity>=1&&n.severity<=6);
+    }
+    for(let d=0;d<t.length;d+=2){
+      s.distance=d;
+      if(note(s,true)&&!note(s))earlier++;
+    }
+    s.distance=t.length;
+    assert.equal(note(s,true),null);
+  }
+  assert(earlier>100);
+  const finale=tracks.length-1;
+  assert.equal(surface(finale,539.9),'snow');
+  assert.equal(surface(finale,540),'ice');
+  assert.equal(surface(finale,880),'tarmac');
+  assert.equal(surface(finale,2100),'ice');
+  assert(tracks[10].rain)
+});
+
+test('lifting coasts, holding the brake stops the car, then throttle pulls through gears',()=>{
+  const gas=create(3),lift=create(3),stop=create(3);
+  step(gas,1,0,false,true);
+  step(lift,1);
+  step(stop,1,0,true,true);
+  assert(gas.speed>18&&lift.speed<18&&lift.speed>stop.speed);
+  assert(gas.pitch>0&&stop.pitch<0&&gas.throttle>.95&&stop.brake>.95);
+  step(stop,2,0,true);
+  assert.equal(stop.speed,0);
+  assert.equal(stop.gear,1);
+  const at=stop.distance;
+  step(stop,.2,0,true);
+  assert.equal(stop.distance,at);
+  let interrupted=false;
+  for(let f=0;f<200;f++){
+    step(stop,1/60,0,false,true);
+    if(stop.shift>0)interrupted=true;
+    assert(stop.revs>=.12&&stop.revs<=1);
+  }
+  assert(interrupted&&stop.gear>=2&&stop.distance>at)
+});
+
+test('at the same entry speed a crest, a slick surface or hard braking leaves less grip',()=>{
+  function arc(i,d,brake=0){
+    const s=create(i);
+    s.speed=32;s.distance=d;
+    step(s,.35,1,brake);
+    assert(s.roll>0&&s.drift<0&&s.yaw>0&&s.slip>0);
+    return s
+  }
+  const dry=arc(3,0),ice=arc(5,0),braking=arc(3,0,1);
+  assert(dry.yaw>ice.yaw&&dry.slip<ice.slip);
+  assert(dry.yaw>braking.yaw&&dry.speed>braking.speed);
+  const crest=arc(9,tracks[9].length/10),dip=arc(9,0);
+  assert(crest.yaw<dip.yaw&&crest.slip>dip.slip)
+});
+
+test('a late stage punishes full gas, a paced stock driver can still win on digital controls',()=>{
+  for (const i of [9,10,11]){
+    const flat=attempt(i,{mode:'push'}),paced=attempt(i,{mode:'notes'});
+    assert(flat.hits>paced.hits);
+    assert.equal(paced.distance,tracks[i].length);
+    assert(paced.time<flat.time)
   }
 });

@@ -1,17 +1,21 @@
 # Rally Rama
 
-An idle rally game with a moving 3D camera, a low-resolution sunset and an 18-song soundtrack. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for a one-minute Rally.
+An idle rally game with a moving 3D camera, a low-resolution sunset and ten MP3 recordings. Let the car drive through ten landscapes, repair worn parts in the pit or take the wheel for twelve timed Rally courses.
 
 **GitHub Pages** · [Main game](https://fischerjooo.github.io/rally-rama/) · [PR betas](https://fischerjooo.github.io/rally-rama/beta/) · [Screenshot gallery](https://fischerjooo.github.io/rally-rama/screenshots/) · [Actions](https://github.com/fischerjooo/rally-rama/actions)
 
 ## Start your journey
 
-Let the car drive. The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fit your first part. After a kilometre, tap **CR → Claim job** for a bolt. The next goal stays under your balance.
+The animated welcome plays once over the live drive. **Show me** steps through three tips. **Skip**, **Escape** or gamepad **B** goes straight to the road. Leave it alone and the car keeps earning while the introduction finishes.
+
+The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fit your first part. After a kilometre, tap **CR → Claim job** for a bolt. The next goal stays under your balance.
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
 - Routes open at 5 km, station selection at 6 km and crew trips at 7 km.
 - The **pit** opens at 8.5 km. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
+
+New features appear with a matching symbol and a short tip. At 1 km with the engine fitted, tap **CR → path** to revisit tips and see the next requirement. Use the arrows to browse milestones. Looking ahead never spends credits.
 
 These distances measure exploration. It waits for the engine, the first job and the first two plates. Wallet income and actual mileage continue while you are away. A full reset brings back the same quiet start.
 
@@ -23,19 +27,23 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 
 The drive opens with **Velocity Drift**. If your browser holds the music, tap the road or press a driving key. The title menu has sound and pause controls from the first drive. **M** toggles audio.
 
-The playlist mixes [ten recordings](docs/soundtrack.md) with eight of the original synth tracks. Each song plays twice before the next fades in. The two shortest recordings, **Street Deck** and **Apex Shift**, play three times. A small music note and title appear on the road when a new track starts.
+The playlist uses only the [ten looped recordings](docs/soundtrack.md). Each song plays twice before the next fades in. The two shortest recordings, **Street Deck** and **Apex Shift**, play three times. A small music note and title appear on the road when a new track starts.
 
-At 6 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. The cyan discs are recordings and the lilac keys are synth tracks. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
+At 6 km of exploration, tap the music note or press **R**. In **Songs**, choose a track, skip, drag the playhead or adjust music volume. **FM** lets you tune the stations you’ve earned for your postcard collection. Each station has a featured song.
 
-Tracks download as you listen. The installed game can replay cached songs offline and switches to a synth track when a recording is unavailable. The player remembers your position, volume and mute setting.
+Tracks download as you listen. The installed game replays cached recordings offline. With an empty cache you hear the car and road until the connection returns. The player remembers your position, volume and mute setting.
 
 ## Take the wheel
 
-Earn **Club** and reach **14 km** of exploration. Tap the **gold flag** or press **G**. Start with **Practice**. Look ahead and tap left or right before each bend. Use gas on straights and brake before the sharp turns. The car keeps rolling with both pedals released. Each trip across the shoulder costs a second. Beat the clock to unlock Red Mesa, Frost Run, Coast Dash, Neon Mile and Aurora Pass. The last three require gas on the straights.
+Earn **Club** and reach **14 km** of exploration. Tap the **gold flag** or press **G**. Choose **Practice**. Finish inside the time limit to open the next course. The first six range from Pine Bend to Aurora Pass. Six longer mixed-surface stages follow, ending at White Crown.
 
-A first clearance in practice earns one bolt. Paid entries cost 1–6 bolts up front. Win for CR and 4–19 bolts, with an extra 25% CR and a kit for staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
+- **Read the bend.** The arrow shows the direction. 1 means tight and 6 means fast. The distance counts down to the apex. Check the suggested speed and ease off before a sharp turn.
+- **Brake, turn, accelerate.** Straight-line braking leaves more grip for the corner. A crest unloads the tyres. If the car runs wide, ease off the throttle and unwind some steering. Crossing the shoulder costs one second.
+- **Listen to the engine.** Shifts briefly interrupt power. The first three courses maintain a rolling pace while you learn to steer. From Coast Dash onward, hold gas on the straights and lift to coast. Look for changes in surface, especially on snow and ice.
 
-Each course awards three stars. Finish, beat the target time and hit both precision lanes. You can earn them across different wins, including free practice. Each star adds 3% to future paid Rally CR. Times, stars and course unlocks stay with you through New Game+. See the [course guide and driving simulations](docs/rally.md).
+A first clearance in practice earns one bolt. Paid entries cost 1–12 bolts up front. Win for CR and 4–37 bolts, with an extra 25% CR and a kit for staying on the road. Hit both gold lanes for another kit on a paid win. Losing, retiring or reloading costs the entry.
+
+Each course awards three stars. Finish, beat the target time and hit both precision lanes. You can earn them across different wins, including free practice. Each of the 36 stars adds 3% to future paid Rally CR. Times, stars and course unlocks stay with you through New Game+. See the [course guide and driving simulations](docs/rally.md).
 
 In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
 

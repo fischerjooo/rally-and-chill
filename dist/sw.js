@@ -14,7 +14,7 @@ const files = [
   'valley.webp', 'rally.webp', 'horizons.webp',
   'radio.js', 'type.js', 'motor.js', 'soft.js', 'inside.js', 'celica.js',
   'botany.js', 'route.js', 'terrain.js', 'skyline.js', 'cockpit.js', 'drive.js',
-  'season.js', 'career.js', 'journey.js', 'service.js', 'bay.js', 'wheelbay.js', 'pit.js', 'special.js', 'rally.js', 'rally-ui.js', 'league.js', 'book.js', 'gamepad.js', 'hud.js'
+  'season.js', 'career.js', 'journey.js', 'service.js', 'bay.js', 'wheelbay.js', 'pit.js', 'special.js', 'rally.js', 'rally-ui.js', 'league.js', 'book.js', 'gamepad.js', 'guide.js', 'hud.js'
 ];
 const shell = new Set(files.map(path => new URL(path, scope).href));
 

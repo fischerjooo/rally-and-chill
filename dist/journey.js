@@ -292,7 +292,7 @@ const Trip=(()=>{
     img.src=src
   }
   function travel(dt,km,away=false){
-    data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km,!away);
+    data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km);
     stages.advance(0,km,away)
   }
   function tick(dt,km){
@@ -323,7 +323,7 @@ const Trip=(()=>{
     now=Math.max(now,number(state.time));
     data.builds[data.build]=data.tree.slice();
     return {...data,format:2,revision:number(state.revision)+1,time:now,paused:drive.pause,remaining:drive.remaining,timer:drive.timer,seconds:drive.time,pace:drive.pace,style:drive.style,
-      repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,song:Radio.snapshot(),house:Radio.house,bpms:Radio.bpms,director:drive.director};
+      repairs:typeof Service!=='undefined'?Service.state:null,music:Radio.playing,song:Radio.snapshot(),director:drive.director};
   }
   let lastWrite=null;
   function persist(candidate){
@@ -368,7 +368,7 @@ const Trip=(()=>{
     // Retain personal preferences. No career values, old timers, photos,
     // station choice, route pins, offline backlog or workshop data carry over.
     const empty={format:2,revision:s.revision,time:s.time,season:0,won:false,
-      music:s.music,song:{volume:s.song.volume},house:s.house,bpms:s.bpms,pace:0,style:s.style,
+      music:s.music,song:{volume:s.song.volume},lessons:[],pace:0,style:s.style,
       paused:s.paused,director:s.director,repairs:{format:2,records:[],sound:s.repairs.sound}};
     if(!adopt(empty,true)){show('save failed  •  progress kept','#ffb18e');return false}
     show('fresh start','#ffda89');
@@ -419,9 +419,9 @@ const Trip=(()=>{
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
     season.restore(state,int,number);
-    data.records=arr('records',6,1e6).map(Math.floor);
-    data.rallyWins=arr('rallyWins',6,1e9).map(Math.floor);
-    data.stars=arr('stars',6,7).map(Math.floor);
+    data.records=arr('records',Special.tracks.length,1e6).map(Math.floor);
+    data.rallyWins=arr('rallyWins',Special.tracks.length,1e9).map(Math.floor);
+    data.stars=arr('stars',Special.tracks.length,7).map(Math.floor);
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,28);
     data.level=limit.map((v,i)=>int(state.level?.[i],v));
     data.paint=int(state.paint,Math.min(4,data.level[9]));data.cup=int(state.cup,series.length);
@@ -455,8 +455,6 @@ const Trip=(()=>{
     drive.portal=null;drive.pace=int(state.pace,2);drive.pause=state.paused===true;
     if(Number.isFinite(state.style)&&!reduce)drive.style=int(state.style,2);
     drive.timer=number(state.timer,3600);drive.remaining=number(state.remaining,drive.timer);
-    Radio.setHouse?.(state.house!==false);
-    Radio.restoreTempos?.(state.bpms);
     if(typeof state.director==='boolean'&&!reduce)drive.director=state.director;
     if(typeof Service!=='undefined'){
       const repairs=state.repairs;
@@ -478,6 +476,7 @@ const Trip=(()=>{
       drive.auto=false;data.pin=drive.scene=state.pin
     }
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
+    Guide.restore(state);
     if(!candidate)settle(now)
   }
   function leave(){

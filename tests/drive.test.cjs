@@ -177,7 +177,7 @@ test('new and existing drives default to music on, then remember an explicit mut
   const drive = game({data:{station:10, house:false}});
   assert.equal(drive.Radio.playing, true);
   assert.equal(drive.Radio.station, 10);
-  assert.equal(drive.Radio.house, false);
+  assert.equal(drive.Radio.index, 0);
   await drive.window.toggleRadio();
   assert.equal(drive.saved().music, false);
   const next = drive.reload();
@@ -208,27 +208,23 @@ test('a blocked audio start can retry on input without overriding pause or mute'
   assert.equal(drive.Radio.playing, false);
 });
 
-test('each station saves separate house and relaxed tempos within the preset bounds', () => {
-  const tab = game({unlocked:true, data: {earned: 3000000}});
+test('every FM preset starts a recording and the saved dial keeps its postcard ID', () => {
+  const tab = game({unlocked:true, data:{earned:3e6}});
   const {Radio, Trip} = tab;
+  const featured = new Set();
   assert.equal(Trip.stations.length, 16);
   for (let i = 0; i < Trip.stations.length; i++) {
     assert.ok(Trip.tune(i));
     assert.equal(Radio.station, i);
-    for (const mix of [false, true]) {
-      const base = Radio.preset(i, mix);
-      assert.equal(Radio.setTempo(i, mix, 999), base + 24);
-      assert.equal(Radio.setTempo(i, mix, 1), Math.max(base - 24, 48));
-      assert.equal(Radio.setTempo(i, mix, 0), base);
-      Radio.setTempo(i, mix, base + (mix ? 4 : 7));
-    }
+    assert.equal(Radio.index, Radio.featured(i));
+    assert.match(Radio.tracks[Radio.index].file,/^music\/[a-z0-9-]+\.mp3$/);
+    featured.add(Radio.index);
   }
-  Radio.setHouse(false);
-  Trip.save();
+  assert.equal(featured.size, 10);
   const restored = tab.reload().Radio;
-  assert.equal(restored.house, false);
-  assert.deepEqual([...restored.bpms], [...Radio.bpms]);
-  assert.equal(restored.bpm, restored.preset(15, false) + 7);
+  assert.equal(restored.station, 15);
+  assert.equal(restored.index, Radio.featured(15));
+  assert.equal(restored.bpm, Radio.bpm);
 });
 
 test('tapping the car gives a short, rate-limited kick without using the charged boost', () => {

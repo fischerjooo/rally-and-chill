@@ -1,5 +1,5 @@
 'use strict';
-const RELEASE='1.10.0';
+const RELEASE='1.11.0';
 const hud=$('hud'),ui=hud.getContext('2d'),nav=$('controls');
 let hw=1536,hh=864,k=1,pxRatio=1,margin=47,mt=46,mb=38,logo;
 const hudBounds={left:0,top:0,touch:false};
@@ -270,7 +270,8 @@ function placeButtons(){
   const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel')?.title;
   clearEventControl?.();clearEventControl=null;controlEvent=null;
   nav.replaceChildren();buttons=[];
-  if(menu==='pit'){
+  if(menu==='welcome')Guide.draw(false);
+  else if(menu==='pit'){
     const {x,y,W,H}=Pit.layout();
     const backing=document.createElement('div');
     backing.style.cssText='position:absolute;pointer-events:auto;left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+W*k+'px;height:'+H*k+'px';
@@ -318,10 +319,13 @@ function money(r,y,maxW,mini=false){
     if(fill)rect(left,ty,seg*fill,ht,['#de97dd','#c09ced','#aaa9f8','#74dcd1','#82e9ad','#ffdf98'][i])
   }
   const tint=hot==='cash'?white:goal.ready?green:gold;
-  type(goal.label+' >',r,ty+ht+7,ht+1,tint,maxW,1)
+  const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
+  icon(Guide.symbol(goal.id),r-width-ht-7,ty+ht+6,ht+2,tint);
+  type(line,r,ty+ht+7,ht+1,tint,width,1)
 }
 function toast(now,x,y,w){
-  if(now>=Trip.notice.until||w<90)return;
+  if(now>=Trip.notice.until)return Guide.popup(now);
+  if(w<90)return;
   let str=Trip.notice.text,b=min(str.length*11+23,w);
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
   rect(x-b/2,y-9,b,32,'#140f20e6');type(str,x,y,13,Trip.notice.color,b-15,.5);ui.restore()
@@ -495,7 +499,7 @@ function songCard(now){
   const size=small?13:17;
   const slide=reduce?1:smooth(age/310);
   const x=margin-floor(19*(1-slide)),y=hh-mb-(small?86:106);
-  const title=item.title,info=tag.fallback?'LOCAL MIX':'NOW PLAYING';
+  const title=item.title,info='NOW PLAYING';
   const w=Math.ceil(size*.834*max(12,title.length))+size*3;
   ui.save();
   ui.globalAlpha=reduce?1:slide*clamp((5600-age)/540);
@@ -627,7 +631,8 @@ function renderHUD(now,force=false){
   lastHUD=now;dirty=false;if(menu!=='book')tabAt=-1;
   ui.setTransform(1,0,0,1,0,0);ui.clearRect(0,0,hud.width,hud.height);
   ui.setTransform(k*pxRatio,0,0,k*pxRatio,hudBounds.left*pxRatio,hudBounds.top*pxRatio);
-  if(menu==='pit')Pit.draw(now);
+  if(menu==='welcome')Guide.draw(true,now);
+  else if(menu==='pit')Pit.draw(now);
   else if(menu==='book'){
     Book.draw(now);
     // Keep the actual buttons fixed under the pointer. Draw a brief
@@ -650,9 +655,9 @@ function renderHUD(now,force=false){
   if(spark)celebrate(now)
 }
 function initHUD(){
-  logo=makeWordmark();placeButtons();renderHUD(0,true);
+  logo=makeWordmark();Guide.start();placeButtons();renderHUD(performance.now(),true);
   view.addEventListener('click',()=>{
-    if(menu==='rally'||ignoreTap())return;
+    if(menu==='rally'||menu==='welcome'||ignoreTap())return;
     if(screenMode){fullScreen();return}
     keyboard=false;
     if(menu!=='home')switchMenu('home');
@@ -666,6 +671,16 @@ function bindHUDKeys(){
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     const key=e.key.toLowerCase();
+    if(menu==='welcome'){
+      if(key==='tab'){keyboard=true;return}
+      if((key==='enter'||key===' ')&&keyboard&&buttons.includes(document.activeElement))return;
+      if(e.repeat)return;
+      if(key==='escape')Guide.skip();
+      else if(key==='enter'||key===' '||key==='arrowright')Guide.next();
+      else if(key==='m')toggleRadio();
+      else return;
+      e.preventDefault();return
+    }
     if(menu==='rally'){
       if(key==='tab')keyboard=true;
       RallyUI.key(e);

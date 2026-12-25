@@ -1,0 +1,131 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const {game}=require('./fixtures/game.cjs');
+
+function boot(g=game()){
+  const w=g.window;
+  const guide=vm.runInContext(`
+    ui.createLinearGradient=()=>({addColorStop(){}});
+    ui.save=ui.restore=()=>{};
+    canvas=()=>({getContext:()=>({fillRect(){},clearRect(){}})});
+    Pixel.draw=()=>{};
+    Guide.start();placeButtons();bindHUDKeys();Guide
+  `,w);
+  const title=()=>w.document.getElementById('coach').textContent;
+  const menu=()=>vm.runInContext('menu',w);
+  const tap=label=>g.button(label).click();
+  const tick=seconds=>{
+    g.wait(seconds);
+    if(menu()==='welcome')guide.draw(true,w.performance.now());
+    else guide.popup(w.performance.now())
+  };
+  return {...g,guide,title,menu,tap,tick}
+}
+
+test('welcome can finish unattended or skip immediately without granting a mechanic',()=>{
+  for(const skip of ['tap','keyboard','idle','manual']){
+    const g=boot(game({reducedMotion:skip==='idle'}));
+    assert.equal(g.menu(),'welcome');
+    assert.match(g.title(),/Welcome/);
+    if(skip==='tap')g.tap('Skip intro');
+    if(skip==='keyboard')g.window.emit('keydown',{key:'Escape'});
+    if(skip==='idle')for(let i=0;i<4;i++)g.tick(4.5);
+    if(skip==='manual'){
+      g.tap('Show me');assert.match(g.title(),/Earn CR/);
+      g.tap('Next');assert.match(g.title(),/12 CR/);
+      g.tap('Next');assert.match(g.title(),/1 km/);
+      g.tap('Drive')
+    }
+    assert.equal(g.menu(),'home');
+    assert.equal(g.Trip.data.earned,0);
+    assert.equal(g.Trip.career.has('garage'),false);
+    assert.equal(boot(g.reload()).menu(),'home')
+  }
+});
+
+test('returning drivers, offline returns and retirement have no duplicate lessons',()=>{
+  const existing=boot(game({data:{earned:7000,km:8,level:[1],cup:1,jobs:[1]}}));
+  assert.equal(existing.menu(),'home');
+  assert(existing.Trip.data.lessons.includes('radio'));
+  assert(!existing.Trip.data.lessons.includes('pit'));
+  const away=boot(existing.reload(3600));
+  assert.equal(away.menu(),'home');
+  assert(away.Trip.career.has('pit'));
+  away.tick(.1);
+  assert.match(away.title(),/path|pit stop/);
+  assert(away.Trip.data.lessons.includes('pit'));
+  const high=boot(game({unlocked:true,data:{season:0,cup:3,records:[44000,50000],stars:[1,3]}}));
+  assert(high.Trip.prestige());
+  assert(high.Trip.data.lessons.includes('plus'));
+  high.tick(.1);
+  assert.match(high.title(),/tuning/);
+  assert(high.Trip.reset());
+  assert.equal(high.Trip.data.lessons.length,0);
+  assert.equal(boot(high.reload()).menu(),'home')
+});
+
+test('feature hints wait for the road, are seen once and follow purchases',()=>{
+  const g=boot();
+  g.tap('Skip intro');g.play(13,10);
+  g.placeButtons();g.tap('Garage');g.tick(3);
+  assert.equal(g.Trip.data.lessons.length,0);
+  g.tap('Back to drive');g.tick(.1);
+  assert.match(g.title(),/garage.+engine/);
+  assert.deepEqual([...g.Trip.data.lessons],['garage']);
+  g.Trip.save();
+  const next=boot(g.reload());
+  next.tick(.1);
+  assert(!next.title());
+  next.play(60,1);
+  assert(!next.Trip.career.has('jobs'));
+  assert(next.Trip.buy(0));next.tick(.1);
+  assert.match(next.title(),/distance job.+bolt/);
+  next.setPause(true);
+  for(let n=0;n<40;n++)next.tick(.2);
+  assert.equal(next.Trip.data.lessons.length,2)
+});
+
+test('the path explains the whole career without granting locked controls or spending CR',()=>{
+  for(const [width,height] of [[320,568],[568,320],[390,844],[1280,720]]){
+    const g=boot(game({width,height,data:{level:[1],earned:40,wallet:28,km:1}}));
+    const {tap,guide,Trip:t}=g;
+    const before=JSON.stringify(t.data);
+    tap('Jobs and earnings');tap('Progression path');
+    const visited=new Set();
+    for(let i=0;i<guide.path.length;i++){
+      const label=vm.runInContext("buttons.find(b=>b.padBox.id.startsWith('mile') && b.title.startsWith('Explain')).title",g.window);
+      visited.add(label);
+      vm.runInContext('Book.draw()',g.window);
+      for(const b of g.window.document.getElementById('controls').children){
+        const {cx,cy,w,h}=b.padBox;
+        assert(cx-w/2>=-.1&&cy-h/2>=-.1&&(cx+w/2)*g.scale<=width+.1&&(cy+h/2)*g.scale<=height+.1,b.title)
+      }
+      tap('Next milestone')
+    }
+    assert.equal(visited.size,guide.path.length-2);
+    assert(guide.path.every(row=>guide.hints[row[0]]&&guide.gate(row)));
+    tap('Back to journey');tap('Back to drive');
+    assert.equal(before,JSON.stringify(t.data));
+    assert(!g.Rally.unlocked(0));assert(!t.career.has('camera'))
+  }
+});
+
+test('fast returning drivers see the next earned feature and true exploration distance',()=>{
+  const fresh=boot();fresh.tap('Skip intro');
+  const g=boot(fresh.reload(3600)),{Trip:t,guide}=g;
+  assert(t.data.km>30&&t.data.explored===1);
+  assert(t.buy(0));
+  const camera=guide.path.find(p=>p[0]==='camera');
+  assert.match(guide.gate(camera),/1 job/);
+  assert.equal(guide.pendingAction('jobs'),'claim bolt');
+  assert(t.claim(0));
+  assert.equal(guide.gate(camera),'1 / 1.8 km');
+  g.tick(.1);
+  assert(!g.title());
+  g.play(40,1);g.tick(.1);
+  assert.match(g.title(),/cockpit/);
+  assert(!g.title().includes('bolt'));
+  assert(guide.complete('jobs'))
+});

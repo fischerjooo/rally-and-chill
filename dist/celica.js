@@ -781,10 +781,17 @@ function buildCelica(){
   // Reuse the tail end of the additive batch, with no change to the body.
   const staticLights=lights.length;
   const condition=serviceRig(car,glass,lights,engine,wiperStart);
-  const pose=(time,turn,gaze,event)=>{
+  const pose=(time,turn,gaze,event,brake=0)=>{
     crewPose(time,turn,gaze);
     lights.length=staticLights;
     condition(time,event);
+    if(brake>.04){
+      for(const s of [-1,1]){
+        const x=s*((club||alpine)?.63:proto?.54:.47),y=proto?.688:.603;
+        lights.halo(x,y,2.185,.674,[.91*brake,.108*brake,.04*brake]);
+        lights.halo(x,y,2.19,.25,[brake,.38*brake,.16*brake])
+      }
+    }
     if(!(state.boost>0))return;
     const intensity=Math.min(1,state.boost*2.7);
     const wave=typeof reduce!=='undefined'&&reduce?0:sin(time*10.2)*.018+sin(time*6.13)*.02;

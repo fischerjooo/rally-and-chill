@@ -138,6 +138,7 @@ const GamepadInput=(()=>{
         return
       }
     }
+    if(menu==='welcome'&&(edge(1)||edge(9))){Guide.skip();return}
     if(menu==='pad'&&edge(11)){switchMenu('home');return}
     if(menu==='home'){
       if(edge(9)){setPause(!drive.pause);steerPad(0);return}

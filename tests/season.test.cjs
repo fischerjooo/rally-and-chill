@@ -30,7 +30,7 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
     earned:1e6, wallet:2e5, km:29, bolts:10, cup:3, jobs:[3], builds:[[1]],
     level:[5,2], shop:[4], trips:3, run:0, left:11, charge:60, boost:5,
     cards:[2,1], prints:{0:'data:image/jpeg;base64,ZmFrZQ=='}, air:[430], visits:[240],
-    station:2, house:false, pin:1, music:false, pace:1, tourTime:1234,
+    station:2, song:{file:'music/speed-trial.mp3',seconds:95}, pin:1, music:false, pace:1, tourTime:1234,
     finishes:[1,1,1], stage:2, stageProgress:[2,3,1],
     repairs:{format:2, records:[{active:true,wear:.66}], levels:[1,2,1,1,1], kits:3}
   }});
@@ -60,7 +60,8 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
   assert.equal(s.pin, 1);
   assert.equal(next.drive.pace, 1);
   assert.equal(next.Radio.playing, false);
-  assert.equal(next.Radio.house, false);
+  assert.equal(next.Radio.index, 1);
+  assert.equal(next.Radio.position, 95);
   assert.equal(next.Radio.station, 2);
   assert.equal(Service.crew(), 1);
   assert.equal(Service.pending(), 0);

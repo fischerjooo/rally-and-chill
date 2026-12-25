@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {game, near} = require('./fixtures/game.cjs');
 
+const plan = require('./fixtures/rally-driver.cjs');
 const tap = (tab,name) => tab.button(name).emit('click');
 const key = (tab,key) => tab.RallyUI.key({key,preventDefault(){}});
 
@@ -23,7 +24,7 @@ function finish(tab) {
 
 test('old saves get Pine, each new course needs a finish and practice pays only once',()=>{
   const tab=game({unlocked:true,data:{km:17,earned:320}}),{Trip:t,Rally:r}=tab;
-  assert.deepEqual([...t.data.records],[0,0,0,0,0,0]);
+  assert.deepEqual([...t.data.records],Array(12).fill(0));
   assert(!r.start(0,true) && !r.start(1,false) && !r.start(3,false));
   tab.placeButtons();
   tap(tab,'Rally');
@@ -100,7 +101,7 @@ test('clean payout locks at the start, pays once, advances Pace Setter and keeps
   assert.equal(tab.Service.state.kits,1);
   assert.equal(t.gallery(),0);
   assert.equal(t.data.stageProgress[2],1);
-  assert.deepEqual([...t.data.rallyWins],[1,0,0,0,0,0]);
+  assert.deepEqual([...t.data.rallyWins],Array.from(r.tracks,(_,i)=>+(i===0)));
   r.advance(60);
   assert.equal(t.data.bolts,4);
   assert(t.prestige());
@@ -236,40 +237,50 @@ test('missing the deadline forfeits the stars even with two precision gates',()=
   assert.equal(g.reload().Rally.stars(0),0);
 });
 
-test('one starter bolt can fund all six paid wins and 18 stars on a stock car',()=>{
+test('one starter bolt can fund all twelve paid wins and 36 stars on a stock car',()=>{
   let g=game({unlocked:true});
   assert(g.Rally.start(0,false));
   assert.equal(finish(g).bolts,1);
-  for(let i=0;i<6;i++){
+  for(let i=0;i<12;i++){
     const {Rally:r,Special:s}=g;
     const quote=r.prize(i);
     assert(r.start(i,true));
     g.play(2.5);
     // Quarter-second analogue corrections. Follow the line but target
     // the middle of the gold lane when it comes into view.
-    for(let n=0;n<260&&r.running();n++){
-      const c=r.state,d=c.distance,l=c.speed*.6;
-      const gate=c.gate+1,range=r.tracks[i].length*gate/3-d;
-      const target=gate<=2&&range<40?s.side(i,gate)*1.15:0;
-      const aim=target+s.line(i,d+l)-s.line(i,d)-s.slope(i,d)*l-c.x-c.heading*l;
-      const curve=Math.abs(s.slope(i,d+22)-s.slope(i,d+4));
-      r.control.turn=Math.max(-1,Math.min(1,aim));
-      r.control.push=curve<.17;
-      r.control.brake=curve>.22&&c.speed>26;
-      g.play(.25);
+    for(let n=0;n<=r.tracks[i].limit*4&&r.running();n++){
+      Object.assign(r.control,plan(s,r.state,{analog:true,precision:true,attack:2.6}));
+      g.play(.25)
     }
     const result=r.receipt;
-    assert(result.win&&result.clean);
-    assert.equal(result.earned,7);
+    assert(result.win&&result.clean,r.tracks[i].name);
+    assert.equal(result.earned,7,r.tracks[i].name);
     assert.equal(result.kit,2);
     assert.equal(result.cr,Math.ceil(quote.cr*1.25));
-    assert.equal(result.unlocked,i>0&&i<5);
+    assert.equal(result.unlocked,i>0&&i<11);
     g=g.reload();
     assert.equal(g.Rally.bonus(),(i+1)*9);
     assert.equal(g.Service.state.kits,(i+1)*2);
   }
-  assert.deepEqual([...g.Trip.data.rallyWins],[1,1,1,1,1,1]);
+  assert.deepEqual([...g.Trip.data.rallyWins],Array(12).fill(1));
   assert(g.Rally.start(0,false));
   assert.equal(finish(g).fresh,0);
-  assert.equal(g.reload().Rally.bonus(),54);
+  assert.equal(g.reload().Rally.bonus(),108);
+});
+
+test('six-course save extends from Aurora without losing access, marks or income',()=>{
+  const g=game({unlocked:true,data:{
+    records:[40000,43000,48000,50000,55000,53000],stars:Array(6).fill(7),rallyWins:[5,4,3,2,1,2]
+  }});
+  const restored=g.reload(),r=restored.Rally;
+  assert.equal(r.bonus(),54);
+  assert.equal(restored.Trip.data.rallyWins[5],2);
+  assert(r.unlocked(6)&&!r.unlocked(7));
+  assert.equal(restored.Trip.data.records[6],0);
+  assert(r.start(6,false));
+  restored.play(4);
+  assert(r.state.distance>0);
+  assert(r.note()===null||r.note().distance>0);
+  r.retire();
+  assert.equal(r.note(),null)
 });

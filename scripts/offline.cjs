@@ -14,6 +14,15 @@ html = html.replace(/'([a-z]+\.webp)'/g,(_,file)=>"'data:image/webp;base64,"+
 assert(!/<(?:link |script src=)|\.webp/.test(html),'External dependency in standalone game');
 assert.equal((html.match(/data:image\/webp/g)||[]).length,3);
 new vm.Script([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n'));
+// Only the self-contained file includes the full album. Web and PWA
+// releases still use on-demand transfers and the service worker cache.
+const music=fs.readdirSync('_site/music').sort().map(file=>{
+  assert.match(file,/^[a-z0-9-]+\.mp3$/);
+  const bytes=fs.readFileSync('_site/music/'+file);
+  return '<script type="application/octet-stream" id="music/'+file+'">'+bytes.toString('base64')+'</script>';
+});
+assert.equal(music.length,10);
+html=html.replace('<body>','<body>\n'+music.join('\n'));
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/Rally-Rama.html',html);
 console.log('Standalone game',Buffer.byteLength(html),'bytes');

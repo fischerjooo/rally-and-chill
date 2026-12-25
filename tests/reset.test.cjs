@@ -68,7 +68,7 @@ test('the fourth ascent unlocks Proto and keeps driver records, stars and skill 
   tap(g,'Back to drive',settings,'Ascension','Review New Game+','Start New Game+');
   const next=g.reload(),d=next.Trip.data;
   assert.deepEqual([d.season,d.cup,d.model,d.medals,d.perks[0],d.won,d.finishTime],[4,0,4,11,5,true,95000]);
-  assert.deepEqual([...d.stars],[7,3,0,0,0,0]);
+  assert.deepEqual([...d.stars],[7,3,...Array(10).fill(0)]);
   assert.equal(next.Trip.payout(),1.25);
   assert(next.Trip.legacy.select(0));
   assert.equal(next.Trip.payout(),1);

@@ -34,6 +34,9 @@ async function start(page, site) {
   })
   await page.goto(site.url)
   await ready(page)
+  // These scenarios each use a blank browser profile. Skip the intro on
+  // the keyboard, without turning a mobile first tap into an earned action.
+  if(await page.evaluate(()=>menu==='welcome'))await page.keyboard.press('Escape')
   assert((await page.title()).includes(site.build.version), 'Title lacks published version')
   const info = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
@@ -63,6 +66,40 @@ async function start(page, site) {
   }
   assert(info.loadMs > 0 && info.loadMs < 10000, 'Loopback load budget exceeded')
   return info
+}
+
+async function welcome(browser,site){
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  const stamp=Date.UTC(2026,0,1)
+  await page.clock.install({time:new Date(stamp)})
+  await page.clock.pauseAt(new Date(stamp+5000))
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(site.url)
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready})
+  for(let n=0;n<100&&!await page.evaluate(()=>loaded);n++){
+    await new Promise(resolve=>setTimeout(resolve,70))
+  }
+  assert(await page.evaluate(()=>loaded&&menu==='welcome'))
+  await page.clock.fastForward(1100)
+  await capture(page,site,'Drive','splash','Welcome · first start')
+  const tap=async label=>button(page,label).tap()
+  await tap('Show me')
+  await page.clock.fastForward(620)
+  await capture(page,site,'Drive','intro','First drive · earning CR')
+  await tap('Next')
+  await page.clock.fastForward(650)
+  assert.match(await page.locator('#coach').textContent(),/12 CR/)
+  await tap('Skip intro')
+  assert(await page.evaluate(()=>menu==='home'&&Trip.data.earned>0))
+  await page.reload()
+  await page.clock.fastForward(200)
+  await page.waitForFunction(()=>loaded)
+  assert(await page.evaluate(()=>menu==='home'))
+  await page.evaluate(()=>{while(Trip.data.earned<12)advance(.25);placeButtons();renderHUD(performance.now(),true)})
+  for(let i=0;i<4;i++)await page.clock.fastForward(190)
+  assert.match(await page.locator('#coach').textContent(),/garage/)
+  await capture(page,site,'Drive','unlocked','Unlocked · garage')
+  await page.close()
 }
 
 async function settleViewport(page) {
@@ -152,6 +189,11 @@ async function desktop(browser, site) {
   assert.equal(await button(page,'New Game+').count(),0)
   assert.equal(await button(page,'skills').count(),0)
   await capture(page, site, 'Career','journey','First kilometre · first job')
+  await button(page,'Progression path').click()
+  await capture(page,site,'Career','path','Milestones · the next unlock')
+  await button(page,'Next milestone').click()
+  await button(page,'Previous milestone').click()
+  await button(page,'Back to journey').click()
   await button(page,'claim job').click()
   await page.keyboard.press('Escape')
   await page.evaluate(()=>{while(Trip.data.km<1.81) advance(.25);placeButtons()})
@@ -185,8 +227,8 @@ async function desktop(browser, site) {
   assert.equal(await page.locator('#now-playing').textContent(),'Now playing Speed Trial')
   await button(page,'Next song').click()
   await page.waitForFunction(()=>Radio.current===2 && Radio.phase>0)
-  assert.equal(await page.locator('#now-playing').textContent(),'Now playing Pine Echo')
-  assert.equal(songs.length,2,'Local synth requested an audio file')
+  assert.equal(await page.locator('#now-playing').textContent(),'Now playing Midnight Ridge')
+  assert.deepEqual(songs,['velocity-drift.mp3','speed-trial.mp3','midnight-ridge.mp3'])
   await button(page,'FM dial').click()
   await capture(page, site, 'Workshop', 'dial', 'FM · station presets')
   await page.keyboard.press('Escape')
@@ -373,20 +415,21 @@ async function rally(browser, site) {
   assert.deepEqual(await page.evaluate(() => [Trip.data.rallyWins[0],Trip.data.bolts,
     Rally.unlocked(1),Rally.running(),Service.state.kits]),[1,4,true,false,win.kit])
   assert(await page.evaluate(()=>Rally.stars(0)>0 && Rally.bonus()>=3))
-  // Preview the last unlocked course and map the gold side to the 3D gate.
-  await page.evaluate(()=>{Trip.data.records.fill(40500,0,5)})
+  // Seed the earlier finishes to inspect the last stage. The sprint suite
+  // drives through the whole ladder from a stock car with real rewards.
+  await page.evaluate(()=>{Trip.data.records.fill(40500,0,Rally.tracks.length-1)})
   await click('Rally')
   await click('Previous course')
-  await capture(page,site,'Rally','aurora','Aurora Pass · six-course progression')
+  await capture(page,site,'Rally','crown','White Crown · final stage')
   await click('Free practice')
   await page.evaluate(()=>{
     const s=Rally.state
-    if(s.i!==5)throw Error('wrong race')
-    s.distance=Rally.tracks[5].length/3-23
+    if(s.i!==11)throw Error('wrong race')
+    s.distance=Rally.tracks[11].length/3-23
     drive.meters=s.distance
     s.time=17; s.countdown=0
   })
-  await capture(page,site,'Rally','gate','Aurora Pass · precision lane')
+  await capture(page,site,'Rally','gate','White Crown · timing split')
   await page.close()
 }
 
@@ -714,6 +757,7 @@ async function run() {
   try {
     browser = await launch('no-user-gesture-required')
     metrics.chromium = browser.version()
+    await welcome(browser,site)
     await desktop(browser, site)
     await rally(browser, site)
     await controller(browser, site)

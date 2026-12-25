@@ -9,7 +9,7 @@ function pathX(q){
   if(Rally.running())return -Special.line(Rally.state.i,-q);
   return 9.1*(cos(.014*q)-1)+1.63*(cos(.027*q)-1)
 }
-function pathY(q){return .245*(1-cos(.018*q))+.115*sin(.035*q)}
+function pathY(q){return Rally.running()?Special.height(Rally.state.i,-q):.245*(1-cos(.018*q))+.115*sin(.035*q)}
 function trackFrame(metres){
   const q=-metres;
   const yaw=Math.atan(Rally.running()?Special.slope(Rally.state.i,metres):
@@ -32,18 +32,32 @@ function roadCourse(B,T,L,cam){
   const lateral=z=>cs*centre(z)-sn*z;
   const bend=Math.tanh(lateral(-17)*1.14);
   const race=Rally.state;
+  const angle=race?Math.atan(Special.grade(race.i,m)*cs):0;
+  const cp=cos(angle),sp=sin(angle);
   cam.steering=race?1.38*steer.wheel:max(-1.6,min(1.6,bend+1.44*steer.wheel));
   cam.gaze=Math.tanh(lateral(-27)*.62+steer.wheel*.75);
   cam.uni[4][3]=(race?0:bend*.127/11)+steer.wheel*.188;
-  function at(x,y,z){return [centre(z)+x,hill(z)+y,z]}
+  // A road section is perpendicular to its tangent. Fade the correction
+  // outside the verges so the far terrain never folds over a hairpin.
+  function at(x,y,z){
+    if(race&&Math.abs(x)<11){
+      const offset=x*clamp((11-Math.abs(x))/7);
+      const turn=Math.atan(Special.slope(race.i,m-z));
+      return [centre(z)+x+(cos(turn)-1)*offset,hill(z)+y,z-sin(turn)*offset]
+    }
+    return [centre(z)+x,hill(z)+y,z]
+  }
   function runEvery(step,off,cb){
     const from=Math.ceil((z0-m-off)/step),to=Math.floor((z1-m-off)/step);
     for(let i=from;i<=to;i++)cb(m+i*step+off,i)
   }
-  function box(x,y,z,w,h,d,c){B.box(x+centre(z),hill(z)+y,z,w,h,d,c)}
+  function box(x,y,z,w,h,d,c){
+    if(race)B.box(...at(x,y,z),w,h,d,c);
+    else B.box(x+centre(z),hill(z)+y,z,w,h,d,c)
+  }
   function glow(x,y,z,r,c){
     const gain=B.cover*smooth((131-Math.abs(z))/44),v=tone(c);
-    if(gain>0)L.halo(x+centre(z),hill(z)+y,z,r,[gain*v[0],gain*v[1],gain*v[2]])
+    if(gain>0)L.halo(...at(x,y,z),r,[gain*v[0],gain*v[1],gain*v[2]])
   }
   function quad(a,b,c,d,mat,uv,gain,mode){
     B.quad(at(...a),at(...b),at(...c),at(...d),mat,uv,gain,mode)
@@ -76,10 +90,39 @@ function roadCourse(B,T,L,cam){
   const land=palette(tint(tint('#343526','#a36340',dry),'#23253c',city),'#735338','#a1b5d7','#563743','#6484a9');
   const silt=palette(tint(tint('#262b23','#754935',dry),'#201d32',city),'#60483e','#899abb','#472c3c','#4f709a');
   const water=palette(tint('#14312f','#11142b',city),'#2d6d76','#39496b','#493954','#154563');
+  // Surface changes sit at fixed distances on the measured road. A pair
+  // of worn tyre lines follows the inside of a turn on dirt and ice.
+  const surfaces={
+    dirt:[1.86,1.43,1.09],gravel:[1.64,1.73,1.68],wet:[.82,1,1.32],
+    snow:[2.45,3.01,3.33],sand:[2.47,2.1,1.53],ice:[1.96,2.77,3.35]
+  };
+  const courseAt=z=>Special.surface(race.i,m-z);
+  const paved=name=>name==='tarmac'||name==='wet';
+  function ruts(a,b,name){
+    const base=surfaces[name],wet=name==='wet',repeat=wet?8:5.7;
+    const turn=z=>Special.slope(race.i,m-z-16)-Special.slope(race.i,m-z+16);
+    const line=z=>lane+turn(z)+.15*sin(.046*(z-m))+.033*sin(.54*(z-m));
+    const from=line(a),to=line(b);
+    const radius=wet?.37:.25;
+    const shade=wet?1.29:name==='ice'?.71:.8;
+    const path=(axis,j)=>j===5?rightEdge+.2:axis+(j<3?-.765:.765)+(j%2?-radius:radius);
+    let x=leftEdge-.22,u=x;
+    for(let j=1;j<=5;j++){
+      const y=path(from,j),v=path(to,j);
+      const tex=(l,z)=>[(l+3.51)/6.57,(z-m)/repeat];
+      quad([x,0,a],[y,0,a],[v,0,b],[u,0,b],base,
+        [tex(x,a),tex(y,a),tex(v,b),tex(u,b)],j%2?1:shade,2);
+      x=y;u=v
+    }
+  }
   const trackBand=(a,b)=>{
-    sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
-    sheet(a,b,leftEdge,.009,leftEdge+.087,.009,whiteLine);
-    sheet(a,b,rightEdge,.009,rightEdge-.105,.009,whiteLine);
+    const road=race?courseAt((a+b)*.5):'tarmac';
+    if(road==='tarmac')sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
+    else ruts(a,b,road);
+    if(paved(road)){
+      sheet(a,b,leftEdge,.009,leftEdge+.087,.009,whiteLine);
+      sheet(a,b,rightEdge,.009,rightEdge-.105,.009,whiteLine)
+    }
     for(let dir of [-1,1]){
       const e=dir<0?leftEdge:rightEdge;
       const x=e+dir*.19;
@@ -177,6 +220,7 @@ function roadCourse(B,T,L,cam){
     B.cover=1
   });
   runEvery(4.88,1.7,(z,i)=>{
+    if(race&&!paved(courseAt(z)))return;
     const len=2.15;
     for(let j=0;j<2;j++)sheet(z+j*len/2,z+(j+1)*len/2,lane-.048,.014,lane+.048,.014,centreLine)
   });
@@ -192,7 +236,7 @@ function roadCourse(B,T,L,cam){
     B.cover=1;
   });
   if(race){
-    // Stakes and rumble strips are anchored to the same spline used for
+    // Stakes and warning boards are anchored to the same spline used for
     // tyre contact. The chevrons face the driver on the outside of a bend.
     const id=race.i,course=Special.tracks[id],accent=course.color;
     runEvery(12,0,(z,j)=>{
@@ -209,24 +253,52 @@ function roadCourse(B,T,L,cam){
         if(j%2===0){
           const a=lane+dir*3.88;
           box(a,.69,z,.08,1.38,.086,'#383142');
-          box(a,1.25,z,.87,.70,.053,'#191821');
+          const plate=(u,v)=>at(a-dir*u,1.25+v,z+.046);
+          B.quad(plate(-.42,-.35),plate(.42,-.35),plate(.42,.35),plate(-.42,.35),'#191821');
           for(const dy of [-1,1]){
-            const p=(u,v)=>at(a-dir*u,1.25+v*dy,z+.032);
+            const p=(u,v)=>at(a-dir*u,1.25+v*dy,z+.063);
             B.quad(p(-.29,.29),p(-.025,.29),p(.28,0),p(.01,0),'#ffd774')
           }
         }
       }
     });
-    runEvery(1.8,0,(z,j)=>{
-      const d=m-z,turn=Special.slope(id,d+10)-Special.slope(id,d-10);
-      if(Math.abs(turn)<.073)return;
-      const e=-Math.sign(turn);
-      sheet(z,z+1.8,lane+3.06*e,.017,lane+3.32*e,.041,j%2?'#ee543d':'#fff1c8');
+    // On the outside of severe corners, striped caution tape replaces a
+    // racing circuit curb. Twin posts keep it just beyond the crash rail.
+    runEvery(6,0,(z,j)=>{
+      const d=m-z,turn=Special.slope(id,d+12)-Special.slope(id,d-12);
+      if(Math.abs(turn)<.23)return;
+      const x=lane+Math.sign(turn)*4.34;
+      box(x,.52,z,.05,1.04,.05,'#b38858');
+      box(x,.52,z+6,.05,1.04,.05,'#b38858');
+      for(let k=0;k<8;k++){
+        const a=z+k*.75;
+        sheet(a,a+.75,x,.82,x,.934,k%2?'#c2393c':'#f6edd1')
+      }
     });
     for(let gate=0;gate<=3;gate++){
       const z=m-course.length*gate/3-(gate?0:8);
       if(z<z0||z>z1)continue;
       const finish=gate===3,col=finish?'#ffcd70':accent;
+      if(gate===1||gate===2){
+        // Mid-stage timing controls are two roadside boards. The amber
+        // strips match the exact judging bounds on the split line.
+        const side=-Special.side(id,gate),gold='#ffcf48';
+        for(const dir of [-1,1]){
+          const x=lane+dir*3.59;
+          box(x,.81,z,.073,1.62,.073,'#272031');
+          box(x,1.42,z,.74,.72,.093,dir===side?gold:'#f6efdb');
+          for(let j=0;j<gate;j++)
+            box(x+(j-.5*(gate-1))*.246,1.42,z+.055,.125,.437,.035,'#241d31')
+        }
+        const near=lane+Special.zone.inner*side,far=lane+Special.zone.outer*side;
+        sheet(z-.15,z+.15,leftEdge,.024,rightEdge,.024,'#eee8df');
+        sheet(z-.15,z+.94,near,.036,far,.036,gold);
+        for(let j=1;j<=6;j++){
+          const a=z+j*2.7;
+          for(const x of [near,far-.13*side])sheet(a,a+1.53,x,.03,x+.13*side,.03,gold)
+        }
+        continue
+      }
       for(const dir of [-1,1]){
         const x=lane+3.65*dir;
         box(x,2.24,z,.19,4.48,.21,'#262437');
@@ -245,26 +317,11 @@ function roadCourse(B,T,L,cam){
       }
       if(!finish)for(let j=0;j<3;j++){
         const x=lane+(1-j)*.66;
-        const color=gate?(j<gate?accent:'#533d52'):(race.countdown<=0?'#7eff95':race.countdown<3-j?'#ff4635':'#482940');
+        const color=race.countdown<=0?'#7eff95':race.countdown<3-j?'#ff4635':'#482940';
         box(x,4.34,z+.22,.36,.33,.09,color);
         glow(x,4.34,z+.3,.77,color)
       }
       sheet(z-.16,z+.16,leftEdge,.021,rightEdge,.021,col);
-      if(gate===1||gate===2){
-        // Aiming for the gold side is optional. Only the centre of the
-        // vehicle is judged. Anchor each painted strip to the road spline.
-        const dir=-Special.side(id,gate),gold='#ffcf48';
-        const near=lane+Special.zone.inner*dir,far=lane+Special.zone.outer*dir;
-        for(let j=0;j<7;j++){
-          const a=z+j*2.7;
-          sheet(a,a+(j?.63:1.55),near,.03,far,.03,gold)
-        }
-        const x=(near+far)/2;
-        box(x,3.83,z,.39,.39,.16,gold);
-        box(x,3.83,z,.94,.13,.16,gold);
-        box(x,3.83,z,.13,.94,.16,gold);
-        glow(x,3.83,z+.15,.93,gold)
-      }
     }
   }else runEvery(14.5,1.8,(z,i)=>{
     if(inVault(z)||city>.999||mod(i,5)<3)return;
@@ -283,9 +340,10 @@ function roadCourse(B,T,L,cam){
   const left=-cam.cx/cam.focal,right=(cam.W-cam.cx)/cam.focal;
   function grove(id,x,y,z,height,seed,coverage){
     if(coverage<=.001)return;
-    const px=x+centre(z),py=y+hill(z),dx=cs*px-sn*z-cam.x,dz=sn*px+cs*z-cam.z;
-    const depth=dx*cam.uni[2][0]+dz*cam.uni[2][2]+(py-cam.eye)*cam.uni[2][1];
-    const radius=height*plantWidth[id],bound=radius+height*Math.abs(cam.st);
+    const [px,py,pz]=at(x,y,z),along=sn*px+cs*pz;
+    const dx=cs*px-sn*pz-cam.x,dz=cp*along-sp*py-cam.z,dy=cp*py+sp*along-cam.eye;
+    const depth=dx*cam.uni[2][0]+dz*cam.uni[2][2]+dy*cam.uni[2][1];
+    const radius=height*plantWidth[id],bound=radius+height*(Math.abs(cam.st)+Math.abs(sp));
     const lateral=dx*cam.uni[0][0]+dz*cam.uni[0][2];
     if(depth+bound<.075||lateral+radius<left*depth-Math.abs(left)*bound||
         lateral-radius>right*depth+Math.abs(right)*bound)return;
@@ -297,7 +355,7 @@ function roadCourse(B,T,L,cam){
     const light=(.79+.24*rand(seed+145))*(1-night*.45)*(id<2?.78:1);
     const pine=id<2?(valley+pines):0;
     for(let i=0;i<tree.length;i+=10){
-      dst[k++]=px+height*src[i];dst[k++]=py+height*src[i+1];dst[k++]=z+height*src[i+2];
+      dst[k++]=px+height*src[i];dst[k++]=py+height*src[i+1];dst[k++]=pz+height*src[i+2];
       dst[k++]=(src[i]+src[i+2]*.74)*height*.127;dst[k++]=src[i+1]*height*.143;
       dst[k++]=light*src[i+5]*(1-.22*pine);dst[k++]=light*src[i+6]*(1+.08*pine);dst[k++]=light*src[i+7]*(1-.12*pine);
       dst[k++]=coverage;dst[k++]=10
@@ -506,15 +564,27 @@ function roadCourse(B,T,L,cam){
   // tower, rail and light. The sky is already aligned with the course.
   const h=steer.heading,a=cos(h),b=sin(h),x0=trackShift()*a,z0car=-trackShift()*b;
   const c=cos(frame.yaw-h),s=sin(frame.yaw-h);
+  // Pitch the entire world around the current road tangent. This keeps
+  // all four wheels planted over crests without moving the car through
+  // the mesh. The distant skyline gets the same horizon correction.
   [B,T,L].forEach((mesh,j)=>{
     const v=mesh.vertices;
-    for(let i=0;i<start[j];i+=10){
-      const x=v[i],z=v[i+2];
-      v[i]=a*x+b*z+x0;v[i+2]=a*z-b*x+z0car
-    }
-    for(let i=start[j];i<mesh.length;i+=10){
-      const x=v[i],z=v[i+2];
-      v[i]=c*x-s*z+x0;v[i+2]=s*x+c*z+z0car
+    if(race){
+      for(let i=0;i<mesh.length;i+=10){
+        const x=v[i],y=v[i+1],z=v[i+2],sky=i<start[j];
+        const u=sky?x:cs*x-sn*z,depth=sky?z:sn*x+cs*z;
+        const w=cp*depth-sp*y;
+        v[i]=a*u+b*w+x0;v[i+1]=cp*y+sp*depth;v[i+2]=a*w-b*u+z0car
+      }
+    }else{
+      for(let i=0;i<start[j];i+=10){
+        const x=v[i],z=v[i+2];
+        v[i]=a*x+b*z+x0;v[i+2]=a*z-b*x+z0car
+      }
+      for(let i=start[j];i<mesh.length;i+=10){
+        const x=v[i],z=v[i+2];
+        v[i]=c*x-s*z+x0;v[i+2]=s*x+c*z+z0car
+      }
     }
   })
 }

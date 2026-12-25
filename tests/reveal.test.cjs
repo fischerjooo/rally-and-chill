@@ -93,7 +93,7 @@ test('all songs are playable once radio opens, separately from postcard stations
   const tap=(...names)=>names.forEach(name=>button(name).click());
   const collect=prefix=>{
     const titles=[];
-    for(let i=0;i<3;i++){
+    for(let i=0;i<(prefix==='song'?2:3);i++){
       for(const b of w.document.getElementById('controls').children)
         if(b.padBox.id.startsWith(prefix))titles.push(b.title);
       tap('Next page')
@@ -102,7 +102,7 @@ test('all songs are playable once radio opens, separately from postcard stations
   };
   placeButtons();tap('Radio stations');
   const songs=Array.from(Radio.tracks,t=>'Play '+t.title);
-  assert.equal(songs.length,18);
+  assert.equal(songs.length,10);
   assert.deepEqual(collect('song'),songs);
   tap(songs[5],'Next song');
   assert.equal(Radio.index,6);
@@ -197,7 +197,7 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     window.RallyApp={action:()=>'update',apply:()=>{}};
     const book=roadbook(window);
     placeButtons();button('Garage').click();
-    for(const name of ['garage','skills','crew','routes','radio','Next page','Next page',
+    for(const name of ['garage','skills','crew','routes','radio','Next page',
       'FM dial','Next page','Next page','Songs','album','drive']){
       button(name).click();
       const ink=[];

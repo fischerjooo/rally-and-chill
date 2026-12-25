@@ -2,12 +2,16 @@
 // The roadbook opens at the next decision. Its canvas and accessible buttons
 // share rectangles. A reset always needs a separate, explicit review.
 const League=(()=>{
-  let page=6,perk=0,quote=null,entered=0;
-  const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?'];
+  let page=6,perk=0,quote=null,entered=0,stepIndex=0;
+  const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?','path'];
   function open(index=6){
     // Keep the offer stable through redraws, auto-purchases and rotation.
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
+    if(index===12){
+      const first=Guide.path.findIndex(([key])=>!Guide.complete(key));
+      stepIndex=first<0?Guide.path.length-1:first
+    }
     if(index!==11&&index!==4)perk=0
   }
   function signature(){
@@ -145,13 +149,42 @@ const League=(()=>{
       const value=g.id==='collect'?'+'+T.fmt(g.have)+' bolts':g.id==='tune'?medals(g.have):
         amount+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit;
       const score=!C.has('cups')?'':g.unit==='cups'?'+'+medals(L.award()):d.cup+' / '+cups+' cups';
-      text(g.title,x+pad,base+space*.14,min(19,space*.24),white,w-pad*2);
+      const size=min(19,space*.24);
+      pic(Guide.symbol(g.id),x+pad,base+space*.14,size,fraction>=1?green:gold);
+      text(g.title,x+pad+size+8,base+space*.14,size,white,w-pad*2-size-8);
       text(value,x+pad,base+space*.54,14,green,w*.57);
       text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
       bar(x+pad,y+h-9,w-pad*2,fraction,green);
       desc(g.hint,g.next,'',cyan);
       action('goal',g.action,()=>advance(()=>g.run(visit,open,go)),true,
-        C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:null)
+        C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
+        ['path','path',()=>open(12),cyan,false,'Progression path'])
+    }else if(page===12){
+      // One earned step, the next gate, and one glimpse ahead.
+      const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
+      for(let j=0;j<3;j++){
+        const i=start+j,row=path[i],[key,km,name,icon]=row,ready=Guide.complete(key);
+        const R=slot(j,3),[x,y,w,h]=R,cy=y+h*.5,active=i===stepIndex;
+        const tint=ready?green:active?gold:muted,size=min(24,h*.51);
+        tile(R,'mile'+i,'Explain '+name,()=>{stepIndex=i},active,tint);
+        const mx=x+24;
+        if(i)box(mx-1,y-gap/2,2,h*.5-size/2-3+gap/2,ready?green:muted);
+        if(i<N-1)box(mx-1,cy+size/2+3,2,h*.5-size/2-3+gap/2,Guide.complete(path[i+1][0])?green:muted);
+        pic(icon,mx-size/2,cy-size/2,size,tint);
+        text(name,x+47,cy-7,min(15,h*.37),white,(w-66)*.49);
+        if(ready)pic('check',x+w-30,cy-8,16,green);
+        else{
+          const task=Guide.pendingAction(key);
+          text(task||Guide.gate(row),x+w-10,cy-6,12,task?gold:tint,(w-66)*.50,1);
+          if(km&&!task&&active)bar(x+47,y+h-5,w-57,d.explored/km,gold)
+        }
+      }
+      const [key,,name]=path[stepIndex],ready=Guide.complete(key);
+      desc((stepIndex+1)+'/'+N+'  '+name,Guide.hints[key],'',ready?green:gold);
+      const side=min(iw*.24,74);
+      press('earlier','<',()=>{stepIndex=mod(stepIndex-1,N)},[ix,by,side,bh],cyan,false,'Previous milestone');
+      press('goal','journey',()=>open(6),[ix+side+gap,by,iw-2*(side+gap),bh],gold,true,'Back to journey');
+      press('later','>',()=>{stepIndex=mod(stepIndex+1,N)},[ix+iw-side,by,side,bh],cyan,false,'Next milestone')
     }else if(page===7){
       const [x,y,w,h]=slot(0,1),height=floor(h*.66);
       poster(x,y,w,height,4,tools,'champion','4 / 4  •  LEGEND');

@@ -3,6 +3,7 @@
 // parts, unlocks, positions or event completions. No telemetry.
 const assert = require('node:assert/strict');
 const {game} = require('../tests/fixtures/game.cjs');
+const plan = require('../tests/fixtures/rally-driver.cjs');
 
 const hz = 20;
 const trials = Number(process.env.SPRINT_TRIALS || 3);
@@ -11,8 +12,8 @@ const policies = {
   noSteering: {frames:8, lag:4, pedal:'gas', noise:0},
   learner:    {frames:10, lag:5, pedal:'gas', noise:.85},
   steady:     {frames:8, lag:4, pedal:'coast', noise:.6},
-  precision:  {frames:6, lag:2, pedal:'pace', noise:.3},
-  paced:      {frames:6, lag:2, pedal:'pace', noise:.3}
+  precision:  {frames:5, lag:2, pedal:'pace', noise:.2},
+  paced:      {frames:5, lag:2, pedal:'pace', noise:.3}
 };
 
 // Earn the flag and the Pace Setter contract from a blank roadbook.
@@ -83,16 +84,15 @@ function attempt(tab, i, paid, policy, seed=1) {
         const d=s.distance, l=s.speed*.6;
         seed=(1664525*seed+1013904223)>>>0;
         const error=noise*(seed/2147483648-1);
-        // On a precision run, aim for the painted half of the road.
-        // Set up the approach 55 m out, then release after the split.
-        const gate=s.gate+1,range=Rally.tracks[i].length*gate/3-d;
-        const mark=policy==='precision' && gate<=2
-          ? Special.side(i,gate)*1.02*Math.max(0,Math.min(1,(55-range)/24,(range+4)/13)) : 0;
-        const aim=mark+Special.line(i,d+l)-Special.line(i,d)-Special.slope(i,d)*l-s.x-s.heading*l+error;
-        wheel=policy==='noSteering'||Math.abs(aim)<.55 ? null : aim<0 ? 'Steer left' : 'Steer right';
-        const curve=Math.abs(Special.slope(i,d+22)-Special.slope(i,d+4));
-        foot=pedal==='gas'||pedal==='pace'&&curve<.17 ? 'Accelerate'
-          : pedal==='pace'&&curve>.22&&s.speed>26 ? 'Brake' : null;
+        if(pedal==='pace'){
+          const {turn,brake,push}=plan(Special,s,{precision:policy==='precision',noise:error});
+          wheel=!turn?null:turn<0?'Steer left':'Steer right';
+          foot=push?'Accelerate':brake?'Brake':null
+        }else{
+          const aim=Special.line(i,d+l)-Special.line(i,d)-Special.slope(i,d)*l-s.x-s.heading*l+error;
+          wheel=policy==='noSteering'||Math.abs(aim)<.55 ? null : aim<0 ? 'Steer left' : 'Steer right';
+          foot=pedal==='gas'?'Accelerate':null
+        }
       }
       if (frame % frames === lag) {
         press(0,wheel);
@@ -101,7 +101,7 @@ function attempt(tab, i, paid, policy, seed=1) {
       frame++;
     }
     tab.play(1/hz,hz);
-    assert(++elapsed < 70*hz, 'Run failed to end');
+    assert(++elapsed < (Rally.tracks[i].limit+3)*hz, 'Run failed to end');
   }
   const r = Rally.receipt;
   assert.equal(Trip.data.bolts, bolts-fee+r.bolts);
@@ -118,8 +118,8 @@ function driving() {
   const results = [];
   for (const [i,track] of tab.Rally.tracks.entries()) {
     assert(tab.Rally.unlocked(i));
-    const first = attempt(tab,i,false,i>=3?'paced':'steady');
-    assert(first.win && first.bolts===1);
+    const first = attempt(tab,i,false,i?'paced':'steady');
+    assert(first.win && first.bolts===1, 'Unlock '+track.name);
     for (const policy of Object.keys(policies)) {
       const runs = [];
       for (let seed=1; seed<=(policy==='noSteering'?1:trials); seed++) {
@@ -130,7 +130,7 @@ function driving() {
       }
       const wins=runs.filter(r=>r.win);
       if (policy==='noSteering'||policy==='steady'&&i>=3) assert.equal(wins.length, 0);
-      if (policy==='paced'||policy==='precision') assert.equal(wins.length, trials);
+      if (policy==='paced'||policy==='precision') assert.equal(wins.length,trials,track.name+' '+policy);
       results.push({course:track.name, policy, attempts:runs.length, wins:wins.length,
         perfect:wins.filter(r=>r.stars===3).length,
         clean:wins.filter(r=>r.hits===0).length,
@@ -210,7 +210,7 @@ function career() {
   stop(t=>assert(t.collect()));
   stop(t=>assert(t.claim(0)));
   const active=totals(driver), checkIn=totals(idle);
-  assert.deepEqual(active.rallyWins,[1,1,1,0,0,0]);
+  assert.deepEqual(active.rallyWins,Array.from(driver.Rally.tracks,(_,i)=>+(i<3)));
   assert(active.earned>checkIn.earned && active.bolts>checkIn.bolts);
   return {qualification:times,start,seconds:+elapsed.toFixed(2),log,active,checkIn};
 }
