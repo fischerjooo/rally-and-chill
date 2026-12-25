@@ -32,7 +32,7 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - [x] 18 Long-term play
 - [x] 19 Offline and automation
 - [x] 20 Goals and prestige
-- [ ] 21 Phone ergonomics
+- [x] 21 Phone ergonomics
 - [ ] 22 Desktop
 - [ ] 23 Accessibility
 - [ ] 24 Anticipation
@@ -322,3 +322,17 @@ FI First impressions · VB Visual beauty · AD Art direction · UI UI consistenc
 - **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.9 · EC 7.2 · LT 6.8 · MO 7.9 · DE 8 · AC 6.7 · PE U · ST 7.8 · OP 8
 - **Remaining issues** Small phone action row is shallow. Physical devices untested.
 - **Next priority** Improve phone touch targets.
+
+## ITERATION 21/30
+
+- **Primary focus** Phone ergonomics
+- **Playtest performed** Selected Focus and Torque via touch on the six requested phones and two tablets and mouse at 1280×720. Compared normal and advanced builds.
+- **Problems discovered** 36px actions, 37px tabs and a 39px build strip on the smallest phone invite mistaps.
+- **Severity** Medium
+- **Player impact** Players can hit reset while switching sets.
+- **Changes implemented** Give portrait skills room for four rows, a three-line explanation and a 46px footer. Retain the compact layout in short windows following independent AI review.
+- **Verification performed** 198 tests passed. Checked button bounds and the rendered 320px dependency warning. Replayed selection with four rows. Desktop uses existing sizing.
+- **Before and after comparison** Actions grew from 36 to 46px, tabs from 37 to 48px at 320×568. All four skill rows fit with 47px tiles.
+- **Quality scores** FI 7.8 · VB 8.3 · AD 8.4 · UI 8.1 · UX 8.2 · CG 7.9 · FF 7.7 · GF 8.1 · AN 7.7 · RS 8.1 · ID 7.8 · PR 7.9 · EC 7.2 · LT 6.8 · MO 8 · DE 8 · AC 6.8 · PE U · ST 7.8 · OP 8
+- **Remaining issues** Fully unlocked navigation has narrow tabs. See docs/idle-checkpoints.md for simulated earnings and offline limits.
+- **Next priority** Simplify settings.
