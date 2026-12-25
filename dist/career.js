@@ -288,7 +288,7 @@ function createCareer(d){
     const tip=['finish a repair test','tap camera on green','follow the road prompts','win a paid race'][n];
     const action=(_,open,go)=>{
       if(!attempt)return open(2);
-      if(!n)return Pit.open();
+      if(!n)return Pit.open(Math.max(0,Service.recommend()));
       if(n===3)return RallyUI.open();
       go();t.show(tip)
     };

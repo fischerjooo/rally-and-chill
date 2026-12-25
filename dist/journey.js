@@ -548,7 +548,7 @@ const Trip=(()=>{
         const title=duration.trim()+' credited'+(reason?' - '+reason:'');
         const gains='+'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':'');
         const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
-          (fuelFactor()<1?'Low fuel  •  Pit to refill':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
+          (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
         show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95',fuel||limited?6:4.2);
         notice.away={title,gains,fuel}
       }
