@@ -353,7 +353,7 @@ const Book=(()=>{
       text(T.upgrades[j]+'  '+l+'/'+T.limit[j],ix,shelf-6,space>58?16:13,shade,iw-scale-9);
       ladder(ix+iw-scale,shelf-2,scale+2,j);
       const line=iy+space*.66-6;
-      text(effect,ix,line,space>58?14:12,white,iw*.47);
+      text(maxed&&j===0?T.cruiseSpeed()+' km/h':effect,ix,line,space>58?14:12,white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
@@ -361,7 +361,7 @@ const Book=(()=>{
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
-      const hint=fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
+      const hint=maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
       if(next||fresh)pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);

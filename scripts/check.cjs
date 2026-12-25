@@ -68,7 +68,7 @@ try {
   assert(!read('index.html',destination).includes('data-development'));
   assert.match(main.version,/^v\d+\.\d+\.\d+$/);
   assert(read('index.html',destination).includes(main.version));
-  assert(read('journey.js',destination).includes('watchorama.roadbook.v1'));
+  assert(read('touring.js',destination).includes('watchorama.roadbook.v1'));
   assert(read('sw.js',destination).includes(main.revision));
   fs.writeFileSync(path.join(destination,'stale.js'),'old');
   const beta = build(destination,{PR_NUMBER:'42',PR_HEAD_SHA:'a'.repeat(40)});
@@ -77,8 +77,8 @@ try {
   assert.equal(beta.pr,42);
   assert.match(beta.version,/-beta\.42\./);
   assert(read('index.html',destination).includes(beta.version));
-  assert(read('journey.js',destination).includes('rally-and-chill.beta.42.roadbook.v1'));
-  assert(!read('journey.js',destination).includes('watchorama.roadbook.v1'));
+  assert(read('touring.js',destination).includes('rally-and-chill.beta.42.roadbook.v1'));
+  assert(!read('touring.js',destination).includes('watchorama.roadbook.v1'));
   assert(read('manifest.webmanifest',destination).includes('Beta 42'));
   assert.throws(()=>build(destination,{PR_NUMBER:'../5'}),/PR_NUMBER/);
 } finally {fs.rmSync(tmp,{force:true,recursive:true})}

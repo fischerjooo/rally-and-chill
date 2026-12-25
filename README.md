@@ -8,12 +8,14 @@ An idle rally game with a moving 3D camera, a low-resolution sunset and 26 MP3 r
 
 The animated welcome plays once over the live drive. **Show me** steps through three tips. **Skip**, **Escape** or gamepad **B** goes straight to the road. Leave it alone and the car keeps earning while the introduction finishes.
 
+Start at **86 km/h**. Your first engine raises cruise speed to **92 km/h**. Engine levels 4, 8, 12 and every sixth level after that add 1 km/h. Odd levels of rally tyres and the aero wing each add another 1 km/h. A fully upgraded car cruises at **113 km/h** on the standard setting. Timed races keep their own physics.
+
 The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fit your first part. After a kilometre, tap **CR → Claim job** for a bolt. The next goal stays under your balance.
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
 - Routes open at 6 km, station selection at 7 km and crew trips at 9 km.
-- The **pit** opens at 11 km. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
+- The **pit** opens at 11 km. Open **Pit → Fuel** for a free refill. You start with 48 L. Every five engine levels cut consumption by 0.2 L/100 km, from 9.6 to 7.6. At 15% fuel or less you earn 10% less, and at empty you earn 22% less. The car always keeps moving. These factors multiply with wear both live and away. The parked estimate uses one third of cruise speed. The first ticket arrives after another 15 seconds of driving. Start with one spark plug. Other systems and [six special repairs](docs/repairs.md) appear as you drive and complete jobs.
 
 New features appear with a matching symbol and a short tip. At 1 km with the engine fitted, tap **CR → path** to revisit tips and see the next requirement. Use the arrows to browse milestones. Looking ahead never spends credits.
 

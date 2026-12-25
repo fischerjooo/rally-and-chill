@@ -683,7 +683,8 @@ function home(now){
   // A new fault is already marked on the car while the road prompt is live.
   if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
-  const row=Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
+  const stacked=box('full')?.[2]<y;
+  const row=e&&stacked?mt+135:Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){
