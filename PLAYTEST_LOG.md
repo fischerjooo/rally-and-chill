@@ -480,7 +480,7 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - [x] T11 Welcome
 - [x] T12 Interactive guide
 - [x] T13 First engine
-- [ ] T14 First kilometre
+- [x] T14 First kilometre
 - [ ] T15 Job collection
 - [ ] T16 Next action
 - [ ] T17 Pit introduction
@@ -679,3 +679,17 @@ Independent AI review and controlled Chromium play. Each pass uses a fresh page 
 - **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
 - **Remaining issues** Focus on distance next
 - **Next priority** First kilometre
+
+## TOURING ITERATION 14/30
+
+- **Primary focus** First kilometre
+- **Playtest performed** Count down the first kilometre · Chromium phone and desktop, before and after.
+- **Problems discovered** Static goal gave no precise distance remaining
+- **Severity** Medium
+- **Player impact** Hard to predict first reward
+- **Changes implemented** Metre and credit countdowns with a green finish cue
+- **Verification performed** Bought engine, drove simulated 620 m and read 380 m remaining at both widths
+- **Before and after comparison** Static goal gave no precise distance remaining → Metre and credit countdowns with a green finish cue
+- **Quality scores** FI 8.1 VB 8.3 AD 8.4 UI 8.2 UX 8.1 CG 8.1 FF 7.7 GF 8.2 AN 7.9 RS 8.2 ID 8 PR 8.1 EC 7.2 LT 7 MO 8 DE 8 AC 7 PE U ST 8 OP 8
+- **Remaining issues** First credit countdown needs an explicit destination
+- **Next priority** Job collection
