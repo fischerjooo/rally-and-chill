@@ -574,3 +574,17 @@ test('touring chevrons face into the bend from the outside rail',()=>{
     }
   }
 });
+
+test('terrain behind the eye is skipped only when the full view faces forward',()=>{
+  const {window}=game();
+  const limit=vm.runInContext('roadLimit',window);
+  const frame={cs:1,sn:0};
+  const camera=(angle,offset=0)=>({
+    x:0,z:4,uni:[[Math.cos(angle),0,Math.sin(angle),offset],[0,1,0,0],
+      [-Math.sin(angle),0,Math.cos(angle),4],[1,1]]
+  });
+  assert.equal(limit(camera(Math.PI),frame),5);
+  for(const a of [0,Math.PI/2,Math.PI*.75])assert.equal(limit(camera(a),frame),Infinity);
+  assert.equal(limit(camera(Math.PI*.8,.7),frame),Infinity);
+  assert.equal(limit(camera(Math.PI),{cs:0,sn:1}),Infinity)
+});

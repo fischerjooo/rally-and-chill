@@ -1849,3 +1849,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Wallets can still grow after the single milestone. Long-term motivation remains unproven. S71 compare wall-clock frame gaps and adaptive resolution during steady driving and scenery changes, with touch timing separate.
 
 **Checkpoint** 70 passes and 113 improvements including the original series pending independent review, PR validation, main and Pages replay.
+
+### S71 · Forward visibility
+- **Problem and impact** High. A diagnostic cockpit replay averaged 64–75 ms between draws and 19 ms with the opaque draw suppressed. The Coast mesh submitted 71,604 opaque vertices, including terrain behind the driver. Most touch delay preceded pointer dispatch.
+- **Change** #114 Skip road bands, waterside terrain, paint and rail posts wholly behind the eye when the full view faces forward. Keep manual stages and overlapping or sideways views intact. Discarded a per-triangle prototype with inconsistent transition performance. No changes to sampling, eco settings or gameplay.
+- **Verification** Seed 34176, 390×844 DPR 1 Chromium SwiftShader cockpit, Coast from 120 m at 95, 30 seconds steady or Frost change at 10 s over 5.4 s. Compared the same build with the limit disabled and enabled, reversing order. Steady median/p95 ms 34.4/59.7 → 31.6/55.6 and 35.2/76.9 → 31.9/64.2. Gaps over 100 ms 6 → 3 and 15 → 10. Transition 32.5/64.3 → 32.8/59.2 and 39.1/79 → 37.4/65.5. Gaps over 100 ms 8 → 4 and 18 → 8. Minimum and end scale 0.65 except second optimized steady run at 0.71. No consistent clarity gain.
+- **Visual and input checks** Coast cockpit 55,908 vertices after. Identical canvas pixels across ten scenes each in mobile cockpit and desktop exterior WebGL and both cockpit sizes with WebGL disabled. 31 drive tests passed. Alternating Garage and Back, 40 taps per condition, pointer timestamp to animation callback after click median 149 → 137 ms and p95 330 → 365 ms. Variable software host, no physical display latency inference.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S72 isolate pre-dispatch latency and visual acknowledgement with the GPU under load. Preserve deliberate release, cancellation, keyboard activation and save safety.
+
+**Checkpoint** 71 passes and 114 improvements including original series pending independent review, PR, main and Pages replay.
