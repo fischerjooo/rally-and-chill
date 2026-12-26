@@ -1997,3 +1997,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S85 audit Car and the first CR purchase through a fresh and advanced career. Reduce competing controls, distinguish fit cost and actual benefit, and reclaim compressed headroom. Then Skills, Trip, Map, FM, Pics, Settings, HUD and modals.
 
 **Checkpoint** 84 passes and 130 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S85 · Car purchase clarity
+
+- **Problem and severity** High. Independent inspection found a temporary boost doubled the advanced Garage income quote while payback used normal income. Seven secondary prices, availability badges and a time estimate competed with the cost.
+- **Change #131** Normalize every Garage gain to cruise conditions. Preserve the boosted live rate. **Change #132** Focus the advanced grid on part selection and affordability. Give the action and CR charge a consistent gold purchase button. Keep the two-part comparison, show payback in a secondary hint when space permits and retain it in the accessible purchase description. Comparing uninstalled costs beyond the first pair now takes a selection.
+- **Playtest** At 320×568, 568×320, 350×759 DPR 2.7 and 1280×720, compared an advanced 80 CR engine purchase with boost, without boost and after fitting. Before, the offer fell from +4.04 to +2.02 CR/s when boost ended. After, both quotes were +2.02 CR/s. Actual cruise rose from 11.1888 to 13.209. Engine L5 persisted. Real-time fresh 320 and 1280 drives earned 12 CR, fitted the first engine and reloaded into L1 with +0.65 CR/s and +6 km/h.
+- **Verification** New three-layout regression failed on the old quote. All 72 targeted tests passed including the exact debit, boost expiry and next fit. Pricing, payouts, unlocks and saves are unchanged.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Unaffected scores carried forward. No physical devices, assistive speech or human comprehension tests.
+- **Remaining issues and next priority** S86 inspect Skills at the first point and with an advanced tree. Clarify where points come from and what spending does without weakening permanent choices. Then Trip requirements versus costs, Map, FM, Pics, Settings, HUD and modals. Reclaim compressed headroom.
+
+**Checkpoint** 85 passes and 132 improvements including original series pending independent review, PR, main and Pages replay.
