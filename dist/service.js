@@ -70,6 +70,12 @@ const Service=(()=>{
     const left=(finish.until-performance.now())/1000;
     if(left>0)return {...finish,wonAt:3.6,left}
   }
+  // Weather continues after an early win. Only the visible receipt
+  // reserves the guidance area, including a win just before expiry.
+  function roadCard(){
+    const e=event();
+    return e?.won&&e.wonAt-e.left>=3.6?null:e||roadResult()
+  }
   const safe=(n,cap=1e9)=>Number.isFinite(n)?Math.min(cap,Math.max(0,Math.floor(n))):0;
   function load(v,old){
     s=initial();finish=null;
@@ -191,7 +197,7 @@ const Service=(()=>{
       s.event={kind,job:j,left:duration,duration,won:false,hold:0,phase:0,prize:0,kit:false};
       if(kind==='sprint'&&!away)d.charge=100
     }
-    if(!away&&j>=0)T.show(order(j,s.records[j]).name+'  •  pit open','#ffdb93',2.4);
+    if(!away&&j>=0&&!s.event&&performance.now()>=T.notice.until)T.show(order(j,s.records[j]).name+'  •  pit open','#ffdb93',2.4);
     s.next=n<4?[49,68,82,95][n]:[120,98,145,116,132,108][n%6]
   }
   // Action bonuses are extra. Missing a challenge has no cost. Automatic
@@ -205,7 +211,9 @@ const Service=(()=>{
     e.prize=Math.ceil(T.baseRate()*T.payout()*12);
     e.kit=++s.wins%3===0;
     if(e.kit)s.kits++;
-    d.bolts++;T.credit(e.prize,true);T.stages.advance(2);T.career.mark(2);
+    d.bolts++;T.credit(e.prize,true);
+    T.stages.advance(2,1,T.notice.away&&performance.now()<T.notice.until);
+    T.career.mark(2);
     finish={...e,until:performance.now()+3600};
     const title=names[e.kind];
     document.getElementById('receipt').textContent=title[0].toUpperCase()+title.slice(1)+' won. +'+T.fmt(e.prize)+' CR, +1 bolt'+(e.kit?', +1 kit':'');
@@ -333,6 +341,6 @@ const Service=(()=>{
       filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)&&!s.records[3].bench?s.records[3].fluid:1,
       tyre:item(4,1),nuts:nuts.map((p,i)=>!f(4,0,i)||f(4,3,i)),paint:d.paint}
   }
-  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,roadResult,gate,names,challenge,defence,output,loss,
+  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,roadResult,roadCard,gate,names,challenge,defence,output,loss,
     jobs,load,bonus,crew,period,tick,accrueKits,select,record,job,task,targets,count,act,test,pay,cost,can,fit,suggested,parts,total,get state(){return s}}
 })();

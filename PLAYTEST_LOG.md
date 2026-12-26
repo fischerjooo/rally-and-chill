@@ -1878,3 +1878,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** The hint still expires after 5.1 seconds on the road. S74 inspect the view and timing of high-value rewards during a moving drive and whether compact feedback obscures the route.
 
 **Checkpoint** 73 passes and 116 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S74 · Road reward visibility
+- **Problem and impact** High. A repair at sprint start replaced the return summary with a hidden Pit message. A stage-winning sprint could independently remove the fuel and cargo shortcuts. Even after a 3.6-second receipt cleared, the invisible won event blocked guidance for the rest of its 20 seconds.
+- **Changes** #117 Keep the active return report through incidental Pit alerts and sprint stage completion. The stage remains ready in Journey. #118 Use visible road prompts to position return controls and schedule guidance, leaving weather, event timing and payouts intact.
+- **Playtest** Simulated one hour away, then triggered a sprint half a second into play with two previous wins. Actual touch and mouse on 320×568 and 1280×720. Before, the report vanished and guidance stayed blank. After, the report remained alongside the sprint while its timer ran. One bolt and one kit awarded. Mobile Crew guidance returned with about 13 seconds of weather left. A 568×320 replay with a low tank and cargo preserved the banked totals. Short landscape still looks crowded.
+- **Verification** Two regression tests reproduced lost reports before fixes. 64 targeted tests passed including early, late and missed events, paused guidance, stage readiness, collecting once and reload. No new save fields. Explicit errors and purchase messages retain priority. Other milestones such as a new song can still replace a report.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S75 reduce short landscape obstruction during overlapping returns and driving events. Keep targets aligned through rotation, and investigate longer-term reward pacing after the layout work.
+
+**Checkpoint** 74 passes and 118 improvements including original series pending independent review, PR, main and Pages replay.
