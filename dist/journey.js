@@ -89,7 +89,12 @@ const Trip=(()=>{
     return Math.floor(v/(unit/scale))/scale+units[i]
   };
   const dec=n=>n>=100?fmt(n):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
-  const litres=n=>n>0&&n<.01?'<0.01':dec(n);
+  function litres(n){
+    if(n>0&&n<.01)return '<0.01';
+    const label=dec(n),shown=Number(label);
+    // A rounded value just above a threshold still has different actions.
+    return n>shown&&(shown===reserve||shown===topUp)?'>'+label:label
+  }
   const tier=()=>Math.min(60,Math.floor(data.km/5));
   const gallery=()=>data.cards.reduce((s,n)=>s+ +(n>0),0);
   const stars=()=>data.cards.reduce((s,n)=>s+ +(n===2),0);
@@ -181,11 +186,13 @@ const Trip=(()=>{
     document.getElementById('receipt').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
     save();return true
   }
-  const capacity=48,reserve=capacity*.15;
+  // Compute both thresholds once in centilitres. Keep the tank itself
+  // unrounded so short drives and offline consumption still accumulate.
+  const capacity=48,reserve=capacity*15/100,topUp=(capacity*100-1)/100;
   const consumption=(engine=data.level[0])=>(96-2*Math.floor(engine/5))/10;
   const rangeKm=()=>Math.floor(100*data.fuel/consumption());
   const fuelFactor=()=>!career.has('pit')?1:data.fuel<=0?.78:data.fuel<=reserve?.9:1;
-  const canRefuel=()=>career.has('pit')&&capacity-data.fuel>=.01;
+  const canRefuel=()=>career.has('pit')&&data.fuel<=topUp;
   function refuel(){
     if(!canRefuel())return false;
     data.fuel=capacity;
