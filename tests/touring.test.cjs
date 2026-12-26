@@ -318,3 +318,39 @@ test('short landscape keeps the sprint beside stable fuel and cargo actions',()=
     assert.equal(a.Trip.data.crate,64)
   }
 });
+
+test('automatic postcards pay without dismissing return actions',()=>{
+  for(const full of [false,true]){
+    const g=game({width:320,height:568,unlocked:true,data:{season:3,cup:8,won:true,full:true,km:80,
+      earned:4e14,tourCR:4e14,wallet:3.78e14,level:[50,50,6],fuel:2,crate:20,haul:600,auto:3.8,
+      cards:full?Array(160).fill(2):[],repairs:{format:2,records:[],next:120}}});
+    g.Trip.save();
+    const a=g.reload(600),t=a.Trip,report=t.notice.away,until=t.notice.until,before=t.data.wallet,crate=t.data.crate;
+    assert.ok(report?.pending);
+    a.play(.5);
+    assert.equal(t.notice.away,report);
+    assert.equal(t.notice.until,until);
+    assert.equal(t.gallery(),full?160:1);
+    assert.ok(t.data.wallet>before+t.rate());
+    a.placeButtons();
+    a.button('Refuel free');
+    a.button('Review crew cargo').click();
+    assert.equal(t.data.crate,crate);
+  }
+});
+
+test('automatic set completion respects report expiry and manual shots still give feedback',()=>{
+  for(const mode of ['report','expired','manual']){
+    const g=game({unlocked:true,data:{season:3,cup:8,won:true,full:true,km:80,level:[1,0,6],crate:1,haul:100,earned:4e14}});
+    g.Trip.save();
+    const t=g.reload(60).Trip,report=t.notice.away;
+    assert.ok(report);
+    t.data.cards.fill(2);
+    t.data.cards[t.data.station*10+t.visible()]=0;
+    if(mode==='expired')t.notice.until=0;
+    assert(t.snap(mode!=='manual'));
+    assert.equal(t.gallery(),160);
+    if(mode==='report')assert.equal(t.notice.away,report);
+    else assert.match(t.notice.text,/set complete/);
+  }
+});

@@ -472,9 +472,11 @@ const Trip=(()=>{
     data.cards[id]=Math.max(data.cards[id],sharp?2:1);data.progress[1]++;
     if(fresh||best||!data.prints[id])pending={id};
     if(!automatic)data.shot=5;else data.auto=0;
-    const unlock=credit(amount);
+    // A background shot must not take away the return report's actions.
+    const quiet=automatic&&notice.away&&performance.now()<notice.until;
+    const unlock=credit(amount,!!quiet);
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
-    if(!unlock&&(!automatic||fresh)){
+    if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new ':'')+'+'+fmt(amount)+' CR';
       show(fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
     }
