@@ -15,7 +15,10 @@ for (const [width,height] of [[320,568],[390,844],[600,320],[844,390],[1280,720]
     const w = el => parseFloat(el.style.cssText.match(/width:([.\d]+)/)[1]);
     const above=seat.padBox.cy+seat.padBox.h/2<=shutter.padBox.cy-shutter.padBox.h/2;
     assert.ok(above||x(shutter)+w(shutter) <= x(seat)+.01);
-    if(width===320)assert(above&&w(shutter)>=40);
+    if(width===320){
+      assert(above&&w(shutter)>=40);
+      assert.ok(x(full)-x(seat)-w(seat)>=6);
+    }
     assert.ok(x(seat)+w(seat) <= x(full)+.01);
     assert.ok(w(seat) >= 32);
     seat.emit('click');
@@ -254,5 +257,19 @@ test('moving finger noise stays damped through changes of direction at 20–90 H
     }
     assert(Math.max(...hands)>.55 && Math.min(...hands)<-.36);
     assert(rms(yaw)<.95 && rms(hands)<16,hz+' Hz acceleration');
+  }
+});
+
+test('compact advanced driving controls fit thumb targets without crossing into boost',()=>{
+  for(const width of [320,360,375,390,412,430,440,452,468,568]){
+    const g=game({unlocked:true,width,height:width===568?320:800});
+    g.placeButtons();
+    const row=['Rally','Garage','Pit stop','Radio stations','Take postcard','Cockpit view','Full screen','Boost'].map(g.button);
+    const boxes=row.map(b=>b.padBox);
+    for(const [i,a] of boxes.entries()){
+      assert.ok(a.w>=44&&a.h>=44,width+' '+row[i].title+' '+a.w);
+      for(const b of boxes.slice(i+1))
+        assert.ok(Math.abs(a.cx-b.cx)*2+.01>=a.w+b.w||Math.abs(a.cy-b.cy)*2+.01>=a.h+b.h,width+' overlap');
+    }
   }
 });

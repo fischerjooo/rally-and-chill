@@ -256,7 +256,9 @@ function homeBoxes(){
   const C=Trip.career,early=!C.has('jobs'),first=!Trip.data.level[0]&&early;
   const stacked=small&&space<320&&C.has('photo')&&C.has('camera')&&C.has('pit');
   const count=+C.has('rally')+ +C.tab(0)+ +C.has('pit')+ +C.tab(5)+ +C.has('photo')+2*(!stacked&&C.has('camera'));
-  const wide=space>=385,flag=wide?110:min(56,space*.15),pit=wide?74:min(66,space*.171);
+  // Reserve a thumb-width per action before stretching the flag and condition car.
+  const wide=space>=404,unit=min(44,space/max(1,count)),limit=(space-unit*max(0,count-2))/2;
+  const flag=wide?110:max(unit,min(56,limit,space*.15)),pit=wide?74:max(unit,min(66,limit,space*.171));
   const rest=space-(C.has('rally')?flag:0)-(C.has('pit')?pit:0);
   const col=min(sz,rest/max(1,count- +C.has('rally')- +C.has('pit'))),seat=max(32/k,col);
   const slot=col-(seat-col)/4;
@@ -272,7 +274,7 @@ function homeBoxes(){
   if(C.tab(5))add('Radio stations','fm',slot,()=>Book.open(5));
   if(C.has('photo'))add('Take postcard','shot',slot,()=>{Trip.snap();dirty=true});
   function viewControl(label,id,width,action){
-    if(stacked)items.push([label,right+6-(id==='full'?44:88),y-66,44,44,action,id]);
+    if(stacked)items.push([label,right+6-(id==='full'?44:96),y-66,44,44,action,id]);
     else add(label,id,width,action)
   }
   if(C.has('camera'))viewControl(drive.cam===5?'Exterior view':'Cockpit view','cockpit',seat,toggleCockpit);

@@ -1443,3 +1443,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Inspect the Pit and Rally touch areas on the smallest advanced layout. Check input accuracy beside adjacent actions, including landscape, before changing the toolbar.
 
 **Checkpoint** 34 logged passes, 57 improvements including the initial series. Verify exact PR revision, main and deployed game before the next pass.
+
+## SUNSET ITERATION 35 · Compact driving controls
+
+- **Playtest and severity** On an advanced 320×568 save, Rally measured 34×46 and Pit 39×46 beside 46×46 controls. Moderate targeting risk. Independent Chromium touch testing also reproduced a higher-impact error twice. A tap one pixel inside Cockpit entered fullscreen.
+- **Changes implemented** #58 Reserve space for each driving action before widening Rally and Pit. Use the existing gap before Boost and keep the artwork and hit areas together. #59 Separate the stacked Cockpit and Full screen controls by eight pixels.
+- **Before and after** Both short targets now measure 44×46 at 320. Desktop Rally remains 110×54 and Pit 74×54. Two-pixel inset taps reached the correct panels. A one-pixel inset on Cockpit switched cameras without entering fullscreen in both independent and primary replays.
+- **Verification** Added target size and non-overlap checks across ten widths. Inspected rendered mobile and desktop views and swept 13 responsive layouts. Independent AI review tested camera steering, cancellation and fullscreen exit. All 39 economy snapshots matched S34. Compressed code measured 202,551 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.8 · UX 8.7 · CG 8.4 · FF 8 · GF 8.4 · AN 8.3 · RS 8.6 · ID 8.6 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.7 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.5. Unaffected estimates carried forward. Physical phone accuracy and real notch insets remain unverified.
+- **Remaining issues and next priority** Review the sunset river under multiple camera angles. The existing coast lighting and waterfall reflections need to remain distinct. Check shoreline masking, reduced motion and rendering cost.
+
+**Checkpoint** 35 logged passes, 59 improvements including the initial series. Check PR, main and Pages on their exact revisions before continuing.
