@@ -64,6 +64,15 @@ const Guide=(()=>{
     d.lessons=path.filter(([key])=>Array.isArray(s.lessons)?s.lessons.includes(key):earned(key)).map(a=>a[0]);
     card=null;age=last=0
   }
+  function pathStart(){
+    if(card?.first){
+      const i=path.indexOf(card.first);
+      card=null;announce('');
+      return i
+    }
+    const next=path.findIndex(([key])=>!complete(key));
+    return next<0?path.length-1:next
+  }
   function popup(now){
     if(menu!=='home'||drive.pause||Service.event()||Service.roadResult()||document.hidden)return;
     // A player can complete both early steps before an away report clears.
@@ -79,11 +88,11 @@ const Guide=(()=>{
       // Coalesce a long offline return into one signpost. All explanations
       // are still available in the path with no need to wait through a queue.
       const batch=pending.length>2?pending:pending.slice(0,1);
-      const [key,,title,image]=batch.at(-1);
+      const [key,,title,image]=batch[0];
       d.lessons.push(...batch.map(a=>a[0]));
-      const name=batch.length>1?batch.length+' features':title;
-      const hint=batch.length>1?'Tap CR, then path to explore':hints[key];
-      card={name,hint,image,key:batch.length===1?key:null};last=now;age=0;
+      const name=batch.length>1?title+' +'+(batch.length-1)+' more':title;
+      const hint=batch.length>1?'Tap CR, then path to review':hints[key];
+      card={name,hint,image,first:batch.length>1?batch[0]:null,key:batch.length===1?key:null};last=now;age=0;
       announce('Unlocked '+name+'. '+hint)
     }
     age+=max(0,min(250,now-last));last=now;
@@ -221,5 +230,5 @@ const Guide=(()=>{
     if(!manual&&!reduce&&!splash)rect(mid-w*.4,hh-5,w*.8*(slide-1+age/duration)/(slides.length-1),2,lavender);
     ui.restore()
   }
-  return {get teaching(){return !!card},start,restore,skip,next,previous,hold,draw,popup,path,hints,gate,complete,pendingAction,symbol}
+  return {get teaching(){return !!card},start,restore,skip,next,previous,hold,draw,popup,path,pathStart,hints,gate,complete,pendingAction,symbol}
 })();
