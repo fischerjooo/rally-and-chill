@@ -1499,3 +1499,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Compressed code reached 204,112 of 204,800 bytes. Measure startup requests and build grouping while preserving offline startup. The distant S36 amber patch remains unconfirmed.
 
 **Checkpoint** 39 logged passes, 65 improvements including the initial series. Verify PR, main and deployed version on exact revisions.
+
+## SUNSET ITERATION 40 · Get the road on screen sooner
+
+- **Problem and impact** Medium severity on cold starts. Fifteen classic scripts occupied multiple request waves. The largest required image, the 508 KiB panorama, started around 447 ms, after the scripts. The renderer waits for all three images.
+- **Improvements 66–67** Preload the panorama with the other two images. Package adjacent engine and world scripts into two ordered bundles using the existing builder. Keep editable sources and the separate PWA entry. Check the preloads and seven-request ceiling in main and preview builds.
+- **Before and after** Chromium with SwiftShader, 100 ms simulated latency, uncapped throughput, local HTTP fixture. Three fresh contexts per layout per build, each followed by a worker-controlled navigation. Median milliseconds from navigation to first animation frame observing loaded and lastView. At 390×844 cold 1580 → 1343 and warm 1157 → 1038. At 1280×720 cold 1629 → 1553 and warm 1364 → 1321. Cold panorama completion 576 → 321 and 553 → 318 respectively. All seven warm scripts used the worker. Compressed code 204,112 → 200,600 of 204,800 bytes.
+- **Verification** Opened the tutorial with touch and mouse and compared rendered views. Inspected fallback garage and orbit replays. Upgraded installed S39 builds with paused day-seven and day-30 saves at 320 and 1280, then reloaded offline. Wallet, bolts, levels, season and distance matched. An initial separate browser polling step saw Install instead of Update. Checking worker readiness and applying in the page succeeded. No worker or save code changed.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Small synthetic sample, physical performance and real CDN timing unverified.
+- **Remaining issues and next priority** Most startup time remains after network completion. Profile rendering separately. Inspect long-drive scenery repetition and the unconfirmed distant amber patch before changing world art.
+
+**Checkpoint** 40 logged passes and 67 improvements including the initial series. Verify exact PR, main and deployed revision.
