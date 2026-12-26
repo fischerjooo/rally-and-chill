@@ -74,7 +74,7 @@ const Guide=(()=>{
     return next<0?path.length-1:next
   }
   function popup(now){
-    if(menu!=='home'||drive.pause||Service.event()||Service.roadResult()||document.hidden)return;
+    if(menu!=='home'||drive.pause||Service.roadCard()||document.hidden)return;
     // A player can complete both early steps before an away report clears.
     // Never ask for a second purchase, or a job already claimed.
     for(const key of ['garage','jobs']){

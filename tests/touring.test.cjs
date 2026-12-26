@@ -268,3 +268,25 @@ test('a failed return fill restores the tank and leaves saved cargo intact',()=>
   assert.deepEqual(back.saved(),before);
   assert.match(back.Trip.notice.text,/try again/);
 });
+
+test('a stage-winning sprint preserves both return actions through receipt expiry',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1,cut:1,stage:2,stageProgress:[0,0,1]}});
+  g.Trip.save();
+  const a=g.reload(3600),s=a.Service,t=a.Trip;
+  Object.assign(s.state,{next:.5,trips:0,wins:2,event:null});
+  s.tick(.5);a.placeButtons();
+  const y=a.button('Review crew cargo').padBox.cy;
+  assert(s.challenge('boost'));
+  assert(t.stages.ready(2));
+  assert.equal(t.data.cut,2);
+  assert(t.notice.away);
+  s.tick(3.7);a.wait(3.7);a.placeButtons();
+  assert(s.event().won&&!s.roadCard());
+  assert(a.button('Review crew cargo').padBox.cy<y);
+  assert(a.button('Refuel free'));
+  const {crate,bolts}=t.data;
+  a.button('Review crew cargo').click();
+  a.button('Collect trip').click();
+  assert.equal(t.data.bolts,bolts+crate);
+  assert.equal(a.reload().Trip.data.crate,0)
+});

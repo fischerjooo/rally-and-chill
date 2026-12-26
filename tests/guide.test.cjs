@@ -197,3 +197,45 @@ test('a grouped return opens Path on the first new lesson once, then the next go
     assert.equal(JSON.stringify(away.Trip.data),before)
   }
 });
+
+test('an early sprint win keeps the return summary and frees guidance after the receipt',()=>{
+  const g=boot(game({data:{earned:7000,km:8,level:[1],cup:1,jobs:[1]}}));
+  g.Trip.save();
+  const a=boot(g.reload(3600)),s=a.Service,t=a.Trip;
+  const report=t.notice.away,until=t.notice.until;
+  assert(report);
+  Object.assign(s.state,{next:.5,trips:0,wins:2,event:null});
+  s.tick(.5);
+  assert.equal(s.event().kind,'sprint');
+  assert.equal(t.notice.away,report);
+  assert.equal(t.notice.until,until);
+  a.placeButtons();
+  a.tap('Sprint boost');
+  assert(s.event().won);
+  s.tick(3);a.tick(3);
+  assert(!a.guide.teaching);
+  s.tick(1.5);a.tick(1.5);
+  assert(s.event().won);
+  assert.match(a.title(),/crew.*5 more/i);
+  assert(!s.challenge('boost'));
+  assert.equal(t.data.bolts,1);
+  assert.equal(s.state.kits,1)
+});
+
+test('a missed sprint reserves guidance until expiry and grants nothing',()=>{
+  const g=boot(game({data:{earned:7000,km:8,level:[1],cup:1,jobs:[1]}}));
+  g.Trip.save();
+  const a=boot(g.reload(3600)),s=a.Service;
+  Object.assign(s.state,{next:.5,trips:0,event:null});
+  s.tick(.5);
+  a.setPause(true);a.tick(5);
+  assert(!a.guide.teaching);
+  a.setPause(false);
+  s.tick(19.9);a.tick(19.9);
+  assert(s.roadCard());
+  assert(!a.guide.teaching);
+  s.tick(.2);a.tick(.2);
+  assert(!s.roadCard());
+  assert(a.guide.teaching);
+  assert.equal(a.Trip.data.bolts,0)
+});

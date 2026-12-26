@@ -278,7 +278,7 @@ function returnActions(){
   if(!away||performance.now()>=until||hw<242)return;
   const cargo=away.pending&&Trip.data.crate&&Trip.career.tab(3);
   if(!cargo&&!away.low)return;
-  const event=!drive.pause&&(Service.event()||Service.roadResult());
+  const event=!drive.pause&&(Service.roadCard());
   const w=min(310,hw-32)-8,y=mt+(event&&hw<875?135:86)-6+43+(away.fuel&&!away.low?20:0);
   if(y+48>=hh-mb-120)return;
   const x=(hw-w)/2,a=cargo&&away.low?(w-4)/2:w;
@@ -680,7 +680,7 @@ function songBox(boxes,length){
 }
 function songCard(now,boxes){
   const tag=Radio.banner;
-  if(!tag||Trip.pace.window&&Trip.data.charge<100||(!hudBounds.touch&&shortcuts[hot])||Service.roadResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
+  if(!tag||Trip.pace.window&&Trip.data.charge<100||(!hudBounds.touch&&shortcuts[hot])||Service.roadCard()||Guide.teaching||now<Trip.notice.until)return;
   if(!Trip.data.jobs[0]&&!Trip.data.cup&&!Trip.data.season)return;
   if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
   const age=now-songAt;
@@ -697,7 +697,7 @@ function songCard(now,boxes){
 const shortcuts={garage:'B',rally:'G',pit:'W',fm:'R',shot:'P',cockpit:'V',full:'F'};
 // Mouse and keyboard share the same hint. Keep touch and event lanes clear.
 function shortcutHint(boxes){
-  if(hudBounds.touch||GamepadInput.active||Service.event()||!shortcuts[hot])return;
+  if(hudBounds.touch||GamepadInput.active||Service.roadCard()||!shortcuts[hot])return;
   const target=boxes.find(item=>item[6]===hot);
   if(!target)return;
   const [label,x,top,w]=target,width=44+label.length*11;
@@ -810,7 +810,7 @@ function home(now){
   const boost=buttons.find(b=>b.padBox.id==='boost');
   const name=call?'Boost: '+(turn?'follow '+(turn<0?'left':'right')+' bend for ':'claim ')+'charge and credits':'Boost';
   if(boost&&boost.title!==name){boost.title=name;boost.setAttribute('aria-label',name)}
-  const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.event()&&!Service.roadResult();
+  const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.roadCard();
   if(boost&&!!boost.cue!==!!cue){
     boost.cue=cue;
     const extra=cue?23:0;
@@ -845,7 +845,7 @@ function home(now){
       if(progress>0)rect(x+i*piece,fy-6,(piece-1)*progress,3,green)
     }
   }
-  const e=Service.event()||Service.roadResult();
+  const e=Service.roadCard();
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
     roadPrompt(e);
@@ -854,8 +854,6 @@ function home(now){
       rect(ux+4,uy+3,uw-8,2,e.kind==='sprint'?gold:cyan)
     }
   }
-  // A new fault is already marked on the car while the road prompt is live.
-  if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
   const stacked=box('full')?.[2]<y;
   const row=e&&(stacked||(Trip.notice.away&&hw<875))?mt+135:Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
