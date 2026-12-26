@@ -333,11 +333,15 @@ const Book=(()=>{
       }
       // Compact names leave room for the part level on a five-wide grid.
       const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
+      const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
+      const income=i=>T.gain(i)/(d.boost>0?T.surge():1);
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
       for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
         const lev=d.level[i],done=lev===T.limit[i],selected=i===j;
         const c=lev?tint(i):mute;
+        const compare=pair&&!done;
+        const quote=compare?T.dec(income(i)):'';
         const named=b>=80&&a>=54;
         const side=min(34,a*.51,b*(named?.34:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.28:.36);
         const info=v+b*(named?.81:.74)-6;
@@ -345,7 +349,14 @@ const Book=(()=>{
         if(!draw){
           const b=buttons.at(-1);
           b.setAttribute('aria-pressed',String(selected));
-          b.setAttribute('aria-description','Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'))
+          b.setAttribute('aria-description','Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i&&!lev?'. Bend calls with boost at 2.6 km':''):'')))
+        }
+        if(compare){
+          pic(i?'notes':'engine',cx-12,v+b*.16-10,24,c);
+          text(T.upgrades[i],cx,v+b*.4-6,13,white,a-8,.5);
+          text(T.fmt(T.cost(i))+' CR',cx,v+b*.62-6,12,T.can(i)?green:gold,a-8,.5);
+          text('+'+quote+' CR/s',cx,v+b*.83-6,12,cyan,a-8,.5);
+          continue
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
         if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
@@ -359,7 +370,7 @@ const Book=(()=>{
         }else pic(available?'plus':'coin',cx-6,v+b*.76-6,12,available?green:gold)
       }
       const next=T.nextFit(j),shade=tint(j),goal=T.tints[T.tierFor(j,next)];
-      const step=maxed?l:1,gain=T.gain(j);
+      const step=maxed?l:1,gain=pair?income(j):T.gain(j);
       const hours=min(24,T.cap()+(maxed?0:1)),away=Math.round(min(1,T.awayRate()+(maxed?0:.03))*100);
       const bonus=C.has('rally')&&(j===1&&!l?'calls':j===4&&l<6?'grip':'');
       const effect=gain?'+'+T.dec(gain)+(bonus?' CR/s + '+bonus:' CR/s'):[
@@ -376,7 +387,9 @@ const Book=(()=>{
       text(T.upgrades[j]+'  '+l+'/'+T.limit[j],ix,shelf-6,space>58?16:13,shade,iw-scale-9);
       ladder(ix+iw-scale,shelf-2,scale+2,j);
       const line=iy+space*.66-6;
-      text(maxed&&j===0?T.cruiseSpeed()+' km/h':effect,ix,line,space>58?14:12,white,iw*.47);
+      const calls=pair&&j===1&&!maxed;
+      const benefit=(pair||maxed)&&j===0?T.cruiseSpeed()+' km/h':effect;
+      text(calls?'bend calls':benefit,ix,line,space>58?14:12,white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
@@ -384,8 +397,8 @@ const Book=(()=>{
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
-      const hint=maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
-      if(next||fresh)pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
+      const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
+      if(!calls&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
       if(show){

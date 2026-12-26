@@ -481,7 +481,7 @@ const carOutline=[[.58,2.26,1.31],[.84,2.16,1.31],[.91,1.72,.87],[1,-.55,.97],
   [.92,-1.65,.78],[.81,-2.08,.77],[.71,-2.24,.75],[.17,-2.28,.78]];
 // Orbit the live car in the space beside the parts list. Do not write to
 // the driver's camera, director clock, manual zoom or cockpit controls.
-let inspectAngle=null;
+let inspectAngle=null,seatFocus=0;
 function inspectCar(L,dt,instant){
   const part=Book.part(),goal=[.53,-.82,-.24,.32,1.22,2.4,2.61,2.09,1.41,.91][part];
   const direct=instant||reduce||drive.pause||inspectAngle===null;
@@ -490,9 +490,14 @@ function inspectCar(L,dt,instant){
   const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.82)/.93);
   const fw=L.portrait?W:W*(hudBounds.left+k*L.x)/innerWidth;
   const fh=L.portrait?H*(hudBounds.top+k*L.y)/innerHeight:H;
-  const radius=7.1,tilt=.186-.089*Math.abs(s)+.087*max(0,-s),ct=cos(tilt),st=sin(tilt);
+  // Frame the actual passenger seat inside the Garage only.
+  seatFocus=mix(seatFocus,+(part===1),direct?1:1-Math.exp(-dt*5));
+  const focus=smooth(seatFocus);
+  const radius=7.1,tilt=mix(.186-.089*Math.abs(s)+.087*max(0,-s),.046,focus),ct=cos(tilt),st=sin(tilt);
   const size=min(fw/(4+1.12*Math.abs(s)),fh/2.95);
-  const focal=size*radius,cx=fw*.5+size*.285*sin(2*yaw),cy=fh*.45;
+  const scale=mix(size,min(fw/1.52,fh/1.22),focus),focal=scale*radius;
+  const cx=fw*.5+scale*mix(.285*sin(2*yaw),.435*c-.314*s,focus);
+  const cy=fh*.45+scale*.216*focus;
   const lift=carModel?.lift||0,night=drive.weights[4]+drive.weights[5]+.89*drive.weights[9];
   const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],[2*focal/W,2*focal/H,.89,m],
     [night,drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,0,lift]];
