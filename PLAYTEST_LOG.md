@@ -1778,3 +1778,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S64 reproduce the fuel versus total income penalty on return and measure recovery at the repair action. Compact Pit and Buy targets still merit attention.
 
 **Checkpoint** 63 passes and 103 improvements including the original series. Gate on exact PR review, main and Pages.
+
+### S64 · Show what a free refill restores
+
+- **Problem and impact** Medium. The independent one-hour return showed 230 CR/s, 46% combined loss and “Fill to restore 256 CR/s”. That was the new total. The roughly 26 CR/s gain and persistent wear were hard to distinguish.
+- **Change** #104 Show current and projected CR/s together with wear, then briefly confirm the actual rates captured around a successful fill. Keep the accessible description current as conditions change. Reserve 44 logical pixels or more for pump actions. No new screen or economy change.
+- **Playtest and verification** Controlled worn career in Chromium at 320×568, 568×320 and 1280×720. Pit → Refuel → Next repair → road → reload. Before, only the 2.59 CR/s total was forecast. After, 2.33 to 2.59 CR/s matched the measured change with 40% wear loss remaining. At 321×400 in fallback, an empty tank with boost showed 4.04 to 5.18, then 2.02 to 2.59 when boost ended. Checked the compact receipt and next repair. Added a failing-before regression for predicted and actual rates and remaining wear. All 20 touring tests passed including duplicate and failed fills. Compressed code about 203,968 / 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.5 · FF 8.3 · GF 8.4 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices, speech and hardware performance unverified.
+- **Remaining issues and next priority** Compact layouts prioritize recovery over range during the preview. S65 compare driving rhythm and sightlines across routes and assess whether scenery repetition is more distracting than tree dithering.
+
+**Checkpoint** 64 passes and 104 improvements including the original series. Verify PR, main and Pages.
