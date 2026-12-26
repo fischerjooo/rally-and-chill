@@ -278,7 +278,7 @@ const Trip=(()=>{
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
     const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
-    if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h',tints[tier],1.9);
+    if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed,tints[tier],1.9);
     else if(i===0&&level%5===0&&!automatic){
       show('engine L'+level+'  '+consumption()+' L/100 km',tints[tier],2.7)
     }else if(grades(i).includes(level)&&level>1){
