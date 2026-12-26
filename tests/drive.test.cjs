@@ -391,3 +391,44 @@ test('sprint strip offers a quick burst during boost without stacking or paying 
   g.wait(3.4);
   assert(!s.sprintResult());
 });
+
+test('desert turbines stay clear of the road and respect reduced motion',()=>{
+  for(const reducedMotion of [true,false]){
+    const g=game({unlocked:true,reducedMotion});
+    const sample=vm.runInContext(`(time,z,weight)=>{
+      const B=new Mesh();B.cover=.8;
+      turbine(B,-22,0,z,weight,time);
+      return {v:B.vertices.slice(0,B.length),cover:B.cover}
+    }`,g.window);
+    const a=sample(0,0,1),b=sample(2,0,1);
+    assert(a.v.length>0&&a.v.length<=3000);
+    near(a.cover,.8);
+    for(let i=0;i<a.v.length;i+=10)assert(a.v[i]<-14);
+    if(reducedMotion)assert.deepEqual(a.v,b.v);
+    else assert.notDeepEqual(a.v,b.v);
+    assert.equal(sample(0,140,1).v.length,0);
+    assert.equal(sample(0,0,0).v.length,0);
+    near(sample(0,0,.5).v[8],.5);
+  }
+});
+
+test('the High Desert cluster follows the road bend outside the driving lane',()=>{
+  const g=game({unlocked:true});
+  const offsets=vm.runInContext(`(()=>{
+    drive.weights.fill(0);drive.weights[3]=1;
+    const seen=[],draw=turbine;
+    turbine=(B,x,y,z,...args)=>{
+      const start=B.length;
+      draw(B,x,y,z,...args);
+      for(let k=start;k<B.length;k+=10){
+        const bank=pathX(B.vertices[k+2]-m)-trackFrame(m).x;
+        if(B.vertices[k]>bank-20)throw Error('turbine too close to road')
+      }
+      if(B.length>start)seen.push(z)
+    };
+    m=185;
+    roadCourse(new Mesh(),new Mesh(),new Mesh(),courseCamera(lens(0,0,true)));
+    return seen
+  })()`,g.window);
+  assert.deepEqual([...offsets],[0,-43,-86]);
+});

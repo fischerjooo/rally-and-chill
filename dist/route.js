@@ -292,6 +292,9 @@ function roadCourse(B,T,L,cam){
     B.cover=1
   });
   if(!race&&valley)runEvery(498,-96,z=>landing(B,centre(z),z,valley,hill(z)));
+  if(!race&&sand)for(let j=0;j<3;j++)runEvery(362,-185-43*j,(z,i)=>{
+    turbine(B,centre(z)-32-5*j,hill(z)+dunes(z),z,sand,t,i*3+j)
+  });
   runEvery(4.88,1.7,(z,i)=>{
     if(race&&(!paved(courseAt(z))||damage.some(h=>Math.abs(z-m+h.d+1.1)<(h.type==='dip'?6.1:2.8))))return;
     const len=2.15;
@@ -837,4 +840,32 @@ function landing(B,x,z,weight,y=0){
   block(-16,3.78,-1,.44,1.53,.45,wood);
   block(-16,4.56,-1,.58,.16,.58,roof);
   B.cover=prev
+}
+
+// Tapered towers and swept blades share the road frame. All three
+// rotors face the same wind, with independent starting angles.
+function turbine(B,x,y,z,weight,time,seed=0){
+  const fade=weight*smooth((131-Math.abs(z))/38);
+  if(fade<=0)return;
+  const old=B.cover,light='#f2d7b5',rust='#bb5941';
+  B.cover=fade;
+  // Sink the foundation through the full relief of the dune mesh.
+  const hub=y+10.36;
+  const ring=(i,r,h)=>[x+r*cos(i*Math.PI/4),h,z+r*sin(i*Math.PI/4)];
+  for(let i=0;i<8;i++){
+    B.quad(ring(i,.7,y-3.5),ring(i+1,.7,y-3.5),ring(i+1,.32,hub),ring(i,.32,hub),light,null,.72+.26*cos(.785*i))
+  }
+  B.box(x,hub,z,1.25,.97,1.28,light);
+  B.box(x+.6,hub,z+.8,.73,.73,.73,rust);
+  for(let j=0;j<3;j++){
+    const angle=seed*1.71+j*2*Math.PI/3+(reduce?0:time*.48),c=cos(angle),s=sin(angle);
+    const blade=(r,w)=>{
+      const a=.78*(r*c-w*s);
+      return [x+.72+.8*a,hub+.78*(r*s+w*c),z+.96-.6*a]
+    };
+    B.quad(blade(.1,-.14),blade(1.55,-.28),blade(1.55,.44),blade(.1,.14),light);
+    B.quad(blade(1.55,-.28),blade(5.81,-.22),blade(5.81,.02),blade(1.55,.44),light);
+    B.quad(blade(5.81,-.22),blade(6.65,-.2),blade(6.65,-.08),blade(5.81,.02),rust)
+  }
+  B.cover=old
 }

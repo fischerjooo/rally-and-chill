@@ -1576,3 +1576,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Inspect other road challenges for inaccessible timing, then compare scenic transitions and landmarks outside Sunset Valley. S36 amber patch remains unconfirmed.
 
 **Checkpoint** 46 passes and 75 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 47 · Wind over High Desert
+
+- **Problem and impact** Medium. Compared all nine roads beyond Sunset Valley at a matched bend on portrait and desktop. High Desert and Red Canyon shared similar silhouettes and cactus-lined shoulders, especially on the narrow screen.
+- **Improvement 76** A spaced group of three tapered wind turbines marks the dunes in High Desert cruises. The blades turn slowly at independent phases and remain stationary with reduced motion. The cluster fades with the scene and distance. No new assets, saved fields or timed rally obstacles.
+- **Before and after** The first towers crowded the car and their rotors left the wide frame too quickly. Moved them farther back and lowered the hubs. Independent critique preferred the revised skyline and requested testing the actual placement.
+- **Verification** Opened Garage, returned to the road and compared scripted approach, pass and departure views. Drove WebGL at 390×844 and 1280×720, then inspected reduced-motion software rendering. Tests cover motion, fade and the real three-tower placement at scene coordinate 185. All sampled vertices cleared the road centre by 20 units or more. Each turbine adds 58 triangles. Compressed code 202,446 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. One 16.5-second software run per build per layout showed mixed frame times across scales. No reliable speed conclusion or physical-device test.
+- **Remaining issues and next priority** Follow an unattended return with a crew reward pending. Check whether the receipt helps the driver distinguish what was credited from what still needs collecting. S36 amber rectangle remains unconfirmed.
+
+**Checkpoint** 47 passes and 76 improvements including the initial series. Verify exact PR, main and deployment.
