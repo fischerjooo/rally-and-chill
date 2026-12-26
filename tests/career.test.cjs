@@ -272,3 +272,24 @@ test('garage inspection follows the selected part at rest and preserves the cock
   g.button('Back to drive').click();
   assert(g.camera().cockpit);
 });
+
+test('first Garage choice compares unboosted income and previews the navigator without changing view',()=>{
+  const g=game({width:320,height:568,data:{km:2,explored:2,earned:160,wallet:140,level:[1],jobs:[1]}});
+  g.nextCamera(5);
+  g.setPause(true);g.placeButtons();g.button('Garage').click();
+  const nose=g.camera(),info=name=>g.button(name)['aria-description'];
+  assert.match(info('engine'),/16 credits.*credits per second/);
+  assert.match(info('navigator'),/32 credits.*credits per second.*bend calls/i);
+  const quote=info('navigator');
+  g.Trip.data.boost=5;g.placeButtons();
+  assert.equal(info('navigator'),quote);
+  g.button('navigator').click();
+  const seat=g.camera();
+  assert(seat.focal>nose.focal*1.5);
+  assert.equal(g.Trip.data.wallet,140);
+  g.button('Buy navigator').click();
+  assert.equal(g.Trip.data.wallet,108);
+  assert.equal(g.reload().Trip.data.level[1],1);
+  g.button('Back to drive').click();
+  assert(g.camera().cockpit);
+});

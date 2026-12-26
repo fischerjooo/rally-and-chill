@@ -6,7 +6,7 @@ const Guide=(()=>{
   const hints={
     garage:'Fit the engine for +65% income',
     jobs:'Claim your first bolt',
-    camera:'Tap the wheel to switch views',
+    camera:'Tap wheel  •  Hire in Garage',
     boost:'Tap the car for a short burst',
     cups:'Spend CR and bolts on a plate',
     photo:'Tap the camera in the green zone',
