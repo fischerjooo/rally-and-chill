@@ -108,6 +108,6 @@ function createSeason(d) {
   return {
     restore,restart,requiredCups,canPrestige,
     legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor},
-    stages:{names,tasks,target,ready,get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
+    stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

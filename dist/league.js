@@ -99,7 +99,7 @@ const League=(()=>{
     const medals=n=>n+(n===1?' medal':' medals');
     const featured=L.featured();
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 medals':
-      S.names[featured]+'  '+d.finishes[featured]+'/2  •  +2 medals';
+      S.names[featured]+'  '+d.finishes[featured]+'/2 clears  •  +2 medals';
     const nav=['Jobs list','Rally stages','Rally cups','New Game+'];
     const visible=[6,0,1,2,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
     const tw=(mw+3)/visible.length;
@@ -139,15 +139,17 @@ const League=(()=>{
     if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
-      const proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
+      const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
       poster(x,y,w,h-row-gap,4,tools,'champion','8/8  •  +'+medals(L.award()));
       press('again',proto?'Proto NG+':'NG+ >',()=>open(3),[x,y+h-row,half,row],lavender,false,proto?'Preview Proto':'View seasons');
-      press('sponsor',track?'track stage':'rally >',()=>{if(track){if(S.choose(featured))open(1)}else RallyUI.open()},
+      press('sponsor',track?'track sponsor':'rally >',()=>{if(track){if(S.choose(featured))open(1)}else RallyUI.open()},
         [x+half+gap,y+h-row,half,row],cyan,false,track?'Track sponsor stage':'Browse rally courses');
-      desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
+      if(pending>=0)desc(S.names[pending]+' clear','+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
+      else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
       press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
       press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
-      press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
+      if(pending>=0)press('claimStage','claim',()=>S.claim(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
+      else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
     }else if(page===6){
       const g=C.goal(),n=C.chapter(),cups=d.early||d.cup>T.requiredCups()?8:T.requiredCups();
       const [x,y,w,h]=slot(0,1),height=floor(h*.51);
