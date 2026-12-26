@@ -1609,3 +1609,16 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Fresh independent review of driving, road variety, art and progression for pass 50. Check the previously inconclusive amber patch if visible.
 
 **Checkpoint** 49 passes and 79 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 50 · One skill tree
+
+- **Independent audit** The car and retro scenery read clearly on a narrow screen, but nine environments shared a bend at the same distance. Both active and occasional simulations unlock the map early, limiting later discovery. A 360×800 replay also showed the song title crossing a fuel warning. Player feedback put the confusing Skills screen first.
+- **Problem and impact** High. Three numbered sets looked like separate skill systems. Each draws on the same earned points. Switching without a preview made an invested tree appear to vanish. Reset gave little indication of what would be returned.
+- **Improvement 80** The main view shows one live tree and the unspent balance. Drivers can move points individually. Refund all names the amount before committing and a repeat press lands on Keep. There is no empty reset action.
+- **Improvement 81** Existing alternative allocations are available under Presets after the original unlock. Inspecting a preset leaves the active tree intact until explicitly applied. The preview shows points used, leading skills and the number of additional skills. Accessible descriptions list every invested skill. Save format, active index, point rules and unlock gates are unchanged.
+- **Before and after** Four competing controls above a developed tree became two secondary controls and the point count. First unlock has no preset controls. At 320×568 and 1280×720, moved a point from torque to focus in WebGL. In fallback, opened with the second preset active, previewed and cancelled, moved a point, switched to the third, refunded it and reloaded. All three allocations matched expectations. Earnings were paused for exact balance comparisons.
+- **Verification** 274 unit tests passed including legacy third-preset saves, fresh unlock, gamepad navigation, dependencies and repeated refund taps. All 39 economy snapshots matched S48 byte for byte. Compressed code 203,429 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Held overall pending broader road and progression work. Physical phones and screen reader speech unverified.
+- **Remaining issues and next priority** Reproduce the fuel and music collision, simplify driving overlays, then differentiate cruise roads while measuring pace-note frequency and preserving rally geometry.
+
+**Checkpoint** 50 passes and 81 improvements including the initial series. Verify exact PR, main and deployment.

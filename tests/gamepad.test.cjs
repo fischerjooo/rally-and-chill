@@ -83,7 +83,11 @@ test('help, garage, tab cycling and a purchase use the same live buttons as the 
   assert.equal(focus(),'Garage');
   press(0);
   press(5);
-  assert.equal(focus(),'Build 1');
+  assert.equal(focus(),'Skill presets');
+  press(0);
+  assert.equal(focus(),'Back to skills');
+  press(0);
+  assert.equal(focus(),'Skill presets');
   press(4);
   for(let i=0;i<30 && focus()!=='Buy engine';i++)press(7);
   assert.equal(focus(),'Buy engine');
