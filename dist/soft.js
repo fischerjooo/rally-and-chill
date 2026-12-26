@@ -130,6 +130,15 @@
               const wx=(a[9]+(b[9]-a[9])*s+(c[9]-a[9])*t)*z;
               const wz=(a[11]+(b[11]-a[11])*s+(c[11]-a[11])*t)*z;
               const wave=sin(wx*1.35+sin(.611*(wz-m)+m*.06)+m*.05);
+              if(alpha<0&&wz>2){
+                const offset=(a[4]+(b[4]-a[4])*s+(c[4]-a[4])*t)*z;
+                if(abs(offset)<1.71+.135*z){
+                  const crest=sin(wz*7.3-wx*3.58+1.7*sin(wx*3.3+wz*1.2))*.65+.35*sin(wz*14.1+wx*4.8);
+                  const path=1-smooth(.1,1.2+.135*z,abs(offset+crest*.51));
+                  const warm=-alpha*path*path*smooth(2,10,wz)*(46+206*smooth(.2,.95,crest));
+                  r+=warm;g+=warm*.49;bv+=warm*.21
+                }
+              }
               const f=5+25*smooth(.97,1,wave);r+=f;g+=f;bv+=f;
             }
             if(kind===6){
