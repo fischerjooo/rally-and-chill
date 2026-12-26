@@ -275,7 +275,7 @@ const League=(()=>{
         action('drive','drive',go);return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill':'');
+      const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+T.jobsDone()%3+'/3 skill':'');
       const multiplier='boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s';
       if(C.stages()){
         const n=jobs.filter(T.claimable).length,count=S.names.filter((_,i)=>S.ready(i)).length;
@@ -303,18 +303,26 @@ const League=(()=>{
         i===featured?sponsor:L.extra()===3?'NG+ bonus  +3 medals':(3-S.count()%3)+' more for +1 NG+ medal',cyan);
       action('claimStage',S.ready()?'claim stage':'tracking  •  '+S.names[i],()=>{if(!S.claim())go()},true,null,S.ready()?'Claim stage':'Drive stage')
     }else if(page===2){
-      const done=d.cup>=T.series.length,targets=T.targets(),required=targets.filter(t=>t[2]>0);
-      required.forEach((t,i)=>{
-        const [label,have,need]=t,R=slot(i,required.length);
+      const done=d.cup>=T.series.length,targets=T.targets(),goals=targets.slice(0,3).filter(t=>t[2]);
+      goals.forEach(([label,have,need],i)=>{
+        const R=slot(i,goals.length);
         box(...R,low);
-        progress(R,label,have,need,['flag','camera','crew','nut','coin'][targets.indexOf(t)],gold,done)
+        progress(R,label,have,need,['flag','camera','crew'][i],gold,done)
       });
-      desc(done?'legend  8/8':T.series[d.cup]+' cup  •  +25% CR',
-        done?'NG+  •  +2 medals':C.has('pit')?C.shortcut():'earn the plate',
-        done?'':T.eligible()?T.fmt(targets[4][2])+' CR + '+targets[3][2]+' bolts':'');
-      if(done)action('more','new season',()=>open(3),true,null,'Season goals');
-      else action('cup',T.eligible()?'buy cup':'locked',()=>advance(T.promote),T.eligible(),
-        T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
+      if(done){
+        desc('legend  8/8','NG+  •  +2 medals');
+        action('more','new season',()=>open(3),true,null,'Season goals');
+        return
+      }
+      const ready=lights[2],fee=targets[3][2],price=targets[4][2];
+      const pay='Pay '+T.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts');
+      const hint=d.bolts<fee?'Jobs: earn '+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
+        d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
+        d.km<targets[0][2]&&C.has('pit')?C.shortcut():'Keep km, prints and trips';
+      desc(T.series[d.cup]+' cup  •  +25% CR',pay,hint);
+      action('cup',ready?'buy cup':'locked',()=>advance(T.promote),ready,
+        T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup');
+      if(!tools.draw)buttons.at(-1).setAttribute('aria-description',pay+'. Keep km, prints and trips. +25% CR.')
     }else if(page===3){
       const unlocked=L.unlocked(),ready=T.canPrestige(),next=min(unlocked+1,L.models.length-1);
       const n=L.models.length,need=T.requiredCups(),head=slot(0,1);

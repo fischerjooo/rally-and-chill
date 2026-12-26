@@ -486,3 +486,19 @@ test('Skills uses earned CR remaining, regardless of wallet or unspent balance',
   assert.match(description(),/Earn 42 CR.*1 point/);
   assert.equal(g.Trip.availablePoints(),0);
 });
+
+test('cup entry separates retained milestones from the exact fee',()=>{
+  const {Trip:t,window:w,button}=game({data:{full:true,cup:1,earned:2e6,wallet:25000,bolts:2,cards:[1,1],km:300,trips:4}});
+  const book=roadbook(w);
+  book.open(2);
+  button('Rally cups').click();
+  const d=t.data;
+  const state=()=>[d.cup,d.wallet,d.bolts,d.km,t.gallery(),d.trips];
+  button('Buy cup').click();
+  assert.deepEqual(state(),[1,25000,2,300,2,4]);
+  assert.match(button('Buy cup')['aria-description'],/Pay 20k CR .*3 bolts/);
+  d.bolts++;
+  book.draw();
+  button('Buy cup').click();
+  assert.deepEqual(state(),[2,5000,0,300,2,4]);
+});

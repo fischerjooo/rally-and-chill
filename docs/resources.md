@@ -51,3 +51,6 @@ On the advanced grid, a plus indicates a part you can fit. Select it to check th
 
 ### S86 · Skills
 The wallet is separate from skill progress. A third job claim, fifth Crew trip or fifth distinct print can earn a point independently of lifetime credits. Show one of those actions when one away, otherwise show remaining earnings. Spending one point locks in a rank for this run. At tree capacity further points automatically benefit veteran income.
+
+### S87 · Trip / Cups
+Distance, distinct prints and completed Crew trips qualify a driver for entry and stay after purchase. Only the displayed CR and bolts are spent. Keep these costs together even when locked. Surface the bolt shortage and Jobs first, then the remaining income needed. The receipt and plate confirm the purchase.
