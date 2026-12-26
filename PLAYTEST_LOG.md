@@ -1510,3 +1510,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Most startup time remains after network completion. Profile rendering separately. Inspect long-drive scenery repetition and the unconfirmed distant amber patch before changing world art.
 
 **Checkpoint** 40 logged passes and 67 improvements including the initial series. Verify exact PR, main and deployed revision.
+
+## SUNSET ITERATION 41 · A landmark on the lake
+
+- **Problem and impact** Medium visual repetition. At 16 positions spaced 100 scene units apart in a locked Sunset Valley orbit, the waterfall and skyline held their positions while the near shore offered little sense of passing a place. The isolated S36 amber rectangle did not recur.
+- **Improvement 68** A timber landing with a lit cabin now passes on the lake side of the cruise road. Posts, planks, window frames and overhanging eaves share one rigid anchor. It fades with distance and the valley, and stays out of timed rallies.
+- **Before and after** Compared open water with an initial flat facade and then the framed windows, siding and roof trim. Independent critique confirmed the first detailed version exceeded the geometry test. Drawing only exposed plank and siding faces reduced 868 triangles to 688 without raising the limit.
+- **Verification** Entered Garage, returned to the road and ran moving orbit passes on 390×844 touch and 1280×720 mouse. Inspected fixed approach, side and departure samples across WebGL and reduced-motion software rendering. Clear lane and no browser errors. All 19 drive tests passed including clearance, fade, restored coverage and geometry checks. All 39 economy snapshots matched S39. Compressed code 201,339 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Browser emulation only. Scripted positions are scene coordinates, not career kilometres.
+- **Remaining issues and next priority** Profile sustained frame cost on dense stretches, especially fallback and constrained layouts. Check steering and camera response under load before adding further detail. The amber rectangle remains unconfirmed.
+
+**Checkpoint** 41 logged passes and 68 improvements including the initial series. Verify PR, main and deployment on exact revisions.
