@@ -82,6 +82,8 @@ function build(out = '_site', env = process.env) {
     fs.writeFileSync(path.join(out,name),code);
     for(const f of files)fs.unlinkSync(path.join(out,f))
   }
+  bundle('engine.js',['motor.js','soft.js','inside.js','celica.js']);
+  bundle('world.js',['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js']);
   bundle('touring.js',['season.js','career.js','journey.js','service.js','bay.js','wheelbay.js','pit.js']);
   bundle('interface.js',['special.js','rally.js','rally-ui.js','league.js','book.js','gamepad.js','guide.js','hud.js']);
   fs.writeFileSync(path.join(out,'version.json'), JSON.stringify(m,null,2)+'\n');
