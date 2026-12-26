@@ -1,4 +1,5 @@
 'use strict';
+const vm=require('node:vm');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {game,near}=require('./fixtures/game.cjs');
@@ -289,4 +290,31 @@ test('a stage-winning sprint preserves both return actions through receipt expir
   a.button('Collect trip').click();
   assert.equal(t.data.bolts,bolts+crate);
   assert.equal(a.reload().Trip.data.crate,0)
+});
+
+test('short landscape keeps the sprint beside stable fuel and cargo actions',()=>{
+  for(const [width,height] of [[528,310],[568,320],[667,375],[844,390]]){
+    const g=game({width,height,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
+    g.Trip.save();
+    const a=g.reload(3600),s=a.Service;
+    Object.assign(s.state,{next:.5,trips:0,event:null});
+    a.placeButtons();
+    const box=name=>a.button(name).padBox;
+    const before=box('Review crew cargo');
+    s.tick(.5);a.placeButtons();
+    const road=box('Sprint boost'),fill=box('Refuel free'),cargo=box('Review crew cargo');
+    assert.deepEqual(cargo,before);
+    assert(road.cx+road.w/2<fill.cx-fill.w/2);
+    assert(fill.cx+fill.w/2<cargo.cx-cargo.w/2);
+    const scale=vm.runInContext('k',a.window);
+    assert((cargo.cx+cargo.w/2)*scale<=width);
+    assert((cargo.cy+cargo.h/2)*scale<height*.63);
+    assert(Math.min(fill.h,cargo.h,road.h)*scale>=44);
+    a.button('Sprint boost').click();
+    s.tick(3.7);a.wait(3.7);a.placeButtons();
+    assert.deepEqual(box('Review crew cargo'),before);
+    a.button('Refuel free').click();
+    assert.equal(a.Trip.data.fuel,a.Trip.capacity);
+    assert.equal(a.Trip.data.crate,64)
+  }
 });

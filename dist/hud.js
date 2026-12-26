@@ -273,16 +273,25 @@ function repeatedReview(ev){
   return ev.detail&&(ev.timeStamp??performance.now())<reviewUntil&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
+// Keep the two touch surfaces in separate columns even as either
+// timer expires. All coordinates are inside the safe-area insets.
+const splitRoad=()=>hw>=528&&hw<875&&hh<=440;
+const roadHeight=()=>splitRoad()?Math.ceil(44/k):44;
+function reportBox(){
+  const w=min(310,hw-282);
+  return [hw-10-w/2,mt+80,w]
+}
 function returnActions(){
   const {away,until}=Trip.notice;
   if(!away||performance.now()>=until||hw<242)return;
   const cargo=away.pending&&Trip.data.crate&&Trip.career.tab(3);
   if(!cargo&&!away.low)return;
-  const event=!drive.pause&&(Service.roadCard());
-  const w=min(310,hw-32)-8,y=mt+(event&&hw<875?135:86)-6+43+(away.fuel&&!away.low?20:0);
-  if(y+48>=hh-mb-120)return;
-  const x=(hw-w)/2,a=cargo&&away.low?(w-4)/2:w;
-  return {fill:away.low&&[x,y,a,44],cargo:cargo&&[x+w-a,y,a,44]}
+  const event=!drive.pause&&Service.roadCard();
+  const [center,row,width]=splitRoad()?reportBox():[hw/2,mt+(event&&hw<875?135:86),min(310,hw-32)];
+  const w=width-8,y=row-6+43+(away.fuel&&!away.low?20:0);
+  if(y+roadHeight()+4>=hh-mb-(splitRoad()?94:120))return;
+  const x=center-w/2,a=cargo&&away.low?(w-4)/2:w;
+  return {fill:away.low&&[x,y,a,roadHeight()],cargo:cargo&&[x+w-a,y,a,roadHeight()]}
 }
 function firstPayout(){
   const d=Trip.data;
@@ -418,6 +427,7 @@ function money(r,y,maxW,mini=false,heading){
 }
 function toast(now,x,y,w){
   if(now>=Trip.notice.until)return Guide.popup(now);
+  if(splitRoad()&&(Trip.notice.away||Service.roadCard()))[x,y,w]=reportBox();
   if(w<90)return;
   let str=Trip.notice.text,b=min(str.length*11+23,w);
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
@@ -425,7 +435,7 @@ function toast(now,x,y,w){
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
     const {title,gains,fuel,pending}=Trip.notice.away;
     const {fill,cargo}=menu==='home'&&returnActions()||{};
-    const h=45+(fuel&&!fill?20:0)+(cargo||fill?46:pending?22:0);
+    const h=45+(fuel&&!fill?20:0)+(cargo||fill?roadHeight()+2:pending?22:0);
     const width=min(310,w),left=x-width/2,top=min(y-6,hh-h-4);
     rect(left,top,width,h,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
@@ -545,7 +555,7 @@ function rallyButton(x,y,w,h,hover){
 let controlEvent=null,clearEventControl=null;
 function roadBox(){
   const compact=hw<875,W=min(hw-2*margin,compact?250:275);
-  return {W,X:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
+  return {W,X:splitRoad()?10:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
 }
 function sprintAction(){
   const d=Trip.data;
@@ -561,7 +571,7 @@ function eventControl(e){
   const live=()=>Service.event()===e&&!e.won&&driving();
   if(!target){
     const sprint=e.kind==='sprint';
-    button(sprint?'Sprint boost':'Night photo',X,Y,W,sprint?44:38,()=>{
+    button(sprint?'Sprint boost':'Night photo',X,Y,W,sprint?roadHeight():38,()=>{
       if(!live())return;
       if(sprint){if(!Trip.boost())quickBurst()}
       else if(!Trip.snap()&&Trip.data.shot>.01)Trip.show('camera  '+Math.ceil(Trip.data.shot)+'s')
@@ -603,7 +613,7 @@ function roadPrompt(e){
   const word=coast?'release':target?inside?'hold':leftward?'< drag':'drag >':'photo';
   const {W,X,Y}=roadBox();
   const sprint=!e.won&&e.kind==='sprint';
-  const h=sprint?44:!e.won&&target?53:35;
+  const h=sprint?roadHeight():!e.won&&target?53:35;
   const win=e.won;
   const iconName=win?'check':target?'grip':e.kind==='sprint'?'bolt':'camera';
   ui.save();shadow(false);
