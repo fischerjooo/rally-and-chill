@@ -222,6 +222,10 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('click',ev=>{
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
+    if(repeatedReview(ev))return;
+    if(id==='cargo'&&ev.detail){
+      reviewUntil=performance.now()+480;reviewX=ev.clientX;reviewY=ev.clientY
+    }
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
     action();dirty=true;
@@ -244,6 +248,19 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('focus',()=>{if(keyboard){hot=id;cursor=buttons.indexOf(b);dirty=true}});
   b.addEventListener('blur',()=>{if(hot===id){hot='';dirty=true}});
   buttons.push(b);nav.appendChild(b)
+}
+let reviewUntil=0,reviewX,reviewY;
+// A second tap could land on a route tile or the backdrop after opening Crew.
+function repeatedReview(ev){
+  return menu==='book'&&ev.detail&&performance.now()<reviewUntil&&
+    Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
+}
+function cargoBox(){
+  const {away,until}=Trip.notice;
+  if(!away?.pending||!Trip.data.crate||!Trip.career.tab(3)||performance.now()>=until||hw<242)return;
+  const event=!drive.pause&&(Service.event()||Service.sprintResult());
+  const w=min(310,hw-32)-8,y=mt+(event&&hw<875?135:86)-6+43+(away.fuel?20:0);
+  if(y+48<hh-mb-120)return [(hw-w)/2,y,w,44]
 }
 function homeBoxes(){
   // Keep the flag, workshop and condition car together. The same rectangles
@@ -285,8 +302,13 @@ function homeBoxes(){
   },'boost']);
   items.push(['Drive settings',margin-5,mt-6,min(title+24,cashX-margin+5),max(44,title*.18+20),()=>Book.open(7),'title']);
   if(!early)items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,hw<452?66:76,()=>Book.open(2),'cash']);
+  const cargo=cargoBox();
+  if(cargo)items.push(['Review crew cargo',...cargo,()=>{
+    if(cargoBox()){Trip.notice.until=0;Trip.notice.away=null;Book.open(3)}
+  },'cargo']);
   return items
 }
+const controlKey=boxes=>boxes.map(b=>b[6]==='cargo'?'cargo'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null;
 function placeButtons(){
   const old=keyboard&&document.activeElement?.padBox?.id;
@@ -306,7 +328,7 @@ function placeButtons(){
   else if(screenMode)button('Exit cinema view',hw-56,hh-56,50,50,fullScreen,'full');
   else if(!hidden){
     const boxes=homeBoxes();
-    roadKeys=boxes.map(b=>b[6]).join('.');
+    roadKeys=controlKey(boxes);
     boxes.forEach(b=>{
       button(...b);
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
@@ -370,7 +392,8 @@ function toast(now,x,y,w){
   const reward=Trip.notice.reward;
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
     const {title,gains,fuel,pending}=Trip.notice.away;
-    const h=45+(fuel?20:0)+(pending?22:0);
+    const cargo=menu==='home'&&cargoBox();
+    const h=45+(fuel?20:0)+(cargo?46:pending?22:0);
     const width=min(310,w),left=x-width/2,top=min(y-6,hh-h-4);
     rect(left,top,width,h,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
@@ -382,9 +405,14 @@ function toast(now,x,y,w){
         type(value,left+width-9,top+dy+3,12,white,width-99,1)
       };
       line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
-      line(43,'Crew',pending,'nut',green)
+      if(cargo){
+        const [u,v,a,b]=cargo;
+        rect(u,v,a,b,hot==='cargo'?white:green);
+        type('Review crew cargo >',x,v+5,14,'#142124',a-14,.5);
+        type(pending,x,v+25,12,'#142124',a-14,.5)
+      }else line(43,'Crew',pending,'nut',green)
     }else type(gains,x,top+23,14,gold,width-12,.5);
-    if(fuel)type(fuel,x,top+(pending?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
+    if(fuel)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(Trip.notice.plate&&w>=210&&y>=20){
     const cup=Trip.notice.plate,width=min(310,w),left=x-width/2,top=y-18;
     rect(left,top,width,47,'#150f23f7');
@@ -656,9 +684,9 @@ function home(now){
   shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now);
-  const current=boxes.map(b=>b[6]).join('.');
+  const current=controlKey(boxes);
   if(roadKeys!==current){
-    const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full'].includes(b[6]));
+    const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo'].includes(b[6]));
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
   }
@@ -682,6 +710,7 @@ function home(now){
   const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
   const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};
   for(const [,x,y,w,h,,key] of boxes){
+    if(key==='cargo')continue;
     const hover=hot===key,cx=x+w/2,cy=y+h/2;
     if(newBadge?.key===key){
       const f=clamp((now-newBadge.at)/1050);
@@ -723,7 +752,7 @@ function home(now){
   if(!box('boost')){
     if(!Trip.career.tab(2))firstMiles(now,!!box('garage'));
     else type(Math.round(drive.speed)+' km/h',r,hh-mb-28,small?14:19,cyan,105,1);
-    toast(now,hw/2,mt+84,min(315,hw-32));return
+    toast(now,hw/2,mt+86,min(315,hw-32));return
   }
   const [,x,y,w,h]=box('boost'),cy=y+h*.5;
   const active=d.boost>0,charged=d.charge>=100,sz=small?21:32;
@@ -814,7 +843,8 @@ function renderHUD(now,force=false){
 }
 function initHUD(){
   logo=makeWordmark();Guide.start();placeButtons();renderHUD(performance.now(),true);
-  view.addEventListener('click',()=>{
+  view.addEventListener('click',ev=>{
+    if(repeatedReview(ev))return;
     if(menu==='rally'||menu==='welcome'||ignoreTap())return;
     if(screenMode){fullScreen();return}
     keyboard=false;

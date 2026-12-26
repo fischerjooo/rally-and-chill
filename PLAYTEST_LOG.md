@@ -1598,3 +1598,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** The return summary names Crew without a path to inspect the cargo. Test a direct review action without automatic collection. S36 amber rectangle remains unconfirmed.
 
 **Checkpoint** 48 passes and 77 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 49 · Review cargo on return
+
+- **Problem and impact** Medium. A simulated 12-hour return showed crew cargo below banked earnings with no direct route to inspect it. On desktop the save warning appeared across the screen from Collect.
+- **Improvements 78 and 79** Review crew cargo opens Crew directly and leaves collection to the driver. A repeated click at the same spot cannot close the panel or dispatch a route during the transition. Failed save instructions now appear beside the pending payout as well as in the live receipt.
+- **Before and after** Garage → Crew took two actions. Review takes one. The first desktop prototype closed on a double click. The revised touch and mouse replays kept Crew open with 6 bolts and 484 pending. A stale claim left the payout intact. Reload and rapid collection yielded 497 from the newer balance of 13 exactly once.
+- **Verification** Replayed 320×568 and 1280×720 in Chromium with fallback pointer and WebGL keyboard entry. Checked position with and without a simulated sprint across the 12 target sizes. Minimum height 44 CSS pixels. At 568×320 the static receipt and Garage path remain to protect driving controls. All 271 unit tests passed. Compressed code 202,990 of 204,800 bytes. No save or economy changes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Prior estimates held. Physical hardware and screen reader speech unverified.
+- **Remaining issues and next priority** Fresh independent review of driving, road variety, art and progression for pass 50. Check the previously inconclusive amber patch if visible.
+
+**Checkpoint** 49 passes and 79 improvements including the initial series. Verify exact PR, main and deployment.
