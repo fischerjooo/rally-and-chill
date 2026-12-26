@@ -237,7 +237,9 @@
       }
     }
     return function render(uni,opaque,glass,lights){
-      const scale=min(1,sqrt(230400/(surface.width*surface.height)));
+      // The output canvas already scales. Scale only the independent raster cap
+      // so small canvases never pay the quality reduction twice.
+      const scale=min(1,resolution*sqrt(230400/(surface.width*surface.height)));
       const w=max(1,Math.round(surface.width*scale)),h=max(1,Math.round(surface.height*scale));
       if(width!==w||height!==h){
         width=layer.width=w;height=layer.height=h;

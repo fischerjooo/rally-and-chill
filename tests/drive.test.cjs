@@ -335,3 +335,28 @@ test('the valley landing stays off the road and fades with the shore',()=>{
   assert.equal(sample(-140,1).count,0);
   assert.equal(sample(0,0).count,0);
 });
+
+test('software rendering follows adaptive quality once and restores full detail',()=>{
+  const buffers=[];
+  const context={
+    drawImage(){},clearRect(){},putImageData(){},getImageData(){return {data:[]}},
+    createImageData(w,h){buffers.push([w,h]);return {data:new Uint8ClampedArray(w*h*4)}}
+  };
+  const canvas=()=>({getContext:()=>context});
+  const env={document:{createElement:canvas},window:{},skyAtlas:{},resolution:1};
+  vm.runInNewContext(require('node:fs').readFileSync('dist/soft.js','utf8'),env);
+  const surface=canvas(),render=env.window.cpuRenderer(surface,{});
+  function draw(width,height,quality){
+    env.resolution=quality;
+    surface.width=Math.round(width*quality);
+    surface.height=Math.round(height*quality);
+    const empty={length:0};
+    render(Array(6).fill([0,0,0,0]),empty,empty,empty);
+  }
+  draw(1280,720,1);
+  draw(1280,720,.65);
+  draw(1280,720,.65);
+  draw(1280,720,1);
+  draw(320,560,.65);
+  assert.deepEqual(buffers,[[640,360],[416,234],[640,360],[208,364]]);
+});

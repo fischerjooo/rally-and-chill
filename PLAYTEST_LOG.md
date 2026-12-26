@@ -1521,3 +1521,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Profile sustained frame cost on dense stretches, especially fallback and constrained layouts. Check steering and camera response under load before adding further detail. The amber rectangle remains unconfirmed.
 
 **Checkpoint** 41 logged passes and 68 improvements including the initial series. Verify PR, main and deployment on exact revisions.
+
+## SUNSET ITERATION 42 · Responsive software rendering
+
+- **Problem and impact** High for players without WebGL. At 1280×720 the display shrank three times but the software rasterizer still shaded 230,400 pixels. Most frame time went into software drawing. The first quality step at 390×844 also did little.
+- **Improvement 69** Apply the current adaptive scale to the independent software pixel cap. Keep full quality when fast and avoid scaling smaller canvases twice. No changes to WebGL, simulation clocks, saves or HUD.
+- **Before and after** Two alternating baseline and candidate runs each in Chromium with WebGL disabled and reduced motion, 16.5 seconds per layout, valley orbit from scene coordinate 60. At desktop scale 0.65, 640×360 became 416×234. Throughput at this step rose from 14.3–14.5 to 24.5–24.7 fps. Median software draw time fell from 60–60.5 to 33 ms. At mobile scale 0.855, 23.1–23.8 became 29.4–29.6 fps. Mobile stayed at that step instead of reducing again. These are per-step observations, not whole-session or hardware benchmarks.
+- **Verification** Drove with touch at 390 and mouse at 1280. Held steering through a forced scale change, released, checked recentering and opened Garage. Inspected the moving road and controls. New buffer test reproduces the old fixed cap and covers recovery, reuse and small displays. All 20 drive tests passed. Compressed code 201,346 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Physical performance unverified. Finer bodywork is visibly coarser under sustained load.
+- **Remaining issues and next priority** Look at the returning-driver receipt over the mobile Garage. Verify whether it actually conceals actionable content. The S36 amber rectangle remains unconfirmed.
+
+**Checkpoint** 42 passes and 69 improvements including the initial series. Verify PR, main and deployed revision.
