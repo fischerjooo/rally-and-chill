@@ -723,11 +723,11 @@ const Pit=(()=>{
     press('fuel','fuel',[fuelX,ty,tw-4,tabs],()=>{pump=true},pump?colour:null,'Fuel tank');
     if(draw)rect(fuelX,ty+tabs-4,(tw-4)*tank,4,pump?ink:colour);
     if(pump){
-      const bottom=sy+bh-bhit;
+      const bottom=sy+bh-bhit,low=d.fuel<=T.reserve,due=S.recommend(),canFill=T.canRefuel();
       if(draw){
         type('fuel tank',sx,sy+4,16,white,bw*.55);
         type(T.litres(d.fuel)+' / 48 L',sx+bw,sy+4,15,colour,bw*.44,1);
-        const line=bottom-sy,low=d.fuel<=T.reserve;
+        const line=bottom-sy;
         const unit=bw/20,age=receipt?now-receipt.at:Infinity;
         const confirming=age<2400&&!low;
         const shown=reduce||age>=460?tank:mix(receipt.start,tank,smooth(clamp(age/460)));
@@ -737,9 +737,9 @@ const Pit=(()=>{
           rect(left,sy+27,(unit-2)*clamp(shown*20-i),8,i<3?gold:cyan)
         }
         const status=confirming?'+'+T.dec(receipt.litres)+' L':!d.fuel?'reserve drive':low?'low fuel':'fuel OK';
-        const loss=Math.round(100*(1-T.fuelFactor()));
+        const loss=Math.round(100*(1-T.fuelFactor())),wear=S.loss();
         type(status,sx,sy+42,13,colour,bw*.49);
-        type(confirming?T.dec(T.rate())+' CR/s':loss?'-'+loss+'% income':'no penalty',sx+bw,sy+42,13,low?gold:white,bw*.49,1);
+        type(confirming?T.dec(T.rate())+' CR/s':loss?'fuel -'+loss+'%':wear?'wear -'+wear+'% CR':'no penalty',sx+bw,sy+42,13,low||wear?gold:white,bw*.49,1);
         if(line>=94){
           const row=sy+59+(line-94)*.21;
           type(T.rangeKm()+' km range',sx,row,14,cyan,bw*.50);
@@ -754,16 +754,23 @@ const Pit=(()=>{
           type(low?'Your car keeps moving':d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.85,12,muted,bw)
         }
       }
-      press('refuel',!T.canRefuel()?'full':'fill free',[sx,bottom,bw*.55-5,bhit],()=>{
+      press('refuel',!canFill?'full':low?'fill free':'free top-up',[sx,bottom,bw*.55-5,bhit],()=>{
         const litres=T.capacity-d.fuel;
         if(T.refuel()){
           receipt={at:performance.now(),litres,start:1-litres/T.capacity};
           sound('tap')
         }
-      },!T.canRefuel()?null:green,'Refuel');
-      const due=S.recommend();
-      if(due>=0&&d.fuel>T.reserve)press('next','repair',[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
-      else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
+      },canFill&&low?green:null,'Refuel');
+      if(!draw){
+        const fillButton=buttons.at(-1);
+        if(!canFill)fillButton.setAttribute('aria-disabled','true');
+        fillButton.setAttribute('aria-description',!canFill?'Tank full':low?'Refuel for free to remove the fuel penalty':'Optional free top-up')
+      }
+      if(due>=0&&!low){
+        const part=S.jobs[due];
+        press('next','fix '+part.short,[sx+bw*.55,bottom,bw*.45,bhit],()=>open(due),gold,'Next repair');
+        if(!draw)buttons.at(-1).setAttribute('aria-description','Repair '+part.name+'. Wear can reduce income even with fuel above reserve.')
+      }else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
       return
     }
     if(!draw&&a){
