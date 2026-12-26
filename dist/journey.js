@@ -302,10 +302,16 @@ const Trip=(()=>{
     data.target=data.target===i?-1:i;
     save();return true
   }
+  const retrySave='save failed  •  try again';
   function train(i){
     if(!Number.isInteger(i)||!caps[i]||!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
     data.tree[i]++;
-    if(saveChange())return true;
+    if(saveChange()){
+      const rank=skills[i]+' '+data.tree[i]+'/'+caps[i];
+      if(notice.text===retrySave&&performance.now()<notice.until)show(rank);
+      document.getElementById('receipt').textContent=rank+'. '+availablePoints()+' unspent.';
+      return true
+    }
     data.tree[i]--;
     data.builds[data.build]=data.tree.slice();
     return false
@@ -566,7 +572,7 @@ const Trip=(()=>{
       }
       const payload=JSON.stringify(candidate);
       window.localStorage.setItem(key,payload);lastWrite=payload;storage=true;guest=false
-    }catch{storage=false;if(report)show('save failed  •  try again')}
+    }catch{storage=false;if(report)show(retrySave)}
     return storage
   }
   function saveChange(){

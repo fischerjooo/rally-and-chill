@@ -239,13 +239,19 @@ test('legacy skill spending remains fixed through reload until ascension or new 
 
 test('failed skill saves do not spend points or change the active legacy allocation',()=>{
   const g=game({unlocked:true,data:{earned:5000,cup:1,build:2,builds:[[2],[1],[1]]}});
-  const t=g.Trip,n=t.spare(),prior=g.saved();
+  const t=g.Trip,n=t.spare(),prior=g.saved(),store=g.window.localStorage,write=store.setItem;
   g.window.localStorage.setItem=()=>{throw Error('QuotaExceededError')};
   assert.equal(t.train(0),false);
   assert.equal(t.spare(),n);
   assert.equal(t.data.tree[0],1);
   assert.equal(t.data.builds[2][0],1);
   assert.deepEqual(g.saved(),prior)
+  assert.match(t.notice.text,/save failed/);
+  store.setItem=write;
+  assert(t.train(0));
+  assert.doesNotMatch(t.notice.text,/try again/);
+  assert.match(g.window.document.getElementById('receipt').textContent,/torque 2\/5/i);
+  assert.equal(g.reload().Trip.spare(),n-1)
 });
 
 test('rank meter uses fractional season earnings and resets at each boundary',()=>{
