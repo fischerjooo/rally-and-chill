@@ -304,7 +304,15 @@ function createCareer(d){
       attempt?route[n]:'view cups',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   function hud(){
-    const g=goal();
+    // The championship is permanent. Only a banked reward should pulse.
+    const g=goal(),s=Trip.stages,l=Trip.legacy;
+    if(g.id==='finish'&&stages()&&l.featured()>=0){
+      if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
+      if(l.sponsor())return {id:'plus',label:'NG+ '+l.award()+' medals',ratio:1,ready:false};
+      const i=l.featured(),tracked=i===d.stage;
+      const n=tracked?Math.floor(d.stageProgress[i]):d.finishes[i],total=tracked?s.target(i):2;
+      return {id:'stage',label:(tracked?['km','shots','wins','repairs'][i]:'sponsor')+' '+n+'/'+total,ratio:n/total,ready:false}
+    }
     return {id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
   return {explore,gates,has,part,scene,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}

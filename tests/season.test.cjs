@@ -349,3 +349,44 @@ for(const [name,claim] of [['job',t=>t.claim(0)],['stage',t=>t.stages.claim(0)],
     }
   });
 }
+
+test('champions collect banked stages and see optional sponsor progress before retirement',()=>{
+  const g=game({data:{season:3,cup:8,won:true,model:3,medals:4,stage:0,
+    finishes:[9,0,1],stageProgress:[8,0,1]}});
+  const t=g.Trip,hud=()=>t.career.hud();
+  assert.equal(hud().label,'claim stage');
+  g.placeButtons();
+  click(g,'Jobs and earnings','Track sponsor stage','Career journey');
+  assert.equal(hud().label,'claim stage');
+  const claim=g.button('Claim stage');
+  claim.click();claim.click();
+  assert.equal(t.data.bolts,6);
+  assert.equal(t.data.stage,2);
+  assert.equal(t.data.stageProgress[2],1);
+  assert.equal(hud().label,'wins 1/2');
+  assert(!hud().ready);
+  t.stages.advance(2);
+  g.placeButtons();
+  click(g,'Claim stage');
+  assert.equal(t.legacy.award(),8);
+  assert.equal(t.data.medals,4);
+  assert.equal(hud().label,'NG+ 8 medals');
+  assert(!hud().ready);
+  const back=g.reload().Trip;
+  assert.equal(back.data.medals,4);
+  assert.equal(back.legacy.award(),8);
+  assert.equal(back.data.bolts,16);
+});
+
+test('an optional sponsor leaves passive progress and the next season intact',()=>{
+  const g=game({data:{season:4,cup:8,won:true,stage:1,stageProgress:[0,2]}});
+  const t=g.Trip;
+  assert.equal(t.career.hud().label,'sponsor 0/2');
+  assert(!t.career.hud().ready);
+  g.placeButtons();click(g,'Jobs and earnings','Keep driving');
+  assert.equal(t.data.stage,1);
+  assert.equal(t.data.stageProgress[1],2);
+  assert(t.prestige());
+  assert.equal(t.legacy.featured(),1);
+  assert.notEqual(t.career.hud().label,'sponsor 0/2');
+});
