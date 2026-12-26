@@ -36,6 +36,16 @@ function trackFrame(metres){
 function cruiseTurn(metres){
   return Math.atan(cruiseLine(-metres-34,true))-Math.atan(cruiseLine(-metres,true))
 }
+// Bound the course-axis component of every camera ray, including the
+// off-centre lens and pixel snap. Only skip strips wholly behind the eye.
+// Manual stages pitch the world and displace vertices along the spline.
+function roadLimit(cam,frame){
+  const [r,u,f,p]=cam.uni;
+  const along=v=>frame.sn*v[0]+frame.cs*v[2];
+  const spread=v=>1.01+Math.abs(v[3]);
+  const edge=along(f)+Math.abs(along(r))*spread(r)/p[0]+Math.abs(along(u))*spread(u)/p[1];
+  return edge<-.01?frame.sn*cam.x+frame.cs*cam.z+1:Infinity
+}
 function roadCourse(B,T,L,cam){
   const start=[B.length,T.length,L.length];
   const [valley,pines,red,sand,city,tunnel,coast=0,frost=0,cherry=0,aurora=0]=drive.weights;
@@ -49,6 +59,7 @@ function roadCourse(B,T,L,cam){
   const hi=tunnel===0?-300:drive.portal?.[1]??146;
   const inVault=z=>z>=lo&&z<=hi;
   const frame=trackFrame(m),{cs,sn}=frame;
+  const limit=race?Infinity:roadLimit(cam,frame);
   const centre=z=>pathX(z-m)-frame.x;
   const hill=z=>pathY(z-m)-frame.y;
   // Evaluate the forward curve in the car's frame for the driver animation.
@@ -247,6 +258,7 @@ function roadCourse(B,T,L,cam){
   // Anchor the tessellation grid to the course too, so no triangle has
   // to change length as it goes from the horizon to the foreground.
   runEvery(1.82,.12,z=>{
+    if(z>limit)return;
     const end=z+1.82;
     const h=damage.find(item=>Math.abs(z+.91-m+item.d)<.91+(item.type==='dip'?5:1.75*item.r));
     if(h){
@@ -265,6 +277,7 @@ function roadCourse(B,T,L,cam){
   const byWater=valley+city+sea;
   const seaX=cs*cam.x+sn*cam.z,seaZ=cs*cam.z-sn*cam.x;
   runEvery(4.25,.25,(a,i)=>{
+    if(a>limit)return;
     const b=a+4.25;
     if(inVault(a)&&inVault(b))return;
     function strip(x,h,xx,hh,col,tile,gain=1,kind=5,surface=byWater){
@@ -337,11 +350,13 @@ function roadCourse(B,T,L,cam){
     turbine(B,centre(z)-32-5*j,hill(z)+dunes(z),z,sand,t,i*3+j)
   });
   runEvery(4.88,1.7,(z,i)=>{
+    if(z>limit)return;
     if(race&&(!paved(courseAt(z))||damage.some(h=>Math.abs(z-m+h.d+1.1)<(h.type==='dip'?6.1:2.8))))return;
     const len=2.15;
     for(let j=0;j<2;j++)sheet(z+j*len/2,z+(j+1)*len/2,lane-.048,.014,lane+.048,.014,centreLine)
   });
   runEvery(3.77,1.2,(z,i)=>{
+    if(z>limit)return;
     if(inVault(z))return;
     for(let dir of [-1,1]){
       B.cover=dir===1?city+red:1;
