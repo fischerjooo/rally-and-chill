@@ -384,12 +384,12 @@ test('sprint strip offers a quick burst during boost without stacking or paying 
   s.tick(.3);
   g.wait(.3);
   assert.equal(s.event(),null);
-  assert(s.sprintResult());
+  assert(s.roadResult());
   button.click();
   assert.equal(t.data.bolts,1);
   assert.equal(g.reload().Trip.data.bolts,1);
   g.wait(3.4);
-  assert(!s.sprintResult());
+  assert(!s.roadResult());
 });
 
 test('desert turbines stay clear of the road and respect reduced motion',()=>{
@@ -470,5 +470,24 @@ test('cruise transitions blend lane position and tangent together',()=>{
     const j=(i+1)%10,a=frame(i,j,0),b=frame(i,j,1),mid=frame(i,j,.5);
     near(mid.x,(a.x+b.x)/2);
     near(Math.tan(mid.yaw),(Math.tan(a.yaw)+Math.tan(b.yaw))/2);
+  }
+});
+
+test('late steering and photo wins keep a single accessible receipt after expiry',()=>{
+  for(const kind of ['dust','rain','gravel','heat','night']){
+    const g=game({unlocked:true}),s=g.Service;
+    s.state.event={kind,job:-1,won:false,left:.05,duration:20,phase:0,hold:0};
+    s.state.wins=2;
+    const action=kind==='night'?'photo':'line';
+    assert(s.challenge(action));assert(!s.challenge(action));
+    s.tick(.08);g.wait(.08);
+    assert.equal(s.event(),null);
+    assert.match(g.window.document.getElementById('receipt').textContent,/won.*1 bolt.*1 kit/);
+    assert.equal(s.roadResult().kind,kind);
+    assert(!s.challenge(action));
+    const back=g.reload();
+    assert.equal(back.Trip.data.bolts,1);assert.equal(back.Service.state.kits,1);
+    assert(!back.Service.roadResult());
+    g.wait(3.6);assert(!s.roadResult());
   }
 });

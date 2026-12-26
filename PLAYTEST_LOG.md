@@ -1644,3 +1644,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Check whether players can tell what to do during a drag challenge without shifting attention away from the road, especially with reduced motion and in the cockpit.
 
 **Checkpoint** 52 passes and 83 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 53 · Steering cues and late wins
+
+- **Problem and impact** Medium. The cockpit reversed the target direction and the strip just said drag. A controlled Dust Cloud win at 0.05 seconds remaining paid a bolt but left neither a visible reward nor an announcement after expiry.
+- **Improvement 84** The strip points toward the target in screen coordinates. It changes to green Hold in the band and retains Release for the heat challenge. Accessible instructions follow the same state.
+- **Improvement 85** All road challenges use the existing sprint receipt, retaining late results for the balance of 3.6 seconds and announcing the actual payout. No extra live challenge time, second award or stored receipt.
+- **Before and after** At 320×568 touch and 1280×720 mouse, held the target and controlled the last 0.05 seconds. The empty result became +12 CR and +1 bolt. Reload preserved one bolt. WebGL cockpit pointed left and the reduced-motion fallback front view pointed right.
+- **Verification** 278 unit tests passed, including late wins for rain, dust, gravel, heat and photo, the third-win kit, expiration, repeated attempts and reload. Compressed code 203,676 of 204,800 bytes. Save layout and award values unchanged.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Device and screen-reader speech checks remain unverified.
+- **Remaining issues and next priority** Review the active drive to upgrade loop for duplicated prompts and hidden actions. Preserve relaxed unattended play.
+
+**Checkpoint** 53 passes and 85 improvements including the initial series. Verify exact PR, main and deployment.
