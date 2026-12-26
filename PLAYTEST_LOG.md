@@ -1974,3 +1974,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S83 return to the road itself. Compare representative camera views and scenery transitions with an independent visual critic, check legibility and frame pacing, and prioritize a visible improvement without another overlay.
 
 **Checkpoint** 82 passes and 127 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S83 · A readable Crew delivery
+
+- **Direct feedback and severity** High. The player could not tell what Collect would pay. In the supplied Android capture, 2 bolts, 102 trips and the incoming 36.3m CR and 224 bolts sat beneath seven competing cards. Independent critique confirmed that dispatch was unavailable but spending was still possible. The old overall score understated this confusion.
+- **Change #128** Lead with the two incoming amounts and their uses. Label available bolts and trips separately. Replace disabled routes and the immediate investment grid with one optional upgrades control during delivery. Keep Recall, clear amounts on the primary action where space permits, and the repeat-tap guard. Confirm the transfer with a readable receipt and two brief balance highlights. Skip motion when requested. See [the resource audit](docs/resources.md).
+- **Before and after** Played the supplied quantities in an isolated Chromium career at 350×759 with DPR 2.7 (945×2049, one pixel taller than the reference), 320×568, 568×320, 844×390 reduced motion and 1280×720. Browsing upgrades spent nothing. Collection took 37.7m CR to about 74m plus driving income, 2 bolts to 226 and left 102 trips. Workshop took 4 bolts. Reload retained 222 bolts, workshop level two and the deliberately dispatched recon.
+- **Verification** New regression covers the accessible payout, browsing, repeated claim and spending. All 68 targeted tests passed. The active, occasional and unattended simulations matched the post-S77 baseline byte for byte at 13 checkpoints each from 10 seconds to 30 days. No changes to payouts, costs, saves, skills or timing. Comprehension judged by screen inspection and interaction, without claiming a human study.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Other views still compete for attention. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S84 separate dispatch and investment decisions after collection, explain effects and stop wasting bolts on capped Logistics. Then review Car, Skills, Trip, Map, FM, Pics, Settings, HUD and modals as one progression journey. Preserve the relaxing drive.
+
+**Checkpoint** 83 passes and 128 improvements including original series pending independent review, PR, main and Pages replay.

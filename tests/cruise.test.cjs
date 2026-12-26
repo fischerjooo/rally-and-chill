@@ -224,3 +224,20 @@ test('a passed bend keeps its reward without pointing away from the next corner'
   assert.equal(p.window,0);
   assert(!t.follow());
 });
+
+test('Crew separates available bolts from delivery and completed trips',()=>{
+  const g=game({unlocked:true,data:{full:true,earned:1e9,wallet:37700000,trips:102,bolts:2,haul:36300000,crate:224,shop:[1,1,1,1]}});
+  const tap=name=>g.button(name).click();
+  g.placeButtons();tap('Garage');tap('crew');
+  const claim=g.button('Collect trip');
+  assert.match(claim['aria-description'],/36.3m CR.*224 bolts.*2 bolts available/);
+  assert.throws(()=>g.button('Send recon'),/Missing button/);
+  tap('Crew upgrades');
+  g.button('Invest in workshop');
+  tap('Review delivery');
+  const current=g.button('Collect trip');current.click();current.click();
+  const d=g.Trip.data;
+  assert.deepEqual([d.wallet,d.bolts,d.trips,d.run],[74000000,226,102,-1]);
+  tap('Invest in workshop');
+  assert.equal(g.reload().Trip.data.bolts,222);
+});
