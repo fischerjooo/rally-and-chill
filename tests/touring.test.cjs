@@ -230,3 +230,35 @@ test('a sub-nanosecond sprint remainder cannot hold automatic boost for another 
     assert.equal(t.data.bolts,0);
   }
 });
+
+test('a capped return can refuel in place without claiming cargo or paying twice',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
+  g.Trip.save();
+  const back=g.reload(72*3600),t=back.Trip,d=t.data;
+  assert.match(t.notice.away.title,/72h away.*8h.*limit/);
+  const {wallet,crate,haul,bolts}=d;
+  back.wait(9);
+  back.placeButtons();
+  const fill=back.button('Refuel free'),cargo=back.button('Review crew cargo');
+  assert(fill.padBox.h>=44&&fill.padBox.cx+fill.padBox.w/2<cargo.padBox.cx-cargo.padBox.w/2);
+  fill.click();fill.click();
+  back.wait(3);back.placeButtons();
+  assert.equal(d.fuel,t.capacity);
+  assert.deepEqual([d.wallet,d.crate,d.haul,d.bolts],[wallet,crate,haul,bolts]);
+  assert.match(t.notice.away.fuel,/full/i);
+  assert.match(back.window.document.getElementById('receipt').textContent,/full/i);
+  back.button('Review crew cargo').click();back.button('Collect trip').click();
+  assert.equal(d.crate,0);assert.equal(d.bolts,bolts+crate);
+  assert.equal(back.reload().Trip.data.fuel,t.capacity);
+});
+
+test('a failed return fill restores the tank and leaves saved cargo intact',()=>{
+  const g=game({unlocked:true,data:{fuel:1,crate:4,haul:120}});
+  g.Trip.save();
+  const back=g.reload(12*3600),before=back.saved();
+  back.window.localStorage.setItem=()=>{throw Error('quota')};
+  assert(!back.Trip.refuel());
+  assert.equal(back.Trip.data.fuel,0);
+  assert.deepEqual(back.saved(),before);
+  assert.match(back.Trip.notice.text,/try again/);
+});
