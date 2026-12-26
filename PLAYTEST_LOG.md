@@ -1622,3 +1622,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Reproduce the fuel and music collision, simplify driving overlays, then differentiate cruise roads while measuring pace-note frequency and preserving rally geometry.
 
 **Checkpoint** 50 passes and 81 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 51 · Clear the lower driving view
+
+- **Problem and impact** Medium. The low-fuel Pit prompt printed over Velocity Drift at 360×800. Reproduced with the longest title at 320×568 and 1280×720. A desktop shortcut hint could cover the same warning.
+- **Improvement 82** A single music icon and title replace the two-line announcement and moving equalizer. The chip fits beside stacked camera controls and above the fuel reminder. Desktop shortcuts take precedence over the title and clear the reminder.
+- **Before and after** Compared the toolbar with low fuel and controlled track metadata after returning from Garage. Mobile banner height dropped from 42 to 27 pixels. All titles and the Pit prompt were readable together on the sampled layouts. On desktop the Garage shortcut replaced the title during hover.
+- **Verification** Drove and opened Pit at all three sizes in WebGL and reduced-motion fallback. The geometry regression test also covers 390×844, 568×320 and 768×1024. 275 unit tests passed. Compressed code fell from 203,429 to 203,386 of 204,800 bytes. Audio assets, economy and saves unchanged.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Estimates outside the tested interaction held. Physical devices unverified.
+- **Remaining issues and next priority** Compare cruise road silhouettes at matched distances. Measure bend prompts before changing geometry and leave timed stages alone.
+
+**Checkpoint** 51 passes and 82 improvements including the initial series. Verify exact PR, main and deployment.
