@@ -1543,3 +1543,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Follow a complete manual repair through the bench and test run on small screens. Look for missed input, ambiguous repair targets or repeat work. The isolated amber patch is still unconfirmed.
 
 **Checkpoint** 43 passes and 70 improvements including the initial series. Verify PR, main and deployed revision.
+
+## SUNSET ITERATION 44 · Keep the kit after a test run
+
+- **Problem and impact** High. On 320×568 touch, releasing the starter after a successful spark plug repair spent the new kit on rally tyres. The browser sent a compatibility click to the replacement purchase button. In a second reproduction on a fresh full-access career the same gesture bought an engine. Keyboard retained the kit.
+- **Improvement 71** Suppress the synthetic click only on the touch starter. Pointer release still checks timing, awards the repair and opens the same choice. A new tap can fit the part immediately.
+- **Before and after** After a simulated 12-hour absence, opened Garage, refuelled and followed the recommended plugs. Completed all twelve gestures, released too early, retried successfully and checked the kit balance before fitting. Touch now retains one kit just like keyboard. The separate purchase spends one and the installed result screen appears.
+- **Verification** Ran the complete sequence at 320×568 touch and 1280×720 mouse with Enter on both WebGL and software rendering. Reload preserved kits, bolts and repair level. The added Chromium test failed on the old code. It sets up the bench and controls starter timing, then uses real touch dispatch, checks unchanged upgrade levels and verifies a deliberate fit. Focused checks also passed at 390 px. Compressed code 201,565 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Chromium touch emulation only. Physical Safari and Android unverified.
+- **Remaining issues and next priority** Check the exact 47.99 L top-up boundary reported during S43 review and the consistency of displayed fuel, range and eligibility around reserve. The isolated amber patch remains unconfirmed.
+
+**Checkpoint** 44 passes and 71 improvements including the initial series. Verify PR, main and deployed revision.
