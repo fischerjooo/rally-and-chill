@@ -128,3 +128,45 @@ test('Journey distinguishes a nearly empty tank from a dry one',()=>{
     assert.equal(t.fuelFactor(),fuel?.9:.78);
   }
 });
+
+test('manual boost reports only its driving bonus, even across a partial final tick',()=>{
+  const g=game({unlocked:true,data:{charge:100,level:[1,1],fuel:0}});
+  const t=g.Trip,d=t.data,base=t.rate(),start=d.wallet;
+  assert(t.boost());
+  const live=()=>g.window.document.getElementById('receipt').textContent;
+  assert.match(live(),/Boost.*2.*15/);
+  t.tick(3,0);
+  t.pace.turn=1;assert(t.follow());
+  const gift=d.wallet-start-6*base;
+  assert(gift>0);
+  assert(!t.boost());
+  t.tick(13,0);
+  assert.equal(t.notice.bonus,'+'+t.fmt(15*base)+' CR');
+  assert.match(live(),/Boost bonus/);
+  assert.ok(Math.abs(d.wallet-start-gift-31*base)<.001);
+  assert.equal(g.reload().Trip.notice.bonus,undefined);
+});
+
+test('automatic boost keeps the live region quiet',()=>{
+  const g=game({unlocked:true,data:{charge:100}});
+  const live=g.window.document.getElementById('receipt');
+  live.textContent='Pit';
+  assert(g.Trip.boost(true));g.Trip.tick(16,0);
+  assert.equal(live.textContent,'Pit');
+  assert.equal(g.Trip.notice.bonus,undefined);
+});
+
+test('same-tab boost feedback survives resume and includes reduced away credit once',()=>{
+  for(const seconds of [0,2,12]){
+    const g=game({unlocked:true,data:{charge:100,level:[1],fuel:48}});
+    const t=g.Trip,base=t.rate(),away=t.awayRate();
+    assert(t.boost());t.tick(4,0);
+    g.hide(true);g.play(seconds);g.hide(false);
+    if(seconds<11)t.tick(11-seconds,0);
+    const extra=base*(15-Math.min(seconds,11)*(1-away));
+    assert.equal(t.notice.bonus,'+'+t.fmt(extra)+' CR');
+    const wallet=t.data.wallet;
+    g.hide(true);g.hide(false);
+    assert.equal(t.data.wallet,wallet);
+  }
+});

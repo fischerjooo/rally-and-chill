@@ -1465,3 +1465,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** A rectangular amber patch in one distant bank view did not recur in the fixed sample. Its origin remains unresolved. Inspect the first successful boost, how clearly the car communicates acceleration and whether feedback is still legible in reduced motion.
 
 **Checkpoint** 36 logged passes, 60 improvements including the initial series. Check PR, main and Pages on their exact revisions.
+
+## SUNSET ITERATION 37 · Feel the boost and see the bonus
+
+- **Playtest and severity** Medium feedback problem. At the first Boost gate, income doubled but the speedometer showed a draining bar with no multiplier, time remaining or payout summary. Replayed touch at 320×568 and mouse at 1280×720 with WebGL and the reduced-motion software fallback. Seeded unlocked profiles and simulated the middle of each timed Boost.
+- **Changes implemented** #61 Show the active income multiplier and countdown beside the speedometer. Ease the exterior view wider by up to 2.2% for manual Boost only, without stacking it on a stronger tap kick. Reduced motion leaves the lens unchanged. #62 Report extra driving income once after a manual Boost, including accessible start and end feedback. Keep pace-note gifts separate. Automatic Boost does not announce repeated receipts.
+- **Before and after** The 2× run now reports +251 CR and the upgraded 2.36× run +451 CR. This describes existing income. It does not credit the wallet again. The finish receipt expires after 2.8 seconds.
+- **Verification** Independent AI testing found an interrupted receipt on immediate resume. Regression tests now cover same-tab absences of zero, two and twelve seconds, reduced away rates, duplicate prevention, partial ticks, separate gifts, camera bounds and reduced motion. Checked controls at 13 sizes. All 39 progression snapshots matched S36. Compressed code measured 203,230 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.7 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.7 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.6. Estimates only. Physical phones, spoken output and GPU timings unverified.
+- **Remaining issues** A full reload preserves saved gameplay but intentionally clears temporary receipt tracking. The isolated S36 amber patch remains unconfirmed.
+- **Next priority** The active and occasional policies reached World Champion at 172,806 and 302,412 simulated seconds. Both still reported the finish goal at day 30. Examine optional replay choices without erasing the achievement or implying a required grind.
+
+**Checkpoint** 37 logged passes, 62 improvements including the initial series. Check PR, main and deployed version before continuing.
