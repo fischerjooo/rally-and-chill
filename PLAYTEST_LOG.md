@@ -2017,3 +2017,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Suggested actions need navigation and may require finishing work. S87 distinguish Trip cup prices from retained eligibility milestones. Recover compressed headroom, then inspect Map, FM, Pics, Settings, HUD and modals.
 
 **Checkpoint** 86 passes and 133 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S87 · Cup entry
+- **Problem / high** Five identical progress bars and checkmarks made balances look like milestones. A separate repair target competed with a fully qualified purchase.
+- **Change** Keep up to three qualifying rows. Group the two charges separately and show a shortage or what stays. Keep shortcut guidance for outstanding distance when funded. Existing award, purchase and save logic preserved.
+- **Playtest** Paired 320×568, 568×320, 350×759 DPR 2.7 and 1280×720. Club purchase moved 5 bolts to 2, kept two prints, four trips and 300+ km through reload, then pointed to Jobs for the next four bolts. Fresh 320 and 1280 drives bought and reloaded engine L1 at 1.65 CR/s.
+- **Regression** All 26 reveal tests passed. The new test caught the missing accessible price before the change, checked an underfunded attempt and the exact 25,000 to 5,000 CR debit without live income.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. No physical device, human comprehension or assistive speech tests.
+- **Remaining / next** Exact bolt balance stays in Jobs. Only 283 compressed bytes of local headroom. Recover space before Map, utilities, HUD and modal work.
+
+**Checkpoint** 87 passes and 134 improvements including original series pending independent review, PR, main and Pages replay.
