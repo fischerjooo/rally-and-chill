@@ -2,7 +2,7 @@
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
 const Book=(()=>{
-  let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
+  let preset=-1,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','Drive settings'];
   const shortTabs=['Car','Skill','Trip','Crew','Map','FM','Pics','Set'];
@@ -56,7 +56,7 @@ const Book=(()=>{
     const changed=refund?T.refundPoint(i):T.train(i);
     if(changed&&!reduce)skillPulse={i,rank:d.tree[i]-(refund?0:1),refund,at:performance.now()}
   }
-  function reset(){collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  function reset(){preset=-1;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=tabs().length>2;
@@ -85,7 +85,7 @@ const Book=(()=>{
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=true;owned=false;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
-    collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
+    preset=-1;collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
   function cycle(dir){
     const available=tabs();
@@ -246,7 +246,7 @@ const Book=(()=>{
       const side=min(20,nav-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       pic(names[i],center-side/2,ty+2,side,ink);
-      const caption=i===7&&tw>=70?'settings':tw>=70?titles[i]:tw<40&&i===1?'Spec':shortTabs[i];
+      const caption=i===7&&tw>=70?'settings':tw>=70?titles[i]:shortTabs[i];
       text(caption,center,ty+nav-19,tw<44?11:12,ink,tw-6,.5);
       if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-8,ty+3,4,4,gold)
@@ -404,23 +404,48 @@ const Book=(()=>{
         const message=maxed?'Fully fitted':(l?'Upgrade':'Fit')+' for '+price+' CR';
         buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
       }
+    }else if(tab===1&&preset>=0){
+      // Preview the saved distribution without changing any live skill.
+      for(let i=0;i<3;i++){
+        const tree=i===d.build?d.tree:d.builds[i],R=rows(i,3,1),[u,v,a,b]=R;
+        const used=tree.reduce((n,l)=>n+l,0);
+        const list=tree.flatMap((level,j)=>level?[T.skills[j]+' '+level]:[]);
+        tile(R,'build'+i,'Preview preset '+(i+1),()=>{preset=i},preset===i,color);
+        if(!draw){
+          const el=buttons.at(-1);
+          el.setAttribute('aria-pressed',i===preset);
+          el.setAttribute('aria-description',(i===d.build?'Active. ':'')+(list.join(', ')||'Empty'))
+        }
+        text('Preset '+(i+1)+(i===d.build?'  active':''),u+10,v+b*.5-17,14,i===d.build?green:white,a-92);
+        text(used+' pt',u+a-10,v+b*.5-17,14,color,68,1);
+        text(list.slice(0,3).join('  ')+(list.length>3?' +'+(list.length-3):'')||'Empty',u+10,v+b*.5+4,12,mute,a-20)
+      }
+      const active=preset===d.build;
+      desc('Skill presets','One point pool. One active tree.','Switching keeps your other presets.');
+      action('usePreset',active?'active':'use preset '+(preset+1),()=>{
+        if(!active){T.build(preset);preset=-1;skill=0}
+      },!active,['presets','back',()=>{preset=-1},light,false,'Back to skills'],active?'Active preset':'Use preset '+(preset+1));
+      if(!draw)buttons.at(-1).setAttribute('aria-disabled',active)
     }else if(tab===1){
       const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const tree=d.tree;
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
       const builds=C.has('builds'),depth=skillRows();
-      const strip=builds||depth>1?min(47,mh*.185):0,size=mw/4;
+      const strip=builds||depth>1?min(47,mh*.185):0,size=mw*.33;
       if(skill>=depth*3)skill=0;
-      if(builds)for(let i=0;i<3;i++){
-        press('build'+i,'set '+(i+1),()=>T.build(i),[X+size*i,top,size-gap,strip],color,d.build===i,'Build '+(i+1));
-        if(!draw)buttons.at(-1).setAttribute('aria-pressed',d.build===i)
+      const used=T.skillTotal()-T.spare(),ask=confirm==='reset';
+      if(strip){
+        const n=used+(used===1?' point':' points'),w=builds?size:mw*.48;
+        if(ask){
+          press('confirmRefund','refund '+used+'?',()=>{T.build(d.build,true);confirm=''},
+            [X,top,mw*.49,strip],pink,false,'Confirm refund of '+n);
+          press('confirmReset','keep',()=>{confirm=''},[X+mw*.51,top,mw*.49,strip],light,true,'Keep skills')
+        }else{
+          text(points+' unspent',X,top+strip/2-7,14,green,mw-w*(builds?2:1)-6);
+          if(builds)press('presets','presets',()=>{preset=d.build},[X+mw-(used?2:1)*w,top,used?w-gap:w,strip],mute,false,'Skill presets');
+          if(used)press('confirmReset','refund all',()=>{confirm='reset'},[X+mw-w,top,w,strip],light,false,'Refund all points')
+        }
       }
-      const invested=tree.some(Boolean);
-      if(strip)press('confirmReset',!invested?'empty':confirm==='reset'?'sure?':'reset',()=>{
-        if(!invested)return;
-        if(confirm==='reset'){T.build(d.build,true);confirm=''}else confirm='reset'
-      },[X+(builds?3*size:0),top,builds?size:mw,strip],invested?pink:mute,false,!invested?'Empty skill set':confirm==='reset'?'Confirm reset of all skills':'Reset all skills in this set');
-      if(strip&&!draw)buttons.at(-1).setAttribute('aria-disabled',!invested);
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
@@ -459,7 +484,7 @@ const Book=(()=>{
       const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
       const complete=tree.every((n,k)=>n===T.caps[k]);
       const tip=complete&&!extra?'Next point: +2% income':child?'Refund '+child+' first':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+T.dec(T.veteranPercent())+'% income':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+'   '+(complete?'all max':T.fmt(points)+' pt'),descs[i],tip,hue(i));
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':strip?'':'   '+T.fmt(points)+' unspent'),descs[i],tip,hue(i));
       const canLearn=!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':'learn  1 pt',()=>changeSkill(i),canLearn,refund,'Learn '+T.skills[i]);
       if(progress)bar(ix+min(117,iw*.35),by+bh-3,iw-min(117,iw*.35),progress.fraction,color);

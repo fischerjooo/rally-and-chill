@@ -343,3 +343,55 @@ test('keyboard return to a paused road focuses Resume without starting the car',
   g.window.document.activeElement.click();
   assert.equal(g.drive.pause,false);
 });
+
+test('one skill tree opens on the saved allocation and preserves alternative presets',()=>{
+  const g=game({unlocked:true,data:{earned:1e7,trips:50,build:1,builds:[[2],[1,1,1,1],[0,2]]}});
+  const {button,Trip:t}=g,d=t.data,total=t.skillTotal();
+  const before=JSON.stringify(d.builds);
+  roadbook(g.window).open(1);
+  assert.equal(d.build,1);
+  assert.throws(()=>button('Build 1'),/Missing button/);
+  button('Skill presets').click();
+  button('Preview preset 3').click();
+  assert.equal(d.build,1);
+  button('Back to skills').click();
+  assert.equal(JSON.stringify(d.builds),before);
+  button('overrun').click();button('Refund one overrun point').click();
+  button('focus').click();button('Learn focus').click();
+  assert.equal(t.skillTotal(),total);
+  button('Skill presets').click();button('Preview preset 3').click();button('Use preset 3').click();
+  assert.equal(d.build,2);assert.equal(d.tree[1],2);
+  button('Refund all points').click();
+  assert.equal(d.tree[1],2);
+  button('Confirm refund of 2 points').click();
+  const back=g.reload().Trip;
+  assert.equal(back.data.build,2);assert.equal(back.spare(),total);
+  assert.deepEqual(Array.from(back.data.builds[0].slice(0,3)),[2,0,0]);
+  assert.deepEqual(Array.from(back.data.builds[1].slice(0,4)),[1,2,1,0]);
+});
+
+test('first skill unlock keeps the tree simple and repeated refund taps cancel',()=>{
+  const g=game({data:{earned:5000,cup:1,explored:12,full:false}});
+  roadbook(g.window).open(1);
+  assert.throws(()=>g.button('Skill presets'),/Missing button/);
+  g.button('Learn torque').click();
+  const original=g.button('Refund all points').padBox;
+  g.button('Refund all points').click();
+  assert(Math.abs(g.button('Keep skills').padBox.cx-original.cx)<original.w/4);
+  g.button('Keep skills').click();
+  assert.equal(g.reload().Trip.data.tree[0],1);
+});
+
+test('pre-career skill saves retain the active third preset and all allocations',()=>{
+  const g=game({data:{earned:1e7,build:2,builds:[[2],[0,1],[0,0,2]]}});
+  const saved=g.Trip;
+  roadbook(g.window).open(1);
+  g.button('Skill presets').click();
+  assert.equal(g.button('Preview preset 3')['aria-pressed'],true);
+  g.button('Back to skills').click();
+  saved.save();
+  const next=g.reload().Trip;
+  assert.equal(next.data.build,2);
+  assert.equal(JSON.stringify(next.data.builds),JSON.stringify(saved.data.builds));
+  assert.equal(next.data.tree[2],2);
+});
