@@ -267,8 +267,15 @@ function roadCourse(B,T,L,cam){
     strip(-7,base,-27,foot,silt,12);
     if(byWater>0){
       B.cover=valley>0?-valley:1;
+      const start=B.length;
       if(sea>.001&&b>seaZ)seaStrip(-6.34,-.3,-28,-.42,10,byWater);
       else strip(-6.34,()=>-.30,-28,()=>-.42,water,12,1,3);
+      // Project the sunset bearing into the spare river UV. The sky centres
+      // 170 atlas pixels off axis at focal length 1430 (tan(.576-.118)).
+      if(valley){
+        const v=B.vertices;
+        for(let j=start;j<B.length;j+=10)v[j+4]=v[j]-seaX+.49*(v[j+2]-seaZ)
+      }
       B.cover=valley>0?-valley:1
     }
     if(sea>.001){

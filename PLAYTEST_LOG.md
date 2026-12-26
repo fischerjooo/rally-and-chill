@@ -1454,3 +1454,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Review the sunset river under multiple camera angles. The existing coast lighting and waterfall reflections need to remain distinct. Check shoreline masking, reduced motion and rendering cost.
 
 **Checkpoint** 35 logged passes, 59 improvements including the initial series. Check PR, main and Pages on their exact revisions before continuing.
+
+## SUNSET ITERATION 36 · River at sunset
+
+- **Focus and severity** Moderate art-direction issue. In the original valley artwork, a gold path crosses the river below the sun. The rendered water stayed dark teal beside the same sunset. Compared the front, oblique and side views at 390×844 and 1280×720 after entering the game and visiting Garage.
+- **Change #60** Project the light bearing through the camera onto the existing river surface in WebGL and the CPU fallback. Use a broken, fading highlight. It stays within the shoreline and uses no extra geometry, texture reads or independent animation. Skip crest calculations outside its maximum width.
+- **Before and after** Rejected an early pass with repetitive stripes. The revised reflection breaks up behind the car, tracks the sunset when orbiting and moves out of the side view. Independent AI critique found it more noticeable on desktop. Compared twelve fixed road positions with the prior build after explicitly pinning both tests to the valley.
+- **Verification** Added a test for camera-relative reflection coordinates and stationary banks. 245 tests passed. Replayed the CPU fallback with reduced motion, checked controls at 13 sizes and replayed collection, reload and dispatch. All 39 economy samples matched S35. Compressed code measured 202,900 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.7 · CG 8.4 · FF 8 · GF 8.4 · AN 8.3 · RS 8.6 · ID 8.6 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.7 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.5. Visual estimates based on rendered comparisons. Device GPU timing and real phones unverified.
+- **Remaining issues and next priority** A rectangular amber patch in one distant bank view did not recur in the fixed sample. Its origin remains unresolved. Inspect the first successful boost, how clearly the car communicates acceleration and whether feedback is still legible in reduced motion.
+
+**Checkpoint** 36 logged passes, 60 improvements including the initial series. Check PR, main and Pages on their exact revisions.

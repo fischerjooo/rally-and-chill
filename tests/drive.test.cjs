@@ -279,3 +279,22 @@ test('a five-pixel diagonal wobble counts as a tap, but dragging back does not',
     near(drive.burst,expected);
   }
 });
+
+test('valley reflection follows the eye on the water plane without moving its banks',()=>{
+  const g=game({unlocked:true,reducedMotion:true});
+  const river=vm.runInContext(`x=>{
+    const B=new Mesh(),cam=courseCamera(lens(0,0,true));
+    cam.x=x;
+    roadCourse(B,new Mesh(),new Mesh(),cam);
+    const samples=[],v=B.vertices;
+    for(let i=0;i<B.length;i+=10)
+      if(v[i+9]===3&&v[i+8]<0)samples.push([v[i],v[i+2],v[i+4]]);
+    return samples
+  }`,g.window);
+  const a=river(0),b=river(2);
+  assert.ok(a.length>0);
+  assert.equal(a.length,b.length);
+  a.forEach(([x,z,u],i)=>{
+    near(x,b[i][0]);near(z,b[i][1]);near(u-b[i][2],2,.0001);
+  });
+});

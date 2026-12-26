@@ -126,11 +126,16 @@ void main(){
     col.rgb*=.7+.3*smoothstep(.0,1.28,length(d));
     if(p.z< -2.05)col.rgb+=vec3(.33,.22,.11)*(.31+night*.61)*exp(-abs(abs(p.x)-.5)*2.1)*exp((p.z+2.05)*.61);
   }else if(kind>2.5 && kind<3.5){
-    // Moonlit river, evaluated on the water mesh in track coordinates.
+    // River and sea, evaluated on the water mesh in track coordinates.
     vec2 wave=vec2(p.x*.27,(p.z-m)*.047);
     float v=sin(wave.x*5.+sin(13.*wave.y+u5.x*.61)+u5.x*.5);
     float fleck=texture2D(uAtlas,(vec2(1538.,2.)+fract(wave+v*.013)*508.)/2048.).r;
     col.rgb+=vec3(.095,.11,.11)*(fleck*4.-1.)+vec3(.13,.11,.12)*smoothstep(.97,1.,v);
+    if(tint.a<0. && p.z>2. && abs(uv.y)<1.71+.135*z){
+      float crest=sin(p.z*7.3-p.x*3.58+1.7*sin(p.x*3.3+p.z*1.2))*.65+.35*sin(p.z*14.1+p.x*4.8);
+      float path=1.-smoothstep(.1,1.2+.135*z,abs(uv.y+crest*.51));
+      col.rgb+=vec3(1.,.49,.21)*(-tint.a)*path*path*smoothstep(2.,10.,p.z)*(.18+.81*smoothstep(.2,.95,crest));
+    }
     col.rgb*=mix(vec3(1.),vec3(.53,.56,.83),night);
   }else if(kind>3.5 && kind<4.5){
     float q=length(uv)/max(.001,tint.a);
