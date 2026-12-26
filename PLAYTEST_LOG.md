@@ -1941,3 +1941,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Eight records total 125,200 CR, far below day-30 balances. S80 inspect post-completion road guidance when all parts and songs are owned. Look for stale spending prompts and compare meaningful optional activities against uninterrupted driving.
 
 **Checkpoint** 79 passes and 124 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S80 · Finished Garage and optional play
+
+- **Problem and impact** Medium. In a season-three fixture with 378 trillion CR, all eight paid records and 186 fitted levels, the road and Journey offered optional racing and driving. Garage still exposed Buy engine at 50/50. MAX was clickable and all ten completed icons looked red even at 100% car health.
+- **Change #125** Replace that exhausted purchase with a disabled, focus-preserving status and a ten-part mastery meter. Mark completed parts in gold with green checks while retaining the tier ladder. Preserve navigator and paint access, including a capped livery with an obsolete auto target. No new currency, goals, prices or rewards.
+- **Before and after** Replayed road → Journey → Garage at 320×568, 844×390 and 1280×720. Compared the original red grid and MAX purchase to the finished collection. Also played 9/10 → final engine purchase → all parts mastered → paint → reload on those sizes plus 568×320. The finished engine control was disabled and both paint and level 50 persisted.
+- **Verification** 23 reveal tests passed including the new final-fit regression. Compared rendered states with isolated simulated careers. Large postgame CR balances remain possible. No forced spending added.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. Physical devices and assistive speech unverified.
+- **Remaining issues and next priority** S81 independently review the road after the championship, especially the cadence and visual priority of automatic photo earnings versus active decisions. Check whether repeated small receipts distract from driving before changing feedback.
+
+**Checkpoint** 80 passes and 125 improvements including original series pending independent review, PR, main and Pages replay.

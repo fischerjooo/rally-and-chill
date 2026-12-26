@@ -439,3 +439,23 @@ test('capped Reserve remains available for explicit tree completion',()=>{
   g.button('Learn reserve').click();
   assert.equal(g.reload().Trip.data.tree[2],4);
 });
+
+test('a completed part reports Garage mastery without offering a purchase',()=>{
+  const g=game({unlocked:true,data:{full:true,earned:1e12,wallet:1e12,level:[49,50,6,12,12,12,12,12,12,8]}});
+  roadbook(g.window).open(0);
+  g.button('navigator').click();
+  assert.equal(g.button('navigator fully fitted')['aria-disabled'],true);
+  assert.match(g.button('navigator fully fitted')['aria-description'],/9 of 10/);
+  g.button('View navigator');
+  g.button('engine').click();
+  g.button('Buy engine').click();
+  assert.throws(()=>g.button('Buy engine'),/Missing button/);
+  const balance=g.Trip.data.wallet;
+  const status=g.button('engine fully fitted');
+  assert.match(status['aria-description'],/10 of 10/);
+  status.click();
+  assert.equal(g.Trip.data.wallet,balance);
+  g.button('livery').click();
+  g.button('Change paint').click();
+  assert.equal(g.reload().Trip.data.paint,g.Trip.data.paint);
+});

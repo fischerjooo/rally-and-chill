@@ -343,7 +343,7 @@ const Book=(()=>{
       for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
         const lev=d.level[i],done=lev===T.limit[i],selected=i===j;
-        const c=lev?tint(i):mute;
+        const c=done?gold:lev?tint(i):mute;
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
         const named=b>=74&&a>=54;
@@ -366,14 +366,14 @@ const Book=(()=>{
         if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
         const available=T.can(i);
         if(available&&lev)box(u+a-10,v+5,5,5,gold);
-        if(done)pic('check',cx-7,info-1,14,c);
+        if(done)pic('check',cx-7,info-1,14,green);
         else if(lev)text('L'+lev,cx,info,12,c,a-5,.5);
         else if(b>=48&&a>=44){
           const price=T.fmt(T.cost(i));
           text(price,cx,info,12,available?green:gold,a-8,.5)
         }else pic(available?'plus':'coin',cx-6,v+b*.76-6,12,available?green:gold)
       }
-      const next=T.nextFit(j),shade=tint(j),goal=T.tints[T.tierFor(j,next)];
+      const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
       const step=maxed?l:1,gain=pair?income(j):T.gain(j);
       const hours=min(24,T.cap()+(maxed?0:1)),away=Math.round(min(1,T.awayRate()+(maxed?0:.03))*100);
       const bonus=C.has('rally')&&(j===1&&!l?'calls':j===4&&l<6?'grip':'');
@@ -381,7 +381,7 @@ const Book=(()=>{
         '','','auto shot  '+(28-4*(maxed?l:l+1))+'s','+'+13*step+'% photo CR','','',
         '+'+T.dec(.12*step)+'x boost',away+'% away '+hours+'h','+'+14*step+'% pay  -'+2*step+'% impact'][j];
       const nextName=()=>T.paints[(d.paint+1)%(min(l,4)+1)];
-      const alt=j===1&&l&&(!d.tree[8]||maxed)?['reader','view',()=>{nextCamera(4,true);go()},cyan,true,'View navigator']:j===9&&l&&d.target!==9?['paint',nextName(),()=>T.paint((d.paint+1)%(min(l,4)+1)),swatches[(d.paint+1)%(min(l,4)+1)],true,'Change paint']:
+      const alt=j===1&&l&&(!d.tree[8]||maxed)?['reader','view',()=>{nextCamera(4,true);go()},cyan,true,'View navigator']:j===9&&l&&(maxed||d.target!==9)?['paint',nextName(),()=>T.paint((d.paint+1)%(min(l,4)+1)),swatches[(d.paint+1)%(min(l,4)+1)],true,'Change paint']:
         d.tree[8]&&!maxed&&(j!==9||d.target===9)?['target','auto',()=>T.mechanic(j),gold,d.target===j,'Toggle automatic purchases for '+T.upgrades[j]]:null;
       const kit=Service.cost(j),owned=Service.state.kits;
       const active=Service.can(j),show=pit&&owned>0&&!maxed;
@@ -413,18 +413,33 @@ const Book=(()=>{
         text('kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
         text(T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }
-      const verb=l?(iw>245&&!alt&&!show?'upgrade ':'+1 '):j===1?'hire ':'fit ';
-      const priceText=maxed?'MAX':verb+T.fmt(price)+' CR';
       const start=flat?0:altW+kitW;
-      const ready=T.can(j),accent=T.tints[T.tierFor(j,l+1)];
-      const payback=ready&&gain&&iw-start>=248?T.payback(j):null;
-      const offer=payback?priceText+'  pays in '+payback:priceText;
-      const label=offer.length*11<iw-start-8?offer:payback?T.fmt(price)+' CR  pays in '+payback:priceText;
-      press('buy',label,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);
-      if(!maxed&&!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
-      if(!draw){
-        const message=maxed?'Fully fitted':(l?'Upgrade':'Fit')+' for '+price+' CR';
-        buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+      if(maxed){
+        // Preserve focus after the last purchase, without another buy action.
+        const total=T.limit.length,n=d.level.filter((v,i)=>v===T.limit[i]).length;
+        const width=iw-start,x=ix+start;
+        if(hit('buy',T.upgrades[j]+' fully fitted',[x,by,width,bh],()=>{}))box(x,by,width,bh,low);
+        if(!draw){
+          const status=buttons.at(-1);
+          status.setAttribute('aria-disabled',true);
+          status.setAttribute('aria-description',n+' of '+total+' parts mastered. '+benefit)
+        }
+        text(n===total?'All parts mastered':n+'/'+total+' mastered',x+width/2,by+bh*.25-5,13,n===total?gold:green,width-6,.5);
+        const step=width/total;
+        for(let i=0;i<total;i++)box(x+i*step+1,by+bh*.67,step-2,5,i<n?gold:edge)
+      }else{
+        const verb=l?(iw>245&&!alt&&!show?'upgrade ':'+1 '):j===1?'hire ':'fit ';
+        const priceText=verb+T.fmt(price)+' CR';
+        const ready=T.can(j),accent=T.tints[T.tierFor(j,l+1)];
+        const payback=ready&&gain&&iw-start>=248?T.payback(j):null;
+        const offer=payback?priceText+'  pays in '+payback:priceText;
+        const label=offer.length*11<iw-start-8?offer:payback?T.fmt(price)+' CR  pays in '+payback:priceText;
+        press('buy',label,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);
+        if(!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
+        if(!draw){
+          const message=(l?'Upgrade':'Fit')+' for '+price+' CR';
+          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+        }
       }
     }else if(tab===1){
       const tree=d.tree,rate=T.awayRate(),hours=T.cap(),blocked=skill===2&&T.reserveBlocked();
