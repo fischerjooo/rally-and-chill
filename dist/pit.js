@@ -69,6 +69,9 @@ const Pit=(()=>{
     warning=text;badUntil=time()+1350;dirty=true
   }
   function throttle(b){
+    // Pointer release already commits the test. Suppress the touch click
+    // that would land on the newly mounted kit purchase or next repair.
+    b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
     b.style.touchAction='none';
     const begin=id=>{
       if(rev||drag||menu!=='pit'||!S.available(S.state.selected)||S.task())return;

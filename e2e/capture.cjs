@@ -756,6 +756,29 @@ async function mobile(browser, site) {
   await button(page,'Pause Rally').tap()
   await button(page,'Retire from Rally').tap()
   await button(page,'Rally').waitFor({state:'visible'})
+  // The successful release replaces the starter with a kit purchase in
+  // the same spot. Exercise actual touch compatibility clicks in Chromium.
+  const beforeTest = await page.evaluate(()=>{
+    Pit.open(0)
+    while(Service.task()){
+      if(!Service.act(Service.targets()[0]))throw Error('Cannot prepare test run')
+    }
+    updateMenu()
+    return [Service.state.kits,Trip.data.level.slice()]
+  })
+  const starter = await button(page,'Start engine').boundingBox()
+  // Fix only the timing challenge so CI load cannot miss the green zone.
+  await page.evaluate(()=>{const start=performance.now();performance.now=()=>start})
+  await touch('touchStart',starter.x+starter.width*.7,starter.y+starter.height*.5)
+  await page.evaluate(()=>{const end=performance.now()+Pit.rpmTime();performance.now=()=>end})
+  await touch('touchEnd')
+  await page.evaluate(()=>{delete performance.now})
+  const fitPart = await page.evaluate(()=>Trip.upgrades[Service.suggested()])
+  const fit = button(page,'Fit '+fitPart+' with kits')
+  assert.deepEqual(await page.evaluate(()=>[Service.state.kits,Trip.data.level.slice()]),
+    [beforeTest[0]+1,beforeTest[1]],'Starter release spent the new kit')
+  await fit.tap()
+  assert.equal(await page.evaluate(()=>Service.state.kits),beforeTest[0])
   for (const [i,name] of ['spark gap','coolant pump','tyre patch','jump leads','clean filter','drive belt'].entries()){
     await page.evaluate(i=>{
       switchMenu('home')
