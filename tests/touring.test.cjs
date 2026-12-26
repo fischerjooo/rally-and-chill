@@ -188,3 +188,45 @@ test('the pump distinguishes a full tank from wear and names the next repair',()
   assert.equal(s.state.selected,next);
   assert(t.data.fuel<t.capacity);
 });
+
+test('the exact reserve survives reload and goes directly to the pump',()=>{
+  const g=game({unlocked:true});
+  g.Trip.data.fuel=7.2;
+  g.Trip.save();
+  const next=g.reload(),t=next.Trip;
+  assert.equal(t.data.fuel,7.2);
+  assert.equal(t.fuelFactor(),.9);
+  assert.equal(t.rangeKm(),75);
+  next.Pit.open();
+  next.button('Refuel');
+  t.data.fuel=7.201;
+  assert.equal(t.fuelFactor(),1);
+  assert.equal(t.litres(t.data.fuel),'>7.2');
+});
+
+test('one centilitre is enough to refill, smaller gaps cannot trigger extra saves',()=>{
+  const g=game({unlocked:true}),t=g.Trip;
+  t.data.fuel=47.991;
+  assert.equal(t.litres(t.data.fuel),'>47.99');
+  assert.equal(t.refuel(),false);
+  t.data.fuel=47.99;
+  assert(t.refuel());
+  const revision=g.saved().revision;
+  assert(!t.refuel());
+  assert.equal(g.saved().revision,revision);
+  assert.equal(g.reload().Trip.data.fuel,48);
+});
+
+test('a sub-nanosecond sprint remainder cannot hold automatic boost for another tick',()=>{
+  for(const remaining of [4e-12,.001]){
+    const {Trip:t,Service:s}=game({unlocked:true});
+    t.data.tree[9]=1;
+    t.data.charge=100;
+    s.state.event={kind:'sprint',left:1+remaining,won:false};
+    assert(s.event());
+    t.tick(1,.02);
+    assert.equal(!!s.event(),remaining===.001);
+    assert.equal(t.data.boost>0,remaining!==.001);
+    assert.equal(t.data.bolts,0);
+  }
+});

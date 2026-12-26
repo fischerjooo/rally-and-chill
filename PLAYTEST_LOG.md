@@ -1554,3 +1554,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Check the exact 47.99 L top-up boundary reported during S43 review and the consistency of displayed fuel, range and eligibility around reserve. The isolated amber patch remains unconfirmed.
 
 **Checkpoint** 44 passes and 71 improvements including the initial series. Verify PR, main and deployed revision.
+
+## SUNSET ITERATION 45 · Consistent fuel and sprint boundaries
+
+- **Problem and impact** Medium. After reload the 48 L tank treated 7.2 L as above 15% reserve and 47.99 L as full. Correcting the thresholds exposed an expired sprint with 3.64 × 10⁻¹² seconds remaining after an offline return. It blocked auto boost for an extra simulation tick.
+- **Improvements 72–73** Calculate the two thresholds in centilitres, keep unrounded tank contents and mark values that round down onto a threshold. End events with the same tolerance used for incident timing. Active sprints still reserve manual boost.
+- **Before and after** Exact reserve now opens the pump with 10% fuel loss. At 7.201 L the car has full fuel output. A 0.01 L top-up works once. At 47.991 L the control stays disabled. The printed values distinguish all four states.
+- **Verification** Reopened saved careers, entered Pit and tested refuelling and reload on 320×568 touch and 1280×720 mouse in WebGL and software rendering. Traced 2,540 occasional-player decisions after the first candidate changed 30-day income by 0.000092%. The sprint timing fix restored exact agreement at all 39 snapshots from 10 seconds through 30 days. 33 focused tests passed including one millisecond still active, expired sprint and no extra saves. Compressed code 201,625 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Simulations and browser emulation only.
+- **Remaining issues and next priority** Review live sprint opportunities on compact screens. Test whether prompt placement and time remaining make the manual action discoverable during normal driving. The S36 amber rectangle remains unconfirmed.
+
+**Checkpoint** 45 passes and 73 improvements including the initial series. Verify PR, main and deployed revision.

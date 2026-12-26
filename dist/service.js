@@ -259,7 +259,7 @@ const Service=(()=>{
       if(s.event){
         if(!away&&!Rally.running())line(Math.min(s.event.left,block));
         s.event.left-=block;
-        if(s.event.left<=0)s.event=null
+        if(s.event.left<1e-8)s.event=null
       }
       dt-=block;s.next-=block;
       if(s.next<1e-8)incident(away)
