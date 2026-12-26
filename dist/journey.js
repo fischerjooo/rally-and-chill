@@ -302,7 +302,11 @@ const Trip=(()=>{
     save();return true
   }
   const retrySave='save failed  •  try again';
+  const reserveFull=()=>cap()===24&&awayRate()>=1-1e-9;
+  // Keep the Scout prerequisite and let completionists finish the tree last.
+  const reserveBlocked=()=>data.tree[2]>0&&reserveFull()&&data.tree.some((n,i)=>i!==2&&n<caps[i]);
   function train(i){
+    if(i===2&&reserveBlocked())return false;
     if(!Number.isInteger(i)||!caps[i]||!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
     data.tree[i]++;
     if(saveChange()){
@@ -776,6 +780,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

@@ -1919,3 +1919,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S78 check whether capped Reserve ranks explain their actual benefit before permanent spending while retaining Scout access. Reassess surplus CR after completion.
 
 **Checkpoint** 77 passes and 122 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S78 · Permanent Reserve purchases
+
+- **Problem and impact** High. Advanced saves with full Endurance and level 12 away equipment were offered +7% and +1h on every Reserve rank despite already earning 100% over 24h. A permanent point could buy nothing.
+- **Change #123** Show current and next effective values, including partial gains. At both caps explain that rank one opens Scout. Disable subsequent capped spending in the panel and handler until a car change restores a benefit or every other skill is complete. Label remaining optional ranks as completion only. No saved ranks, costs or Veteran thresholds changed.
+- **Playtest and comparison** Played Garage → Skills → Reserve → Scout → road and reload in Chromium at 320×568 and 844×390 touch and 1280×720 mouse. On the same capped fixture the false promise became a Scout-only explanation followed by a disabled purchase. Both purchased ranks persisted. Replaced an unsupported separator after inspecting the rendered result.
+- **Verification** Added regressions for 99% to 100% at 24h, blocked repeat UI and direct spends, Scout persistence and optional completion. All 22 reveal tests passed. No economy coefficients changed.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S79 evaluate discoverability of permanent songs before ascension clears CR. Day-30 simulations cap all 186 upgrades and never buy songs by design. Investigate real navigation before drawing conclusions about players. The eight songs alone cannot absorb the surplus.
+
+**Checkpoint** 78 passes and 123 improvements including original series pending independent review, PR, main and Pages replay.

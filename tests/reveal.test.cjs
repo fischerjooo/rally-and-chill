@@ -403,3 +403,39 @@ test('compact Garage keeps the pit strip, parts and purchase independently tappa
     g.button('Fuel tank');
   }
 });
+
+test('Reserve previews actual away limits and protects permanent points after Scout opens',()=>{
+  const g=game({unlocked:true,data:{season:3,perks:[0,8,0],level:[0,0,0,0,0,0,0,12],earned:1e9,tourCR:1e9}});
+  const t=g.Trip;
+  roadbook(g.window).open(1);
+  g.button('reserve').click();
+  const learn=()=>g.button('Learn reserve');
+  assert.match(learn()['aria-description'],/Capped.*Scout/);
+  learn().click();
+  const points=t.spare();
+  assert.equal(learn()['aria-disabled'],true);
+  learn().click();
+  assert.equal(t.train(2),false);
+  assert.equal(t.spare(),points);
+  assert.ok(t.train(5));
+  assert.deepEqual(Array.from(g.reload().Trip.data.tree).filter(Boolean),[1,1]);
+});
+
+test('Reserve shows partial income gains when hours are full',()=>{
+  const g=game({unlocked:true,data:{season:3,perks:[0,7,0],level:[0,0,0,0,0,0,0,12],earned:1e9,tourCR:1e9}});
+  roadbook(g.window).open(1);
+  g.button('reserve').click();
+  assert.match(g.button('Learn reserve')['aria-description'],/99%.*100%.*24h/);
+});
+
+test('capped Reserve remains available for explicit tree completion',()=>{
+  const g=game({unlocked:true,data:{season:3,perks:[0,8,0],level:[0,0,0,0,0,0,0,12],trips:300}});
+  const t=g.Trip;
+  t.data.tree=Array.from(t.caps);
+  t.data.tree[2]--;
+  roadbook(g.window).open(1);
+  g.button('reserve').click();
+  assert.match(g.button('Learn reserve')['aria-description'],/completion only/);
+  g.button('Learn reserve').click();
+  assert.equal(g.reload().Trip.data.tree[2],4);
+});
