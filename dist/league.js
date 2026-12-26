@@ -142,8 +142,12 @@ const League=(()=>{
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
       poster(x,y,w,h-row-gap,4,tools,'champion','8/8  •  +'+medals(L.award()));
       press('again',proto?'Proto NG+':'NG+ >',()=>open(3),[x,y+h-row,half,row],lavender,false,proto?'Preview Proto':'View seasons');
-      press('sponsor',track?'track sponsor':'rally >',()=>{if(track){if(S.choose(featured))open(1)}else RallyUI.open()},
-        [x+half+gap,y+h-row,half,row],cyan,false,track?'Track sponsor stage':'Browse rally courses');
+      const resume=!track&&d.stage!==0;
+      press('sponsor',track?'track sponsor':resume?'long road':'rally >',()=>{
+        if(!track&&!resume)return RallyUI.open();
+        if(S.choose(resume?0:featured))open(1)
+      },
+        [x+half+gap,y+h-row,half,row],cyan,false,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
       if(pending>=0)desc(S.names[pending]+' clear','+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
       else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
       press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
@@ -338,9 +342,11 @@ const League=(()=>{
         pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
         text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
+      const bonus=d.season>=3&&d.cup===8?(L.tourBonus()?'Season CR  +1 medal included':
+        T.fmt(d.tourCR)+' / '+T.fmt(L.tourTarget)+' season CR  +1 medal'):'';
       const gift=C.gifts[d.season];
       desc(gift?'NG+  •  '+gift:'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR',
-        L.models[d.model]+'  •  '+L.traits[d.model],'',lavender);
+        L.models[d.model]+'  •  '+L.traits[d.model],bonus,lavender);
       if(!C.has('tune')){
         action('review',ready?'ascend':'view cups',()=>open(ready?5:2),true,null,ready?'Review New Game+':'View cup goals');return
       }

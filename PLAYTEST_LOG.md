@@ -1839,3 +1839,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S70 inspect the champion return loop after a sponsor clear, especially repeated stage tracking and collection decisions. Avoid adding forced goals.
 
 **Checkpoint** 69 passes and 111 improvements including the original series. Gate on migration replay, independent approval, PR, main and Pages.
+
+### S70 · After the sponsor
+- **Problem and impact** Medium. A champion tracking wins could come back to no distance progress. Once all 186 upgrades were bought, extra earnings had little purpose. Simulated day-seven and day-30 wallets held about 718 billion and 272 trillion CR.
+- **Changes** #112 Completing eight World Tour cups with 250 billion season CR adds one medal at retirement, even if you spent the credits. The target is close to the last navigation upgrade cost. #113 Journey offers Long Road after sponsor completion when tracking another stage. Switching is optional and preserves banked work.
+- **Playtest** Chromium WebGL at 320×568 touch and 1280×720 mouse. Used simulated careers with sponsor cleared, a partial win and banked distance. Claimed a stage, previewed retirement and cancelled. Preview rose from eight to nine with zero paid before confirmation. Switched to distance and reloaded with the win intact. Confirmed retirement separately and reloaded season four with nine medals.
+- **Simulation and verification** Compared 1/4/12/24 hours and 3/7/30 days away. Equal passive credits and preserved win in both paths. At one hour Long Road reached 8/8 versus 0/8 when tracking wins. Standard 39 snapshots unchanged. 28 season tests passed, including failed save rollback.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** Wallets can still grow after the single milestone. Long-term motivation remains unproven. S71 compare wall-clock frame gaps and adaptive resolution during steady driving and scenery changes, with touch timing separate.
+
+**Checkpoint** 70 passes and 113 improvements including the original series pending independent review, PR validation, main and Pages replay.

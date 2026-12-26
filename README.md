@@ -76,6 +76,7 @@ Tap the **title → Ascension** or **CR → NG+** after Club. The first ascensio
 - **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
 - **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to jobs, stages, crew and Rally CR while equipped.
+- **World Tour earnings** give one extra medal at ascension if you complete all eight cups and earn 250 billion CR that season. Credits you spend still count. The two sponsor medals are separate. After clearing the sponsor, choose **Long Road** from Journey to earn stage progress while away. Switching keeps your partial work.
 - **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
 
 ## Controls
