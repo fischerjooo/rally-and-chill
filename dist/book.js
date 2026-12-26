@@ -443,7 +443,7 @@ const Book=(()=>{
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
       const depth=skillRows(),strip=26;
       if(skill>=depth*3)skill=0;
-      text(points+' unspent',X,top+6,13,green,mw*.34);
+      text(points+(points===1?' point':' points'),X,top+6,13,green,mw*.34);
       text('Fixed until ascension',X+mw,top+6,13,white,mw*.63,1);
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
@@ -476,18 +476,23 @@ const Book=(()=>{
         }
       }
       const i=skill;
-      const progress=!T.spare()&&!T.needed(i)&&tree[i]<T.caps[i]?T.rankProgress():null;
       const complete=tree.every((n,k)=>n===T.caps[k]);
-      const tip=complete&&!extra?'Next point: +2% income':progress?T.fmt(progress.remaining)+' CR to rank up':extra?'veteran +'+T.dec(T.veteranPercent())+'% income':tree[i]===T.caps[i]||T.needed(i)?'':'next pt  '+T.fmt(T.nextPoint())+(d.season?' season CR':' CR');
+      const source=T.jobsDone()%3===2&&[0,1,2].some(T.claimable)?'Claim a job':
+        d.trips%5===4&&C.has('crew')?'Finish a Crew trip':
+        T.gallery()%5===4&&C.has('photo')?'Get a new print':'';
+      const progress=!source&&T.rankProgress();
+      const tip=extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
+        T.skillTotal()>=T.skillCapacity?'Next point adds 2% income':
+        (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':'learn  1 pt',()=>changeSkill(i),canLearn,null,'Learn '+T.skills[i]);
-      if(progress)bar(ix,by+bh-3,iw,progress.fraction,color);
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,null,'Learn '+T.skills[i]);
+      if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);
         learn.setAttribute('aria-disabled',!canLearn);
-        const reason=complete&&!extra?'All skills complete. Next point adds 2% income':T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
-        learn.setAttribute('aria-description',reason+'. Fixed until ascension or a new game. Points available: '+points+(extra?'. Veteran income bonus '+T.dec(T.veteranPercent())+'%':'')+(progress?'. Next rank at '+T.fmt(T.nextPoint())+' season CR':''))
+        const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
+        learn.setAttribute('aria-description',reason+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip)
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,

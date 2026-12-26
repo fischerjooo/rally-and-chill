@@ -459,3 +459,30 @@ test('a completed part reports Garage mastery without offering a purchase',()=>{
   g.button('Change paint').click();
   assert.equal(g.reload().Trip.data.paint,g.Trip.data.paint);
 });
+
+test('Skills connects claimable jobs, trips and prints to the next spendable point',()=>{
+  const g=game({unlocked:true,data:{full:true,earned:2e6,jobs:[2],progress:[5],trips:4,cards:[1,1,1,1]}});
+  const t=g.Trip,initial=t.availablePoints();
+  const info=()=>{roadbook(g.window).open(1);return g.button('Learn torque')['aria-description']};
+  assert.match(info(),/Claim a job.*1 point/);
+  assert.ok(t.claim(0));
+  assert.equal(t.availablePoints(),initial+1);
+  assert.match(info(),/Crew trip.*1 point/);
+  t.data.trips++;
+  assert.match(info(),/new print.*1 point/);
+  t.data.cards[4]=1;
+  assert.match(info(),/Earn .* CR.*1 point/);
+  t.data.trips=500;
+  assert.match(info(),/veteran/i);
+  assert.doesNotMatch(info(),/1 point/);
+});
+
+test('Skills uses earned CR remaining, regardless of wallet or unspent balance',()=>{
+  const g=game({unlocked:true,data:{earned:60,wallet:1}});
+  roadbook(g.window).open(1);
+  const description=()=>g.button('Learn torque')['aria-description'];
+  assert.match(description(),/Earn 42 CR.*1 point/);
+  g.button('Learn torque').click();
+  assert.match(description(),/Earn 42 CR.*1 point/);
+  assert.equal(g.Trip.availablePoints(),0);
+});

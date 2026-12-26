@@ -48,3 +48,6 @@ Check a delivery with 224 bolts and a starting balance of 2. After collecting, r
 The road header shows current income, including any temporary boost. The purchase comparison shows the gain at normal cruise with the current condition and fuel. A driver spending 80 CR for a 2.02 CR/s improvement should still see that quote during a double boost. The gain lasts after the boost ends. Changing condition and multipliers can still affect future earnings.
 
 On the advanced grid, a plus indicates a part you can fit. Select it to check the price before buying. The selected purchase shows its action and CR price in one place. The two-way first upgrade comparison keeps both prices on screen. Estimated payback is secondary to a speed or fuel milestone.
+
+### S86 · Skills
+The wallet is separate from skill progress. A third job claim, fifth Crew trip or fifth distinct print can earn a point independently of lifetime credits. Show one of those actions when one away, otherwise show remaining earnings. Spending one point locks in a rank for this run. At tree capacity further points automatically benefit veteran income.
