@@ -5,7 +5,7 @@ const Guide=(()=>{
   const C=Trip.career,d=Trip.data;
   const hints={
     garage:'Fit the engine for +65% income',
-    jobs:'Tap CR to claim your first bolt',
+    jobs:'Claim your first bolt',
     camera:'Tap the wheel to switch views',
     boost:'Tap the car for a short burst',
     cups:'Spend CR and bolts on a plate',
@@ -88,7 +88,7 @@ const Guide=(()=>{
     }
     age+=max(0,min(250,now-last));last=now;
     if(age>=5100){card=null;announce('');return}
-    if(card.key==='garage')return;
+    if(card.key==='garage'||card.key==='jobs'&&firstPayout())return;
     const {name,hint,image}=card;
     const w=min(368,hw-2*margin),x=floor(hw/2-w/2);
     const t=reduce?1:smooth(age/270)*smooth((5100-age)/320);
@@ -109,7 +109,7 @@ const Guide=(()=>{
     ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
     ['coin','Cruise','Earn CR even while you’re away.',4300],
     ['garage','Upgrade','Fit the engine for 12 CR and gain 6 km/h.',4200],
-    ['jobs','First job','Fit engine. At 1 km tap CR for a bolt.',4200]
+    ['jobs','First job','Fit engine. Claim a bolt at 1 km.',4200]
   ];
   let slide=0,since=0,manual=false;
   // Once a driver goes back or starts using the keyboard, keep the

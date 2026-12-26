@@ -37,7 +37,7 @@ test('even a long idle return must earn every mode, beginning with a single engi
   noModes(g);
   assert(!t.claim(0));
   assert(t.buy(0)&&t.claimable(0));
-  assert.deepEqual(controls(g),['Garage','Drive settings','Jobs and earnings']);
+  assert.deepEqual(controls(g),['Garage','Claim bolt','Drive settings','Jobs and earnings']);
   g.play(150,1);
   assert(!c.has('camera')&&!c.has('boost')&&!c.has('cups')&&!t.promote());
   assert(t.claim(0)&&c.has('camera'));
@@ -203,4 +203,27 @@ test('queued repeat taps use input time and leave a later Garage press available
   assert.equal(g.reload().Trip.data.level[0],1);
   tap('Garage',1500);
   assert.match(g.button('Buy engine')['aria-description'],/16 credits/);
+});
+
+test('first distance payout replaces the meter once and keeps Jobs accessible',()=>{
+  const g=game({width:320,height:568,data:{earned:60,km:1,level:[1],progress:[1]}});
+  const t=g.Trip;
+  assert(controls(g).includes('Jobs and earnings'));
+  const claim=g.button('Claim bolt'),before=t.data.wallet,payout=t.reward(0);
+  assert(claim.padBox.w>=44&&claim.padBox.h>=44);
+  assert.match(claim["aria-description"],/credits and one bolt/);
+  const store=g.window.localStorage,write=store.setItem;
+  store.setItem=()=>{throw Error("quota")};
+  claim.click();
+  assert.deepEqual([t.data.wallet,t.data.bolts,t.data.jobs[0]],[before,0,0]);
+  assert(t.claimable(0));
+  store.setItem=write;
+  claim.click();claim.click();
+  assert.equal(t.data.wallet,before+payout);
+  assert.equal(t.data.bolts,1);
+  assert.equal(g.reload().Trip.data.jobs[0],1);
+  assert(!controls(g).includes('Claim bolt'));
+  t.data.progress[0]=2;
+  assert(!controls(g).includes('Claim bolt'));
+  assert(t.claimable(0));
 });
