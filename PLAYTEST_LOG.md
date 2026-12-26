@@ -1681,3 +1681,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Inspect the Sunset Valley vista in motion and simplify competing landmarks without obscuring the road.
 
 **Checkpoint** 55 passes and 90 improvements including the initial series. Verify exact PR, main and deployment.
+
+## Sunset S56 · A quieter valley shoreline
+
+- **Problem and impact** Medium. The independent desktop critique flagged competing landmarks. A glowing bore on a detached bank suggested a second route behind the bend. Desert plants and bright sand interrupted the forest between the falls and the cabin.
+- **Improvement 91** Removed the decorative bore and its atlas copy. Grouped firs on cooler slopes around an open inlet. Kept the skyline, water reflections, balloon, cabin, chevrons and playable Violet Tunnel.
+- **Playtest and comparison** Compared matched WebGL views at 0, 100, 350, 650, 950 and 1250 m in a saved career at 390×844 and 1280×720. The cabin now stands out against a continuous dark bank. Portrait mostly benefits from the calmer central shore. Fresh 320×568 touch and 1280×720 mouse runs used simulated income to reach 12 CR, bought the engine while moving, opened Garage, returned and reloaded with L1 intact. Repeated with reduced motion and WebGL disabled. No page errors.
+- **Verification** 39 unchanged economy snapshots. Compressed code 203,111 of 204,800 bytes, down 705. No save changes. No frame-rate claim.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 8.6 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.1 · AN 8.4 · RS 8.8 · ID 8.2 · PR 8.3 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.4. Physical phones and screen reader speech unverified.
+- **Remaining issues and next priority** S57 replay first-fit repeat input under slow frames. Timestamp the second press before deciding whether the reported Garage opening needs a fix. Distant amber speck remains unconfirmed.
+
+**Checkpoint** 56 passes and 91 improvements including the initial series. Verify exact PR, main and deployment.
