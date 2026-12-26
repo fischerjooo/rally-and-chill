@@ -1532,3 +1532,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Look at the returning-driver receipt over the mobile Garage. Verify whether it actually conceals actionable content. The S36 amber rectangle remains unconfirmed.
 
 **Checkpoint** 42 passes and 69 improvements including the initial series. Verify PR, main and deployed revision.
+
+## SUNSET ITERATION 43 · A full tank still needs a mechanic
+
+- **Problem and impact** High for returning drivers. A simulated 12-hour absence with five pending jobs produced 112 CR/s. Refuelling restored 143 CR/s but left a 40% wear loss. The pump then showed “no penalty” and highlighted a free refill after burning just 0.01 L. The Garage receipt cleared actions across 13 layouts, so its placement stays unchanged.
+- **Improvement 70** The pump distinguishes fuel and wear losses. It highlights a needed fill, marks a full tank disabled and keeps optional top-ups available. The repair action names the recommended part and exposes its full name in the accessible description. No change to costs, rates or repair rules.
+- **Before and after** At 320×568 the driver sees “wear -40% CR” and “fix plugs” after the refill receipt. Choosing it goes directly to the spark plug bench. A free top-up remains available without competing for attention.
+- **Verification** From Garage opened Pit, filled, waited for the receipt, chose the repair and reloaded. Touch at 320 and keyboard at 1280 passed on both WebGL and software rendering, plus 390 touch on reduced-motion fallback. Fuel stayed above 47 L and all five unfinished jobs remained. All 15 touring tests passed, including full-tank repeated activation and next repair selection. Compressed code 201,538 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Physical touch and spoken output unverified.
+- **Remaining issues and next priority** Follow a complete manual repair through the bench and test run on small screens. Look for missed input, ambiguous repair targets or repeat work. The isolated amber patch is still unconfirmed.
+
+**Checkpoint** 43 passes and 70 improvements including the initial series. Verify PR, main and deployed revision.

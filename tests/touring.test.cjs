@@ -166,3 +166,25 @@ test('Journey suggests a free refill then resumes the previous objective',()=>{
   g.button('Refuel').click();
   assert.equal(t.career.goal().id,previous);
 });
+
+test('the pump distinguishes a full tank from wear and names the next repair',()=>{
+  const g=game({unlocked:true}),{Trip:t,Service:s,Pit}=g;
+  s.tick(4000);
+  t.data.fuel=0;
+  Pit.open();
+  g.button('Refuel').click();
+  assert.equal(g.button('Refuel')['aria-disabled'],'true');
+  assert(s.loss()>0);
+  const due=s.recommend();
+  assert(g.button('Next repair')['aria-description'].includes(s.jobs[due].name));
+  const revision=g.saved().revision;
+  g.button('Refuel').click();
+  assert.equal(g.saved().revision,revision);
+  t.tick(6,.2);
+  g.placeButtons();
+  assert.notEqual(g.button('Refuel')['aria-disabled'],'true');
+  const next=s.recommend();
+  g.button('Next repair').click();
+  assert.equal(s.state.selected,next);
+  assert(t.data.fuel<t.capacity);
+});
