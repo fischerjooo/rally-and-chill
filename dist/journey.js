@@ -152,16 +152,15 @@ const Trip=(()=>{
     notice.reward={cr,bolts,at:performance.now()};
     document.getElementById('receipt').textContent=notice.text
   }
-  function motor(l){
+  function motor(l,tierFM=radioTier[data.station]){
     const s=data.tree;
-    const tierFM=radioTier[data.station];
     const radio=1+l[5]*(.09+.01*tierFM)+.075*s[4]*(1+tierFM/5);
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*(1+.16*s[0]);
     return car*radio
   }
-  function baseRate(){
+  function baseRate(fm){
     const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery();
-    return motor(data.level)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranPercent()/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
+    return motor(data.level,fm)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranPercent()/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
   // A cup lasts for the season. A promotion fits a new race plate and
   // leaves the crew, car, radio and album intact.
@@ -208,7 +207,7 @@ const Trip=(()=>{
   const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output())*fuelFactor();
   // Integrate wear in chronological order across reserve and empty.
   let boostBonus;
-  function driveIncome(seconds,boosted,away,km){
+  function driveIncome(seconds,boosted,away,km,fm){
     const burn=seconds>0?km*consumption()/100/seconds:0;
     const production=t=>typeof Service==='undefined'?t:Service.tick(t,away);
     function run(t){
@@ -224,7 +223,7 @@ const Trip=(()=>{
       }
       return paid+production(t)*fuelFactor()
     }
-    const rate=baseRate(),span=run(boosted),factor=surge();
+    const rate=baseRate(fm),span=run(boosted),factor=surge();
     // This is a receipt only. The normal credit path pays the whole amount.
     if(boosted&&boostBonus!=null)boostBonus+=rate*span*(factor-1)*(away?awayRate():1);
     const value=rate*(span*factor+run(seconds-boosted));
@@ -330,7 +329,7 @@ const Trip=(()=>{
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
     data.run=i;data.left=journeyTime(i);save();return true
   }
-  function dispatch(dt){
+  function dispatch(dt,fm){
     if(!dt)return;
     // The Alpine crew surveys independently of the player's chosen trip.
     if(data.season>=2){
@@ -340,7 +339,7 @@ const Trip=(()=>{
         const n=Math.floor(data.scout/seconds);
         data.scout-=n*seconds;
         data.crate+=n*bolts[0];data.trips+=n;
-        data.haul+=n*Math.ceil(baseRate()*rewards[0]*payout())
+        data.haul+=n*Math.ceil(baseRate(fm)*rewards[0]*payout())
       }
     }
     if(data.run<0)return;
@@ -349,7 +348,7 @@ const Trip=(()=>{
     if(data.left>0)return;
     const repeat=data.tree[11],duration=journeyTime(i);
     const n=repeat?1+Math.floor(-data.left/duration):1;
-    data.haul+=n*Math.ceil(baseRate()*rewards[i]*payout());data.crate+=n*bolts[i];data.trips+=n;
+    data.haul+=n*Math.ceil(baseRate(fm)*rewards[i]*payout());data.crate+=n*bolts[i];data.trips+=n;
     if(repeat)data.left+=n*duration;
     else{data.left=0;data.run=-1}
   }
@@ -637,8 +636,10 @@ const Trip=(()=>{
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
       const km=preWear?0:active*cruiseSpeed()/10800;
-      const income=preWear?baseRate()*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,Number.isFinite(state.fuel)&&career.has('pit')?km:0);
-      credit(income,true);dispatch(active);
+      // Snapshot eligible FM tiers before away credits unlock any new stations.
+      const fm=data.tree[7]?Math.max(...dial.filter(career.station).map(i=>radioTier[i])):radioTier[data.station];
+      const income=preWear?baseRate(fm)*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,Number.isFinite(state.fuel)&&career.has('pit')?km:0,fm);
+      credit(income,true);dispatch(active,fm);
       if(preWear)Service.accrueKits(active);
       // Distance is awarded after payout so an absence cannot retroactively
       // raise its own CR multiplier. Pre-wear saves start at the next drive.

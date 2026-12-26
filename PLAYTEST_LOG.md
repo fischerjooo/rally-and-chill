@@ -1908,3 +1908,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S77 reproduce independent evidence of Auto DJ reducing offline rewards based on departure timing. Check station ownership and print gains before adjusting permanent skill benefits.
 
 **Checkpoint** 76 passes and 121 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S77 · Auto DJ and offline income
+
+- **Focus and severity** High. Independent review found a permanent skill could cost 36% of overnight CR when the DJ switched stations immediately before departure.
+- **Change #122** Snapshot the highest unlocked FM tier for away driving and crew rewards. Show that benefit before spending. Keep live tuning, rotation, print rules, save format and permanent allocations unchanged.
+- **Before and after** In Chromium at 320×568 and 844×390 touch and 1280×720 mouse, opened Skills on an advanced save, learned Auto DJ, accelerated the rotation clock and waited for the station change. Simulated eight hours away on reload. The return report went from 2.51–2.55m to 3.93–3.99m CR with 16 new prints. No physical device or overnight wait.
+- **Verification** Matched 45-second drives then simulated 14 intervals from 10 seconds to 30 days. At eight hours DJ rose from 2,580,367 to the manual 4,035,191 CR with 18 total prints. Regression failed before and passed after for income and cargo, limited and advanced unlocks, unchanged station and repeat reload. Across 39 economy snapshots, active and occasional first finishes stayed at 172806 and 302412 seconds. Day-30 wallets grew 39% and 23% respectively. Unattended balance stayed flat.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. Screen reader and physical device unverified.
+- **Remaining issues and next priority** S78 check whether capped Reserve ranks explain their actual benefit before permanent spending while retaining Scout access. Reassess surplus CR after completion.
+
+**Checkpoint** 77 passes and 122 improvements including original series pending independent review, PR, main and Pages replay.
