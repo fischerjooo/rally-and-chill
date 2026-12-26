@@ -380,14 +380,22 @@ const League=(()=>{
       badge(box,x+w*.76,y+height*.46,max(1,min(4,floor(min(w*.4/36,(height-6)/17)))),model,elapsed);
       text(L.models[model],x+10,y+height*.2,min(18,height*.28),paint[model],w*.51);
       text('+'+medals(L.award()),x+10,y+height*.6,14,gold,w*.46);
+      const record=C.tab(5)?Radio.tracks.findIndex((_,i)=>T.songPrice(i)<=d.wallet&&!T.ownsSong(i)):-1;
       const groups=[
-        [green,'keep','cars, tuning, stars, album','XP, PBs, maps, FM, total CR'],
+        [green,'keep','cars, tuning, stars, album','XP, PBs, maps, FM, total CR'+(record<0?', songs':'')],
         [pink,'reset','wallet, parts, skills, cups, km','jobs, crew, shop, kits, bolts']
       ];
       groups.forEach(([c,label,a,b],i)=>{
         const [u,v,r,t]=rows(i,2,1,height+gap,h-height-gap);
-        box(u,v,r,t,low);box(u,v,3,t,c);
-        text(label,u+9,v+t*.5-6,12,c,51);
+        if(!i&&record>=0){
+          tile([u,v,r,t],'reviewSongs','Review permanent songs',()=>visit(5,record),false,c,'#183539');
+          text(label,u+9,v+t*.30-6,12,c,51);
+          text('songs >',u+9,v+t*.70-6,12,c,51)
+        }else{
+          box(u,v,r,t,low);
+          text(label,u+9,v+t*.5-6,12,c,51)
+        }
+        box(u,v,3,t,c);
         text(a,u+67,v+t*.30-6,12,white,r-75);
         text(b,u+67,v+t*.70-6,12,muted,r-75)
       });
