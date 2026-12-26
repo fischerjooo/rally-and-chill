@@ -402,7 +402,7 @@ function parkRoad(B,cam,frame,scene){
 }
 
 // A second set of ridges, closer than the skyline. Terrain, cascade ribbons,
-// basalt, the lake, trees and tunnel all share the road camera's depth buffer.
+// basalt, the lake, trees and shoreline all share the road camera's depth buffer.
 const Valley=(()=>{
   let landscape,waterfalls;
   const swatch=(u,v)=>[u,638+v];
@@ -426,7 +426,6 @@ const Valley=(()=>{
       copy(529,359,182,85,340,270);
       copy(334,516,286,148,616,390);
       copy(1256,166,135,123,1010,202);
-      copy(1150,265,231,173,1216,307);
       atlas.fillStyle='#100c1e19';atlas.fillRect(0,636,1526,231)
     }
     // Remove nearby features from the fixed skydome. Retain the high clouds,
@@ -463,7 +462,6 @@ const Valley=(()=>{
     const B=new Mesh(24000);
     B.mode=12;
     const rect=(x,y,w,h)=>[swatch(x,y),swatch(x+w,y),swatch(x+w,y+h),swatch(x,y+h)];
-    const face=(a,b,c,d,uv,g=0)=>B.quad(a,b,c,d,tint(g),uv,1,11);
     // Filigree on the far ridge, simplified only at the modelling stage.
     function fir([x,y,z],h,seed,color){
       const size=h*(.16+.13*rand(seed+15));
@@ -530,7 +528,7 @@ const Valley=(()=>{
         const lift=sin(h*.014+i*1.21)*5+sin(h*.045-i*.28)*3+rand(h+i)*3;
         const q=survey(h,y+lift+smooth((h-879)/196)*i*11,z+3*sin(h*.021-i));
         const u=342+259*(1-Math.abs(1-mod(h/231,2)));
-        return [q,swatch(u,2+31*i),tint(8-i*2,4-i*2,3-i*2),1,11]
+        return [q,swatch(u,2+31*i),tint(-24-i*3,-9-i,4-i),1,11]
       });
       if(last){
         B.reserve(420);
@@ -547,25 +545,11 @@ const Valley=(()=>{
       while(i<7&&at(i,2)>z)i++;
       return mix(at(i-1,1),at(i,1),clamp((at(i-1,2)-z)/(at(i-1,2)-at(i,2))))
     }
-    function oasis(x,z,r){
-      const y=ground(x,z);
-      const u=(x-598)*(z+7.2)/1430;
-      const point=(a,d)=>{
-        const offset=d*r*cos(a);
-        return [u+offset,y+.047+.04*d*sin(a),z+d*r*sin(a)]
-      };
-      for(let j=0;j<7;j++){
-        const a=j*TAU/7,b=(j+1)*TAU/7;
-        B.tri(point(a,1),point(b,1),point(a,0),[.11,.072,.054,.4]);
-        if(r<.45){
-          B.tri(point(a,.8),point(b,.8),[u+r*cos(a)*.35,y+r*(.61+rand(7*j+x)),z],'#493a25',null,.82+.39*rand(j+x))
-        }
-      }
-      return 405+(1.61-y+.058)*1430/(z+7.2)
-    }
-    for(let j=0;j<34;j++){
-      const x=510+407*rand(j+34),z=69+44*rand(j*3+71);
-      oasis(x,z,.13+.27*rand(j))
+    // Leave an open sightline through the inlet to the sunset.
+    for(const [anchor,depth,n] of [[535,83,14],[852,76,18],[751,93,8]])for(let j=0;j<n;j++){
+      const seed=anchor+j,h=anchor+(rand(seed)-.5)*100,z=depth+rand(seed+151)*12;
+      const scale=(z+7.2)/1430,height=scale*(30+rand(seed+219)*55);
+      fir([(h-598)*scale,ground(h,z)-height*.18,z],height,seed,tint(40,43,45))
     }
     // Deep water below the moving near shore. Low outcrops break up the
     // specular streaks on the river, reflecting the cool cliff shadows.
@@ -583,38 +567,6 @@ const Valley=(()=>{
     }
     // Forested, dark eastern bank, splayed in front of the sand.
     bluff([[737,480,72],[891,379,62],[955,345,64],[1060,376,73],[1199,339,92],[1280,292,98],[1480,226,75],[2010,174,75]],878,-4,18,51);
-    // The stone headwall uses its own masonry UVs. Compress the surrounding
-    // bank behind the bore to make room for the interior rings.
-    function portal(){
-      const X=1274,Y=387,R=64,z=70;
-      const uv=(x,y)=>swatch(1216+(x-1150)*307/231,(y-265)*231/173-2);
-      const center=survey(X,Y,z),scale=(z+7.2)/1430;
-      const ring=(a,r,depth)=>{
-        const x=X+r*cos(a),y=Y-r*sin(a);
-        return [[center[0]+(x-X)*scale+.56*depth,center[1]-(y-Y)*scale,z+depth],uv(x,y)]
-      };
-      const put=(a,b,c,d,g)=>face(a[0],b[0],c[0],d[0],[a[1],b[1],c[1],d[1]],g);
-      for(let j=0;j<16;j++){
-        const a=j*TAU/32,b=(j+1)*TAU/32;
-        put(ring(a,68,-.08),ring(b,68,-.08),ring(b,97,0),ring(a,97,0),rand(j+40)*7-3);
-        put(ring(a,97,0),ring(b,97,0),ring(b,112,3.8),ring(a,112,3.8),-12);
-        put(ring(a,63,.17),ring(b,63,.17),ring(b,68,-.08),ring(a,68,-.08),-5);
-        for(let k=0;k<6;k++){
-          const r0=R-5*k,r1=R-5*(k+1),d=k*1.76;
-          put(ring(a,r0,d),ring(b,r0,d),ring(b,r1,d+1.76),ring(a,r1,d+1.76),k%2?4:-3)
-        }
-      }
-      const flat=(x,y,d)=>[[center[0]+(x-X)*scale+.56*d,center[1]-(y-Y)*scale,z+d],uv(x,y)];
-      for(let sign of [-1,1]){
-        const left=X+sign*64,right=X+sign*97;
-        put(flat(left,Y,0),flat(right,Y,0),flat(right,436,0),flat(left,436,0),0);
-        const rail=(j,y)=>flat(X+sign*(64-j*5),y,1.76*j);
-        for(let j=0;j<6;j++)put(rail(j,Y),rail(j+1,Y),rail(j+1,428),rail(j,428),j%2?3:-3)
-      }
-      put(flat(X-34,Y-34,10.56),flat(X+34,Y-34,10.56),flat(X+34,Y+41,10.56),flat(X-34,Y+41,10.56),6);
-      put(flat(X-63,423,-.1),flat(X+63,423,-.1),flat(X+34,417,10.56),flat(X-34,417,10.56),3)
-    }
-    portal();
     // Basalt shelves. The stream falls in front of the cleft in the rock.
     const cliffs=[[-560,134,48],[-55,117,43],[45,141,42],[147,187,45],[216,188,47],[238,242,56],[268,243,58],[315,255,59],[345,266,51],[389,294,53],[416,335,54],[490,393,60],[586,470,69]];
     let prior;
@@ -699,11 +651,6 @@ const Valley=(()=>{
     pine(936,451,53,193,5);
     pine(1646,441,52,256,2);
     plant(1,1521,392,59,308,4,.72,.74);
-    plant(3,728,oasis(728,65,.66),65,79,34,.85);
-    plant(3,837,oasis(837,65,.81),65,124,7,.75,.77);
-    plant(2,788,oasis(788,58,.68),58,74,15,.58,1.1);
-    plant(2,763,oasis(763,59,.5),59,54,33,.58);
-    plant(2,865,oasis(865,58,.45),58,38,9,.78);
     landscape=B;
     waterfalls=new Mesh(1800);
   }
