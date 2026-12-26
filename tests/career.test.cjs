@@ -34,7 +34,8 @@ test('only the next instruction is live, and the career unfolds with the car',()
 test('older drivers retain medal access, learned skills and paid-up mileage until the next reset',()=>{
   const skills=game({data:{earned:8000,builds:[[2]]}}).Trip;
   assert(skills.career.tab(1));
-  skills.build(0,true);
+  assert.equal(skills.data.tree[0],2);
+  assert.equal(skills.build,undefined);
   assert(skills.career.tab(1));
   for(const [cup,km,trips] of [[6,145,16],[7,210,24]]){
     const g=game({data:{season:3,cup,km,trips,earned:2e9,wallet:2e9,bolts:100,cards:Array(100).fill(1)}});

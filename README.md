@@ -67,7 +67,7 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 | High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km and team builds at 38 km. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km. Each point stays spent until you ascend or start a new game. Team builds at 38 km are for car parts. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
 ## Ascension and resets
 

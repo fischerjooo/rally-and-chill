@@ -237,7 +237,7 @@ function createCareer(d){
     if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'collect photos as you drive','earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
-      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','refund for free any time','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
+      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
     const trips=target[2][2],prints=target[1][2],km=target[0][2];

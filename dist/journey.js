@@ -302,23 +302,19 @@ const Trip=(()=>{
     data.target=data.target===i?-1:i;
     save();return true
   }
-  function refundPoint(i){
-    if(!career.tab(1)||!Number.isInteger(i)||!data.tree[i])return false;
-    if(data.tree[i]===1&&data.tree[i+3])return false;
-    data.tree[i]--;
-    if(i===8&&!data.tree[i])data.target=-1;
-    save();return true
-  }
+  const retrySave='save failed  •  try again';
   function train(i){
-    if(!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
-    data.tree[i]++;save();return true
-  }
-  function build(i,reset=false){
-    if(i<0||i>2||!career.tab(1)||i>0&&!career.has('builds'))return;
-    data.builds[data.build]=data.tree.slice();data.build=i;
-    data.tree=reset?zeros(12):data.builds[i].slice();
-    if(!data.tree[8])data.target=-1;
-    save()
+    if(!Number.isInteger(i)||!caps[i]||!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
+    data.tree[i]++;
+    if(saveChange()){
+      const rank=skills[i]+' '+data.tree[i]+'/'+caps[i];
+      if(notice.text===retrySave&&performance.now()<notice.until)show(rank);
+      document.getElementById('receipt').textContent=rank+'. '+availablePoints()+' unspent.';
+      return true
+    }
+    data.tree[i]--;
+    data.builds[data.build]=data.tree.slice();
+    return false
   }
   function claim(i,batch=false){
     if(!claimable(i))return false;
@@ -576,7 +572,7 @@ const Trip=(()=>{
       }
       const payload=JSON.stringify(candidate);
       window.localStorage.setItem(key,payload);lastWrite=payload;storage=true;guest=false
-    }catch{storage=false;if(report)show('save failed  •  try again')}
+    }catch{storage=false;if(report)show(retrySave)}
     return storage
   }
   function saveChange(){
@@ -717,6 +713,8 @@ const Trip=(()=>{
     data.left=number(state.left,3600);data.dj=number(state.dj,44);data.service=0;
     data.charge=number(state.charge,100);data.boost=number(state.boost,24);
     data.streak=int(state.streak,5);data.chain=number(state.chain,12);
+    // Retain the historical slots on disk. Only the previously active
+    // allocation participates in gameplay for the rest of this season.
     data.build=int(state.build,2);
     data.builds=[0,1,2].map(k=>{
       const values=caps.map((cap,i)=>int(state.builds?.[k]?.[i],cap));
@@ -778,5 +776,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
