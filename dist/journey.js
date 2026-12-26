@@ -195,8 +195,15 @@ const Trip=(()=>{
   const canRefuel=()=>career.has('pit')&&data.fuel<=topUp;
   function refuel(){
     if(!canRefuel())return false;
+    const old=data.fuel;
     data.fuel=capacity;
-    save();return true
+    if(!saveChange()){data.fuel=old;return false}
+    if(notice.away&&performance.now()<notice.until){
+      notice.away.fuel='Tank full';
+      if(notice.away.pending)notice.until=performance.now()+notice.away.ms;
+      document.getElementById('receipt').textContent='Tank full. '+dec(rate())+' CR/s'
+    }
+    return true
   }
   const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output())*fuelFactor();
   // Integrate wear in chronological order across reserve and empty.
@@ -260,12 +267,10 @@ const Trip=(()=>{
     }
     const before={wallet:data.wallet,paint:data.paint,target:data.target},previous={...fitted};
     data.wallet-=cost(i);install(i,true);
-    const next=snapshot(Date.now());
-    if(!guest&&!persist(next,true)){
+    if(!saveChange()){
       data.level[i]--;Object.assign(data,before);Object.assign(fitted,previous);
-      document.getElementById('receipt').textContent=notice.text;return false
+      return false
     }
-    if(!guest)state=next;
     if(typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9);
     announceFit(i,automatic);return true
   }
@@ -567,6 +572,12 @@ const Trip=(()=>{
     }catch{storage=false;if(report)show('save failed  •  try again')}
     return storage
   }
+  function saveChange(){
+    if(guest)return true;
+    const next=snapshot(Date.now());
+    if(persist(next,true)){state=next;return true}
+    document.getElementById('receipt').textContent=notice.text;return false
+  }
   function save(now=Date.now()){
     if(!loadedAt||document.hidden&&stamp)return;
     const candidate=snapshot(now);
@@ -642,15 +653,17 @@ const Trip=(()=>{
         const duration=(hours?hours+'h ':'')+(minutes?minutes+'m':hours?'':Math.floor(active)+'s');
         const limited=elapsed>active+1;
         const reason=limited?(active>=cap()*3600?'cap':'timer'):'';
-        const title=duration.trim()+' credited'+(reason?' - '+reason:'');
+        const title=reason==='cap'?Math.floor(elapsed/3600)+'h away  •  '+hours+'h credit limit':
+          duration.trim()+' credited'+(reason?' - timer':'');
         const gains='+'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':'');
         const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
           (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
-        show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95',fuel||limited?6:4.2);
+        show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95');
         const crew=data.crate>startCrate?'New crew cargo  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
         const pending=data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'';
-        if(pending)notice.until=performance.now()+8000;
-        notice.away={title,gains,fuel,crew,pending};
+        const low=fuelFactor()<1,ms=pending||low?10000:fuel||limited?6000:4200;
+        notice.until=performance.now()+ms;
+        notice.away={title,gains,fuel,crew,pending,low,ms};
         document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)

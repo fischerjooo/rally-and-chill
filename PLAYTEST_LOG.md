@@ -1669,3 +1669,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Inspect unattended progression and the explanation of credited time, cap and fuel recovery. Check desktop valley lighting and the competing tunnel, skyline and waterfall focal points.
 
 **Checkpoint** 54 passes and 88 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 55 · A clearer return from a long drive
+
+- **Problem and impact** High. After three days away, the summary only said 8h credited - cap. Refuelling required leaving the road and the live receipt could still describe a 22% fuel penalty after filling. Slow WebGL startup also consumed the time available to act.
+- **Improvement 89** The summary compares elapsed whole hours with the actual credit limit. Timer-limited and paused careers retain their separate rules. Start the display window when the interface is ready, with ten seconds for actionable returns.
+- **Improvement 90** A free refill now sits beside pending cargo. It becomes a full-tank receipt showing current production and renews the time to review Crew. It never collects cargo or spends credits. Rejected writes restore the tank. The regular Pit and Garage paths remain available.
+- **Before and after** Simulated 72 hours away with new and advanced saves. At 320×568 touch and 1280×720 mouse, one action replaced opening Pit, filling and closing. The advanced case went from 113 to 145 CR/s, retaining 484 pending bolts. A repeat tap left the driver on the road. Deliberate collection and reload yielded 490 bolts from 6 and no duplicate cargo.
+- **Verification** Early desktop replay timed out. After moving the countdown past renderer setup and renewing it on fill, desktop WebGL had 7.3 seconds left after the first screenshot and 6.8 after filling. Verified fallback layouts with and without sprint prompts across all 12 target sizes. Short landscape with a sprint keeps the static summary. Quota, expiry, timer, offline and no-double-credit tests retained. Economy matched 39 snapshots. Compressed code 203,816 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 8.5 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.1 · AN 8.4 · RS 8.8 · ID 8.2 · PR 8.3 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.4. Physical phones and screen reader speech unverified.
+- **Remaining issues and next priority** Inspect the Sunset Valley vista in motion and simplify competing landmarks without obscuring the road.
+
+**Checkpoint** 55 passes and 90 improvements including the initial series. Verify exact PR, main and deployment.
