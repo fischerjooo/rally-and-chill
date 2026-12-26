@@ -16,7 +16,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career;
-    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===6&&C.goal().id,Trip.data.cut].join('.')
+    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===6&&C.goal().id,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Four miniature travel posters. The horizon becomes a gold podium at
   // the finish. Keep live text on the dark side of the hills.
@@ -272,8 +272,20 @@ const League=(()=>{
         action('drive','drive',go);return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      desc(T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill':''),
-        'boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s');
+      const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+d.jobs.reduce((s,n)=>s+n,0)%3+'/3 skill':'');
+      const multiplier='boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s';
+      if(C.stages()){
+        const n=jobs.filter(T.claimable).length,count=S.names.filter((_,i)=>S.ready(i)).length;
+        const list=[n&&n+(n===1?' job':' jobs'),count&&count+(count===1?' stage':' stages'),d.crate&&'crew'].filter(Boolean);
+        const cell=(iw-2*gap)/3;
+        desc(balance,list.length?list.join('  •  '):multiplier);
+        press('hint','goal',()=>open(6),[ix,by,cell,bh],cyan,false,'Next goal');
+        press('all',list.length?(cell<86?'all':'collect all'):'none',()=>T.collectAll(),[ix+cell+gap,by,cell,bh],list.length?gold:muted,!!list.length,'Collect all');
+        if(!tools.draw&&!list.length)buttons.at(-1).setAttribute('aria-disabled','true');
+        press('boost',d.boost?Math.ceil(d.boost)+'s':ready?'boost':floor(d.charge)+'%',()=>T.boost(),[ix+2*(cell+gap),by,cell,bh],ready?green:muted,ready,'Boost');
+        return
+      }
+      desc(balance,multiplier);
       action('boost',d.boost?'boost '+Math.ceil(d.boost)+'s':ready?'boost':'charging '+floor(d.charge)+'%',()=>T.boost(),ready,
         ['hint','next goal',()=>open(6),cyan,false,'Next goal'])
     }else if(page===1){

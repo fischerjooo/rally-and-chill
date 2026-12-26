@@ -63,13 +63,13 @@ function createSeason(d) {
     d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
     if (!quiet&&ready(i)) Trip.show('stage ready  •  tap CR','#ffda89');
   }
-  function claim() {
-    const i=d.stage;
+  function claim(i=d.stage,batch=false) {
     if (!ready(i)) return false;
     const pay=reward(i);
     d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts()[i];
     Service.state.kits++;
     Trip.credit(pay,true);
+    if(batch)return true;
     Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts()[i]+' bolts  +1 kit','#ffda89');
     Trip.save();
     return true;

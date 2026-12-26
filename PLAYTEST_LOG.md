@@ -1488,3 +1488,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** The active policy collected 1,274 crates and claimed 1,062 jobs over 30 simulated days. Check how often actual return sessions require repeated claims before proposing a shortcut. Preserve voluntary collection and individual payout rules. The isolated distant S36 amber patch remains unconfirmed.
 
 **Checkpoint** 38 logged passes, 64 improvements including the initial series. Verify PR, main and deployed version on exact revisions.
+
+## SUNSET ITERATION 39 · Collect a full return in one visit
+
+- **Playtest and problem** On day seven occasional and day 30 active simulated careers, collecting a job, a stage and crew cargo took seven taps across three screens. High friction for returning players. Fresh careers still benefit from learning each reward separately.
+- **Improvement 65** Jobs offers optional grouped collection after stages unlock. It reuses individual payouts, saves once and rolls back on failure. Individual claims remain available. Emptying the queue leaves a disabled control in place. Independent AI review caught a short landscape label issue and a masked save warning. The revised flow keeps the specific warning accessible.
+- **Before and after** Three taps including opening Jobs. Matched paused saves at 320×568 touch and 1280×720 mouse paid identical balances via both routes, adding 2,137 and 739 bolts respectively and one kit each. Rapid triple activation paid once. Reload retained balances, tracked stage and Recon choice.
+- **Verification** Inspected rendered views and swept 13 layouts. Fresh careers through two engine purchases and the first job earned one bolt without the shortcut. Tests cover multiple jobs, untracked stages, crew, single revision and failed writes. All 39 economic snapshots from 10 seconds to 30 days matched S38.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Browser emulation and design estimates only. Physical touch and screen-reader output unverified.
+- **Remaining issues and next priority** Compressed code reached 204,112 of 204,800 bytes. Measure startup requests and build grouping while preserving offline startup. The distant S36 amber patch remains unconfirmed.
+
+**Checkpoint** 39 logged passes, 65 improvements including the initial series. Verify PR, main and deployed version on exact revisions.

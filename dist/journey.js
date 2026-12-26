@@ -299,11 +299,11 @@ const Trip=(()=>{
     if(!data.tree[8])data.target=-1;
     save()
   }
-  function claim(i){
+  function claim(i,batch=false){
     if(!claimable(i))return false;
     const amount=reward(i);
     data.progress[i]=0;data.jobs[i]++;data.bolts++;
-    credit(amount,true);showReward(amount,1);save();return true
+    credit(amount,true);if(!batch){showReward(amount,1);save()}return true
   }
   function send(i){
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
@@ -333,10 +333,30 @@ const Trip=(()=>{
     else{data.left=0;data.run=-1}
   }
   function recall(){data.run=-1;data.left=0;save()}
-  function collect(){
+  function collect(batch=false){
     if(!data.crate)return false;
-    data.bolts+=data.crate;credit(data.haul,true);showReward(data.haul,data.crate);
-    data.crate=data.haul=0;save();return true
+    data.bolts+=data.crate;credit(data.haul,true);if(!batch)showReward(data.haul,data.crate);
+    data.crate=data.haul=0;if(!batch)save();return true
+  }
+  // Synchronous batch. Defer all writes until the entire claim can be saved.
+  function collectAll(){
+    if(!career.stages()||!loadedAt||document.hidden)return false;
+    const before={...data},kits=Service.state.kits;
+    for(const key of ['jobs','progress','finishes','stageProgress'])before[key]=data[key].slice();
+    for(let i=0;i<3;i++)claim(i,true);
+    stages.names.forEach((_,i)=>stages.claim(i,true));
+    collect(true);
+    const bolts=data.bolts-before.bolts,parts=Service.state.kits-kits;
+    if(!bolts)return false;
+    const next=snapshot(Date.now());
+    if(!persist(next,true)){
+      Object.assign(data,before);Service.state.kits=kits;
+      document.getElementById('receipt').textContent=notice.text;return false
+    }
+    state=next;
+    show('+'+fmt(data.wallet-before.wallet)+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
+    document.getElementById('receipt').textContent=notice.text;
+    return true
   }
   function invest(i){
     if(!career.has('shop')||!shop[i]||data.bolts<shopCost(i)||data.shop[i]>=30)return false;
@@ -494,27 +514,27 @@ const Trip=(()=>{
   // If another payload won that race, adopt it on resume, even on a tie.
   const diverged=(raw,other)=>lastWrite!==null&&raw!==lastWrite&&
     number(other.revision)===number(state.revision);
-  function requireUpdate(){
-    if(storage)show('update game to save','#ffb18e');
+  function requireUpdate(report){
+    if(storage||report)show('update game to save','#ffb18e');
     storage=false;return false
   }
-  function persist(candidate){
+  function persist(candidate,report=false){
     try{
       // Do not let an old background tab resurrect a retired season. Only
       // parse the (potentially large) postcard archive after another writer.
       const current=window.localStorage.getItem(key);
-      if(futureFormat)return requireUpdate();
+      if(futureFormat)return requireUpdate(report);
       if(current&&current!==lastWrite){
         let other;
         try{other=JSON.parse(current)}catch{}
-        if(other?.format>2)return requireUpdate();
+        if(other?.format>2)return requireUpdate(report);
         if(other&&(diverged(current,other)||other.season>data.season||number(other.revision)>number(state.revision))){
           storage=false;show('newer save  •  reload first','#ffb18e');return false
         }
       }
       const payload=JSON.stringify(candidate);
       window.localStorage.setItem(key,payload);lastWrite=payload;storage=true
-    }catch{storage=false}
+    }catch{storage=false;if(report)show('save failed  •  try again')}
     return storage
   }
   function save(now=Date.now()){
@@ -708,5 +728,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,collectAll,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
