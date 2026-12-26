@@ -625,36 +625,28 @@ function firstMiles(now,garage){
 // Keep the road clear. A new song gets a short ident. Repeating the same
 // loop, seeking and opening another menu never retrigger it.
 let shownSong=0,songAt=0;
-function songCard(now){
+function songBox(boxes,length){
+  const small=hw<600||hh<390,size=small?13:17,h=size+14;
+  const pit=boxes.find(b=>b[6]==='pit'),seat=boxes.find(b=>b[6]==='cockpit');
+  const bottom=pit?pit[2]:hh-mb-(hw<600?42:50);
+  const right=seat&&seat[2]<bottom?seat[1]-6:hw-margin;
+  const x=margin-4,w=min(right-x,Math.ceil(length*size*.834)+size+23);
+  return {x,y:bottom-h-(pit&&Trip.fuelFactor()<1?27:8),w,h,size}
+}
+function songCard(now,boxes){
   const tag=Radio.banner;
-  if(!tag||Service.event()||Guide.teaching||now<Trip.notice.until)return;
+  if(!tag||(!hudBounds.touch&&shortcuts[hot])||Service.sprintResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
   if(!Trip.data.jobs[0]&&!Trip.data.cup&&!Trip.data.season)return;
   if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
   const age=now-songAt;
   if(age<0||age>=5600)return;
-  const item=Radio.tracks[tag.index],small=hw<600||hh<390;
-  const size=small?13:17;
-  const slide=reduce?1:smooth(age/310);
-  const x=margin-floor(19*(1-slide)),y=hh-mb-(small?86:106);
-  const title=item.title,info='NOW PLAYING';
-  const w=Math.ceil(size*.834*max(12,title.length))+size*3;
-  ui.save();
-  ui.globalAlpha=reduce?1:slide*clamp((5600-age)/540);
-  // A low shadow keeps the pixel letters legible on snow and city lights.
-  shadow(false);
-  rect(x-5,y-5,w+5,size*2+16,'#110e2082');
-  rect(x-8,y-2,3,size*2+10,'#110e2082');
-  rect(x+w,y-2,3,size*2+10,'#110e2082');
-  shadow();
-  const line=x+size*2;
-  icon('FM',x,y+size*.43+(reduce?0:Math.round(sin(Radio.phase*TAU))),size*1.52,lavender);
-  type(info,line,y+1,size-2,lavender);
-  type(title,line,y+size+4,size,cyan);
-  const bars=line+floor(info.length*(size-2)*.834)+8;
-  for(let n=0;n<5;n++){
-    const height=reduce?4+n%3*3:Math.round((.62+.35*sin(Radio.phase*TAU+n*1.49))*(size-2));
-    rect(bars+n*4,y+size-height-1,2,height,n%2?lavender:cyan)
-  }
+  const title=Radio.tracks[tag.index].title;
+  const {x,y,w,h,size}=songBox(boxes,title.length);
+  ui.save();shadow(false);
+  ui.globalAlpha=reduce?1:smooth(age/310)*clamp((5600-age)/540);
+  rect(x,y,w,h,'#110e20cc');
+  icon('FM',x+6,y+6,size+2,lavender);
+  type(title,x+size+16,y+7,size,cyan,w-size-22);
   ui.restore()
 }
 const shortcuts={garage:'B',rally:'G',pit:'W',fm:'R',shot:'P',cockpit:'V',full:'F'};
@@ -663,7 +655,8 @@ function shortcutHint(boxes){
   if(hudBounds.touch||GamepadInput.active||Service.event()||!shortcuts[hot])return;
   const target=boxes.find(item=>item[6]===hot);
   if(!target)return;
-  const [label,x,y,w]=target,width=44+label.length*11;
+  const [label,x,top,w]=target,width=44+label.length*11;
+  const y=top-(Trip.fuelFactor()<1&&boxes.some(b=>b[6]==='pit'&&b[2]===top)?21:0);
   const left=max(margin,min(hw-width-margin,x+w/2-width/2));
   shadow(false);
   rect(left,y-36,width,31,'#151120fa');
@@ -683,7 +676,7 @@ function home(now){
   }
   shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
-  songCard(now);
+  songCard(now,boxes);
   const current=controlKey(boxes);
   if(roadKeys!==current){
     const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo'].includes(b[6]));

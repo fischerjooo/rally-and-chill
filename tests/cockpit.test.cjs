@@ -273,3 +273,15 @@ test('compact advanced driving controls fit thumb targets without crossing into 
     }
   }
 });
+
+test('long radio titles clear the fuel warning and stacked camera controls',()=>{
+  for(const [width,height] of [[320,568],[360,800],[390,844],[568,320],[768,1024],[1280,720]]){
+    const g=game({unlocked:true,width,height});
+    g.Trip.data.fuel=0;g.placeButtons();
+    const [pit,seat]=['Pit stop','Cockpit view'].map(g.button).map(b=>b.padBox);
+    const {x,y,w,h}=vm.runInContext('songBox(homeBoxes(),17)',g.window);
+    assert(y+h<=pit.cy-pit.h/2-24);
+    assert(x>=0&&w>=176);
+    if(seat.cy<pit.cy)assert(x+w<=seat.cx-seat.w/2-4);
+  }
+});
