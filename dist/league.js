@@ -8,10 +8,7 @@ const League=(()=>{
     // Keep the offer stable through redraws, auto-purchases and rotation.
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
-    if(index===12){
-      const first=Guide.path.findIndex(([key])=>!Guide.complete(key));
-      stepIndex=first<0?Guide.path.length-1:first
-    }
+    if(index===12)stepIndex=Guide.pathStart();
     if(index!==11&&index!==4)perk=0
   }
   function signature(){

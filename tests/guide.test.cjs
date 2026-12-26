@@ -177,3 +177,23 @@ test('keyboard navigation holds the tour and moves one lesson in either directio
   press('ArrowRight');assert.equal(g.window.document.activeElement.title,'Next');
   press('Escape');assert.equal(g.menu(),'home');
 });
+
+test('a grouped return opens Path on the first new lesson once, then the next goal',()=>{
+  for(const [width,height] of [[320,568],[1280,720]]){
+    const g=boot(game({width,height,data:{earned:7000,km:8,level:[1],cup:1,jobs:[1]}}));
+    g.Trip.save();
+    const away=boot(g.reload(3600));
+    away.tick(.1);
+    assert.match(away.title(),/crew.*5 more.*path/i);
+    const before=JSON.stringify(away.Trip.data);
+    away.tap('Jobs and earnings');away.tap('Progression path');
+    assert(away.button('Explain crew'));
+    assert(away.button('Explain pit stop'));
+    assert(!away.guide.teaching);
+    away.tap('Next milestone');
+    assert(away.button('Explain skills'));
+    away.tap('Back to journey');away.tap('Progression path');
+    assert(away.button('Explain NG+ preview'));
+    assert.equal(JSON.stringify(away.Trip.data),before)
+  }
+});

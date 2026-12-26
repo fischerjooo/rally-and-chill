@@ -1869,3 +1869,12 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Graphics queue latency persists. S73 investigate the advanced return banner that groups 15 features behind a credit tap and a second navigation step. Check discovery without adding prompts.
 
 **Checkpoint** 72 passes and 115 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S73 · Find new unlocks after time away
+- **Problem and impact** Medium. After a simulated hour away at 8 km with one cup, job and engine level, six features unlocked. Following the return hint landed on a locked NG+ preview, six Previous presses away from the first new lesson.
+- **Change** #116 Show the first unlock and the remaining count. Opening Path during the grouped hint selects that lesson and clears the hint. Later visits use the next career goal. No extra overlay, save field or automatic navigation.
+- **Verification** Played the return on 320×568 touch and 1280×720 mouse. CR then Path now explains Crew in two actions instead of eight. Continued to Pit, returned to Journey and reopened Path at NG+ preview. Reload did not repeat the banner. The regression failed before and all ten guide tests passed after. Reviewing the path left simulated career data unchanged.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** The hint still expires after 5.1 seconds on the road. S74 inspect the view and timing of high-value rewards during a moving drive and whether compact feedback obscures the route.
+
+**Checkpoint** 73 passes and 116 improvements including original series pending independent review, PR, main and Pages replay.
