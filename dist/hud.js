@@ -224,7 +224,7 @@ function button(label,x,y,w,h,action,id){
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
     if((id==='cargo'||id==='fit')&&ev.detail){
-      reviewUntil=performance.now()+480;reviewX=ev.clientX;reviewY=ev.clientY
+      reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
@@ -250,9 +250,9 @@ function button(label,x,y,w,h,action,id){
   buttons.push(b);nav.appendChild(b)
 }
 let reviewUntil=0,reviewX,reviewY;
-// Do not pass a repeat tap through to newly exposed controls.
+// A slow frame can delay delivery of a rapid second tap past the guard.
 function repeatedReview(ev){
-  return ev.detail&&performance.now()<reviewUntil&&
+  return ev.detail&&(ev.timeStamp??performance.now())<reviewUntil&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
 function returnActions(){
