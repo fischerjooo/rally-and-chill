@@ -390,3 +390,48 @@ test('an optional sponsor leaves passive progress and the next season intact',()
   assert.equal(t.legacy.featured(),1);
   assert.notEqual(t.career.hud().label,'sponsor 0/2');
 });
+
+test('a full World Tour rewards earnings once, including credits already spent',()=>{
+  const data={season:3,cup:8,won:true,earned:8e12,tourCR:250e9-1,wallet:0,medals:4,finishes:[9,0,2]};
+  const g=game({data}),t=g.Trip;
+  assert.equal(t.legacy.award(),8);
+  t.credit(1,true);
+  assert.equal(t.legacy.award(),9);
+  assert(t.save());
+  const back=g.reload().Trip;
+  assert.equal(back.data.wallet,1);
+  assert.equal(back.legacy.award(),9);
+  assert.equal(back.data.medals,4);
+  assert(back.prestige());
+  assert.equal(back.data.medals,13);
+  assert.equal(back.data.tourCR,0);
+  assert(!back.prestige());
+  for(const season of [2,3,5]){
+    const u=game({data:{...data,season,cup:season===2?8:7,tourCR:8e12}}).Trip;
+    assert.equal(u.legacy.tourBonus(),0)
+  }
+});
+
+test('a champion may resume passive distance after a sponsor without losing tracked work',()=>{
+  const g=game({data:{season:3,cup:8,won:true,stage:2,finishes:[9,0,2],stageProgress:[2,0,1]}});
+  g.placeButtons();click(g,'Jobs and earnings','Track Long Road');
+  assert.equal(g.Trip.data.stage,0);
+  const t=g.reload().Trip;
+  assert.equal(t.data.stage,0);
+  t.stages.advance(0,6);
+  assert(t.stages.ready());
+  assert.equal(t.data.stageProgress[2],1);
+  assert.equal(t.legacy.sponsor(),2);
+});
+
+test('failed World Tour retirement keeps the optional bonus and banked stages',()=>{
+  const g=game({data:{season:3,cup:8,won:true,earned:1e12,tourCR:250e9,wallet:100,
+    finishes:[9,0,2],stageProgress:[8,0,1],stage:2}});
+  const t=g.Trip,save=g.saved();
+  g.window.localStorage.setItem=()=>{throw Error('QuotaExceededError')};
+  assert(!t.prestige());
+  assert.equal(t.data.medals,0);
+  assert.equal(t.legacy.award(),9);
+  assert(t.stages.ready(0));
+  assert.deepEqual(g.saved(),save);
+});

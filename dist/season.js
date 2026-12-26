@@ -16,7 +16,10 @@ function createSeason(d) {
   // finish counters are already saved and are cleared on retirement.
   const featured = () => d.season<3 ? -1 : [2,0,1,3][(d.season-3)%4];
   const sponsor = () => featured()>=0 && d.finishes[featured()]>=2 ? 2 : 0;
-  const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+(d.cup===8?2:0) : 0;
+  // Count spending too. Only the existing retirement transaction pays it.
+  const tourTarget=250e9;
+  const tourBonus=()=>Number(d.season>=3&&d.cup===8&&d.tourCR>=tourTarget);
+  const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+tourBonus()+(d.cup===8?2:0) : 0;
   const bonus = () => (1+.35*Math.sqrt(d.season)+.15*d.perks[0])*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function train(i) {
@@ -107,7 +110,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor},
+    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,tourTarget,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }
