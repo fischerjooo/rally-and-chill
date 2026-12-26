@@ -1788,3 +1788,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Compact layouts prioritize recovery over range during the preview. S65 compare driving rhythm and sightlines across routes and assess whether scenery repetition is more distracting than tree dithering.
 
 **Checkpoint** 64 passes and 104 improvements including the original series. Verify PR, main and Pages.
+
+### S65 · Trustworthy navigator calls and roadside chevrons
+
+- **Problem and impact** High. In the forward cockpit the valley bends left at 141 m but the navigator called right. At 431 m the road bends right but roadside signs still pointed left. Fixed left arrows also marked nearly straight approaches. Contradictory guidance made driving by sight unreliable.
+- **Changes** #105 Correct the navigator's horizontal direction for forward travel while keeping the same 34 m lookahead, trigger thresholds, timing and payouts. #106 Sample that geometry around each touring sign, put it outside the bend and point it into the curve. Fade out below useful curvature. Leave timed rally geometry alone.
+- **Playtest and verification** Garage → road → cockpit in Chromium 320×568 and 1280×720. Matched controlled frames at 70, 141, 431 and 438 m. Left and right markers now agree with projected lane positions. Checked reduced-motion fallback. Followed live calls by touch and mouse after simulated opening purchases, both awarded 10 CR and 18% charge. Added a failing-before direction check and sign placement and orientation regression. All 30 drive tests passed. All 39 economy samples matched through 30 simulated days. Compressed code about 204,010 / 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical controls, speech and hardware performance unverified.
+- **Remaining issues and next priority** Directions are vehicle-relative even from front-facing exterior views. S66 inspect whether invitations remain visible after a car passes a bend at high speed, and assess the compact upgrade and Pit targets.
+
+**Checkpoint** 65 passes and 106 improvements including the original series. Verify exact PR, main and Pages.

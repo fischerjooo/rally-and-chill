@@ -31,6 +31,11 @@ function trackFrame(metres){
     cruiseLine(q,true));
   return {yaw,cs:cos(yaw),sn:sin(yaw),x:pathX(q),y:pathY(q)}
 }
+// Forward view looks down -Z, so increasing world X projects left.
+// Positive means right for both the driver and the navigator.
+function cruiseTurn(metres){
+  return Math.atan(cruiseLine(-metres-34,true))-Math.atan(cruiseLine(-metres,true))
+}
 function roadCourse(B,T,L,cam){
   const start=[B.length,T.length,L.length];
   const [valley,pines,red,sand,city,tunnel,coast=0,frost=0,cherry=0,aurora=0]=drive.weights;
@@ -558,13 +563,16 @@ function roadCourse(B,T,L,cam){
     }
   }else runEvery(14.5,1.8,(z,i)=>{
     if(inVault(z)||city>.999||mod(i,5)<3)return;
-    B.cover=1-city;
-    const x=leftEdge-.53,size=.205;
+    // Sample around the post, independent of the moving camera.
+    const bend=cruiseTurn(m-z-17),dir=Math.sign(bend);
+    if(Math.abs(bend)<=.038)return;
+    B.cover=(1-city)*smooth((Math.abs(bend)-.038)/.009);
+    const x=dir<0?leftEdge-.68:rightEdge+.68,size=.29;
     box(x,.597,z,.038,1.195,.044,'#4e413d');
-    box(x,1.092,z,2*size,2*size,.036,'#906431');
-    for(let side of [-.024,.024]){
-      let v=[[x-size*.62,1.092+size,z+side],[x-.012,1.092+size,z+side],[x+size*.8,1.092,z+side],[x+size*.054,1.092,z+side]].map(a=>at(...a));
-      B.quad(...v,'#18121b');B.quad(v[3],v[2],at(x-.012,1.092-size,z+side),at(x-size*.62,1.092-size,z+side),'#18121b')
+    box(x,1.092,z,2*size,2*size,.036,'#e3a648');
+    for(const side of [-.024,.024]){
+      const point=(u,v)=>at(x-dir*u*size,1.092+v*size,z+side);
+      for(const v of [-1,1])B.quad(point(-.7,v*.83),point(-.04,v*.83),point(.76,0),point(.1,0),'#18121b')
     }
     B.cover=1;
   });
