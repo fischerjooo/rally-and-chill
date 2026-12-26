@@ -364,14 +364,22 @@ function toast(now,x,y,w){
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
   const reward=Trip.notice.reward;
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
-    const {title,gains,fuel,crew}=Trip.notice.away;
-    const h=45+(fuel?20:0)+(crew?20:0);
+    const {title,gains,fuel,pending}=Trip.notice.away;
+    const h=45+(fuel?20:0)+(pending?22:0);
     const width=min(310,w),left=x-width/2,top=min(y-6,hh-h-4);
     rect(left,top,width,h,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
-    type(gains,x,top+23,14,gold,width-12,.5);
-    if(crew)type(crew,x,top+44,12,green,width-12,.5);
-    if(fuel)type(fuel,x,top+(crew?64:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
+    if(pending){
+      const line=(dy,label,value,symbol,c)=>{
+        rect(left+4,top+dy,width-8,19,'#292338');
+        icon(symbol,left+9,top+dy+3,12,c);
+        type(label,left+26,top+dy+3,12,c,60);
+        type(value,left+width-9,top+dy+3,12,white,width-99,1)
+      };
+      line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
+      line(43,'Crew',pending,'nut',green)
+    }else type(gains,x,top+23,14,gold,width-12,.5);
+    if(fuel)type(fuel,x,top+(pending?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(Trip.notice.plate&&w>=210&&y>=20){
     const cup=Trip.notice.plate,width=min(310,w),left=x-width/2,top=y-18;
     rect(left,top,width,47,'#150f23f7');
@@ -735,7 +743,7 @@ function home(now){
   if(e&&Trip.notice.text.endsWith('pit open'))return;
   // Notifications have their own row on compact screens.
   const stacked=box('full')?.[2]<y;
-  const row=e&&stacked?mt+135:Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
+  const row=e&&(stacked||(Trip.notice.away&&hw<875))?mt+135:Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
   toast(now,hw/2,row,min(315,hw-32))
 }
 function renderHUD(now,force=false){

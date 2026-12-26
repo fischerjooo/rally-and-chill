@@ -576,10 +576,11 @@ const Trip=(()=>{
         const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
           (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
         show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95',fuel||limited?6:4.2);
-        const crew=data.crate>startCrate?'Crew crate  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
-        if(crew)notice.until=performance.now()+8000;
-        notice.away={title,gains,fuel,crew};
-        document.getElementById('receipt').textContent=[title,gains,crew,fuel].filter(Boolean).join('. ')
+        const crew=data.crate>startCrate?'New crew cargo  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
+        const pending=data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'';
+        if(pending)notice.until=performance.now()+8000;
+        notice.away={title,gains,fuel,crew,pending};
+        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }
