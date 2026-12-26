@@ -118,7 +118,6 @@ const Trip=(()=>{
   }
   const availablePoints=()=>Math.max(0,spare()-veteran());
   const needed=i=>i>=3&&data.tree[i-3]===0;
-  const nextPoint=()=>Math.ceil(50*2.04**rank());
   function rankProgress(){
     const level=rank(),end=50*2.04**level,start=level?end/2.04:0;
     if(end>1e15)return null;
@@ -794,6 +793,6 @@ const Trip=(()=>{
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
-    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
+    parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

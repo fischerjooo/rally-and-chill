@@ -2008,3 +2008,12 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S86 inspect Skills at the first point and with an advanced tree. Clarify where points come from and what spending does without weakening permanent choices. Then Trip requirements versus costs, Map, FM, Pics, Settings, HUD and modals. Reclaim compressed headroom.
 
 **Checkpoint** 85 passes and 132 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S86 · Earning and spending a skill point
+- **Problem / high** A 2.2m CR target obscured a point available from one job. Players could mistake lifetime earnings for a price.
+- **Change** One contextual source beside the selected skill, an explicit one-point spend and a fixed-choice warning. No new panel or award changes.
+- **Playtest** Compared 320×568, 568×320, 350×759 DPR 2.7 and 1280×720. Claiming the third job moved 15 points to 16 and revealed the Crew opportunity. Spending returned the balance to 15 with Torque L1 after reload. At 320 and 1280, spending the only point left zero with 42 CR to earn despite a 1 CR wallet. All 25 reveal tests passed including new source and capacity coverage.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward pending broader evidence. Browser emulation only, no physical phone, assistive speech or human comprehension study.
+- **Remaining / next** Suggested actions need navigation and may require finishing work. S87 distinguish Trip cup prices from retained eligibility milestones. Recover compressed headroom, then inspect Map, FM, Pics, Settings, HUD and modals.
+
+**Checkpoint** 86 passes and 133 improvements including original series pending independent review, PR, main and Pages replay.
