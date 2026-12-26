@@ -428,10 +428,11 @@ const Trip=(()=>{
     if(Math.abs(bend)>.038&&Math.sign(bend)!==pace.last){
       pace.last=pace.turn=Math.sign(bend);pace.window=5
     }
-    if(!pace.window)pace.turn=0
+    // The claim can outlast the curve. Never point back into a passed turn.
+    if(!pace.window||bend*pace.turn<.012)pace.turn=0
   }
   function follow(){
-    if(!career.has('boost')||drive.pause||!pace.turn||data.charge>=100)return false;
+    if(!career.has('boost')||drive.pause||!(pace.turn||pace.window)||data.charge>=100)return false;
     pace.turn=0;pace.window=0;
     const gift=Math.ceil(rate()*(4+.4*data.level[1]));
     const gain=Math.min(100-data.charge,18);
