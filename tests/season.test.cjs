@@ -283,3 +283,41 @@ test('keyboard champion choices land on the preview and the tracked stage',()=>{
   assert(g.Trip.stages.ready(0));
   assert.equal(g.Trip.data.stage,2);
 });
+
+test('collect all matches individual rewards, keeps selection and persists once',()=>{
+  const data={season:3,cup:8,km:400,earned:1e7,wallet:100,bolts:7,crate:6,haul:250,run:1,left:300,
+    stage:2,stageProgress:[4,5,1,0],progress:[4,3,1]};
+  const a=game({data}),b=game({data}),t=a.Trip,u=b.Trip;
+  const inspect=g=>{const d=g.Trip.data;return JSON.stringify([d.jobs,d.progress,d.stageProgress,d.finishes,d.stage,d.run,d.left,d.bolts,d.wallet,d.earned,d.tourCR,d.crate,d.haul,g.Service.state.kits])};
+  const before=a.saved().revision;
+  a.placeButtons();click(a,'Jobs and earnings','Jobs list','Collect all');
+  for(let i=0;i<3;i++)assert(u.claim(i));
+  for(const i of [0,1]){u.stages.choose(i);assert(u.stages.claim())}
+  u.stages.choose(2);assert(u.collect());
+  assert.equal(inspect(a),inspect(b));
+  assert.equal(a.saved().revision,before+1);
+  assert(!t.collectAll());assert.equal(inspect(a),inspect(b));
+  assert.equal(inspect(a.reload()),inspect(b));
+});
+
+test('failed grouped reward save leaves every reward available',()=>{
+  const g=game({data:{season:3,cup:8,stageProgress:[4],progress:[1],crate:4,haul:120}});
+  const before=g.saved(),d=g.Trip.data;
+  g.window.localStorage.setItem=()=>{throw Error('quota')};
+  assert(!g.Trip.collectAll());
+  assert.deepEqual(g.saved(),before);
+  assert(g.Trip.claimable(0)&&g.Trip.stages.ready(0));
+  assert.equal(d.crate,4);assert.equal(d.bolts,before.bolts);
+  assert.equal(g.Service.state.kits,before.repairs.kits);
+});
+
+test('a stale collect all preserves the winning save and announces how to recover',()=>{
+  for(const format of [2,3]){
+    const g=game({data:{season:3,cup:8,crate:4,haul:80}}),key='watchorama.roadbook.v1';
+    const winner={...g.saved(),format,crate:0,haul:0,bolts:4};
+    g.window.localStorage.setItem(key,JSON.stringify(winner));
+    assert(!g.Trip.collectAll());
+    assert.deepEqual(g.saved(),winner);
+    assert.match(g.window.document.getElementById('receipt').textContent,format===2?/reload first/:/update game/);
+  }
+});
