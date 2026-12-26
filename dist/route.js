@@ -3,17 +3,32 @@
 // one centreline, so lane paint, banking, trees and rail posts move in lockstep.
 const models=new Map();
 const plantWidth=[.33,.37,.27,.39,.96,.85,1.1,.92,.3,.69,1.5,1.12];
-// The world is sampled at a fixed track coordinate. Every instance keeps
-// the same 3D position in that world independently of the camera or scene.
+// In drive.places order. Keep a shared sweep for pace notes and blend the
+// secondary bends in world space so a change of scenery never jumps lanes.
+const cruiseRoads=[
+  [9.1,1.63,.027],[8,-1.1,.030],[11,.8,.034],[13,.45,.024],[8,-.55,.026],
+  [8.4,1,.029],[12,-.65,.027],[9,-1.3,.028],[10,1.5,.027],[11,-.72,.032]
+];
+function cruiseLine(q,slope=false){
+  const sweep=slope?-.014*sin(.014*q):cos(.014*q)-1;
+  let value=0;
+  for(let i=0;i<cruiseRoads.length;i++){
+    const weight=drive.weights[i];
+    if(!weight)continue;
+    const [a,b,f]=cruiseRoads[i];
+    value+=weight*(a*sweep+b*(slope?-f*sin(f*q):cos(f*q)-1));
+    if(weight===1)break
+  }
+  return value
+}
 function pathX(q){
-  if(Rally.running())return -Special.line(Rally.state.i,-q);
-  return 9.1*(cos(.014*q)-1)+1.63*(cos(.027*q)-1)
+  return Rally.running()?-Special.line(Rally.state.i,-q):cruiseLine(q)
 }
 function pathY(q){return Rally.running()?Special.height(Rally.state.i,-q):.245*(1-cos(.018*q))+.115*sin(.035*q)}
 function trackFrame(metres){
   const q=-metres;
   const yaw=Math.atan(Rally.running()?Special.slope(Rally.state.i,metres):
-    -.1274*sin(.014*q)-.04401*sin(.027*q));
+    cruiseLine(q,true));
   return {yaw,cs:cos(yaw),sn:sin(yaw),x:pathX(q),y:pathY(q)}
 }
 function roadCourse(B,T,L,cam){
