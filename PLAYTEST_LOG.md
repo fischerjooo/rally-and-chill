@@ -1432,3 +1432,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** The compact return receipt mixes banked credits, pending cargo and fuel costs in four dense lines. Test whether a returning driver can distinguish spendable earnings from unclaimed cargo before changing the presentation.
 
 **Checkpoint** 33 logged passes, 55 improvements including the initial 30/50 series. Verify PR, main and Pages on their exact revisions before continuing.
+
+## SUNSET ITERATION 34 · What can I spend now?
+
+- **Playtest and severity** Medium confusion on a simulated 12-hour return at 320×568 and 1280×720. The gold balance included 254k CR of earnings. Another 351k CR was still in Crew. The receipt showed 480 new bolts, but the payout included four older bolts. High severity when the same panel obscured a live steering target at 568×320.
+- **Changes implemented** #56 Separate Banked and Crew using aligned rows, coin and bolt icons and the full collectible amount. The accessible announcement distinguishes new cargo from the total ready to collect, including previously stored cargo. #57 Position the return panel below compact road events so the player can still see where to steer.
+- **Before and after** The new receipt shows 484 bolts before collection. The driver starts with six, ends with 490 and stays idle after repeated input. With the dust event simulated in landscape, the entire steering bar and the return panel are both visible.
+- **Verification** Checked controls at 13 sizes, extended the receipt display during the layout sweep and inspected a seeded simultaneous event. Tested a one-hour return with 60 new bolts, 64 pending, none in inventory. Independent AI feedback prompted explicit new and total wording. The 39 economy simulation snapshots matched S33. Compressed code measured 202,497 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.8 · AD 8.9 · UI 8.8 · UX 8.7 · CG 8.4 · FF 8 · GF 8.3 · AN 8.3 · RS 8.6 · ID 8.6 · PR 8.6 · EC 7.9 · LT 7.9 · MO 8.6 · DE 8.7 · AC 8.8 · PE U · ST 8.8 · OP 8.5. Unaffected estimates carry forward. Physical phones, spoken output and human comprehension remain unverified.
+- **Remaining issues and next priority** Inspect the Pit and Rally touch areas on the smallest advanced layout. Check input accuracy beside adjacent actions, including landscape, before changing the toolbar.
+
+**Checkpoint** 34 logged passes, 57 improvements including the initial series. Verify exact PR revision, main and deployed game before the next pass.

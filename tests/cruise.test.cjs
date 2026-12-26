@@ -61,6 +61,10 @@ test('away receipt separates new crew cargo from spendable income',()=>{
   const back=g.reload(3600),t=back.Trip;
   assert.match(t.notice.away.crew,/60 bolts/);
   assert.equal(t.data.crate,64);
+  assert.equal(t.notice.away.pending,'64 bolts  '+t.fmt(t.data.haul)+' CR');
+  const spoken=back.window.document.getElementById('receipt').textContent;
+  assert.match(spoken,/Banked .*New crew cargo .*60 bolts.*Total ready to collect in Crew.*64 bolts/);
+  assert.equal(t.data.bolts,0);
   assert(t.collect());assert(!t.collect());assert.equal(back.reload().Trip.data.crate,0);
 });
 
