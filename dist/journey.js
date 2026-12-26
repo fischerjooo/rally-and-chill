@@ -147,6 +147,12 @@ const Trip=(()=>{
     notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
+  const reporting=()=>notice.away&&performance.now()<notice.until;
+  function milestone(...args){
+    // Keep only the latest passive message. Leaving the report discards it.
+    if(reporting())notice.away.after=args;
+    else show(...args)
+  }
   function showReward(cr,bolts){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
     notice.reward={cr,bolts,at:performance.now()};
@@ -197,7 +203,7 @@ const Trip=(()=>{
     const old=data.fuel;
     data.fuel=capacity;
     if(!saveChange()){data.fuel=old;return false}
-    if(notice.away&&performance.now()<notice.until){
+    if(reporting()){
       notice.away.fuel='Tank full';
       if(notice.away.pending)notice.until=performance.now()+notice.away.ms;
       document.getElementById('receipt').textContent='Tank full. '+dec(rate())+' CR/s'
@@ -234,7 +240,7 @@ const Trip=(()=>{
     data.tourCR=number(data.tourCR+value);data.earned=number(data.earned+value);data.wallet=number(data.wallet+value);
     let unlocked;
     for(const s of steps)if(was<s.at&&s.at<=data.earned&&(s.part!=null?career.part(s.part):s.scene!=null?career.scene(s.scene):career.station(s.station)))unlocked=s;
-    if(unlocked&&!quiet)show('+ '+unlocked.name,'#ffe09e');
+    if(unlocked&&!quiet)milestone('+ '+unlocked.name,'#ffe09e');
     return !!unlocked
   }
   // The first ten rewards arrive by the time their FM presets open.
@@ -277,6 +283,7 @@ const Trip=(()=>{
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
     const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
+    if(automatic&&reporting())return milestone(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
     if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed,tints[tier],1.9);
     else if(i===0&&level%5===0&&!automatic){
       show('engine L'+level+'  '+consumption()+' L/100 km',tints[tier],2.7)
@@ -473,7 +480,7 @@ const Trip=(()=>{
     if(fresh||best||!data.prints[id])pending={id};
     if(!automatic)data.shot=5;else data.auto=0;
     // A background shot must not take away the return report's actions.
-    const quiet=automatic&&notice.away&&performance.now()<notice.until;
+    const quiet=automatic&&reporting();
     const unlock=credit(amount,!!quiet);
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
@@ -512,12 +519,13 @@ const Trip=(()=>{
     data.tourTime+=dt;data.km+=km;data.progress[0]+=km;career.explore(km);
     if(!away&&Math.floor(data.explored)>Math.floor(before)){
       const i=songKm.indexOf(Math.floor(data.explored));
-      if(i>0)show('new song  •  '+Radio.tracks[i].title)
+      if(i>0)milestone('new song  •  '+Radio.tracks[i].title)
     }
-    stages.advance(0,km,away)
+    stages.advance(0,km,away||reporting())
   }
   function tick(dt,km,burstTime=0){
     if(document.hidden||drive.pause)return;
+    if(notice.away?.after&&!reporting())show(...notice.away.after);
     const fuelKm=career.has('pit')?km:0;
     travel(dt,km);
     const rally=Rally.running();

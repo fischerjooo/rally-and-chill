@@ -354,3 +354,36 @@ test('automatic set completion respects report expiry and manual shots still giv
     else assert.match(t.notice.text,/set complete/);
   }
 });
+
+test('automatic fitting keeps cargo reachable and announces the fit after expiry',()=>{
+  for(const review of [false,true]){
+    const g=game({unlocked:true,data:{season:2,full:true,level:[1],target:0,builds:[[0,0,1,0,0,1,0,0,1]],earned:7000,wallet:3000,fuel:1,crate:4,haul:120}});
+    g.Trip.save();
+    const a=g.reload(60),t=a.Trip,report=t.notice.away;
+    a.play(6.3);
+    assert.equal(t.data.level[0],3);
+    assert.equal(t.notice.away,report);
+    a.placeButtons();
+    a.button('Refuel free');
+    if(review)a.button('Review crew cargo').click();
+    else t.notice.until=0;
+    a.play(.1);
+    assert.equal(t.notice.text.includes('engine  L3 fitted'),!review);
+  }
+});
+
+test('a return keeps only the latest passive unlock and manual feedback takes priority',()=>{
+  for(const manual of [false,true]){
+    const g=game({unlocked:true,data:{full:true,season:2,earned:7000,crate:4,haul:120}});
+    g.Trip.save();
+    const t=g.reload(60).Trip,report=t.notice.away;
+    assert.ok(t.credit(7200-t.data.earned));
+    assert.equal(t.notice.away,report);
+    assert.ok(t.credit(14300-t.data.earned));
+    assert.equal(t.notice.away,report);
+    if(manual)t.show('manual');
+    else t.notice.until=0;
+    t.tick(.1,0);
+    assert.equal(t.notice.text,manual?'manual':'+ coral coast');
+  }
+});
