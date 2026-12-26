@@ -212,8 +212,9 @@ const Service=(()=>{
     e.kit=++s.wins%3===0;
     if(e.kit)s.kits++;
     d.bolts++;T.credit(e.prize,true);
-    T.stages.advance(2,1,T.notice.away&&performance.now()<T.notice.until);
-    T.career.mark(2);
+    const returning=T.notice.away&&performance.now()<T.notice.until;
+    T.stages.advance(2,1,returning);
+    T.career.mark(2,returning);
     finish={...e,until:performance.now()+3600};
     const title=names[e.kind];
     document.getElementById('receipt').textContent=title[0].toUpperCase()+title.slice(1)+' won. +'+T.fmt(e.prize)+' CR, +1 bolt'+(e.kit?', +1 kit':'');

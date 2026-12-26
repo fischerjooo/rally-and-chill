@@ -120,9 +120,9 @@ function createCareer(d){
   const count=()=>[1,3,2,1][chapter()];
   const shortcut=()=>d.cut>=count()?'shortcut  •  -20% km':
     tasks[chapter()]+' '+d.cut+'/'+count()+'  •  -20% km';
-  function mark(which){
+  function mark(which,quiet=false){
     if(which!==chapter()||d.cut>=count()||++d.cut!==count())return false;
-    Trip.show('shortcut  •  -20% km','#ffda89');
+    if(!quiet)Trip.show('shortcut  •  -20% km','#ffda89');
     return true
   }
   function distance(i){
