@@ -1798,3 +1798,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Directions are vehicle-relative even from front-facing exterior views. S66 inspect whether invitations remain visible after a car passes a bend at high speed, and assess the compact upgrade and Pit targets.
 
 **Checkpoint** 65 passes and 106 improvements including the original series. Verify exact PR, main and Pages.
+
+### S66 · Keep the reward after the corner
+
+- **Problem and impact** Medium. A continuous valley drive at 90 km/h showed a right arrow 80 m in, after the turn had ended. The independent S65 review reproduced 1.8 seconds left on the claim.
+- **Change** #107 Clear the directional cue once the road straightens or reverses. Retain the same green charge control and accessible claim action for the remainder of the five-second window. The next bend can call normally.
+- **Playtest and verification** Replayed 100 ms steps in mobile and desktop cockpit views at 320×568 and 1280×720. At 80 m the stale arrow became a bolt. Holding that frame for touch and Enter paid 20 CR and 18% charge once per profile, with a second claim rejected. New continuous regression failed on the prior code, now covers neutral at 80 m, the next left by 100 m and expiry. All 18 cruise tests passed. Checked both directions and neutral in reduced-motion fallback across 12 target viewports plus 568×320, including hit tests, focus, capped 6% gain and return to Boost. Compressed code about 204,042 / 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical controls, screen reader speech and hardware performance unverified.
+- **Remaining issues and next priority** Small advanced Garage Pit and Buy controls, especially in portrait. S67 measure compact action space and improve usability without sacrificing the road or upgrade comparison.
+
+**Checkpoint** 66 passes and 107 improvements including the original series. Gate on independent review, exact PR, main and Pages.

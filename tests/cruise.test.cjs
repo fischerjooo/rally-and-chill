@@ -202,3 +202,25 @@ test('a navigator call reports the capped charge gain once and leaves a full boo
     if(charge===94)assert(t.boost());
   }
 });
+
+test('a passed bend keeps its reward without pointing away from the next corner',()=>{
+  const g=game({unlocked:true,data:{charge:5,level:[1,1]}});
+  const t=g.Trip,p=t.pace;
+  g.drive.weights.fill(0);g.drive.weights[0]=1;
+  // Valley at 90 km/h, in continuous 100 ms steps.
+  function step(i){g.drive.meters=i*2.5;t.tick(.1,.0025)}
+  step(0);
+  assert.equal(p.turn,1);
+  for(let i=1;i<=32;i++)step(i);
+  assert.equal(p.turn,0);
+  assert(Math.abs(p.window-1.8)<1e-6);
+  const charge=t.data.charge;
+  assert(t.follow());
+  assert.equal(t.data.charge,charge+18);
+  assert(!t.follow());
+  for(let i=33;i<=40;i++)step(i);
+  assert.equal(p.turn,-1);
+  for(let i=0;i<51;i++)step(40);
+  assert.equal(p.window,0);
+  assert(!t.follow());
+});
