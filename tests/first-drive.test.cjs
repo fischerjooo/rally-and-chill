@@ -190,3 +190,17 @@ test('an old tab cannot fit over a newer garage or change its own paint',()=>{
   assert.equal(JSON.stringify(t.data),before);
   assert.deepEqual(g.saved(),winner);
 });
+
+test('queued repeat taps use input time and leave a later Garage press available',()=>{
+  const g=game({width:320,height:568,data:{wallet:60,earned:60}});
+  g.placeButtons();
+  const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:24,clientY:530,timeStamp});
+  g.wait(1);
+  tap('Buy engine',1000);
+  g.wait(.85);
+  tap('Garage',1150);
+  assert.equal(g.Trip.data.wallet,48);
+  assert.equal(g.reload().Trip.data.level[0],1);
+  tap('Garage',1500);
+  assert.match(g.button('Buy engine')['aria-description'],/16 credits/);
+});

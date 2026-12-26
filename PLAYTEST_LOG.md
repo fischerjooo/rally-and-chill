@@ -1692,3 +1692,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S57 replay first-fit repeat input under slow frames. Timestamp the second press before deciding whether the reported Garage opening needs a fix. Distant amber speck remains unconfirmed.
 
 **Checkpoint** 56 passes and 91 improvements including the initial series. Verify exact PR, main and deployment.
+
+## Sunset S57 · Keep driving after a queued repeat tap
+
+- **Problem and impact** Medium. A fast second press after buying the first engine opened Garage when a busy frame delayed delivery. It displaced the road and exposed another purchase. No second charge was observed.
+- **Improvement 92** Compare browser event timestamps in the existing 480 ms, 28 px repeat guard shared with cargo. Keep the fallback clock, keyboard activation, deliberate later presses and save path.
+- **Playtest and comparison** In fresh Chromium careers, simulated income to 12 CR, then stalled the first click handler for 850 ms. Before, 320×568 touch and 1280×720 mouse clicks separated by 153 and 164 ms opened Garage. After, 156 and 159 ms repeats stayed on the road even though handlers ran 1,021 and 967 ms apart. A later press opened Garage, Back returned to driving and reload retained L1 on both.
+- **Verification** New regression failed before and passed after, including 60 → 48 CR, saved L1 and a deliberate press 500 ms after purchase. All 39 economy samples unchanged. Compressed code 203,128 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 8.6 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.1 · AN 8.4 · RS 8.8 · ID 8.2 · PR 8.3 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.4. Synthetic stall, no physical devices or screen reader speech.
+- **Remaining issues and next priority** S58 inspect the first engine to first job interval. Measure the wait and compare road feedback against the crowded advanced drive before changing pacing.
+
+**Checkpoint** 57 passes and 92 improvements including the initial series. Verify exact PR, main and deployment.
