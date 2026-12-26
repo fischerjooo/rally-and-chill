@@ -395,3 +395,19 @@ test('pre-career skill saves retain the active third preset and all allocations'
   assert.equal(JSON.stringify(next.data.builds),JSON.stringify(saved.data.builds));
   assert.equal(next.data.tree[2],2);
 });
+
+test('compact Garage keeps the pit strip, parts and purchase independently tappable',()=>{
+  for(const [width,height] of [[320,568],[360,800],[390,844],[568,320],[844,390],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{wallet:5000,earned:2e6,level:[4,1]}});
+    roadbook(g.window).open();
+    const rect=name=>g.button(name).padBox;
+    for(const name of ['Pit stop','engine','Buy engine']){
+      const {w,h}=rect(name);
+      assert(Math.min(w,h)*g.scale>=44,width+' '+name)
+    }
+    g.button('Buy engine').click();
+    assert.equal(g.Trip.data.level[0],5);
+    g.button('Pit stop').click();
+    g.button('Fuel tank');
+  }
+});

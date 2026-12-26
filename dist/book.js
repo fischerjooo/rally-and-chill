@@ -190,7 +190,8 @@ const Book=(()=>{
       else pic(symbol,x+8,cy-n/2,n,c);
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
-    const bh=L.first?44:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const carAction=Math.ceil(44/min(1,k));
+    const bh=tab===0?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -322,7 +323,7 @@ const Book=(()=>{
     }else if(tab===0){
       const j=part,l=d.level[j],maxed=l>=T.limit[j],price=T.cost(j);
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;
-      const startY=pit?min(41,max(30,mh*.15))+gap:0;
+      const startY=pit?carAction+gap:0;
       if(pit){
         const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
         const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(64,strip*1.95);
@@ -346,7 +347,7 @@ const Book=(()=>{
         const c=lev?tint(i):mute;
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
-        const named=b>=80&&a>=54;
+        const named=b>=74&&a>=54;
         const side=min(34,a*.51,b*(named?.34:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.28:.36);
         const info=v+b*(named?.81:.74)-6;
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);

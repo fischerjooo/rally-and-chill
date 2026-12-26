@@ -1808,3 +1808,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Small advanced Garage Pit and Buy controls, especially in portrait. S67 measure compact action space and improve usability without sacrificing the road or upgrade comparison.
 
 **Checkpoint** 66 passes and 107 improvements including the original series. Gate on independent review, exact PR, main and Pages.
+
+### S67 · Compact Garage service and purchase targets
+
+- **Problem and impact** Medium. At 320×568 the Pit strip was 31 px high and Buy was 36 px. Both were harder to tap precisely than the surrounding inventory.
+- **Change** #108 Allocate at least 44 CSS pixels to both actions at the tested scales. Rebalance the grid inside the same Garage footprint and retain the ten part names and prices or levels. No extra navigation or change to purchases.
+- **Playtest and verification** Chromium WebGL advanced career, 320×568 and 568×320 touch, 1280×720 mouse. Compared rendered layouts. Opened Pit 3 px from the lower edge, returned and bought engine L5 near the upper edge. Reload confirmed one level each. The desktop baseline capture succeeded but the first baseline click harness lost a replaced button. Measured live rectangles in one frame for the grid check. Reduced-motion fallback at 12 target sizes plus 568×320 and 844×390 verified both edge hits and at least 44×44 for Pit, Buy and ten part tiles. Compact grid tile height changed from 84 to 77.5 px. The new failing-before regression and all 19 reveal tests passed. Compressed code about 204,054 / 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical thumb reach, speech and hardware performance unverified.
+- **Remaining issues and next priority** S68 compare active and passive progression, identify the largest wait or repeated decision, and prototype an improvement without new currencies or menus.
+
+**Checkpoint** 67 passes and 108 improvements including the original series. Verify independent review, PR, main and deployment.
