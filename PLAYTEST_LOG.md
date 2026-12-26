@@ -1985,3 +1985,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S84 separate dispatch and investment decisions after collection, explain effects and stop wasting bolts on capped Logistics. Then review Car, Skills, Trip, Map, FM, Pics, Settings, HUD and modals as one progression journey. Preserve the relaxing drive.
 
 **Checkpoint** 83 passes and 128 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S84 · Crew decisions after collection
+
+- **Problem and severity** High. Seven equal cards mixed positive trip rewards with upgrade costs. The old Logistics purchase accepted bolts at 100% away income, and a failed write could leave a deducted balance in memory.
+- **Change #129** Show three duration and payout choices by default. A stable switch exposes four investments instead. Show each effect, bolt cost, updated rank and spend receipt. Keep Recall available. The tradeoff is one intentional tap to see spending choices.
+- **Change #130** Show effective away rate including half points. Prevent capped Logistics spending at the handler and control, retaining existing ranks and recalculating after model changes. Roll back spending and rank on failed persistence.
+- **Playtest and comparison** Before, the post-claim grid required inferring which numbers were costs. After, the player example showed +2 bolts and CR for Recon versus Spend 4 bolts for Workshop. Played collection, browsing, investment, intentional dispatch and reload at 350×759 DPR 2.7, 320×568, 568×320, 844×390 reduced motion and 1280×720. All five returned with Workshop L2, 222 bolts and active Recon.
+- **Verification** Added regressions for route and investment separation, capped and partial gains, rollback and persistence. The 39 deterministic snapshots through 30 days matched S83 byte for byte. These policies buy Workshop, so direct tests cover Logistics. See [resource roles](docs/resources.md).
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. No physical-device, human comprehension or screen reader measurements.
+- **Remaining issues and next priority** S85 audit Car and the first CR purchase through a fresh and advanced career. Reduce competing controls, distinguish fit cost and actual benefit, and reclaim compressed headroom. Then Skills, Trip, Map, FM, Pics, Settings, HUD and modals.
+
+**Checkpoint** 84 passes and 130 improvements including original series pending independent review, PR, main and Pages replay.

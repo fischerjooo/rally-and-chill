@@ -33,4 +33,12 @@ After collection, a receipt and brief balance highlights show the transfer. Redu
 
 Reproduce with an isolated save. Look at the ready screen before clicking. Identify the incoming pair, available balance, completed count and first spending destination. Browse without paying, return, collect twice rapidly, invest once, send a trip and reopen. Compare balances with passive CR accounted for. Try narrow portrait, short landscape, keyboard and reduced motion. This is an inspection rubric, not a human comprehension study.
 
-Open work includes the competing dispatch and investment choices after collection, capped Logistics, part comparisons, fixed skill consequences, cup fees versus requirements, route and media ownership, settings, road prompts and reset reviews. Preserve useful dependencies. Changing an interface alone requires no conversion of old balances.
+Open work includes part comparisons, fixed skill consequences, cup fees versus requirements, route and media ownership, settings, road prompts and reset reviews. Preserve useful dependencies. Changing an interface alone requires no conversion of old balances.
+
+## Crew, S84
+
+A route earns rewards. An investment costs bolts. The old panel showed both grids together and used the same bolt symbol for both. Now the route view lists duration, positive bolt amounts and CR. Open Crew upgrades to spend. The switch stays in place when browsing to reduce accidental purchases. Starting a trip never requires buying an upgrade.
+
+Workshop increases base income. Press affects photo CR. Logistics shows current and next away percentages and cannot take bolts at 100%. A car change can make another rank useful. Sponsors affects reward CR, including jobs and crew trips. The percentage bonuses add to their respective multipliers. None of these upgrades increases the number of bolts in a crate. Already purchased ranks stay intact.
+
+Check a delivery with 224 bolts and a starting balance of 2. After collecting, read the three route choices, browse their alternative use in Crew upgrades, spend 4 on Workshop and check that 222 remain. Return to trips and deliberately send Recon. Check the countdown and reload. Repeat with an active trip, no affordable upgrade, a full away rate and a failed save.

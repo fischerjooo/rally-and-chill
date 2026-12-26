@@ -401,9 +401,13 @@ const Trip=(()=>{
     document.getElementById('receipt').textContent=notice.text;
     return true
   }
+  const shopFull=i=>data.shop[i]>=30||i===2&&awayRate()>=1-1e-9;
   function invest(i){
-    if(!career.has('shop')||!shop[i]||data.bolts<shopCost(i)||data.shop[i]>=30)return false;
-    data.bolts-=shopCost(i);data.shop[i]++;save();return true
+    if(!career.has('shop')||!shop[i]||data.bolts<shopCost(i)||shopFull(i))return false;
+    const price=shopCost(i);
+    data.bolts-=price;data.shop[i]++;
+    if(saveChange())return true;
+    data.shop[i]--;data.bolts+=price;return false
   }
   function spendBoost(over){
     data.boost-=over;
@@ -791,5 +795,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

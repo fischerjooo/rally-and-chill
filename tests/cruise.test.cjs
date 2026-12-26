@@ -238,6 +238,39 @@ test('Crew separates available bolts from delivery and completed trips',()=>{
   const current=g.button('Collect trip');current.click();current.click();
   const d=g.Trip.data;
   assert.deepEqual([d.wallet,d.bolts,d.trips,d.run],[74000000,226,102,-1]);
+  tap('Crew upgrades');
   tap('Invest in workshop');
   assert.equal(g.reload().Trip.data.bolts,222);
+});
+
+test('Crew keeps trip rewards apart from upgrade costs and guards capped Logistics',()=>{
+  const g=game({unlocked:true,data:{season:3,earned:1e9,full:true,bolts:50,perks:[0,8,0],level:[1,0,0,0,0,0,0,12]}});
+  g.placeButtons();
+  const tap=name=>g.button(name).click();
+  tap('Garage');tap('crew');
+  assert.match(g.button('Send recon')['aria-description'],/Earn.*2 bolts/);
+  assert.throws(()=>g.button('Invest in logistics'),/Missing button/);
+  tap('Crew upgrades');
+  assert.throws(()=>g.button('Send recon'),/Missing button/);
+  assert.equal(g.button('Invest in logistics')['aria-disabled'],true);
+  tap('Invest in logistics');
+  assert.equal(g.Trip.invest(2),false);
+  assert.equal(g.Trip.data.bolts,50);
+  tap('Invest in workshop');
+  assert.equal(g.Trip.data.bolts,47);
+  tap('Crew trips');tap('Send recon');
+  assert.equal(g.Trip.data.run,0);
+});
+
+test('partial Logistics gains stop at 100% and failed investments retain bolts',()=>{
+  const g=game({unlocked:true,data:{season:3,earned:1e9,full:true,bolts:50,perks:[0,7,0],level:[1,0,0,0,0,0,0,12]}});
+  const t=g.Trip;
+  assert.ok(t.invest(2));
+  assert.equal(t.awayRate(),1);
+  assert(!t.invest(2));
+  g.window.localStorage.setItem=()=>{throw Error('disabled')};
+  assert(!t.invest(0));
+  assert.equal(t.data.bolts,43);
+  assert.equal(t.data.shop[0],0);
+  assert.equal(g.reload().Trip.data.shop[2],1);
 });
