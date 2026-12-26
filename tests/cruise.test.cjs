@@ -259,6 +259,10 @@ test('Crew keeps trip rewards apart from upgrade costs and guards capped Logisti
   tap('Invest in workshop');
   assert.equal(g.Trip.data.bolts,47);
   tap('Crew trips');tap('Send recon');
+  g.play(10,1);
+  assert.match(g.button('Send recon')['aria-description'],/^On tour\. Earn/);
+  g.button('Send recon').emit('focus');
+  assert.match(g.button('Send recon')['aria-description'],/01:50 left/);
   assert.equal(g.Trip.data.run,0);
 });
 

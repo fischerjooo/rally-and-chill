@@ -540,8 +540,10 @@ const Book=(()=>{
         const time=on?timeText(Math.ceil(d.left)):Math.round(T.journeyTime(i)/6)/10+' min',pay='+'+T.bolts[i]+' bolts';
         tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
         if(!draw){
-          buttons.at(-1).setAttribute('aria-disabled',String(curr>=0));
-          buttons.at(-1).setAttribute('aria-description',time+'. Earn CR and '+T.bolts[i]+' bolts')
+          const button=buttons.at(-1),earn='. Earn CR and '+T.bolts[i]+' bolts';
+          button.setAttribute('aria-disabled',String(curr>=0));
+          button.setAttribute('aria-description',(on?'On tour':time)+earn);
+          if(on)button.addEventListener('focus',()=>button.setAttribute('aria-description',timeText(Math.ceil(d.left))+' left'+earn))
         }
         text(T.runs[i],u+a/2,v+b*.18-6,14,c,a-8,.5);
         text(time,u+a/2,v+b*.39-6,13,c,a-8,.5);
