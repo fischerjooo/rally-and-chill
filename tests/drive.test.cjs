@@ -312,3 +312,26 @@ test('manual boost eases into a modest wider view and respects reduced motion',(
     near(focal(),base);
   }
 });
+
+test('the valley landing stays off the road and fades with the shore',()=>{
+  const g=game({unlocked:true});
+  const sample=vm.runInContext(`(z,weight)=>{
+    const B=new Mesh();
+    B.cover=.8;
+    landing(B,-1,z,weight);
+    let edge=-Infinity,opacity=0;
+    for(let i=0;i<B.length;i+=10){
+      edge=Math.max(edge,B.vertices[i]);
+      opacity=Math.max(opacity,B.vertices[i+8])
+    }
+    return {edge,opacity,cover:B.cover,count:B.length}
+  }`,g.window);
+  const full=sample(0,1);
+  assert(full.count>0&&full.count<25000);
+  assert(full.edge<=-6);
+  near(full.cover,.8);
+  near(sample(0,.5).opacity,.5);
+  assert(sample(119,1).opacity<1);
+  assert.equal(sample(-140,1).count,0);
+  assert.equal(sample(0,0).count,0);
+});

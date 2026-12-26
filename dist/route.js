@@ -291,6 +291,7 @@ function roadCourse(B,T,L,cam){
     }
     B.cover=1
   });
+  if(!race&&valley)runEvery(498,-96,z=>landing(B,centre(z),z,valley,hill(z)));
   runEvery(4.88,1.7,(z,i)=>{
     if(race&&(!paved(courseAt(z))||damage.some(h=>Math.abs(z-m+h.d+1.1)<(h.type==='dip'?6.1:2.8))))return;
     const len=2.15;
@@ -781,4 +782,59 @@ function roadCourse(B,T,L,cam){
       }
     }
   })
+}
+
+// The pier is one rigid object. Anchor its deck to the bank, without
+// bending the roof with the road or moving the piles with the camera.
+function landing(B,x,z,weight,y=0){
+  const alpha=weight*smooth((135-Math.abs(z))/46);
+  if(alpha<=0)return;
+  const prev=B.cover;
+  B.cover=alpha;
+  const wood='#613d3c',trim='#bf7956',roof='#2c3242';
+  const point=(u,h,v)=>[x+u,y+h,z+v];
+  const block=(u,h,v,w,r,d,c)=>B.box(...point(u,h,v),w,r,d,c);
+  block(-9.5,.08,0,9,.18,1.45,wood);
+  block(-15,.08,0,6,.22,6,trim);
+  for(let i=0;i<13;i++){
+    const u=-5.04-i*.54;
+    B.quad(point(u,.19,-.74),point(u,.19,.74),point(u-.51,.19,.74),point(u-.51,.19,-.74),i%3?trim:'#a4654c')
+  }
+  for(const s of [-1,1]){
+    for(const u of [-6,-9,-12,-15,-17.8]){
+      const v=s*(u>-12?.69:2.86);
+      block(u,-.12,v,.18,1.52,.18,wood);
+      block(u,.67,v,.21,.09,.21,'#e0ae79')
+    }
+    const edge=-15+s*2.55;
+    B.quad(point(-15,4,-2.6),point(edge,2.49,-2.6),point(edge,2.49,2.6),point(-15,4,2.6),roof,null,s>0?1.3:.8);
+    block(edge,2.44,0,.14,.17,5.26,trim);
+    const end=2.1*s;
+    for(const sign of [-1,1]){
+      const u=-15+sign*2.55,v=2.61*s;
+      B.quad(point(-15,4,v),point(u,2.49,v),point(u,2.36,v),point(-15,3.87,v),trim)
+    }
+    block(-15,2.43,end,4.28,.12,.16,trim);
+    block(-15,3.09,end,.57,.4,.07,'#db8145');
+    block(-12.81,.82,s*1.18,.2,.1,.97,trim);
+    block(-12.84,1.35,s*1.18,.08,.96,.075,wood);
+    block(-12.84,1.44,s*1.18,.08,.07,.86,wood);
+    block(-12.85,1.38,s*2.04,.21,2.4,.19,trim);
+    B.quad(point(-17.1,2.5,end),point(-15,4,end),point(-12.9,2.5,end),point(-15,2.5,end),wood);
+    for(let i=-1;i<=1;i++)block(-15+i,1.59,end,.83,1.04,.05,'#ffc17e');
+    block(-15,1.61,end*1.02,3.35,.08,.06,wood);
+    block(-12.9,1.35,s*1.18,.07,.89,.77,'#ffc17e')
+  }
+  block(-15,1.48,0,4.2,2.56,4.2,wood);
+  for(const h of [.42,.67,.96,2.1,2.31]){
+    const line=(a,v)=>point(-12.88,h+a,v);
+    B.quad(line(0,-2),line(0,2),line(.035,2),line(.035,-2),'#3d282e')
+  }
+  block(-12.77,1.15,.38,.16,.12,.12,'#ffdd90');
+  block(-12.8,2.45,0,.53,.11,1.72,roof);
+  block(-12.88,1.17,0,.11,1.95,1.08,trim);
+  block(-12.8,2.29,0,.21,.17,.38,'#fff1ac');
+  block(-16,3.78,-1,.44,1.53,.45,wood);
+  block(-16,4.56,-1,.58,.16,.58,roof);
+  B.cover=prev
 }
