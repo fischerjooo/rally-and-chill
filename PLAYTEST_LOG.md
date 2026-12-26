@@ -1930,3 +1930,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S79 evaluate discoverability of permanent songs before ascension clears CR. Day-30 simulations cap all 186 upgrades and never buy songs by design. Investigate real navigation before drawing conclusions about players. The eight songs alone cannot absorb the surplus.
 
 **Checkpoint** 78 passes and 123 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S79 · Wallet choices before ascension
+
+- **Problem and severity** Medium. The New Game+ review named FM but left players to discover that purchased songs survive. A listener on page one needed to leave the review, find Radio and page ahead three times. The simulated day-30 active and occasional drivers had all 186 upgrade levels and no purchased songs. Their policies never shop for music, so this is a discovery risk rather than evidence of human preference.
+- **Change #124** When an unowned song is affordable, the existing keep row opens the first relevant page in one tap. No new screen or mandatory step. Keep explicit confirmation, cancellation, prices, audio assets, permanent skills and save rules unchanged. Clarify song ownership even when the shortcut is absent.
+- **Before and after** Inspected review and cancellation at 320×568, 844×390 and 1280×720. Played the new route on those layouts plus 568×320. Targets measured 50–76 CSS pixels tall. Each opened page four, bought the 100 CR song with confirmation, reloaded and ascended to season four with ownership intact.
+- **Verification** 45 controller, reset and reveal tests passed. Covered no autoplay on entry, cancellation, single debit, missing funds, all owned, page five, failed writes, reload and ascension.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. No physical devices or human retention measurements.
+- **Remaining issues and next priority** Eight records total 125,200 CR, far below day-30 balances. S80 inspect post-completion road guidance when all parts and songs are owned. Look for stale spending prompts and compare meaningful optional activities against uninterrupted driving.
+
+**Checkpoint** 79 passes and 124 improvements including original series pending independent review, PR, main and Pages replay.

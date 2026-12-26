@@ -484,7 +484,7 @@ const Book=(()=>{
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
-        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i)}})
+        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i);if(i===5&&j)band=floor(j/perPage)}})
     }else if(tab===3){
       const shop=C.has('shop'),section=shop?min(mh*.33,85):mh,line=section+gap,curr=d.run;
       for(let i=0;i<3;i++){

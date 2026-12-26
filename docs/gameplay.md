@@ -133,9 +133,11 @@ A retirement pays one medal, one per extra cup above the minimum, one per three 
 
 | Kept | Reset |
 | --- | --- |
-| Lifetime earnings, album, station and route mastery, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
+| Lifetime earnings, album, station and route mastery, purchased songs, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
 | Repair skills, permanent abilities, models, medals and tuning | Part upgrades, paint, wear, kits, active tasks and road events |
 | Retired cup tally, best season, records, race wins, Rally stars, championship and first finish | Skills, bolts, workshop, jobs, cups, stages, trips and unclaimed crates |
+
+If you can afford a missing song, select **songs >** on the New Game+ review to browse it before your wallet resets. Opening the list spends nothing. Select a price and confirm to buy. You can also ascend without buying anything.
 
 Review and confirmation use different button positions. Cancel is the default for keyboard and controller. A new save must succeed before the current season is replaced. An older tab cannot resurrect the previous season. Drivers updating from v1.6 keep earned mileage qualifications for the current season, learned skill access and any existing eligibility to retire. Future seasons use the new goals.
 

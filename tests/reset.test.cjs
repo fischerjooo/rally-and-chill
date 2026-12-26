@@ -148,3 +148,50 @@ test('permanent tuning rolls back the original cost on failed save across a pric
   assert.equal(g.saved().medals,7);
   assert.equal(g.saved().perks[0],3);
 });
+
+test('reviewing permanent songs before ascension spends nothing until confirmed',()=>{
+  const g=game({data:career()});
+  g.placeButtons();
+  const t=g.Trip,playing=g.Radio.playing,track=g.Radio.index;
+  tap(g,settings,'Ascension','Review New Game+','Review permanent songs');
+  assert.equal(g.Radio.playing,playing);
+  assert.equal(g.Radio.index,track);
+  assert.equal(t.data.wallet,5000);
+  tap(g,'Keep It Up • Buy 100 CR','Back to drive');
+  assert.equal(t.data.wallet,5000);
+  assert(!t.ownsSong(18));
+  tap(g,settings,'Ascension','Review New Game+','Review permanent songs',
+    'Keep It Up • Buy 100 CR','Keep It Up • Confirm 100 CR');
+  assert.equal(t.data.wallet,4900);
+  assert(!t.buySong(18));
+  const next=g.reload();
+  next.placeButtons();
+  assert.equal(next.Trip.data.wallet,4900);
+  tap(next,settings,'Ascension','Review New Game+','Start New Game+');
+  assert.equal(next.Trip.data.season,4);
+  assert(next.reload().Trip.ownsSong(18));
+});
+
+test('no song prompt without an affordable missing record',()=>{
+  for(const wallet of [99,2e5]){
+    const g=game({data:{...career(),wallet}});
+    if(wallet>99)for(let i=18;i<26;i++)assert(g.Trip.buySong(i));
+    g.placeButtons();
+    tap(g,settings,'Ascension','Review New Game+');
+    assert(!ids(g).includes('Review permanent songs'));
+    tap(g,'Cancel New Game+');
+  }
+});
+
+test('review skips owned pages and a failed record purchase rolls back',()=>{
+  const g=game({data:{...career(),wallet:2e5}});
+  for(let i=18;i<24;i++)assert(g.Trip.buySong(i));
+  g.placeButtons();
+  tap(g,settings,'Ascension','Review New Game+','Review permanent songs');
+  assert(ids(g).some(title=>title.includes('Buy 30')));
+  const wallet=g.Trip.data.wallet;
+  g.window.localStorage.setItem=()=>{throw Error('Storage disabled')};
+  assert(!g.Trip.buySong(24));
+  assert.equal(g.Trip.data.wallet,wallet);
+  assert(!g.Trip.ownsSong(24));
+});
