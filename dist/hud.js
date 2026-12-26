@@ -719,12 +719,19 @@ function home(now){
   icon(call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
   type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
   type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
+  const bonus=now<Trip.notice.bonusUntil&&Trip.notice.bonus;
+  if(active||bonus){
+    const label=active?Trip.dec(Trip.surge())+'x '+Math.ceil(d.boost)+'s':bonus;
+    const top=y-20;
+    rect(x,top,w-5,18,active?gold:green);
+    type(label,x+(w-5)/2,top+3,12,'#171125',w-10,.5)
+  }
   const fy=cy+sz*.5+3;
   rect(x,fy,w-5,3,'#453c52');rect(x,fy,(w-5)*clamp(active?d.boost/Trip.duration():d.charge/100),3,charged||active?gold:lavender);
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
   if(drive.burstCooldown>0){
-    if(!active)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
+    if(!active&&!bonus)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
       const progress=clamp(4-drive.burstCooldown-i);

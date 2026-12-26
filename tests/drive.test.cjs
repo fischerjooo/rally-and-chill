@@ -298,3 +298,17 @@ test('valley reflection follows the eye on the water plane without moving its ba
     near(x,b[i][0]);near(z,b[i][1]);near(u-b[i][2],2,.0001);
   });
 });
+
+test('manual boost eases into a modest wider view and respects reduced motion',()=>{
+  for(const reducedMotion of [false,true]){
+    const g=game({unlocked:true,reducedMotion,data:{charge:100}});
+    const focal=()=>g.camera().focal,base=focal();
+    assert(g.Trip.boost());
+    near(focal(),base);
+    g.Trip.data.boost-=1;
+    if(reducedMotion)near(focal(),base);
+    else assert(focal()<base*.99&&focal()>base*.97);
+    g.Trip.data.boost=0;
+    near(focal(),base);
+  }
+});

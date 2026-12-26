@@ -558,7 +558,12 @@ function lens(dt,now,instant=false){
   const classicFit=mix(.923,1,smooth((ratio-1.37)/.34));
   const freeFit=mix(.944,1,smooth((ratio-.96)/.36));
   let focal=unit*radius*mix(178*freeFit,198.61*classicFit,look.classic)*look.scale;
-  if(drive.burst&&!reduce)focal*=1-.045*smooth((2.4-drive.burst)/.25)*smooth(drive.burst/1.3);
+  if(!reduce){
+    const boost=Trip.data.boost;
+    const push=.022*smooth(((Trip.notice.launch||0)-boost)/.65)*smooth(boost/1.5);
+    const tap=.045*smooth((2.4-drive.burst)/.25)*smooth(drive.burst/1.3);
+    focal*=1-max(push,tap)
+  }
   // Follow the seat in camera space. Blend position and magnification about
   // that same point, keeping the driver visible throughout the lens change.
   const close=smooth(look.close);

@@ -193,6 +193,7 @@ const Trip=(()=>{
   }
   const rate=()=>baseRate()*(data.boost>0?surge():1)*(typeof Service==='undefined'?1:Service.output())*fuelFactor();
   // Integrate wear in chronological order across reserve and empty.
+  let boostBonus;
   function driveIncome(seconds,boosted,away,km){
     const burn=seconds>0?km*consumption()/100/seconds:0;
     const production=t=>typeof Service==='undefined'?t:Service.tick(t,away);
@@ -209,7 +210,10 @@ const Trip=(()=>{
       }
       return paid+production(t)*fuelFactor()
     }
-    const value=baseRate()*(run(boosted)*surge()+run(seconds-boosted));
+    const rate=baseRate(),span=run(boosted),factor=surge();
+    // This is a receipt only. The normal credit path pays the whole amount.
+    if(boosted&&boostBonus!=null)boostBonus+=rate*span*(factor-1)*(away?awayRate():1);
+    const value=rate*(span*factor+run(seconds-boosted));
     return away?value*awayRate():value
   }
   function credit(value,quiet=false){
@@ -338,8 +342,22 @@ const Trip=(()=>{
     if(!career.has('shop')||!shop[i]||data.bolts<shopCost(i)||data.shop[i]>=30)return false;
     data.bolts-=shopCost(i);data.shop[i]++;save();return true
   }
+  function spendBoost(over){
+    data.boost-=over;
+    if(over&&!data.boost&&boostBonus!=null){
+      notice.bonus='+'+fmt(boostBonus)+' CR';
+      notice.bonusUntil=performance.now()+2800;
+      const message='Boost bonus '+notice.bonus+', already credited';
+      boostBonus=null;
+      return message
+    }
+  }
   function boost(auto=false){
     if(!career.has('boost')||drive.pause||data.boost>0||data.charge<100)return false;
+    boostBonus=auto?null:0;
+    notice.launch=auto?0:duration();
+    notice.bonus=undefined;
+    if(!auto)document.getElementById('receipt').textContent='Boost. '+dec(surge())+' times driving income for '+duration()+' seconds.';
     data.boost=duration();data.charge=0;data.progress[2]++;if(!auto&&typeof Service!=='undefined')Service.challenge('boost');save();return true
   }
   // The reader looks 34 metres ahead along the actual road. One call per
@@ -445,7 +463,8 @@ const Trip=(()=>{
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over,false,fuelKm);
     credit(value);dispatch(dt);
-    data.boost-=over;
+    const message=spendBoost(over);
+    if(message)document.getElementById('receipt').textContent=message;
     // Earn four points over a full burst. Reloading cancels any unearned time.
     const bonus=Math.max(0,burstTime-over)*4/2.4;
     if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge()+bonus);
@@ -564,7 +583,9 @@ const Trip=(()=>{
       }
       const prints=career.mail(active);
       if(career.has('boost'))data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
-      data.boost-=boosted;data.chain=Math.max(0,data.chain-active);
+      const message=spendBoost(boosted);
+      if(message&&active<=4)document.getElementById('receipt').textContent=message;
+      data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
       if(active>4){
         const hours=Math.floor(active/3600),minutes=Math.floor(active%3600/60);
@@ -580,7 +601,7 @@ const Trip=(()=>{
         const pending=data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'';
         if(pending)notice.until=performance.now()+8000;
         notice.away={title,gains,fuel,crew,pending};
-        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
+        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }
@@ -661,6 +682,7 @@ const Trip=(()=>{
     drive.speed=cruiseSpeed();
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
     Guide.restore(state);
+    boostBonus=null;notice.launch=0;notice.bonus=undefined;
     if(!candidate)settle(now)
   }
   function leave(){
