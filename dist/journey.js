@@ -421,9 +421,9 @@ const Trip=(()=>{
   // bend, with no penalty for letting it pass during unattended driving.
   const pace={turn:0,window:0,last:0};
   function readBend(dt){
-    if(!career.has('boost')||!data.level[1]||typeof trackFrame!=='function')return;
+    if(!career.has('boost')||!data.level[1]||typeof cruiseTurn!=='function')return;
     pace.window=Math.max(0,pace.window-dt);
-    const bend=trackFrame(drive.meters).yaw-trackFrame(drive.meters+34).yaw;
+    const bend=cruiseTurn(drive.meters);
     if(Math.abs(bend)<.012)pace.last=0;
     if(Math.abs(bend)>.038&&Math.sign(bend)!==pace.last){
       pace.last=pace.turn=Math.sign(bend);pace.window=5

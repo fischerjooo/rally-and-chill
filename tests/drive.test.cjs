@@ -534,3 +534,43 @@ test('scenic skies share one projected light throughout a crossfade',()=>{
     }
   }
 });
+
+test('navigator calls match the lane in the forward-facing cockpit',()=>{
+  for(const meters of [70,141,431]){
+    const g=game({unlocked:true,data:{level:[1,1],charge:0}});
+    const side=vm.runInContext(`m=>{
+      drive.weights.fill(0);drive.weights[0]=1;drive.meters=m;
+      const f=trackFrame(m);
+      // Project a point ahead relative to the current tangent at yaw PI.
+      const offset=-(f.cs*(pathX(-m-34)-f.x)+34*f.sn);
+      Trip.tick(.01,0);
+      return offset
+    }`,g.window)(meters);
+    assert.equal(g.Trip.pace.turn,meters===70?0:Math.sign(side),'at '+meters+' m')
+  }
+});
+
+test('touring chevrons face into the bend from the outside rail',()=>{
+  const g=game({unlocked:true});
+  const sample=vm.runInContext(`meters=>{
+    m=meters;drive.weights.fill(0);drive.weights[0]=1;
+    const B=new Mesh(),signs=[],quad=B.quad;
+    B.quad=function(a,b,c,d,paint,...rest){
+      if(paint==='#18121b'&&Math.abs(a[2]+17)<1){
+        const centre=pathX(a[2]-m)-pathX(-m);
+        signs.push([Math.sign(a[0]-centre),Math.sign(a[0]-c[0])])
+      }
+      return quad.call(this,a,b,c,d,paint,...rest)
+    };
+    roadCourse(B,new Mesh(),new Mesh(),courseCamera(lens(0,0,true)));
+    return signs
+  }`,g.window);
+  for(const [meters,turn] of [[68,0],[141,-1],[431,1]]){
+    const signs=sample(meters);
+    assert.equal(signs.length,turn?4:0);
+    for(const [outside,tip] of signs){
+      assert.equal(outside,turn);
+      assert.equal(tip,turn)
+    }
+  }
+});
