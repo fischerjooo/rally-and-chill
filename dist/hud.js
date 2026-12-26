@@ -795,15 +795,15 @@ function home(now){
   const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.event()&&!Service.roadResult();
   if(boost&&!!boost.cue!==!!cue){
     boost.cue=cue;
-    const extra=cue?20:0;
+    const extra=cue?23:0;
     boost.style.top=hudBounds.top+(y-extra)*k+'px';
     boost.style.height=(h+extra)*k+'px'
   }
   if(cue){
     const label=(GamepadInput.active?'A ':hudBounds.touch?'Tap ':'X ')+(d.charge>82?'to fill':'+18%');
-    rect(x,y-20,w-5,18,green);
-    type(label,x+(w-5)/2,y-17,12,'#171125',w-10,.5);
-    if(!reduce)rect(x,y-3,(w-5)*clamp(Trip.pace.window/5),2,white)
+    rect(x,y-20,w-2,18,green);
+    type(label,x+w/2,y-17,12,'#171125',w-15,.5);
+    if(!reduce)rect(x,y-3,(w-2)*clamp(Trip.pace.window/5),2,white)
   }
   icon(call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
   type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
