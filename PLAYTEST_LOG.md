@@ -1587,3 +1587,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Follow an unattended return with a crew reward pending. Check whether the receipt helps the driver distinguish what was credited from what still needs collecting. S36 amber rectangle remains unconfirmed.
 
 **Checkpoint** 47 passes and 76 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 48 · Reliable individual payouts
+
+- **Problem and impact** High. After a simulated 12-hour absence, a newer save arrived while Crew was open. Collect showed 490 spendable bolts and announced a payout even as the save warning appeared. Reload restored 13 bolts with 484 still pending. Individual jobs and stages shared the failure.
+- **Improvement 77** Single claims now use the grouped reward save and rollback path. A failed write leaves the cargo, progress, credits, bolts and kits intact. The live receipt gives recovery instructions. Successful stages also announce the kit.
+- **Before and after** Replayed Garage → Crew → Collect at 320×568 touch and 1280×720 mouse. The stale tab now keeps 6 bolts and the pending cargo. After reloading the newer 13-bolt save, a rapid double activation banked 484 bolts once in one revision. Reload confirmed 497 and no cargo in WebGL and software rendering.
+- **Verification** Six regression tests failed before and passed after, covering quota and retry, newer saves and future formats. All 38 season and cruise tests passed. Economy simulation matched the previous baseline byte for byte. Compressed code 202,537 of 204,800 bytes. Save format unchanged.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Held prior assessments outside this replay. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** The return summary names Crew without a path to inspect the cargo. Test a direct review action without automatic collection. S36 amber rectangle remains unconfirmed.
+
+**Checkpoint** 48 passes and 77 improvements including the initial series. Verify exact PR, main and deployment.
