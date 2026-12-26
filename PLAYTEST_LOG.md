@@ -1829,3 +1829,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** The endgame wallet still outgrows purchases. No evidence of changed long-term behavior yet. S69 recover code headroom and investigate repeated return decisions before adding any mechanic.
 
 **Checkpoint** 68 passes and 110 improvements including the original series. Verify independent review, PR, main and deployment.
+
+### S69 · Startup requests and compressed headroom
+
+- **Problem and impact** Medium. Seven script requests competed with early image loads, with only 491 compressed bytes of code budget left.
+- **Change** #111 Group adjacent font, renderer, world and career code in execution order. Preserve strict mode and the separate radio, PWA and interface entries. Tighten the script ceiling to four in both release channels. No new dependencies.
+- **Playtest and verification** Local nested Pages origin, Chromium SwiftShader, simulated 100 ms latency and uncapped throughput. Three new contexts per layout and build, each followed by a worker-controlled load. Compared Show me by touch and mouse with screenshots. All four warm scripts used the worker. Median cold script completion 344 → 237 ms at 390×844 and 329 → 224 ms at 1280×720. First animation frame observing loaded and lastView, cold 2044 → 1662 and 2141 → 1874 ms, warm 1807 → 1326 and 2067 → 1931 ms respectively. Desktop warm script completion regressed 294 → 355 ms. Small sequential samples with variable rendering load. No real-device or CDN speed claim. Compressed code about 203,448 / 204,800 bytes, down 861.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical performance and screen reader speech unverified.
+- **Remaining issues and next priority** S70 inspect the champion return loop after a sponsor clear, especially repeated stage tracking and collection decisions. Avoid adding forced goals.
+
+**Checkpoint** 69 passes and 111 improvements including the original series. Gate on migration replay, independent approval, PR, main and Pages.

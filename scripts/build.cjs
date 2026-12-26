@@ -76,17 +76,20 @@ function build(out = '_site', env = process.env) {
   }
   // Compress adjacent scripts together. Keep the PWA entry separate so
   // offline.cjs can substitute its standalone implementation.
-  function bundle(name,files){
+  function bundle(name,...rows){
+    // Rows mirror the worker inventory. Keep classic script execution order.
+    const files=rows.flat();
     const tags=files.map(f=>'<script src="'+f+'"></script>').join('\n');
-    const code=files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
+    const code="'use strict';\n"+files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
-    change('sw.js',files.map(f=>"'"+f+"'").join(', '),"'"+name+"'");
+    change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
     fs.writeFileSync(path.join(out,name),code);
     for(const f of files)fs.unlinkSync(path.join(out,f))
   }
-  bundle('engine.js',['motor.js','soft.js','inside.js','celica.js']);
-  bundle('world.js',['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js']);
-  bundle('touring.js',['season.js','career.js','journey.js','service.js','bay.js','wheelbay.js','pit.js']);
+  bundle('touring.js',
+    ['type.js','motor.js','soft.js','inside.js','celica.js'],
+    ['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js'],
+    ['season.js','career.js','journey.js','service.js','bay.js','wheelbay.js','pit.js']);
   bundle('interface.js',['special.js','rally.js','rally-ui.js','league.js','book.js','gamepad.js','guide.js','hud.js']);
   fs.writeFileSync(path.join(out,'version.json'), JSON.stringify(m,null,2)+'\n');
   return m;

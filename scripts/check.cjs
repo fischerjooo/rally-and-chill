@@ -23,7 +23,7 @@ function checkShell(root) {
     assert(fs.existsSync(path.join(root,url.split('?')[0])), 'Missing asset '+url);
   }
   const sources = [...html.matchAll(/<script src="([^"]+)"/g)].map(m=>read(m[1],root));
-  if(root!=="dist") assert(sources.length<=7,"Keep startup within seven classic script requests");
+  if(root!=="dist") assert(sources.length<=4,"Keep startup within four classic script requests");
   for(const image of ["valley","rally","horizons"]) assert(html.includes('<link rel="preload" href="'+image+'.webp" as="image">'),"Missing early request for "+image);
   new vm.Script(sources.join('\n')); // classic-script global binding collisions
   const manifest = JSON.parse(read('manifest.webmanifest',root));
