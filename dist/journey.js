@@ -434,8 +434,12 @@ const Trip=(()=>{
     if(!career.has('boost')||drive.pause||!pace.turn||data.charge>=100)return false;
     pace.turn=0;pace.window=0;
     const gift=Math.ceil(rate()*(4+.4*data.level[1]));
-    data.charge=Math.min(100,data.charge+18);
-    credit(gift,true);show('pace note  +'+fmt(gift)+' CR','#ffda89',1.7);save();return true
+    const gain=Math.min(100-data.charge,18);
+    data.charge+=gain;
+    credit(gift,true);
+    show('+'+fmt(gift)+' CR  '+(gain<.01?'full charge':'+'+dec(gain)+'% charge'),'#ffda89',1.7);
+    document.getElementById('receipt').textContent=notice.text;
+    save();return true
   }
   function tune(i,automatic=false){
     if(!career.tab(5)||!career.station(i))return false;

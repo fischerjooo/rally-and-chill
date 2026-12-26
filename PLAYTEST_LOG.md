@@ -1746,3 +1746,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S61 test whether the first bend call is legible and rewarding on the road after hiring. Review route identity in motion. No long-term score increase from early-career work.
 
 **Checkpoint** 60 passes and 97 improvements including the initial series. Verify exact PR, main and deployment.
+
+## Sunset S61 · Make navigator calls playable
+
+- **Problem and impact** Medium. A hired navigator changed the small lightning bolt to a green turn arrow for five seconds. The control still said Boost and the receipt reported only CR. A desktop screenshot consumed the first call window. Calls remain optional with no penalty.
+- **Improvement 98** Reuse the speed control for a timed, directly tappable charge cue. Keep the same focused element while its accessible name describes the vehicle-relative bend. Use existing steering geometry. Suppress the extra strip for stacked controls, active boost, bonus receipts and road events. Reduced motion omits the countdown animation.
+- **Improvement 99** Show and announce credits and actual charge together, capped at 100%. A 94% boost meter gains six points. A consumed call cannot pay twice.
+- **Playtest and comparison** Simulated opening progression through the navigator and boost unlock. Live 320×568 touch and 1280×720 mouse drives showed the original ambiguous arrow, then paid +10 CR and +18% charge from the new cue. Desktop waited for another bend after capturing the first. An initial browser run caught use of the bonus state before initialization. Fixed and added a rendered regression.
+- **Verification** Checked both turn directions at 12 target sizes plus 568×320 in reduced-motion fallback. Cue hit testing, focus retention, capped receipt and restoration to Boost passed. Unit regression covers save and repeated activation. All 39 economy samples unchanged. Compressed code 203,952 of 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.7 · UI 8.9 · UX 9 · CG 8.5 · FF 8.3 · GF 8.4 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S62 compare the first route transitions and inspect whether each place feels distinct on the road. Keep enough compressed headroom for maintenance.
+
+**Checkpoint** 61 passes and 99 improvements including the initial series. Verify exact PR, main and deployment.
