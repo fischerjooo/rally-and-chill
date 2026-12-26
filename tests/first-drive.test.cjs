@@ -242,3 +242,33 @@ test('the first fitted engine accelerates promptly toward its new cruise speed',
     assert.equal(g.drive.pickup,0);
   }
 });
+
+test('fast taps retain visual feedback until click without acting on release',()=>{
+  const g=game({unlocked:true}),queue=[];
+  g.window.requestAnimationFrame=fn=>queue.push(fn);
+  g.placeButtons();
+  const b=g.button('Garage'),touch={button:0,pointerType:'touch'};
+  const tap=()=>{
+    for(const e of ['pointerdown','pointerup','lostpointercapture','pointerleave'])b.emit(e,touch)
+  };
+  tap();
+  assert.equal(b['data-press'],'');
+  assert.equal(g.button('Garage'),b);
+  queue.shift()();
+  assert.equal(b['data-press'],'');
+  queue.shift()();
+  assert.equal(b['data-press'],undefined);
+  tap();
+  b.emit('pointerdown',touch);
+  while(queue.length)queue.shift()();
+  assert.equal(b['data-press'],'');
+  b.emit('pointercancel',touch);
+  assert.equal(b['data-press'],undefined);
+  b.emit('pointerdown',{button:0,pointerType:'mouse'});
+  b.emit('pointerleave',{pointerType:'mouse'});
+  assert.equal(b['data-press'],undefined);
+  tap();
+  b.click();
+  assert.equal(b['data-press'],undefined);
+  assert(g.button('Back to drive'))
+});

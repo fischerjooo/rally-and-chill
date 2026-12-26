@@ -1859,3 +1859,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S72 isolate pre-dispatch latency and visual acknowledgement with the GPU under load. Preserve deliberate release, cancellation, keyboard activation and save safety.
 
 **Checkpoint** 71 passes and 114 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S72 · Quick touch feedback
+- **Problem and impact** Medium. All 16 fast Garage and Back taps lost the highlight before the first animation callback. The browser delivered down and up within one frame, then click a median 32 ms after that callback. Players had no visible acknowledgement during the wait.
+- **Profiling** 390×844 Chromium SwiftShader. Suppressing 3D draws for diagnosis alone reduced median pointer dispatch from 131 to 13 ms while drawing controls cost about 1 ms. A separate controls layer did not help. Explicit graphics flush improved p95 in 40 taps but regressed on a reversed 96-tap replay. Discarded both.
+- **Change** #115 Preserve the existing highlight for one frame when touch release precedes a delayed click. Clear on click, blur or cancellation and expire independently if no click arrives. A later press supersedes pending cleanup. Only click activates the button.
+- **Verification** 16/16 touch samples had a connected, highlighted button at the first callback, a median 39 ms ahead of click. This measures style availability, not display latency. Captured the intermediate frame with controlled animation callbacks. Touch, mouse, Enter, Space and return navigation worked in 320×568 and 1280×720 reduced-motion replays. Regression failed before the change, all 15 first-drive tests passed after.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** Graphics queue latency persists. S73 investigate the advanced return banner that groups 15 features behind a credit tap and a second navigation step. Check discovery without adding prompts.
+
+**Checkpoint** 72 passes and 115 improvements including original series pending independent review, PR, main and Pages replay.
