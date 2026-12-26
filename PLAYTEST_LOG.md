@@ -1952,3 +1952,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S81 independently review the road after the championship, especially the cadence and visual priority of automatic photo earnings versus active decisions. Check whether repeated small receipts distract from driving before changing feedback.
 
 **Checkpoint** 80 passes and 125 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S81 · Protect return actions from automatic photos
+
+- **Problem and severity** High. Independent review reproduced both return actions disappearing within 0.5 seconds on a near-ready camera. A new postcard or a 159/160 album completion replaced the ten-second report. A full album stayed quiet.
+- **Change #126** Quiet automatic photo notices while the return report is live. Still capture, pay and save the shot. Manual feedback and the original report deadline remain unchanged. An automatic set or credit unlock during the report earns its reward without a separate popup.
+- **Before and after** Loaded a simulated one-minute absence with low fuel and four bolts at 320×568, 568×320, 844×390 and 1280×720. Before, a new +20 CR message displaced both actions. After, the album gained its first print and both actions stayed available. Opened Crew through the report on all four layouts.
+- **Verification** Regression failed on the old behavior. All 24 touring tests now pass including incoming CR, crew inventory, unchanged deadline, empty and full albums, 159→160 completion, expiry and manual feedback.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. No physical-device or assistive speech measurements.
+- **Remaining issues and next priority** S82 check whether passive part purchases and new earnings milestones can also displace return actions. Avoid suppressing intentional player feedback. Then reassess visual road quality and interaction pacing.
+
+**Checkpoint** 81 passes and 126 improvements including original series pending independent review, PR, main and Pages replay.
