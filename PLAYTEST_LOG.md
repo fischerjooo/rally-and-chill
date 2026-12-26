@@ -1898,3 +1898,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Permanent choices increase the cost of mistakes. Assess skill balance over longer careers. S76 resume the deferred short landscape return layout and rotation checks.
 
 **Checkpoint** 75 passes and 120 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S76 · Short landscape returns
+- **Problem and impact** High. At 568×320 the sprint forced a low-fuel cargo report down over the car. Refuel and Review crew cargo both disappeared. At 844×390 the stack obscured the centre of the road.
+- **Change** #121 Place driving prompts on the left and returns on the right in short landscape layouts. Keep each position stable when the other expires. Share report geometry with the buttons and account for scaling to retain 44 CSS pixel sprint and return targets.
+- **Playtest** Paired Chromium replays on 568×320, 844×390, 320×568 and 1280×720 using a simulated hour away and a triggered sprint. At 568×320 the obstruction ended around y=180 instead of 230. Both actions stayed available. No changes to production or save data.
+- **Verification** Regression failed before. All 65 drive, guide and touring tests passed after. Extended the test report timer for a rotation replay through portrait, 568×320, 667×375, 844×390 with simulated 32 px side and 12 px bottom insets, and back. All three button centres hit the intended controls. Refueled, won one bolt and reviewed 64 still unclaimed. Collected once and reloaded with zero cargo and 65 bolts.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical device ergonomics and screen reader speech unverified.
+- **Remaining issues and next priority** S77 reproduce independent evidence of Auto DJ reducing offline rewards based on departure timing. Check station ownership and print gains before adjusting permanent skill benefits.
+
+**Checkpoint** 76 passes and 121 improvements including original series pending independent review, PR, main and Pages replay.
