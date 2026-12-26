@@ -432,3 +432,43 @@ test('the High Desert cluster follows the road bend outside the driving lane',()
   })()`,g.window);
   assert.deepEqual([...offsets],[0,-43,-86]);
 });
+
+test('cruise roads have distinct bends, matched steering and stable pace-note frequency',()=>{
+  const g=game({unlocked:true});
+  const sample=vm.runInContext(`i=>{
+    drive.weights.fill(0);drive.weights[i]=1;drive.scene=i;
+    const signature=[],step=.01;
+    let notes=0,last=0,peak=0,error=0;
+    for(let m=0;m<2000*Math.PI;m+=2){
+      const yaw=trackFrame(m).yaw,bend=yaw-trackFrame(m+34).yaw;
+      if(m%100===0){
+        signature.push(Math.round(bend*1000));
+        const slope=(pathX(-m+step)-pathX(-m-step))/(2*step);
+        error=max(error,Math.abs(Math.tan(yaw)-slope))
+      }
+      peak=max(peak,Math.abs(bend));
+      if(Math.abs(bend)<.012)last=0;
+      if(Math.abs(bend)>.038&&Math.sign(bend)!==last){last=Math.sign(bend);notes++}
+    }
+    return {signature:signature.join(),notes,peak,error}
+  }`,g.window);
+  const roads=Array.from({length:10},(_,i)=>sample(i));
+  assert.equal(new Set(roads.map(r=>r.signature)).size,10);
+  for(const road of roads){
+    assert.equal(road.notes,roads[0].notes);
+    assert(road.peak<.104&&road.error<1e-7);
+  }
+});
+
+test('cruise transitions blend lane position and tangent together',()=>{
+  const g=game({unlocked:true});
+  const frame=vm.runInContext(`(a,b,r)=>{
+    drive.weights.fill(0);drive.weights[a]=1-r;drive.weights[b]=r;
+    return trackFrame(327)
+  }`,g.window);
+  for(let i=0;i<10;i++){
+    const j=(i+1)%10,a=frame(i,j,0),b=frame(i,j,1),mid=frame(i,j,.5);
+    near(mid.x,(a.x+b.x)/2);
+    near(Math.tan(mid.yaw),(Math.tan(a.yaw)+Math.tan(b.yaw))/2);
+  }
+});

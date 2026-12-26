@@ -1633,3 +1633,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Compare cruise road silhouettes at matched distances. Measure bend prompts before changing geometry and leave timed stages alone.
 
 **Checkpoint** 51 passes and 82 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 52 · Cruise road variety
+
+- **Problem and impact** Medium. Comparing nine unlocked environments at the same camera angle and distance revealed identical bends. The landscape changed but the road repeated, particularly noticeable on long auto tours.
+- **Improvement 83** Biomes share a broad sweep with individual amplitudes and secondary curves. Pine Forest and Night City have straighter approaches, with longer sweeps in High Desert. The lane, steering tangent and cockpit use the same blended geometry. Timed rally courses retain their original functions.
+- **Before and after** Compared nine environments at 120 metres in 390×844 and 1280×720 WebGL. Independent critique found meaningful but subtle differences. Canyon and Desert still look similar at that point. Pinned Pine Forest from Garage, switched to cockpit and watched a controlled three-second transition into Canyon in WebGL and reduced-motion fallback. No page errors or nonfinite samples. Largest sampled yaw change was 0.0032 radians.
+- **Verification** All 25 drive tests passed including numerical slope, lane blending and fixed-road pace-note counts over a full repeating cycle. Ten one-hour auto-tour simulations at constant speeds from 86 to 320 with both motion scales differed by at most one note per hour from baseline. This measures prompts, not player collections. All 39 economy snapshots matched. Compressed code 203,555 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. No claim of higher frame rates or hardware testing.
+- **Remaining issues and next priority** Check whether players can tell what to do during a drag challenge without shifting attention away from the road, especially with reduced motion and in the cockpit.
+
+**Checkpoint** 52 passes and 83 improvements including the initial series. Verify exact PR, main and deployment.
