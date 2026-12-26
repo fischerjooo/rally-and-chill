@@ -172,7 +172,13 @@ test('the pump distinguishes a full tank from wear and names the next repair',()
   s.tick(4000);
   t.data.fuel=0;
   Pit.open();
+  const before=t.dec(t.rate()),full=t.dec(t.rate()/t.fuelFactor());
+  const change=before+' to '+full+' CR/s';
+  assert(g.button('Refuel')['aria-description'].includes(change));
   g.button('Refuel').click();
+  assert.equal(t.dec(t.rate()),full);
+  assert(g.button('Refuel')['aria-description'].includes(change));
+  assert(g.button('Refuel')['aria-description'].includes(s.loss()+'%'));
   assert.equal(g.button('Refuel')['aria-disabled'],'true');
   assert(s.loss()>0);
   const due=s.recommend();
