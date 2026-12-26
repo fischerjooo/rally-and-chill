@@ -68,7 +68,7 @@ const Book=(()=>{
     const H=tab===1&&portrait&&!flat?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
-    const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:37):48;
+    const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
     const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
@@ -144,6 +144,7 @@ const Book=(()=>{
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
     const color=colors[tab],gap=mh<254?4:6,little=mw<368;
     const available=tabs(),count=catalog();
+    const tools=nav?available.filter(i=>i>=5):[],primary=available.length-tools.length;
     const rows=(r,n,cols=2,from=0,height=mh,width=mw)=>{
       const cw=(width-gap*(cols-1))/cols,rh=(height-gap*(n-1))/n;
       return [X+(r%cols)*(cw+gap),top+from+floor(r/cols)*(rh+gap),cw,rh]
@@ -231,23 +232,26 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const cashW=min(236,W*.63-40);
-      text(tab===2?League.title():tab===7?'settings':titles[tab],X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
-      money(x+W-53,y+head*.5-16,cashW,true);
+      const title=tab===2?League.title():tab===7?'settings':titles[tab];
+      const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
+      if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
+      money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
       if(flat)box(ix-7,top,1,h,edge);else if(!L.first)box(X,iy-5,w,1,edge)
     }
-    const hovering=hit('close','Back to drive',[x+W-47,L.first?y:y+4,44,L.first?head:head-6],go);
+    const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
     if(nav)for(const [index,i] of available.entries()){
-      const tw=w/available.length,tx=X+tw*index,ty=y+head,on=hit('tab'+i,titles[i],[tx,ty,tw,nav],()=>open(i));
-      if(on||i===tab)box(tx,ty,tw-2,nav,i===tab?'#372f4e':'#483956');
-      if(i===tab)box(tx,ty+nav-3,tw-2,3,color);
+      const utility=i>=5,tw=utility?44:w/primary,th=utility?head:nav;
+      const tx=utility?x+W-47-44*(available.length-index):X+tw*index,ty=utility?y:y+head;
+      const on=hit('tab'+i,titles[i],[tx,ty,tw,th],()=>open(i));
+      if(on||i===tab)box(tx,ty,tw-2,th,i===tab?'#372f4e':'#483956');
+      if(i===tab)box(tx,ty+th-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
-      const side=min(20,nav-25),center=tx+tw/2-1;
+      const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
-      pic(names[i],center-side/2,ty+2,side,ink);
-      const caption=i===7&&tw>=70?'settings':tw>=70?titles[i]:shortTabs[i];
-      text(caption,center,ty+nav-19,tw<44?11:12,ink,tw-6,.5);
+      pic(names[i],center-side/2,ty+max(4,(th-37)/2),side,ink);
+      const caption=tw>=70?titles[i]:shortTabs[i];
+      text(caption,center,ty+th-16,tw<=44?11:12,ink,tw-6,.5);
       if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
         box(tx+tw-8,ty+3,4,4,gold)
     }

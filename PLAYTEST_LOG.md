@@ -1768,3 +1768,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Road rhythms still repeat. S63 address the independent review finding that Garage opens with focus on the document and eight 36 px wide tabs at 320 px. Check every destination, keyboard return and landscape.
 
 **Checkpoint** 62 passes and 101 improvements including the original series. Verify exact PR, main and Pages before publishing the result.
+
+### S63 · Garage hierarchy and keyboard return
+
+- **Problem and impact** High for keyboard users. Enter from Garage could strand focus on the document. At 320×568 eight adjacent tabs were only 36.25 px wide, giving album browsing and tuning equal prominence.
+- **Changes** #102 Separate the five career destinations from three header shortcuts for radio, album and settings. One activation per destination, no new panels. The current page replaces repeated lifetime earnings in the expanded header. Lifetime totals remain on the road. #103 Focus the selected page on keyboard entry and restore the opener on exit. Keep confirmation and pause behavior. A stationary mouse over rebuilt controls no longer overrides keyboard mode.
+- **Playtest and verification** Advanced Chromium careers, touch and keyboard, before and after. All eight destinations reachable at 320×568, 568×320 and 1280×720. Main row 58×46 on compact Garage, header shortcuts 44×44. Landscape Garage row grew from 37 to 44 high at 568. Checked center hit targets across 12 viewport sizes and two landscapes during development. Scaling at 844×390 yielded 43.3 px controls. Enter → selected Car → Escape → Garage now has a browser regression. First attempt stole Resume focus, corrected and reran 27 reset and reveal tests. No save or simulation changes. Compressed code about 203,767 / 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.5 · FF 8.3 · GF 8.4 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Header shortcuts sit farther from the bottom. Physical thumb reach, screen reader speech and hardware performance unverified.
+- **Remaining issues and next priority** S64 reproduce the fuel versus total income penalty on return and measure recovery at the repair action. Compact Pit and Buy targets still merit attention.
+
+**Checkpoint** 63 passes and 103 improvements including the original series. Gate on exact PR review, main and Pages.
