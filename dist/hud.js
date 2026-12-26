@@ -158,8 +158,16 @@ function layoutHUD(){
   margin=min(39,hw*.041);mt=min(32,hh*.047);mb=min(28,hh*.033);
   dirty=true;if(logo)placeButtons()
 }
+let bookOrigin;
 function switchMenu(which){
-  cursor=-1;hot='';menu=which;hidden=false;asleep=false;placeButtons();dirty=true
+  const entering=which==='book'&&menu!=='book',returning=menu==='book'&&which==='home';
+  if(entering)bookOrigin=document.activeElement?.padBox?.id;
+  cursor=-1;hot='';menu=which;hidden=false;asleep=false;placeButtons();dirty=true;
+  if(keyboard&&!GamepadInput.active&&(entering||returning&&bookOrigin)&&document.activeElement?.padBox?.id!=='cancel'){
+    const target=entering?buttons.find(b=>b.padBox.id==='tab'+Book.tab()):
+      buttons.find(b=>b.padBox.id===(drive.pause?'boost':bookOrigin))||buttons.find(b=>b.padBox.id==='garage');
+    (target||buttons[0])?.focus({preventScroll:true})
+  }
 }
 function updateMenu(){placeButtons();dirty=true}
 function changeCamera(){nextCamera();updateMenu()}
@@ -214,10 +222,11 @@ function button(label,x,y,w,h,action,id){
   b.style.cssText='left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+w*k+'px;height:'+h*k+'px;min-height:0';
   const release=()=>b.removeAttribute('data-press');
   b.addEventListener('pointerdown',ev=>{
+    keyboard=false;
     if(ev.button===0&&b.getAttribute?.('aria-disabled')!=='true')b.setAttribute('data-press','')
   });
   for(const name of ['pointerup','pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(name,release);
-  b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='touch'||GamepadInput.active)return;keyboard=false;hot=id;dirty=true});
+  b.addEventListener('pointermove',ev=>{if(ev.pointerType==='touch'||GamepadInput.active||hot===id)return;keyboard=false;hot=id;dirty=true});
   b.addEventListener('pointerleave',()=>{if(!GamepadInput.active&&!keyboard&&hot===id){hot='';dirty=true}});
   b.addEventListener('click',ev=>{
     ev.stopPropagation();
@@ -371,7 +380,7 @@ function placeButtons(){
     target?.focus({preventScroll:true})
   }
 }
-function money(r,y,maxW,mini=false){
+function money(r,y,maxW,mini=false,heading){
   const d=Trip.data,small=mini||maxW<202;
   const h=small?16:20;
   const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
@@ -380,7 +389,7 @@ function money(r,y,maxW,mini=false){
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
-  const total='EARNED '+Trip.fmt(d.earned),ht=12;
+  const total=heading||'EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
   type(total,r,ty,ht,mini?lavender:white,maxW,1);
   if(mini||hidden||screenMode||firstPayout()||!Trip.career.tab(2)||Trip.notice.away&&performance.now()<Trip.notice.until)return;
