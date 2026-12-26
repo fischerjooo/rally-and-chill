@@ -223,7 +223,7 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
-    if(id==='cargo'&&ev.detail){
+    if((id==='cargo'||id==='fit')&&ev.detail){
       reviewUntil=performance.now()+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -250,9 +250,9 @@ function button(label,x,y,w,h,action,id){
   buttons.push(b);nav.appendChild(b)
 }
 let reviewUntil=0,reviewX,reviewY;
-// A second tap could land on a route tile or the backdrop after opening Crew.
+// Do not pass a repeat tap through to newly exposed controls.
 function repeatedReview(ev){
-  return menu==='book'&&ev.detail&&performance.now()<reviewUntil&&
+  return ev.detail&&performance.now()<reviewUntil&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
 function cargoBox(){
@@ -286,7 +286,10 @@ function homeBoxes(){
     items.push([label,x,y,w,sz,action,id]);x+=w
   }
   if(C.has('rally'))add('Rally','rally',flag,()=>RallyUI.open());
-  if(C.tab(0))add('Garage','garage',first?min(167,space):slot,()=>Book.open(0));
+  if(first&&C.tab(0)&&Trip.can(0))add('Buy engine','fit',min(215,space),()=>{
+    if(!Trip.data.level[0]&&Trip.buy(0))placeButtons()
+  });
+  else if(C.tab(0))add('Garage','garage',slot,()=>Book.open(0));
   if(C.has('pit'))add('Pit stop','pit',pit,()=>Pit.open());
   if(C.tab(5))add('Radio stations','fm',slot,()=>Book.open(5));
   if(C.has('photo'))add('Take postcard','shot',slot,()=>{Trip.snap();dirty=true});
@@ -331,6 +334,7 @@ function placeButtons(){
     roadKeys=controlKey(boxes);
     boxes.forEach(b=>{
       button(...b);
+      if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
     });
     const e=Service.event();
@@ -364,7 +368,7 @@ function money(r,y,maxW,mini=false){
   const total='EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
   type(total,r,ty,ht,mini?lavender:white,maxW,1);
-  if(mini||hidden||screenMode||!Trip.career.tab(2))return;
+  if(mini||hidden||screenMode||!Trip.career.tab(2)||Trip.notice.away&&performance.now()<Trip.notice.until)return;
   const goal=Trip.career.hud(),gap=min(small?54:78,maxW-min(maxW,total.length*ht*.834)-9);
   const start=r-min(maxW,total.length*ht*.834)-9-gap,seg=max(0,(gap-10)/6);
   for(let i=0;i<6;i++){
@@ -721,13 +725,12 @@ function home(now){
         icon('star',cx+5,cy-21-2*lift,9*(1-f),cyan)
       }
     }
-    if(key==='garage'&&w>70){
-      const a=reduce?0:Math.round(1.7*sin(now/273));
+    if(key==='fit'){
       shadow(false);
-      rect(x+4,cy-17,w-8,34,hover?white:green);rect(x+7,cy+17,w-14,3,'#417664');
-      icon('garage',x+14,cy-10,20,'#142124');
-      type('fit engine',x+42,cy-7,14,'#142124',w-69);
-      icon('next',x+w-23+a,cy-6,13,'#142124');
+      rect(x,cy-22,w,44,hover?white:green);
+      icon('garage',x+7,cy-11,22,'#142124');
+      type('Fit engine  12 CR',x+36,cy-16,14,'#142124',w-43);
+      type('+0.65 CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
       shadow();continue
     }
     if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
@@ -750,7 +753,7 @@ function home(now){
   }
   shortcutHint(boxes);
   if(!box('boost')){
-    if(!Trip.career.tab(2))firstMiles(now,!!box('garage'));
+    if(!Trip.career.tab(2)&&!box('fit'))firstMiles(now,!!box('garage'));
     else type(Math.round(drive.speed)+' km/h',r,hh-mb-28,small?14:19,cyan,105,1);
     toast(now,hw/2,mt+86,min(315,hw-32));return
   }

@@ -69,7 +69,7 @@ test('returning drivers, offline returns and retirement have no duplicate lesson
 test('feature hints wait for the road, are seen once and follow purchases',()=>{
   const g=boot();
   g.tap('Skip intro');g.play(13,10);
-  g.placeButtons();g.tap('Garage');g.tick(3);
+  g.placeButtons();g.window.emit('keydown',{key:'b'});g.tick(3);
   assert.equal(g.Trip.data.lessons.length,0);
   g.tap('Back to drive');g.tick(.1);
   assert.match(g.title(),/garage.+engine/);

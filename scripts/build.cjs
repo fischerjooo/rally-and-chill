@@ -66,10 +66,14 @@ function build(out = '_site', env = process.env) {
     fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
   }
   // Omit indentation and standalone developer comments. Keep line numbers
-  // intact and leave shaders, multiline strings and license notices alone.
+  // intact. Only the two known GLSL sources may omit shader comments.
   for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
     const target=path.join(out,file), source=fs.readFileSync(target,'utf8');
-    if (!/[`]|\\\r?\n|@license|copyright/i.test(source))
+    if(file==='motor.js'&&!/@license|copyright/i.test(source)){
+      const shaders=source.replace(/const (VERTEX|FRAGMENT)=`[^`]*`/g,
+        block=>block.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,''));
+      fs.writeFileSync(target,shaders);
+    }else if (!/[`]|\\\r?\n|@license|copyright/i.test(source))
       fs.writeFileSync(target,source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,''));
   }
   // Compress adjacent scripts together. Keep the PWA entry separate so

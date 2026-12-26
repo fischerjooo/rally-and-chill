@@ -186,7 +186,7 @@ test('a first-time driver following only the suggested actions can finish within
       g.placeButtons();
       if(!t.career.tab(2)){
         if(id!=='garage0')continue;
-        click('Garage')
+        click('Buy engine');assert.equal(t.data.level[0],1);continue
       }else{click('Jobs and earnings');click(goal.action)}
       if(id==='cup'){
         cups++;

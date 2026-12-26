@@ -70,7 +70,7 @@ test('away receipt separates new crew cargo from spendable income',()=>{
 
 test('keyboard users can read the first price before buying',()=>{
   const g=game({data:{earned:13,wallet:13}});
-  g.placeButtons();g.button('Garage').click();
+  g.placeButtons();g.window.bindHUDKeys();g.window.emit('keydown',{key:'b'});
   assert.match(g.button('Buy engine')['aria-description'],/12 credits/);
   g.button('Buy engine').click();
   assert.match(g.button('Buy engine')['aria-description'],/16 credits/);

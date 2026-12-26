@@ -25,7 +25,7 @@ function noModes(g){
   assert(!t.stages.choose(0)&&!t.stages.ready()&&!t.train(0));
   assert(!s.pending()&&!s.event()&&!s.task()&&!s.loss());
   assert.deepEqual([g.drive.cam,g.look.zoom,g.drive.burst,t.gallery()],[0,1,0,0]);
-  assert.deepEqual(controls(g),t.career.tab(0)?['Garage','Drive settings']:['Drive settings']);
+  assert.deepEqual(controls(g),t.career.tab(0)?[t.data.level[0]?'Garage':'Buy engine','Drive settings']:['Drive settings']);
 }
 
 test('even a long idle return must earn every mode, beginning with a single engine',()=>{
@@ -108,9 +108,10 @@ test('an unattended old repair never penalizes a newly reset driver',()=>{
 
 test('first fit keeps both the next goal and the next purchase in reach',()=>{
   const g=game({width:320,height:568}),t=g.Trip;
-  g.play(13,1);g.placeButtons();g.button('Garage').click();
+  g.play(13,1);g.placeButtons();
   g.button('Buy engine').click();
   assert(!t.can(0));
+  g.button('Garage').click();
   g.button('Drive to first job').click();
   g.play(30,1);g.placeButtons();
   g.button('Garage').click();
@@ -122,7 +123,7 @@ test('first fit keeps both the next goal and the next purchase in reach',()=>{
 
 test('the compact garage quotes the next engine level and its real income gain',()=>{
   const g=game({width:320,height:568,data:{earned:60,wallet:60}}),t=g.Trip;
-  g.placeButtons();g.button('Garage').click();
+  g.window.bindHUDKeys();g.placeButtons();g.window.emit('keydown',{key:'b'});
   g.button('Buy engine').click();
   const quote=()=>g.button('Buy engine')['aria-description'];
   assert.match(quote(),/16 credits.*level 2.*0\.65 credits per second/i);
@@ -153,4 +154,39 @@ test('the compact garage keeps its purchase, drive and close targets thumb-sized
       assert(w>=44&&h>=44,name+' '+width+'×'+height);
     }
   }
+});
+
+test('the first priced fit keeps driving and cannot spend twice',()=>{
+  const g=game({width:320,height:568,data:{wallet:60,earned:60}});
+  g.placeButtons();
+  const fit=g.button('Buy engine');
+  assert.match(fit['aria-description'],/12 credits.*0.65.*6 kilometres/);
+  fit.click();fit.click();
+  assert.equal(g.Trip.data.wallet,48);
+  assert.equal(g.Trip.cruiseSpeed(),92);
+  assert.equal(g.reload().Trip.data.level[0],1);
+  g.button('Garage').click();
+  assert.match(g.button('Buy engine')['aria-description'],/16 credits/);
+});
+
+test('an unsaved first engine keeps the original car and balance for retry',()=>{
+  const g=game({data:{wallet:12,earned:12}}),store=g.window.localStorage,write=store.setItem;
+  store.setItem=()=>{throw Error('quota')};
+  assert(!g.Trip.buy(0));
+  assert.equal(g.Trip.data.wallet,12);assert.equal(g.Trip.data.level[0],0);
+  assert.equal(g.Trip.cruiseSpeed(),86);
+  assert.match(g.Trip.notice.text,/try again/);
+  store.setItem=write;
+  assert(g.Trip.buy(0));assert.equal(g.reload().Trip.data.level[0],1);
+});
+
+test('an old tab cannot fit over a newer garage or change its own paint',()=>{
+  const g=game({unlocked:true,data:{wallet:10000,earned:10000}}),t=g.Trip;
+  const winner={...g.saved(),revision:g.saved().revision+1,wallet:450};
+  g.window.localStorage.setItem('watchorama.roadbook.v1',JSON.stringify(winner));
+  const before=JSON.stringify(t.data);
+  assert(!t.buy(9));
+  assert.match(t.notice.text,/reload first/);
+  assert.equal(JSON.stringify(t.data),before);
+  assert.deepEqual(g.saved(),winner);
 });

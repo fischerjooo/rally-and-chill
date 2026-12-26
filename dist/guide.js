@@ -88,6 +88,7 @@ const Guide=(()=>{
     }
     age+=max(0,min(250,now-last));last=now;
     if(age>=5100){card=null;announce('');return}
+    if(card.key==='garage')return;
     const {name,hint,image}=card;
     const w=min(368,hw-2*margin),x=floor(hw/2-w/2);
     const t=reduce?1:smooth(age/270)*smooth((5100-age)/320);
@@ -107,7 +108,7 @@ const Guide=(()=>{
   const slides=[
     ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
     ['coin','Cruise','Earn CR even while you’re away.',4300],
-    ['garage','Upgrade','At 12 CR, open Garage for +6 km/h.',4200],
+    ['garage','Upgrade','Fit the engine for 12 CR and gain 6 km/h.',4200],
     ['jobs','First job','Fit engine. At 1 km tap CR for a bolt.',4200]
   ];
   let slide=0,since=0,manual=false;
