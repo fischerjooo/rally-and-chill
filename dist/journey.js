@@ -272,12 +272,14 @@ const Trip=(()=>{
       return false
     }
     if(typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9);
+    if(!automatic&&i===0&&data.level[0]===1)drive.pickup=.8;
     announceFit(i,automatic);return true
   }
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
     const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
-    if(i===0&&level%5===0&&!automatic){
+    if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed,tints[tier],1.9);
+    else if(i===0&&level%5===0&&!automatic){
       show('engine L'+level+'  '+consumption()+' L/100 km',tints[tier],2.7)
     }else if(grades(i).includes(level)&&level>1){
       show(parts[i]+(level===limit[i]?' mastered':' upgraded')+'  L'+level+speed,tints[tier],2.5)
