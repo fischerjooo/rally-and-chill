@@ -1888,3 +1888,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S75 reduce short landscape obstruction during overlapping returns and driving events. Keep targets aligned through rotation, and investigate longer-term reward pacing after the layout work.
 
 **Checkpoint** 74 passes and 118 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S75 · One fixed skill tree
+- **Player priority and impact** High. Alternative presets and free refunds conflicted with the requested permanent choices. The previous Skills view offered three secondary controls around the tree and hid useful progress behind refund instructions.
+- **Changes** #119 Remove preset selection and switching, single refunds, full refunds and their gameplay handlers. Keep legacy allocations on disk with the previously active slot as the sole playable tree. State the commitment above the tree, in accessible Learn descriptions and in guidance. Keep the independent team purchase for car parts. #120 Roll back a failed skill write including its legacy snapshot, so a failed spend cannot consume a point.
+- **Playtest** In Chromium at 320×568, 568×320 and 1280×720, opened Garage and Skills with a third slot active. Compared the tree before and after, bought Focus and reloaded. Four spent ranks became five, 14 unspent became 13 and inactive allocations remained intact. Also played an empty first-unlock tree and used confirmed full reset on mobile and ascension on desktop in disposable careers. Both reloaded with zero spent ranks. One Learn press remains one purchase.
+- **Verification** Eight focused tests initially failed on the prior behavior. All 60 career, economy, gamepad and reveal tests passed after implementation. Covered old first, second and third allocations, prerequisite enforcement, rank caps, automation, quota rollback, permanent spending, direct handler absence and both resets.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** Permanent choices increase the cost of mistakes. Assess skill balance over longer careers. S76 resume the deferred short landscape return layout and rotation checks.
+
+**Checkpoint** 75 passes and 120 improvements including original series pending independent review, PR, main and Pages replay.

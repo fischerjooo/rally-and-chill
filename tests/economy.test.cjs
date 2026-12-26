@@ -161,7 +161,7 @@ test('unreadable saves and disabled storage leave a playable game', () => {
   assert.equal(guest.Service.pending(), 0);
 });
 
-test('skills require prerequisites, persist per build and can fund automatic purchases', () => {
+test('skills require prerequisites, persist through reload and can fund automatic purchases', () => {
   const tab = game({unlocked:true,data: {earned: 2000, wallet: 500, cup: 1}});
   const {Trip} = tab;
   assert.equal(Trip.train(8), false);
@@ -170,11 +170,8 @@ test('skills require prerequisites, persist per build and can fund automatic pur
   assert.ok(Trip.mechanic(0));
   tab.play(3.1);
   assert.equal(Trip.data.level[0], 1);
-  Trip.build(1);
-  assert.equal(Trip.data.target, -1);
-  assert.equal(Trip.data.tree[8], 0);
   const restored = tab.reload().Trip;
-  restored.build(0);
+  assert.equal(restored.data.target, 0);
   assert.equal(restored.data.tree[8], 1);
   assert.equal(restored.spare(), restored.skillTotal() - 3);
 });
@@ -218,28 +215,37 @@ test('part payback excludes temporary boost and non-income parts',()=>{
   assert.equal(t.payback(0),null);
 });
 
-test('one-point refunds preserve dependent skills and other sets across reload', () => {
-  const tab = game({unlocked:true, data:{earned:5000, wallet:500, cup:1}});
-  const t = tab.Trip;
-  assert.ok(t.train(1));
-  t.build(1);
-  for (const i of [0,0,3]) assert.ok(t.train(i));
-  const spare = t.spare();
-  assert.ok(t.refundPoint(0));
-  assert.equal(t.spare(), spare + 1);
-  assert.equal(t.refundPoint(0), false);
-  assert.ok(t.refundPoint(3));
-  assert.equal(t.refundPoint(3), false);
-  assert.ok(t.train(2));
-  const saved = tab.reload().Trip;
-  assert.deepEqual(Array.from(saved.data.tree.slice(0,4)), [1,0,1,0]);
-  assert.equal(saved.spare(), spare + 1);
-  saved.build(0);
-  assert.equal(saved.data.tree[1], 1);
-  for (const i of [2,5,8]) assert.ok(saved.train(i));
-  assert.ok(saved.mechanic(0));
-  assert.ok(saved.refundPoint(8));
-  assert.equal(saved.data.target, -1);
+test('legacy skill spending remains fixed through reload until ascension or new game',()=>{
+  for(const reset of ['prestige','reset']){
+    const tab=game({unlocked:true,data:{earned:1e7,cup:3,build:1,builds:[[2],[2,0,0,1],[0,2]]}});
+    const t=tab.Trip,spare=t.spare();
+    assert.equal(t.refundPoint,undefined);
+    assert.equal(t.build,undefined);
+    for(const i of [-1,12,.5,'1'])assert.equal(t.train(i),false);
+    for(const i of [2,5,8])assert(t.train(i));
+    assert(t.mechanic(0));
+    const saved=tab.reload().Trip;
+    assert.equal(saved.spare(),spare-3);
+    assert.equal(saved.data.target,0);
+    assert.deepEqual(Array.from(saved.data.tree.slice(0,9)),[2,0,1,1,0,1,0,0,1]);
+    assert(saved[reset]());
+    const next=tab.reload().Trip;
+    assert.equal(next.data.season,reset==='prestige'?1:0);
+    assert(next.data.tree.every(n=>!n));
+    assert(next.data.builds.flat().every(n=>!n));
+    assert.equal(next.data.target,-1)
+  }
+});
+
+test('failed skill saves do not spend points or change the active legacy allocation',()=>{
+  const g=game({unlocked:true,data:{earned:5000,cup:1,build:2,builds:[[2],[1],[1]]}});
+  const t=g.Trip,n=t.spare(),prior=g.saved();
+  g.window.localStorage.setItem=()=>{throw Error('QuotaExceededError')};
+  assert.equal(t.train(0),false);
+  assert.equal(t.spare(),n);
+  assert.equal(t.data.tree[0],1);
+  assert.equal(t.data.builds[2][0],1);
+  assert.deepEqual(g.saved(),prior)
 });
 
 test('rank meter uses fractional season earnings and resets at each boundary',()=>{
@@ -278,13 +284,13 @@ test('failed writes preserve pause and timer semantics without advancing the com
   }
 });
 
-test('veteran points pay automatically and only refunded ranks remain spendable',()=>{
+test('veteran points pay automatically and maxed ranks stay fixed',()=>{
   const {Trip:t}=game({unlocked:true,data:{earned:1e14,wallet:1e14}});
   t.data.tourCR=1e14;
   t.data.tree=Array.from(t.caps);
   assert.equal(t.veteran(),9);
   assert.equal(t.availablePoints(),0);
-  assert(t.refundPoint(0));
-  assert.equal(t.availablePoints(),1);
+  assert(!t.train(0));
+  assert.equal(t.availablePoints(),0);
   assert.equal(t.veteran(),9);
 });

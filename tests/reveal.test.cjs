@@ -267,7 +267,7 @@ test('skills expose selection, dependency and point availability to assistive te
   roadbook(w).open(1);
   assert.equal(button('torque')['aria-pressed'],true);
   assert.match(button('torque')['aria-description'],/Level 1 of 5/);
-  assert.equal(button('Refund overrun first')['aria-disabled'],true);
+  assert.match(button('Learn torque')['aria-description'],/ascension/i);
   assert.match(button('Learn torque')['aria-description'],new RegExp('Points available: '+t.spare()));
   button('stereo').click();
   assert.equal(button('Learn stereo')['aria-disabled'],true);
@@ -351,44 +351,36 @@ test('one skill tree opens on the saved allocation and preserves alternative pre
   roadbook(g.window).open(1);
   assert.equal(d.build,1);
   assert.throws(()=>button('Build 1'),/Missing button/);
-  button('Skill presets').click();
-  button('Preview preset 3').click();
-  assert.equal(d.build,1);
-  button('Back to skills').click();
+  for(const label of ['Skill presets','Use preset 3','Refund all points','Refund one overrun point'])
+    assert.throws(()=>button(label),/Missing button/);
   assert.equal(JSON.stringify(d.builds),before);
-  button('overrun').click();button('Refund one overrun point').click();
+  assert.equal(t.spare(),total-4);
   button('focus').click();button('Learn focus').click();
-  assert.equal(t.skillTotal(),total);
-  button('Skill presets').click();button('Preview preset 3').click();button('Use preset 3').click();
-  assert.equal(d.build,2);assert.equal(d.tree[1],2);
-  button('Refund all points').click();
-  assert.equal(d.tree[1],2);
-  button('Confirm refund of 2 points').click();
   const back=g.reload().Trip;
-  assert.equal(back.data.build,2);assert.equal(back.spare(),total);
+  assert.equal(back.data.build,1);assert.equal(back.spare(),total-5);
   assert.deepEqual(Array.from(back.data.builds[0].slice(0,3)),[2,0,0]);
-  assert.deepEqual(Array.from(back.data.builds[1].slice(0,4)),[1,2,1,0]);
+  assert.deepEqual(Array.from(back.data.builds[1].slice(0,4)),[1,2,1,1]);
+  assert.deepEqual(Array.from(back.data.builds[2].slice(0,3)),[0,2,0]);
 });
 
-test('first skill unlock keeps the tree simple and repeated refund taps cancel',()=>{
+test('first skill unlock explains permanence and spends one point per deliberate click',()=>{
   const g=game({data:{earned:5000,cup:1,explored:12,full:false}});
   roadbook(g.window).open(1);
   assert.throws(()=>g.button('Skill presets'),/Missing button/);
+  assert.match(g.button('Learn torque')['aria-description'],/ascension/i);
+  const n=g.Trip.spare();
   g.button('Learn torque').click();
-  const original=g.button('Refund all points').padBox;
-  g.button('Refund all points').click();
-  assert(Math.abs(g.button('Keep skills').padBox.cx-original.cx)<original.w/4);
-  g.button('Keep skills').click();
+  assert.throws(()=>g.button('Refund all points'),/Missing button/);
   assert.equal(g.reload().Trip.data.tree[0],1);
+  assert.equal(g.Trip.spare(),n-1);
 });
 
 test('pre-career skill saves retain the active third preset and all allocations',()=>{
   const g=game({data:{earned:1e7,build:2,builds:[[2],[0,1],[0,0,2]]}});
   const saved=g.Trip;
   roadbook(g.window).open(1);
-  g.button('Skill presets').click();
-  assert.equal(g.button('Preview preset 3')['aria-pressed'],true);
-  g.button('Back to skills').click();
+  assert.throws(()=>g.button('Skill presets'),/Missing button/);
+  assert.match(g.button('reserve')['aria-description'],/Level 2/);
   saved.save();
   const next=g.reload().Trip;
   assert.equal(next.data.build,2);

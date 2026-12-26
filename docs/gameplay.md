@@ -104,7 +104,7 @@ Spend CR on parts and bolts on the workshop, or reserve them for a cup. Lifetime
 
 When a cup is still expensive, Journey suggests a part based on the added drive income per credit. At 38 km it can quote a **team build** of two to eight levels across the engine, navigator, tyres and aerial. It spends at most a quarter of the wallet at ordinary garage prices. Review exactly which levels would change, their combined cost and the expected percentage gain. Cancel keeps the car as it was. If automatic purchases change the car before confirmation, the quote expires. With about a minute of income left to save, the suggestion switches to saving for the cup. In later seasons, spare cash can fund a longer overnight drive or better parts while protecting the next entry fee.
 
-Skill points come from the season CR rank, every three completed jobs, five distinct prints or five crew trips. Each column has prerequisites. Follow Reserve, Scout, Mechanic and Relay for repeating trips. Focus, Stereo and Auto DJ encourage print collection. Torque and Overrun support active boosts. Three independent skill sets are available, with free refunds. A recommendation to spend points or medals can be skipped.
+Skill points come from the season CR rank, every three completed jobs, five distinct prints or five crew trips. Each column has prerequisites. Follow Reserve, Scout, Mechanic and Relay for repeating trips. Focus, Stereo and Auto DJ encourage print collection. Torque and Overrun support active boosts. One skill tree stays fixed until you ascend or start a new game. Older saves retain the active skills and unspent points. A recommendation to spend points or medals can be skipped.
 
 ### Stages and sponsors
 
