@@ -239,3 +239,47 @@ test('a supported replacement for a future format still wins a revision tie', ()
   assert.equal(tab.Trip.save(), false);
   assert.equal(store.get(key), replacement);
 });
+
+test('champions can preview Proto or track their sponsor without retiring',()=>{
+  const g=game({data:{season:3,cup:8,model:3,finishes:[0,0,1],stage:0,medals:4,won:true,finishTime:8000}});
+  const d=g.Trip.data;
+  g.placeButtons();
+  click(g,'Jobs and earnings');
+  g.button('Progression path');g.button('view finish');
+  click(g,'Preview Proto');
+  g.button('Locked Proto');g.button('Review New Game+');
+  click(g,'Career journey','Track sponsor stage');
+  assert.equal(d.stage,2);
+  click(g,'Career journey','Keep driving');
+  assert.equal(d.season,3);assert.equal(d.medals,4);assert.equal(d.cup,8);
+  assert.equal(d.model,3);assert.equal(d.finishTime,8000);
+  assert.equal(g.Trip.legacy.sponsor(),0);
+});
+
+test('a cleared champion sponsor offers optional rally practice without spending a bolt',()=>{
+  const g=game({data:{season:4,cup:8,model:4,won:true,finishes:[2],bolts:9}});
+  g.placeButtons();
+  click(g,'Jobs and earnings','Browse rally courses');
+  g.button('Free practice');
+  assert.equal(g.Trip.data.bolts,9);
+  assert.equal(g.Trip.data.season,4);
+  assert.equal(g.Rally.running(),false);
+});
+
+test('keyboard champion choices land on the preview and the tracked stage',()=>{
+  const g=game({data:{season:3,cup:8,model:3,won:true,stageProgress:[4]}});
+  g.window.bindHUDKeys();g.placeButtons();click(g,'Jobs and earnings');
+  g.window.emit('keydown',{key:'Tab'});
+  function follow(label,next){
+    const b=g.button(label);
+    b.focus();b.click();
+    assert.equal(g.window.document.activeElement?.title,next);
+  }
+  follow('Preview Proto','Locked Proto');
+  follow('Review New Game+','Cancel New Game+');
+  follow('Cancel New Game+','Locked Proto');
+  click(g,'Career journey');
+  follow('Track sponsor stage','Track pace setter');
+  assert(g.Trip.stages.ready(0));
+  assert.equal(g.Trip.data.stage,2);
+});
