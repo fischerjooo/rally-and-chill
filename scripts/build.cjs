@@ -65,16 +65,14 @@ function build(out = '_site', env = process.env) {
     manifest.short_name = 'Rally & Chill β'+pr;
     fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
   }
-  // Omit indentation and standalone developer comments. Keep line numbers
-  // intact. Only the two known GLSL sources may omit shader comments.
+  // Preserve line breaks for automatic semicolon insertion. Only compact
+  // template literals when the only two are our fixed GLSL programs.
   for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
     const target=path.join(out,file), source=fs.readFileSync(target,'utf8');
-    if(file==='motor.js'&&!/@license|copyright/i.test(source)){
-      const shaders=source.replace(/const (VERTEX|FRAGMENT)=`[^`]*`/g,
-        block=>block.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,''));
-      fs.writeFileSync(target,shaders);
-    }else if (!/[`]|\\\r?\n|@license|copyright/i.test(source))
-      fs.writeFileSync(target,source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,''));
+    if (/\\\r?\n|@license|copyright/i.test(source)) continue;
+    if (source.includes('`') && (file!=='motor.js' ||
+        source.replace(/const (VERTEX|FRAGMENT)=`[^`$]*`/g,'').includes('`'))) continue;
+    fs.writeFileSync(target,source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,'').replace(/\n+/g,'\n'));
   }
   // Compress adjacent scripts together. Keep the PWA entry separate so
   // offline.cjs can substitute its standalone implementation.

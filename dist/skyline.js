@@ -92,10 +92,20 @@ function skybox(B,cam,frame){
     const valley=i===0,park=i>=6;
     const width=park?1840:valley?1536:2174;
     const H=park?743:[768,553,649,538,564][i];
-    const rise=park?470:valley?405:372;
+    let rise=park?470:valley?405:372;
     const y0=valley?0:772+318*(i-(park?6:1));
     const x0=park?1264:0,x1=park?2031:valley?1535:1251,y1=y0+(valley?767:309);
-    const f=1430,ox=170;
+    const f=1430;
+    let ox=170;
+    // During a scenic crossfade the two discs follow one shared arc.
+    if(park){
+      const [x,y]=Scenic.lights[i-6];
+      for(let j=6;j<layers.length;j++){
+        const [u,v]=Scenic.lights[j-6];
+        ox+=(u-x)*width/767*layers[j];
+        rise-=(v-y)*H/309*layers[j]
+      }
+    }
     const l=ox-width/2,r=ox+width/2;
     const s=sin(.576+frame.yaw),c=cos(.576+frame.yaw);
     const p=(a,y)=>[cam.x+(a*c-f*s)*.116,cam.eye+y*.116,cam.z+(a*s+f*c)*.116];
