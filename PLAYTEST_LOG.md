@@ -1726,3 +1726,11 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Test an opt-in service worker update between real releases, a second tab and offline restart at one isolated origin. A coverage gap alone does not establish a bug.
 
 **Checkpoint** 59 passes and 95 improvements including the initial series. Verify exact PR, main and deployment.
+
+## Maintenance · Cross-release offline update rehearsal
+
+- **Gap** The previous update tests isolated the activation logic or restarted one build offline. They did not demonstrate that a real waiting worker could transfer control across versions without restarting a second game.
+- **Replay** Built stable v1.13.124 from 20fec1e in a temporary Git worktree and v1.13.125 from e863fde. Used one disposable localhost scope with no request interception. Paused a second 1280×720 game, bought L1 and claimed the first job with touch at 390×844. Used simulated driving time to reach both thresholds. Confirmed persisted progress before replacing the server files.
+- **Verification** The real worker waited for Drive settings → Update. The requesting document reloaded once. The other tab received a new controller while staying paused on its original version. Closed both tabs, stopped the server and opened a new offline page. Verified the new cache, service worker response, title, live and saved engine, completed job and bolt. Opened Garage and returned to the road. Inspected screenshots in artifacts/update. The regression runs against the current checkout as the destination.
+- **Release evidence** S59 PR #138 passed corrected head validation 51933944177, main 51934722023 and Pages 51935786046. Public 320 and 1280 runs confirmed the cruise receipt and Garage route through reload.
+- **Limits** Chromium, emulated touch and a new page in the same offline browser context. No physical device, OS process restart or screen reader test. No production failure inferred. Scores and counts unchanged at S59, 95 improvements, overall 8.5. Next inspect the early post-bolt progression and the first useful choice.

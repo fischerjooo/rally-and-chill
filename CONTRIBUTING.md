@@ -30,7 +30,7 @@ For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. R
 | `npm run budget` | App up to 2 MiB excluding screenshots and on-demand music, music up to 48 MiB, gzipped code up to 200 KiB, ten simulated minutes in 6 s and a 24-hour return in 1.5 s |
 | `npm run playtest` | [Career simulations](docs/gameplay.md) covering four real-time schedules, three ascensions and the finish, plus unattended and offline driving |
 | `npm run playtest:rally` | [Rally simulations](docs/rally.md) with steering delays, clean bonuses, practice unlocks, a failed entry and two matched careers |
-| `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, virtual gamepad input, audio state, touch emulation, portrait, landscape, repair interactions and offline reload |
+| `npm run e2e` | Playwright Chromium against a project subpath, WebGL frames, desktop controls, virtual gamepad input, audio state, touch emulation, portrait, landscape, repair interactions and offline reload. The cross-release check also runs standalone with `node e2e/update.cjs`. It needs full Git history and uses a temporary worktree at v1.13.124 plus a stable build of the checkout. Compare screenshots in `artifacts/update/`. |
 
 `npm run verify` runs the seven steps in order. Review the CI reports in `artifacts/playtest.json`, `artifacts/rally.json`, `artifacts/budget.json`, `artifacts/browser.json` and `_site/screenshots/index.html`. Simulation time measures game logic. Inspect the screenshots for clipping and legibility. Check sustained frame rate and touch feel on hardware.
 
