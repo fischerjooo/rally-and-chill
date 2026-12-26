@@ -263,6 +263,21 @@ async function desktop(browser, site) {
     if (![1,3,4,5,6].every(i => Trip.buy(i))) throw Error('Upgrade did not unlock')
     nextCamera(4)
   })
+  // Hold game time still inside one frame, including on slow software GPUs.
+  assert.deepEqual(await page.evaluate(()=>{
+    Trip.data.charge=91
+    Trip.pace.turn=1
+    Trip.pace.window=5
+    Trip.notice.bonusUntil=0
+    renderHUD(performance.now(),true)
+    const b=buttons.find(b=>b.padBox.id==='boost')
+    const r=b.getBoundingClientRect(),target=document.elementFromPoint(r.x+r.width/2,r.y+5)
+    const name=b.getAttribute('aria-label')
+    target.click()
+    renderHUD(performance.now(),true)
+    return [name,target===b,Trip.data.charge,Trip.pace.turn,b.getAttribute('aria-label'),
+      b.getBoundingClientRect().height<r.height,Trip.notice.text.endsWith('+9% charge')]
+  }),['Boost: follow right bend for charge and credits',true,100,0,'Boost',true,true])
   await capture(page, site, 'Drive', 'driver', 'Driver camera')
   const roads = await page.evaluate(() => drive.places.slice(1))
   for (const [i, title] of roads.entries()) {

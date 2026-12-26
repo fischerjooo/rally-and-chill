@@ -662,7 +662,7 @@ function songBox(boxes,length){
 }
 function songCard(now,boxes){
   const tag=Radio.banner;
-  if(!tag||(!hudBounds.touch&&shortcuts[hot])||Service.roadResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
+  if(!tag||Trip.pace.turn&&Trip.data.charge<100||(!hudBounds.touch&&shortcuts[hot])||Service.roadResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
   if(!Trip.data.jobs[0]&&!Trip.data.cup&&!Trip.data.season)return;
   if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
   const age=now-songAt;
@@ -786,11 +786,28 @@ function home(now){
   }
   const speed=Math.round(drive.speed)+'';
   const col=drive.burst?green:active?gold:hot==='boost'?white:cyan;
+  const bonus=now<Trip.notice.bonusUntil&&Trip.notice.bonus;
   const call=Trip.pace.turn&&!charged;
+  // Change the action in place so a bend never steals focus or a press.
+  const boost=buttons.find(b=>b.padBox.id==='boost');
+  const name=call?'Boost: follow '+(Trip.pace.turn<0?'left':'right')+' bend for charge and credits':'Boost';
+  if(boost&&boost.title!==name){boost.title=name;boost.setAttribute('aria-label',name)}
+  const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.event()&&!Service.roadResult();
+  if(boost&&!!boost.cue!==!!cue){
+    boost.cue=cue;
+    const extra=cue?23:0;
+    boost.style.top=hudBounds.top+(y-extra)*k+'px';
+    boost.style.height=(h+extra)*k+'px'
+  }
+  if(cue){
+    const label=(GamepadInput.active?'A ':hudBounds.touch?'Tap ':'X ')+(d.charge>82?'to fill':'+18%');
+    rect(x,y-20,w-2,18,green);
+    type(label,x+w/2,y-17,12,'#171125',w-15,.5);
+    if(!reduce)rect(x,y-3,(w-2)*clamp(Trip.pace.window/5),2,white)
+  }
   icon(call?(Trip.pace.turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
   type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
   type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
-  const bonus=now<Trip.notice.bonusUntil&&Trip.notice.bonus;
   if(active||bonus){
     const label=active?Trip.dec(Trip.surge())+'x '+Math.ceil(d.boost)+'s':bonus;
     const top=y-20;
@@ -802,7 +819,7 @@ function home(now){
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
   if(drive.burstCooldown>0){
-    if(!active&&!bonus)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
+    if(!active&&!bonus&&!cue)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
       const progress=clamp(4-drive.burstCooldown-i);

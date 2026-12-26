@@ -185,3 +185,20 @@ test('return shortcut reviews pending cargo without collecting or sending',()=>{
   assert.equal(d.bolts,64);assert.equal(d.crate,0);
   assert.equal(back.button('Trip collected. Choose a route')['aria-disabled'],'true');
 });
+
+test('a navigator call reports the capped charge gain once and leaves a full boost available',()=>{
+  for(const [charge,expected] of [[15,18],[94,6]]){
+    const g=game({unlocked:true,data:{charge,level:[1,1]}});
+    const t=g.Trip,start=t.data.wallet;
+    t.pace.turn=-1;t.pace.window=4;
+    assert(t.follow());
+    assert.equal(t.data.charge,charge+expected);
+    assert.match(t.notice.text,new RegExp('CR.*[+]'+expected+'% charge'));
+    assert.equal(g.window.document.getElementById('receipt').textContent,t.notice.text);
+    assert(t.data.wallet>start);
+    const paid=t.data.wallet;
+    assert(!t.follow());assert.equal(t.data.wallet,paid);
+    assert.equal(g.reload().Trip.data.charge,charge+expected);
+    if(charge===94)assert(t.boost());
+  }
+});
