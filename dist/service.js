@@ -63,10 +63,16 @@ const Service=(()=>{
   }
   const reset=()=>({active:false,wear:0,variant:0,ticket:0,step:0,bits:0,fluid:.18,paid:false,prize:0,perfect:false,installed:-1});
   const initial=()=>({format:2,next:15,trips:0,wins:0,event:null,selected:0,levels:[0,0,0,0,0],legacy:0,kits:0,clock:0,records:jobs.map(reset),sound:true});
-  let s=initial();
+  let s=initial(),finish;
+  // Keep a late win visible without extending the live event or saving a second reward.
+  function sprintResult(){
+    if(!finish||s.event)return;
+    const left=(finish.until-performance.now())/1000;
+    if(left>0)return {...finish,wonAt:3.6,left}
+  }
   const safe=(n,cap=1e9)=>Number.isFinite(n)?Math.min(cap,Math.max(0,Math.floor(n))):0;
   function load(v,old){
-    s=initial();
+    s=initial();finish=null;
     if(v&&Array.isArray(v.records)){
       s.selected=safe(v.selected,4);s.kits=safe(v.kits);s.sound=v.sound!==false;
       s.legacy=safe(v.legacy,60);
@@ -200,6 +206,10 @@ const Service=(()=>{
     e.kit=++s.wins%3===0;
     if(e.kit)s.kits++;
     d.bolts++;T.credit(e.prize,true);T.stages.advance(2);T.career.mark(2);
+    if(e.kind==='sprint'){
+      finish={...e,until:performance.now()+3600};
+      document.getElementById('receipt').textContent='Sprint won. +'+T.fmt(e.prize)+' CR, +1 bolt'+(e.kit?', +1 kit':'')
+    }
     T.save();return true
   }
   // Targets are measured across the tarmac in the same units as steering.
@@ -324,6 +334,6 @@ const Service=(()=>{
       filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)&&!s.records[3].bench?s.records[3].fluid:1,
       tyre:item(4,1),nuts:nuts.map((p,i)=>!f(4,0,i)||f(4,3,i)),paint:d.paint}
   }
-  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,gate,names,challenge,defence,output,loss,
+  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,sprintResult,gate,names,challenge,defence,output,loss,
     jobs,load,bonus,crew,period,tick,accrueKits,select,record,job,task,targets,count,act,test,pay,cost,can,fit,suggested,parts,total,get state(){return s}}
 })();

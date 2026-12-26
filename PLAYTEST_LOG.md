@@ -1565,3 +1565,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Review live sprint opportunities on compact screens. Test whether prompt placement and time remaining make the manual action discoverable during normal driving. The S36 amber rectangle remains unconfirmed.
 
 **Checkpoint** 45 passes and 73 improvements including the initial series. Verify PR, main and deployed revision.
+
+## SUNSET ITERATION 46 · A sprint you can actually win
+
+- **Problem and impact** High. During an existing boost, the sprint prompt still requested another boost. Tapping only said “boost active” although a quick car burst could earn the prize. The independent reviewer reproduced that dead end in portrait and landscape. A win with 0.05 seconds left could disappear on the next tick.
+- **Improvements 74–75** The sprint strip now shows remaining seconds, offers a charged boost or the existing quick burst, and counts down if both are unavailable. Its target grew from 38 to 44 pixels. A late result stays visible for the remainder of the 3.6-second receipt, defers unlock tips and announces the prize without extending the event or persisting another claim.
+- **Before and after** A tap during boost now earned one bolt without spending charge or stacking multipliers. A second sprint using charged boost earned one more. Both survived reload. The initial candidate let a queued guide cover a late prize. Replayed after correcting the overlap.
+- **Verification** Rendered WebGL at 320×568, 568×320, 390×844 and 1280×720. Used live touch and keyboard on the timed prompt with scripted incident setup. Tested final 0.05 seconds with a controlled button click and advanced the event clock past expiry. Confirmed receipt, dismissal, and reload. 45 focused tests passed. Compressed code 202,072 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.8 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. Browser emulation only. Human reaction times and screen-reader output unverified.
+- **Remaining issues and next priority** Inspect other road challenges for inaccessible timing, then compare scenic transitions and landmarks outside Sunset Valley. S36 amber patch remains unconfirmed.
+
+**Checkpoint** 46 passes and 75 improvements including the initial series. Verify exact PR, main and deployment.

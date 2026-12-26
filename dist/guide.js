@@ -65,7 +65,7 @@ const Guide=(()=>{
     card=null;age=last=0
   }
   function popup(now){
-    if(menu!=='home'||drive.pause||Service.event()||document.hidden)return;
+    if(menu!=='home'||drive.pause||Service.event()||Service.sprintResult()||document.hidden)return;
     // A player can complete both early steps before an away report clears.
     // Never ask for a second purchase, or a job already claimed.
     for(const key of ['garage','jobs']){

@@ -360,3 +360,34 @@ test('software rendering follows adaptive quality once and restores full detail'
   draw(320,560,.65);
   assert.deepEqual(buffers,[[640,360],[416,234],[640,360],[208,364]]);
 });
+
+test('sprint strip offers a quick burst during boost without stacking or paying twice',()=>{
+  const g=game({width:320,height:568,unlocked:true});
+  const {Trip:t,Service:s,drive}=g;
+  t.data.boost=7;
+  s.tick(15);
+  g.placeButtons();
+  const button=g.button('Sprint boost');
+  assert(button.padBox.h>=44);
+  const charge=t.data.charge;
+  drive.burstCooldown=1;
+  button.click();
+  assert(!s.event().won);
+  drive.burstCooldown=0;
+  s.tick(19.8);
+  button.click();
+  assert(s.event().won);
+  assert.equal(drive.burst,2.4);
+  assert.equal(t.data.boost,7);
+  assert.equal(t.data.charge,charge);
+  assert.match(g.window.document.getElementById('receipt').textContent,/Sprint.*1 bolt/);
+  s.tick(.3);
+  g.wait(.3);
+  assert.equal(s.event(),null);
+  assert(s.sprintResult());
+  button.click();
+  assert.equal(t.data.bolts,1);
+  assert.equal(g.reload().Trip.data.bolts,1);
+  g.wait(3.4);
+  assert(!s.sprintResult());
+});

@@ -481,6 +481,12 @@ function roadBox(){
   const compact=hw<875,W=min(hw-2*margin,compact?250:275);
   return {W,X:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
 }
+function sprintAction(){
+  const d=Trip.data;
+  if(!d.boost&&d.charge>=100)return 'boost';
+  const wait=d.charge>=100?min(drive.burstCooldown,d.boost):drive.burstCooldown;
+  return wait?'wait '+Math.ceil(wait)+'s':'burst'
+}
 // The event strip is a second steering surface. It works even in the
 // cockpit view, where the driver's car can't be grabbed from outside.
 function eventControl(e){
@@ -489,9 +495,9 @@ function eventControl(e){
   const live=()=>Service.event()===e&&!e.won&&driving();
   if(!target){
     const sprint=e.kind==='sprint';
-    button(sprint?'Sprint boost':'Night photo',X,Y,W,38,()=>{
+    button(sprint?'Sprint boost':'Night photo',X,Y,W,sprint?44:38,()=>{
       if(!live())return;
-      if(sprint){if(!Trip.boost())Trip.show('boost active')}
+      if(sprint){if(!Trip.boost())quickBurst()}
       else if(!Trip.snap()&&Trip.data.shot>.01)Trip.show('camera  '+Math.ceil(Trip.data.shot)+'s')
     },'road');
     return
@@ -528,16 +534,29 @@ function roadPrompt(e){
   const inside=target&&steer.x>=target[0]&&steer.x<=target[1];
   const word=coast?'release':target?inside?'hold':e.phase?'return':'drag':e.kind==='sprint'?'boost':'photo';
   const {W,X,Y}=roadBox();
-  const h=!e.won&&target?53:35;
+  const sprint=!e.won&&e.kind==='sprint';
+  const h=sprint?44:!e.won&&target?53:35;
   const win=e.won;
   const iconName=win?'check':target?'grip':e.kind==='sprint'?'bolt':'camera';
   ui.save();shadow(false);
   rect(X+3,Y,W-6,h,'#120f1feb');rect(X,Y+3,W,h-6,'#120f1feb');
   rect(X+4,Y+h-2,W-8,2,'#514362');
   rect(X+4,Y+h-2,(W-8)*left,2,accent);
-  icon(iconName,X+10,Y+7,18,accent);
+  icon(iconName,X+10,Y+(sprint?12:7),18,accent);
   const winLabel='+'+Trip.fmt(e.prize)+' CR  +1 bolt'+(e.kit?'  +1 kit':'');
   if(win)type(winLabel,X+36,Y+10,13,green,W-47);
+  else if(sprint){
+    const action=sprintAction(),wait=action.startsWith('wait'),x=X+W-100;
+    const b=buttons.find(b=>b.padBox.id==='road');
+    if(b&&b.sprintAction!==action){
+      b.sprintAction=action;
+      b.setAttribute('aria-disabled',String(wait));
+      b.setAttribute('aria-description',wait?action:action==='burst'?'Quick burst without spending charge':'Activate charged boost')
+    }
+    type('sprint  '+Math.ceil(e.left)+'s',X+36,Y+14,13,white,W-144);
+    rect(x,Y+6,94,30,wait?'#40384c':hot==='road'?white:gold);
+    type(wait?action:action+' >',x+47,Y+14,13,wait?white:'#171125',84,.5)
+  }
   else{
     type(title,X+36,Y+10,13,white,W*.48);
     type(word,X+W-11,Y+10,13,accent,W*.32,1);
@@ -742,11 +761,11 @@ function home(now){
       if(progress>0)rect(x+i*piece,fy-6,(piece-1)*progress,3,green)
     }
   }
-  const e=Service.event();
+  const e=Service.event()||Service.sprintResult();
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
     roadPrompt(e);
-    if(!e.won&&!Service.gate(e)){
+    if(!e.won&&!Service.gate(e)&&(e.kind!=='sprint'||sprintAction()==='boost')){
       const [,ux,uy,uw]=box(e.kind==='sprint'?'boost':'shot');
       rect(ux+4,uy+3,uw-8,2,e.kind==='sprint'?gold:cyan)
     }
