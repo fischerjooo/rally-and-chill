@@ -12,7 +12,7 @@
     "playtest": "node scripts/playtest.cjs",
     "playtest:rally": "node scripts/sprint-playtest.cjs",
     "budget": "node scripts/budget.cjs",
-    "e2e": "node e2e/capture.cjs",
+    "e2e": "node e2e/capture.cjs && node e2e/update.cjs",
     "verify": "npm run check && npm test && npm run build && npm run budget && npm run playtest && npm run playtest:rally && npm run e2e"
   },
   "devDependencies": {
