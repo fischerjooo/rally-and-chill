@@ -223,7 +223,7 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
-    if((id==='cargo'||id==='fit')&&ev.detail){
+    if((id==='cargo'||id==='fit'||id==='firstBolt')&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -266,6 +266,10 @@ function returnActions(){
   const x=(hw-w)/2,a=cargo&&away.low?(w-4)/2:w;
   return {fill:away.low&&[x,y,a,44],cargo:cargo&&[x+w-a,y,a,44]}
 }
+function firstPayout(){
+  const d=Trip.data;
+  return !d.jobs[0]&&!d.season&&!d.cup&&!d.full&&!Trip.career.has('camera')&&Trip.claimable(0)
+}
 function homeBoxes(){
   // Keep the flag, workshop and condition car together. The same rectangles
   // drive tab order, touch hit tests, hover feedback and the pixel artwork.
@@ -294,6 +298,9 @@ function homeBoxes(){
     if(!Trip.data.level[0]&&Trip.buy(0))placeButtons()
   });
   else if(C.tab(0))add('Garage','garage',slot,()=>Book.open(0));
+  if(firstPayout())add('Claim bolt','firstBolt',min(185,right-x-101),()=>{
+    if(firstPayout()&&Trip.claim(0))placeButtons()
+  });
   if(C.has('pit'))add('Pit stop','pit',pit,()=>Pit.open());
   if(C.tab(5))add('Radio stations','fm',slot,()=>Book.open(5));
   if(C.has('photo'))add('Take postcard','shot',slot,()=>{Trip.snap();dirty=true});
@@ -341,6 +348,7 @@ function placeButtons(){
     roadKeys=controlKey(boxes);
     boxes.forEach(b=>{
       button(...b);
+      if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
     });
@@ -375,7 +383,7 @@ function money(r,y,maxW,mini=false){
   const total='EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
   type(total,r,ty,ht,mini?lavender:white,maxW,1);
-  if(mini||hidden||screenMode||!Trip.career.tab(2)||Trip.notice.away&&performance.now()<Trip.notice.until)return;
+  if(mini||hidden||screenMode||firstPayout()||!Trip.career.tab(2)||Trip.notice.away&&performance.now()<Trip.notice.until)return;
   const goal=Trip.career.hud(),gap=min(small?54:78,maxW-min(maxW,total.length*ht*.834)-9);
   const start=r-min(maxW,total.length*ht*.834)-9-gap,seg=max(0,(gap-10)/6);
   for(let i=0;i<6;i++){
@@ -385,13 +393,8 @@ function money(r,y,maxW,mini=false){
     if(seg>0&&!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
   }
   const tint=hot==='cash'?white:goal.ready?green:gold;
-  const firstBolt=goal.id==='job0'&&goal.ready&&!d.jobs[0];
-  const line=(firstBolt?'Claim bolt':goal.label)+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
+  const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
   const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
-  if(firstBolt){
-    rect(r-width-ht-12,ty+ht+3,width+ht+16,ht+9,'#172a2c');
-    rect(r-width-ht-12,ty+ht+3,2+beat,ht+9,green)
-  }
   icon(Guide.symbol(goal.id),r-width-ht-7-beat/2,ty+ht+6-beat/2,ht+2+beat,tint);
   type(line,r,ty+ht+7,ht+1,tint,width,1)
 }
@@ -738,12 +741,13 @@ function home(now){
         icon('star',cx+5,cy-21-2*lift,9*(1-f),cyan)
       }
     }
-    if(key==='fit'){
+    if(key==='fit'||key==='firstBolt'){
+      const job=key==='firstBolt';
       shadow(false);
       rect(x,cy-22,w,44,hover?white:green);
-      icon('garage',x+7,cy-11,22,'#142124');
-      type('Fit engine  12 CR',x+36,cy-16,14,'#142124',w-43);
-      type('+0.65 CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
+      icon(job?'nut':'garage',x+7,cy-11,22,'#142124');
+      type(job?'Claim bolt':'Fit engine  12 CR',x+36,cy-16,14,'#142124',w-43);
+      type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':'+0.65 CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
       shadow();continue
     }
     if(key==='rally'){rallyButton(x,y,w,h,hover);continue}

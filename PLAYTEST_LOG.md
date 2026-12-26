@@ -1703,3 +1703,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S58 inspect the first engine to first job interval. Measure the wait and compare road feedback against the crowded advanced drive before changing pacing.
 
 **Checkpoint** 57 passes and 92 improvements including the initial series. Verify exact PR, main and deployment.
+
+## Sunset S58 · First kilometre payout on the road
+
+- **Problem and impact** High for new drivers. The first distance meter vanished at 1 km. The wallet said Claim bolt while the guide said Tap CR. Collecting and returning took three presses. Independent critique ranked this above shortening the wait.
+- **Improvement 93** Replace the finished meter with a single priced reward action beside Garage. Suppress competing wallet instructions and the duplicate visual lesson, keep its announcement, and leave the detailed Jobs route available. Use the existing saved claim, receipt and repeat guard. Later jobs are unchanged.
+- **Playtest and comparison** Unaccelerated Chromium drives at 320×568 touch and 1280×720 mouse. Ready after 38.6/37.8 seconds before and 38.9/38.3 after. One press paid 45 CR and one bolt without leaving the road. Both reloaded with one completed job and one bolt. The first draft overlapped the speed digits on compact screens. Reserved 101 logical pixels and checked the corrected screenshots.
+- **Verification** Reduced-motion fallback across 12 target sizes plus 568×320. Rapid double taps on phones and Enter on larger layouts paid once. 320 px target about 155×46. Quota rejection, retry, stale click, long absence and regular Jobs path covered. Economy matched all 39 samples. Compressed code 203,215 of 204,800 bytes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.6 · UI 8.9 · UX 9 · CG 8.4 · FF 8.1 · GF 8.1 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.3 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** S59 inspect first engine acceleration and receipt against actual speed variation. Also review the passive distance indicator that resembles a second purchase in Garage.
+
+**Checkpoint** 58 passes and 93 improvements including the initial series. Verify exact PR, main and deployment.
