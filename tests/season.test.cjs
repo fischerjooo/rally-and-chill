@@ -321,3 +321,31 @@ test('a stale collect all preserves the winning save and announces how to recove
     assert.match(g.window.document.getElementById('receipt').textContent,format===2?/reload first/:/update game/);
   }
 });
+
+for(const [name,claim] of [['job',t=>t.claim(0)],['stage',t=>t.stages.claim(0)],['crew',t=>t.collect()]]){
+  test(name+' receipts require a durable payout and quota failures can retry once',()=>{
+    const g=game({data:{season:3,cup:8,stageProgress:[4],progress:[1],crate:4,haul:120}});
+    const t=g.Trip,initial=JSON.stringify(t.data),before=g.saved(),store=g.window.localStorage,write=store.setItem;
+    store.setItem=()=>{throw Error('quota')};
+    assert(!claim(t));
+    assert.equal(JSON.stringify(t.data),initial);
+    assert.equal(g.Service.state.kits,before.repairs.kits);
+    assert.deepEqual(g.saved(),before);
+    const receipt=g.window.document.getElementById('receipt');
+    assert.match(receipt.textContent,/try again/);
+    store.setItem=write;
+    assert(claim(t));assert.match(receipt.textContent,/CR/);
+    assert(!claim(t));assert.equal(g.saved().revision,before.revision+1);
+    assert(!claim(g.reload().Trip));
+  });
+  test(name+' leaves newer saves intact',()=>{
+    for(const format of [2,3]){
+      const g=game({data:{season:3,cup:8,stageProgress:[4],progress:[1],crate:4,haul:120}});
+      const initial=JSON.stringify(g.Trip.data),winner={...g.saved(),format,revision:g.saved().revision+1,bolts:7};
+      g.window.localStorage.setItem('watchorama.roadbook.v1',JSON.stringify(winner));
+      assert(!claim(g.Trip));assert.deepEqual(g.saved(),winner);
+      assert.equal(JSON.stringify(g.Trip.data),initial);
+      assert.match(g.window.document.getElementById('receipt').textContent,format===2?/reload first/:/update game/);
+    }
+  });
+}

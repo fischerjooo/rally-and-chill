@@ -309,8 +309,12 @@ const Trip=(()=>{
   function claim(i,batch=false){
     if(!claimable(i))return false;
     const amount=reward(i);
+    if(!batch){
+      if(!bankReward(()=>claim(i,true)))return false;
+      showReward(amount,1);return true
+    }
     data.progress[i]=0;data.jobs[i]++;data.bolts++;
-    credit(amount,true);if(!batch){showReward(amount,1);save()}return true
+    credit(amount,true);return true
   }
   function send(i){
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
@@ -342,26 +346,38 @@ const Trip=(()=>{
   function recall(){data.run=-1;data.left=0;save()}
   function collect(batch=false){
     if(!data.crate)return false;
-    data.bolts+=data.crate;credit(data.haul,true);if(!batch)showReward(data.haul,data.crate);
-    data.crate=data.haul=0;if(!batch)save();return true
+    const {crate,haul}=data;
+    if(!batch){
+      if(!bankReward(()=>collect(true)))return false;
+      showReward(haul,crate);return true
+    }
+    data.bolts+=crate;credit(haul,true);
+    data.crate=data.haul=0;return true
   }
-  // Synchronous batch. Defer all writes until the entire claim can be saved.
-  function collectAll(){
-    if(!career.stages()||!loadedAt||document.hidden)return false;
+  // All three reward types grant bolts. Publish receipts only after a durable write.
+  function bankReward(apply){
+    if(!loadedAt||document.hidden)return false;
     const before={...data},kits=Service.state.kits;
     for(const key of ['jobs','progress','finishes','stageProgress'])before[key]=data[key].slice();
-    for(let i=0;i<3;i++)claim(i,true);
-    stages.names.forEach((_,i)=>stages.claim(i,true));
-    collect(true);
-    const bolts=data.bolts-before.bolts,parts=Service.state.kits-kits;
-    if(!bolts)return false;
+    apply();
+    if(data.bolts===before.bolts)return false;
     const next=snapshot(Date.now());
     if(!persist(next,true)){
       Object.assign(data,before);Service.state.kits=kits;
       document.getElementById('receipt').textContent=notice.text;return false
     }
-    state=next;
-    show('+'+fmt(data.wallet-before.wallet)+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
+    state=next;return true
+  }
+  function collectAll(){
+    if(!career.stages())return false;
+    const {wallet,bolts:initial}=data,kits=Service.state.kits;
+    if(!bankReward(()=>{
+      for(let i=0;i<3;i++)claim(i,true);
+      stages.names.forEach((_,i)=>stages.claim(i,true));
+      collect(true)
+    }))return false;
+    const bolts=data.bolts-initial,parts=Service.state.kits-kits;
+    show('+'+fmt(data.wallet-wallet)+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
     document.getElementById('receipt').textContent=notice.text;
     return true
   }
@@ -735,5 +751,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,nextPoint,rankProgress,cap,awayRate,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,collectAll,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,goal,claimable,reward,baseRate,paint,mechanic,train,refundPoint,build,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
