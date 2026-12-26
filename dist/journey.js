@@ -71,7 +71,7 @@ const Trip=(()=>{
     ...at.map((n,i)=>({name:upgrades[i],at:n,part:i}))].filter(e=>e.at).sort((a,b)=>a.at-b.at);
   const number=(x,max=1e15)=>Number.isFinite(x)?Math.max(0,Math.min(max,x)):0;
   const int=(x,max)=>Math.floor(number(x,max));
-  let storage=true,state={},pending=null,saveAt=0,stamp=0,loadedAt=0;
+  let guest=false,storage=true,state={},pending=null,saveAt=0,stamp=0,loadedAt=0;
   const images=new Map(),zeros=n=>Array(n).fill(0);
   const data={fuel:48,recordsBought:[],earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
@@ -258,9 +258,16 @@ const Trip=(()=>{
       if(!automatic)show(data.level[i]>=limit[i]?'fully upgraded':data.earned<at[i]?'at '+fmt(at[i])+' total CR':'need '+fmt(Math.ceil(cost(i)-data.wallet))+' CR','#ffe09e');
       return false
     }
-    data.wallet-=cost(i);install(i);
-    announceFit(i,automatic);
-    save();return true
+    const before={wallet:data.wallet,paint:data.paint,target:data.target},previous={...fitted};
+    data.wallet-=cost(i);install(i,true);
+    const next=snapshot(Date.now());
+    if(!guest&&!persist(next,true)){
+      data.level[i]--;Object.assign(data,before);Object.assign(fitted,previous);
+      document.getElementById('receipt').textContent=notice.text;return false
+    }
+    if(!guest)state=next;
+    if(typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9);
+    announceFit(i,automatic);return true
   }
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
@@ -556,7 +563,7 @@ const Trip=(()=>{
         }
       }
       const payload=JSON.stringify(candidate);
-      window.localStorage.setItem(key,payload);lastWrite=payload;storage=true
+      window.localStorage.setItem(key,payload);lastWrite=payload;storage=true;guest=false
     }catch{storage=false;if(report)show('save failed  •  try again')}
     return storage
   }
@@ -659,7 +666,7 @@ const Trip=(()=>{
       state=candidate||JSON.parse(lastWrite)||{};
       // Never treat a newer format as one this cached build can overwrite.
       futureFormat=state.format>2
-    }catch{state={};storage=false}
+    }catch{state={};storage=false;guest=lastWrite===null}
     const arr=(key,n,cap)=>Array.from({length:n},(_,i)=>number(state[key]?.[i],cap));
     data.earned=number(state.earned);data.wallet=Math.min(data.earned,number(state.wallet));
     data.recordsBought=Radio.tracks.filter((t,i)=>songPrice(i)&&

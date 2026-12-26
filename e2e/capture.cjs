@@ -157,7 +157,7 @@ async function checkOpening(page) {
   assert.deepEqual(await page.evaluate(()=>[menu,hidden,isFull(),drive.cam,Service.pending(),
     Trip.gallery(),Rally.unlocked(0),Trip.career.tab(6)]),['home',false,false,0,0,0,false,false])
   const names = await page.locator('#controls button').evaluateAll(nodes=>nodes.map(b=>b.title))
-  assert.deepEqual(names.filter(n=>n!=='Garage'),['Drive settings'])
+  assert.deepEqual(names.filter(n=>n!=='Buy engine'),['Drive settings'])
 }
 
 // Subsystem captures start after the introductory tour. The gameplay suites
@@ -180,10 +180,11 @@ async function desktop(browser, site) {
   for (const key of ['p','g','w','v','s','r','x','h','f']) await page.keyboard.press(key)
   await checkOpening(page)
   await page.evaluate(()=>{while(Trip.data.earned<12) advance(.25);placeButtons()})
-  await button(page,'Garage').click()
+  await page.keyboard.press('b')
   await capture(page, site, 'Workshop','first-part','First engine')
-  await button(page,'Buy engine').click()
   await page.keyboard.press('Escape')
+  await button(page,'Buy engine').click()
+  assert.deepEqual(await page.evaluate(()=>[menu,Trip.data.level[0]]),['home',1])
   await page.evaluate(()=>{while(Trip.data.km<1.01) advance(.25);placeButtons()})
   await button(page,'Jobs and earnings').click()
   assert.equal(await button(page,'New Game+').count(),0)

@@ -1656,3 +1656,16 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** Review the active drive to upgrade loop for duplicated prompts and hidden actions. Preserve relaxed unattended play.
 
 **Checkpoint** 53 passes and 85 improvements including the initial series. Verify exact PR, main and deployment.
+
+## SUNSET ITERATION 54 · First engine on the road
+
+- **Independent critique** At 320×568 and 1280×720, Fit engine opened another Fit engine button. The player saw the next price and a distance button while the car accelerated behind the panel. The critic rated this opening 8/10 overall, art 8.5, feel 7.5, return clarity and progression 7. The idle assessment used prior simulation evidence.
+- **Improvement 86** One priced road action previews +0.65 CR/s and +6 km/h. Removed the duplicate visual unlock card while retaining its announcement. The fitted hood, speed and next distance goal stay in view. The same tap cannot pass through to Garage. B still opens the detailed preview.
+- **Improvement 87** A return summary temporarily takes priority over the next spending suggestion. The balance and existing navigation remain available.
+- **Improvement 88** Failed part purchases restore the balance, level, paint, automation target and fitting feedback. Drivers who started without storage retain session-only play. The save format is unchanged.
+- **Before and after** Garage → Buy engine → Back to drive became one explicit 12 CR purchase. Replayed fresh touch and mouse starts through an intentional repeat at the same coordinates. Reopened Garage, then simulated a 30-minute absence in a developed career. Bought L5 and checked it after reload. Both WebGL layouts passed without page errors.
+- **Verification** Tested keyboard preview, disabled storage, quota retry, stale paint purchase, repeat activation and the first-job path. All 39 economy snapshots matched S52. Stripped standalone comments and indentation from the two bundled GLSL sources, preserving source line counts. Compressed code fell from 203,676 to 203,399 of 204,800 bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 8.5 · UI 8.8 · UX 8.9 · CG 8.4 · FF 8.1 · GF 8.1 · AN 8.4 · RS 8.8 · ID 8.2 · PR 8.3 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.4. Revised after independent critique. Physical phones and screen-reader output unverified.
+- **Remaining issues and next priority** Inspect unattended progression and the explanation of credited time, cap and fuel recovery. Check desktop valley lighting and the competing tunnel, skyline and waterfall focal points.
+
+**Checkpoint** 54 passes and 88 improvements including the initial series. Verify exact PR, main and deployment.

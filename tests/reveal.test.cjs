@@ -181,7 +181,7 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   assert.deepEqual(labels(),initial);
   tap('Back to drive');
   t.credit(12,true);placeButtons();
-  tap('Garage','Buy engine','Back to drive','Drive settings','Reset all progression','Review full reset');
+  tap('Buy engine','Drive settings','Reset all progression','Review full reset');
   assert(!labels().includes('Journey'));
   tap('Erase all progression');
   assert.deepEqual(labels(),['Drive settings']);
