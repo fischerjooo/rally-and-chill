@@ -3,6 +3,7 @@
 // texture. Bake once, including the clouds and the northern light ribbons.
 // The peaks, islands, trees, gates and buildings below them are real meshes.
 const Scenic = (()=>{
+  const lights=[[382,135,23],[451,91,15],[473,98,20],[439,81,10]];
   let skies;
   function paint(g,edges){
     if(skies){g.drawImage(skies,1264,772);return}
@@ -27,7 +28,7 @@ const Scenic = (()=>{
       const fill=u.createLinearGradient(0,0,0,H);
       palette[k].forEach((col,j)=>fill.addColorStop([0,.17,.35,.52,.62,.65,1][j],col));
       u.fillStyle=fill;u.fillRect(0,0,W,H);
-      const ix=[382,451,473,439][k],iy=[135,91,98,81][k],R=[23,15,20,10][k];
+      const [ix,iy,R]=lights[k];
       const halo=u.createRadialGradient(ix,iy,R,ix,iy,R*5.2);
       halo.addColorStop(0,k===3?'#a0e9ff55':'#fff6968c');
       halo.addColorStop(.4,k===3?'#85eeff15':'#ffa48155');
@@ -159,7 +160,7 @@ const Scenic = (()=>{
     }
     B.cover=1
   }
-  return {paint,peaks}
+  return {paint,peaks,lights}
 })();
 
 // Landmarks are built once. Their meshes and attached light sources are then

@@ -1758,3 +1758,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S62 compare the first route transitions and inspect whether each place feels distinct on the road. Keep enough compressed headroom for maintenance.
 
 **Checkpoint** 61 passes and 99 improvements including the initial series. Verify exact PR, main and deployment.
+
+### S62 · Touring roads and scenic transitions
+
+- **Problem and impact** Medium. Early routes shared the same asphalt to the verge, even when the roadside changed dramatically. Two suns or moons appeared during the Coast → Frost → Sakura → Aurora transitions.
+- **Changes** #100 Blend canyon dust, desert sand and frost into touring road edges while keeping the racing line, markings and physics. #101 Align scenic lights during crossfades while preserving their final positions. Trim whitespace in eligible scripts to recover space.
+- **Playtest and verification** Chromium 320×568 touch and 1280×720 desktop, advanced career. Garage → Routes → pin five locations while driving, reload on Sakura. Compared controlled midpoint and endpoint captures across ten routes in WebGL and checked reduced-motion fallback. Distinct dry and snowy shoulders and a single moving light replaced the uniform edges and doubled discs. Regression tests cover road tint and projection. All 39 economy samples unchanged. Compressed code about 203,539 of 204,800 bytes, down 420. Up to four additional triangles per affected touring band. Frame cost unmeasured.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.5 · FF 8.3 · GF 8.4 · AN 8.4 · RS 8.9 · ID 8.2 · PR 8.5 · EC 7.9 · LT 8 · MO 8.8 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.5. Physical devices and screen reader speech unverified.
+- **Remaining issues and next priority** Road rhythms still repeat. S63 address the independent review finding that Garage opens with focus on the document and eight 36 px wide tabs at 320 px. Check every destination, keyboard return and landscape.
+
+**Checkpoint** 62 passes and 101 improvements including the original series. Verify exact PR, main and Pages before publishing the result.

@@ -113,6 +113,26 @@ function roadCourse(B,T,L,cam){
   const whiteLine=palette(tint('#9a776b','#796f95',night),'#d49573','#dfdeeb','#bd888a','#a7d7e9');
   const centreLine=palette(tint('#b07e3b','#b68a58',night),'#e4b058','#ff9e44','#ed7751','#55d5d4');
   const asphalt=palette('#ffffff','#ffeedb',[1.04,1.17,1.46,1],'#ffe7f9',[.91,1.22,1.47,1]);
+  // Keep the touring lanes clear. Windblown grit and snow collect near
+  // the verges, following the same world-space grid through every blend.
+  const weather=!race&&(dry+frost+aurora);
+  const [r,g,blue]=tone(asphalt);
+  const pavement=weather&&[r+.32*red+.43*sand+.08*frost+.09*aurora,
+    g+.05*red+.27*sand+.15*frost+.09*aurora,blue-.13*red+.06*frost+.16*aurora];
+  const rim=weather&&[r+1.25*red+1.56*sand+1.27*frost+.82*aurora,
+    g+.37*red+1.02*sand+1.73*frost+1.09*aurora,blue+.34*sand+1.9*frost+1.66*aurora];
+  let lastRow;
+  function drift(a,b){
+    B.reserve(180);
+    const row=z=>{
+      const v=(z-m)/7.56;
+      return [0,.15+.04*sin(v*2),.85+.05*sin(v*1.7),1].map((u,i)=>
+        [at(leftEdge-.22+6.57*u,0,z),[u,v],i===0||i===3?rim:pavement])
+    };
+    const l=lastRow||row(a),r=lastRow=row(b);
+    for(let i=0;i<3;i++)for(const p of [l[i],l[i+1],r[i+1],l[i],r[i+1],r[i]])
+      B.vertex(p[0],p[1],p[2],1,2)
+  }
   const rail=tint('#494044','#39354f',night);
   const fill=tint('#2f292c','#211e38',night);
   const top=tint('#89756f','#907fad',night);
@@ -184,7 +204,8 @@ function roadCourse(B,T,L,cam){
   }
   const trackBand=(a,b,h)=>{
     const road=race?courseAt((a+b)*.5):'tarmac';
-    if(!race)sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
+    if(weather)drift(a,b);
+    else if(!race)sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
     else ruts(a,b,road,h);
     if(paved(road)){
       sheet(a,b,leftEdge,.009,leftEdge+.087,.009,whiteLine);

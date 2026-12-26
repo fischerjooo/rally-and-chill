@@ -491,3 +491,46 @@ test('late steering and photo wins keep a single accessible receipt after expiry
     g.wait(3.6);assert(!s.roadResult());
   }
 });
+
+test('tour road edges blend from valley asphalt to dust and snow without shifting the lane',()=>{
+  const g=game({unlocked:true});
+  const sample=vm.runInContext(`(i,w)=>{
+    drive.weights.fill(0);drive.weights[0]=1-w;drive.weights[i]+=w;
+    const B=new Mesh();
+    roadCourse(B,new Mesh(),new Mesh(),courseCamera(lens(0,0,true)));
+    const v=B.vertices,edge=[];
+    for(let n=0;n<B.length;n+=10)
+      if(v[n+9]===2&&v[n+3]===0)edge.push([...v.slice(n+5,n+8)]);
+    return edge[0]
+  }`,g.window);
+  const base=sample(0,1),red=sample(2,1),sand=sample(3,1),snow=sample(7,1);
+  assert(red[0]>base[0]&&red[0]>red[2]);
+  assert(sand[1]>red[1]);
+  assert(snow[2]>snow[0]&&snow[2]>2);
+  const mid=sample(3,.5);
+  for(let i=0;i<3;i++)near(mid[i],(base[i]+sand[i])/2,.0001);
+});
+
+test('scenic skies share one projected light throughout a crossfade',()=>{
+  const g=game({unlocked:true});
+  const lights=vm.runInContext(`(i,j,w)=>{
+    drive.weights.fill(0);
+    drive.weights[i]=1-w;drive.weights[j]=w;
+    const points=[];
+    skybox({quad(a,b,c,d,color,uv){
+      if(uv[0][0]!==1264)return;
+      const index=(uv[0][1]-772)/318;
+      const [u,v]=Scenic.lights[index];
+      points.push(a.map((x,k)=>x+(b[k]-x)*u/767+(d[k]-x)*v/309))
+    }},{x:0,eye:0,z:0,yaw:.576},{yaw:0});
+    return points
+  }`,g.window);
+  for(const [i,j] of [[6,7],[7,8],[8,9],[9,6]]){
+    const [start]=lights(i,j,0),[end]=lights(i,j,1);
+    for(const w of [.1,.5,.9]){
+      const points=lights(i,j,w);
+      assert.equal(points.length,2);
+      for(const p of points)p.forEach((x,k)=>near(x,start[k]*(1-w)+end[k]*w,.0001));
+    }
+  }
+});
