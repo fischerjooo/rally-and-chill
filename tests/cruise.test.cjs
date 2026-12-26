@@ -164,6 +164,7 @@ test('same-tab boost feedback survives resume and includes reduced away credit o
     g.hide(true);g.play(seconds);g.hide(false);
     if(seconds<11)t.tick(11-seconds,0);
     const extra=base*(15-Math.min(seconds,11)*(1-away));
+    if(seconds===12)assert.match(g.window.document.getElementById('receipt').textContent,/credited.*Boost bonus .*already credited/);
     assert.equal(t.notice.bonus,'+'+t.fmt(extra)+' CR');
     const wallet=t.data.wallet;
     g.hide(true);g.hide(false);

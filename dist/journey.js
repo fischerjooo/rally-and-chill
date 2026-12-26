@@ -347,8 +347,9 @@ const Trip=(()=>{
     if(over&&!data.boost&&boostBonus!=null){
       notice.bonus='+'+fmt(boostBonus)+' CR';
       notice.bonusUntil=performance.now()+2800;
-      document.getElementById('receipt').textContent='Boost bonus '+notice.bonus;
-      boostBonus=null
+      const message='Boost bonus '+notice.bonus+', already credited';
+      boostBonus=null;
+      return message
     }
   }
   function boost(auto=false){
@@ -462,7 +463,8 @@ const Trip=(()=>{
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over,false,fuelKm);
     credit(value);dispatch(dt);
-    spendBoost(over);
+    const message=spendBoost(over);
+    if(message)document.getElementById('receipt').textContent=message;
     // Earn four points over a full burst. Reloading cancels any unearned time.
     const bonus=Math.max(0,burstTime-over)*4/2.4;
     if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge()+bonus);
@@ -581,7 +583,9 @@ const Trip=(()=>{
       }
       const prints=career.mail(active);
       if(career.has('boost'))data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
-      spendBoost(boosted);data.chain=Math.max(0,data.chain-active);
+      const message=spendBoost(boosted);
+      if(message&&active<=4)document.getElementById('receipt').textContent=message;
+      data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
       if(active>4){
         const hours=Math.floor(active/3600),minutes=Math.floor(active%3600/60);
@@ -597,7 +601,7 @@ const Trip=(()=>{
         const pending=data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'';
         if(pending)notice.until=performance.now()+8000;
         notice.away={title,gains,fuel,crew,pending};
-        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
+        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }
