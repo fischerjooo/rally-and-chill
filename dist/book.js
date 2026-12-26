@@ -273,6 +273,7 @@ const Book=(()=>{
         }
       }
     }
+    const income=i=>T.gain(i)/(d.boost>0?T.surge():1);
     if(L.first){
       const price=T.cost(0),ready=T.can(0),cy=(top+by)/2-2;
       // Four animated pistons are the only artwork in this first card.
@@ -287,7 +288,7 @@ const Book=(()=>{
       const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
       const full=level>=T.limit[0],next=level+1,bump=T.speedStep(0);
       // Quote the normal gain so a temporary boost cannot inflate the offer.
-      const extra=full?'':T.dec(T.gain(0)/(d.boost>0?T.surge():1));
+      const extra=full?'':T.dec(income(0));
       const speed=T.cruiseSpeed()+' km/h',titleY=cy-(level&&!full?29:19);
       text(level?'engine  L'+level:'engine',X+93,titleY,15,c,w-192);
       if(level)ladder(X+w-92,titleY+5,94,0);
@@ -338,12 +339,11 @@ const Book=(()=>{
       // Compact names leave room for the part level on a five-wide grid.
       const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
       const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
-      const income=i=>T.gain(i)/(d.boost>0?T.surge():1);
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
       for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
         const lev=d.level[i],done=lev===T.limit[i],selected=i===j;
-        const c=done?gold:lev?tint(i):mute;
+        const c=done?gold:selected?green:lev?light:mute;
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
         const named=b>=74&&a>=54;
@@ -364,17 +364,12 @@ const Book=(()=>{
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
         if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
-        const available=T.can(i);
-        if(available&&lev)box(u+a-10,v+5,5,5,gold);
         if(done)pic('check',cx-7,info-1,14,green);
         else if(lev)text('L'+lev,cx,info,12,c,a-5,.5);
-        else if(b>=48&&a>=44){
-          const price=T.fmt(T.cost(i));
-          text(price,cx,info,12,available?green:gold,a-8,.5)
-        }else pic(available?'plus':'coin',cx-6,v+b*.76-6,12,available?green:gold)
+        else pic(T.can(i)?'plus':'coin',cx-6,info,12,T.can(i)?green:mute)
       }
       const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
-      const step=maxed?l:1,gain=pair?income(j):T.gain(j);
+      const step=maxed?l:1,gain=income(j);
       const hours=min(24,T.cap()+(maxed?0:1)),away=Math.round(min(1,T.awayRate()+(maxed?0:.03))*100);
       const bonus=C.has('rally')&&(j===1&&!l?'calls':j===4&&l<6?'grip':'');
       const effect=gain?'+'+T.dec(gain)+(bonus?' CR/s + '+bonus:' CR/s'):[
@@ -393,7 +388,7 @@ const Book=(()=>{
       const line=iy+space*.66-6;
       const calls=pair&&j===1&&!maxed;
       const benefit=(pair||maxed)&&j===0?T.cruiseSpeed()+' km/h':effect;
-      text(calls?'bend calls':benefit,ix,line,space>58?14:12,white,iw*.47);
+      text(calls?'bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
@@ -401,7 +396,8 @@ const Book=(()=>{
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
-      const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview?preview:next?T.parts[j]+' L'+next:'fully fitted';
+      const payback=T.payback(j);
+      const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!calls&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
@@ -428,17 +424,14 @@ const Book=(()=>{
         const step=width/total;
         for(let i=0;i<total;i++)box(x+i*step+1,by+bh*.67,step-2,5,i<n?gold:edge)
       }else{
-        const verb=l?(iw>245&&!alt&&!show?'upgrade ':'+1 '):j===1?'hire ':'fit ';
-        const priceText=verb+T.fmt(price)+' CR';
-        const ready=T.can(j),accent=T.tints[T.tierFor(j,l+1)];
-        const payback=ready&&gain&&iw-start>=248?T.payback(j):null;
-        const offer=payback?priceText+'  pays in '+payback:priceText;
-        const label=offer.length*11<iw-start-8?offer:payback?T.fmt(price)+' CR  pays in '+payback:priceText;
+        const ready=T.can(j),accent=gold;
+        const verb=l?iw-start<164?'+1 ':'Upgrade ':j===1?'Hire ':'Fit ';
+        const label=verb+T.fmt(price)+' CR';
         press('buy',label,()=>T.buy(j),[ix+start,by,iw-start,bh],ready?accent:mute,ready,'Buy '+T.upgrades[j]);
         if(!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
         if(!draw){
           const message=(l?'Upgrade':'Fit')+' for '+price+' CR';
-          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(gain?' at cruise':'')+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
         }
       }
     }else if(tab===1){

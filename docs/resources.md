@@ -42,3 +42,9 @@ A route earns rewards. An investment costs bolts. The old panel showed both grid
 Workshop increases base income. Press affects photo CR. Logistics shows current and next away percentages and cannot take bolts at 100%. A car change can make another rank useful. Sponsors affects reward CR, including jobs and crew trips. The percentage bonuses add to their respective multipliers. None of these upgrades increases the number of bolts in a crate. Already purchased ranks stay intact.
 
 Check a delivery with 224 bolts and a starting balance of 2. After collecting, read the three route choices, browse their alternative use in Crew upgrades, spend 4 on Workshop and check that 222 remain. Return to trips and deliberately send Recon. Check the countdown and reload. Repeat with an active trip, no affordable upgrade, a full away rate and a failed save.
+
+## Car, S85
+
+The road header shows current income, including any temporary boost. The purchase comparison shows the gain at normal cruise with the current condition and fuel. A driver spending 80 CR for a 2.02 CR/s improvement should still see that quote during a double boost. The gain lasts after the boost ends. Changing condition and multipliers can still affect future earnings.
+
+On the advanced grid, a plus indicates a part you can fit. Select it to check the price before buying. The selected purchase shows its action and CR price in one place. The two-way first upgrade comparison keeps both prices on screen. Estimated payback is secondary to a speed or fuel milestone.

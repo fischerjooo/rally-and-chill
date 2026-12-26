@@ -294,3 +294,21 @@ test('first Garage choice compares unboosted income and previews the navigator w
   g.button('Back to drive').click();
   assert(g.camera().cockpit);
 });
+
+test('advanced Garage quotes the lasting engine gain and charges the stated price',()=>{
+  for(const [width,height] of [[320,568],[568,320],[1280,720]]){
+    const g=game({width,height,data:{full:true,earned:2e6,wallet:5000,level:[4,1,2],cup:3,jobs:[4],km:30}});
+    const t=g.Trip;
+    g.placeButtons();g.button('Garage').click();
+    const quote=()=>g.button('Buy engine')['aria-description'];
+    const normal=quote(),before=t.rate();
+    assert.match(normal,/80 CR.*2.02 CR\/s/);
+    t.data.boost=12;g.placeButtons();
+    assert.equal(quote(),normal);
+    g.button('Buy engine').click();
+    t.data.boost=0;
+    assert.equal(t.dec(t.rate()-before),'2.02');
+    assert.equal(t.data.wallet,4920);
+    assert.equal(g.reload().Trip.data.level[0],5);
+  }
+});
