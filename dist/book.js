@@ -427,7 +427,7 @@ const Book=(()=>{
         buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
       }
     }else if(tab===1){
-      const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','new station every 44s','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
+      const descs=['+16% income per level','wider perfect photo zone','+7% away rate and +1h','+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const tree=d.tree;
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
       const depth=skillRows(),strip=26;

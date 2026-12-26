@@ -300,3 +300,20 @@ test('veteran points pay automatically and maxed ranks stay fixed',()=>{
   assert.equal(t.availablePoints(),0);
   assert.equal(t.veteran(),9);
 });
+
+test('Auto DJ protects away income and cargo without retuning or duplicating rewards',()=>{
+  function trip(dj,earned){
+    const g=game({unlocked:true,data:{full:true,km:80,cup:3,earned,tourCR:earned,wallet:1e5,level:[12,4,4,4,4,12,3,12],jobs:[4,3,1],builds:[[0,1,0,0,1]]}}),t=g.Trip;
+    if(dj)t.train(7);
+    const best=t.dial.filter(t.career.station).sort((a,b)=>t.radioTier[b]-t.radioTier[a])[0];
+    t.tune(dj?0:best,true);
+    t.send(0);
+    t.save();
+    const n=g.reload(28800).Trip;
+    assert.equal(n.data.station,dj?0:best);
+    assert.equal(g.reload().Trip.data.wallet,n.data.wallet);
+    assert.ok(n.data.haul>0);
+    return [n.data.wallet,n.data.haul,n.data.crate,n.gallery()];
+  }
+  for(const earned of [1e10,2000])assert.deepEqual(trip(true,earned),trip(false,earned));
+});
