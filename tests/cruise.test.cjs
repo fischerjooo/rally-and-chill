@@ -171,3 +171,17 @@ test('same-tab boost feedback survives resume and includes reduced away credit o
     assert.equal(t.data.wallet,wallet);
   }
 });
+
+test('return shortcut reviews pending cargo without collecting or sending',()=>{
+  const g=game({unlocked:true,data:{season:2,crate:4,haul:120}});
+  g.Trip.save();
+  const back=g.reload(3600),d=back.Trip.data;
+  back.placeButtons();
+  const review=back.button('Review crew cargo');
+  assert(review.padBox.h>=44);
+  review.click();review.click();
+  assert.equal(d.crate,64);assert.equal(d.bolts,0);
+  back.button('Collect trip').click();
+  assert.equal(d.bolts,64);assert.equal(d.crate,0);
+  assert.equal(back.button('Trip collected. Choose a route')['aria-disabled'],'true');
+});

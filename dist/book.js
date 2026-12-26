@@ -502,7 +502,8 @@ const Book=(()=>{
         text(price,u+a-7,v+b*.56,12,c,right-21,1)
       }
       const trips=T.fmt(d.trips)+' trips',pay='+'+T.fmt(d.haul)+' CR  +'+T.fmt(d.crate)+' bolts';
-      desc(T.fmt(d.bolts)+' bolts  •  '+trips,d.crate?pay:(d.season>=2?'auto recon  •  ':'')+'away '+pc(T.awayRate())+'  '+T.cap()+'h');
+      const warning=d.crate&&!T.stored&&performance.now()<T.notice.until&&/save/.test(T.notice.text);
+      desc(warning?T.notice.text:T.fmt(d.bolts)+' bolts  •  '+trips,d.crate?pay:(d.season>=2?'auto recon  •  ':'')+'away '+pc(T.awayRate())+'  '+T.cap()+'h');
       const alt=curr>=0?['confirmEnd',confirm==='end'?'sure?':'recall',()=>{
         if(confirm==='end'){T.recall();confirm=''}else confirm='end'
       },pink]:null;
