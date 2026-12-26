@@ -1963,3 +1963,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining issues and next priority** S82 check whether passive part purchases and new earnings milestones can also displace return actions. Avoid suppressing intentional player feedback. Then reassess visual road quality and interaction pacing.
 
 **Checkpoint** 81 passes and 126 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S82 · Passive milestones during return
+
+- **Problem and impact** High. A Mechanic engine fit three seconds after returning removed both report actions. Passive CR unlocks, song discoveries and distance-stage readiness also wrote into the same notification area.
+- **Change #127** Keep the report and its deadline. After natural expiry show at most the most recent automatic fit, song or earnings unlock. Entering Crew or receiving explicit feedback drops the pending message. Distance stages continue to bank without a competing popup during the report. No purchase, reward or storage logic changed.
+- **Playtest and comparison** Before, intake L2 displaced a one-minute return report. After, Refuel and Review crew cargo remained available through automatic fitting at 320×568, 568×320, 844×390 and 1280×720. Opened Crew at each size. Initial expiry replay showed stale L2 at L4. Updated the pending fit on each purchase and repeated a real ten-second expiry in portrait. Engine L4 matched the car.
+- **Verification** Regression failed before and passed after. All 26 touring tests passed covering consecutive fits, dismissal, newest unlock, manual priority, automatic photos, sprint and fuel. Simulated absence, real browser interactions.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.9 · UX 9 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.4 · RS 8.9 · ID 8.3 · PR 8.6 · EC 7.9 · LT 8.1 · MO 8.9 · DE 8.7 · AC 9 · PE U · ST 8.8 · OP 8.5. Unaffected scores carried forward. No physical-device or assistive speech measurements.
+- **Remaining issues and next priority** S83 return to the road itself. Compare representative camera views and scenery transitions with an independent visual critic, check legibility and frame pacing, and prioritize a visible improvement without another overlay.
+
+**Checkpoint** 82 passes and 127 improvements including original series pending independent review, PR, main and Pages replay.
