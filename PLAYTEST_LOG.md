@@ -1477,3 +1477,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next priority** The active and occasional policies reached World Champion at 172,806 and 302,412 simulated seconds. Both still reported the finish goal at day 30. Examine optional replay choices without erasing the achievement or implying a required grind.
 
 **Checkpoint** 37 logged passes, 62 improvements including the initial series. Check PR, main and deployed version before continuing.
+
+## SUNSET ITERATION 38 · Choices after the podium
+
+- **Playtest and impact** Medium replay issue. Ran the economic model with its existing active, occasional and unattended policies through all 13 horizons. Saved actual model states and entered Journey with the occasional day-seven save on 320×568 and active day-30 save on 1280×720. Both returned to a completed 8/8 objective. A player had to open the finish again to discover a sponsor, then open seasons to see Proto.
+- **Changes implemented** #63 Give returning champions direct access to the next car preview, sponsor progress and Keep driving alongside their podium and path. Retain the season review and explicit confirmation. Once sponsorship is complete, the optional Rally choice opens the course browser without purchasing entry. #64 Preserve keyboard focus through the preview, cancellation and sponsor selection. Keep the stage indicator lit for banked claims on other stages.
+- **Before and after** Both careers already had a completed Long Road claim. Tracking Pace Setter preserved it. The first championship celebration still opens on the final cup. Later visits show the payouts and optional paths directly. The preview does not spend medals, unlock Proto or retire the season.
+- **Verification** Replayed preview, review, cancellation, tracking and reload. Both profiles kept eight cups, Evo GT, their medal balances and original finish times of 302,412 and 172,806 seconds respectively. Inspected mobile, short landscape and desktop views and swept 13 sizes. Independent AI critique identified the focus and hidden-claim problems. 203,597 of 204,800 compressed code bytes.
+- **Quality scores** FI 8.6 · VB 8.9 · AD 9 · UI 8.8 · UX 8.8 · CG 8.4 · FF 8.1 · GF 8.6 · AN 8.4 · RS 8.7 · ID 8.6 · PR 8.7 · EC 7.9 · LT 8 · MO 8.7 · DE 8.7 · AC 8.9 · PE U · ST 8.8 · OP 8.6. These estimates concern clarity and optional replay. The simulations do not measure human retention, physical touch accuracy or actual screen-reader output.
+- **Remaining issues and next priority** The active policy collected 1,274 crates and claimed 1,062 jobs over 30 simulated days. Check how often actual return sessions require repeated claims before proposing a shortcut. Preserve voluntary collection and individual payout rules. The isolated distant S36 amber patch remains unconfirmed.
+
+**Checkpoint** 38 logged passes, 64 improvements including the initial series. Verify PR, main and deployed version on exact revisions.

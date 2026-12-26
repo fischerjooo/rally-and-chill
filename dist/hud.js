@@ -319,7 +319,10 @@ function placeButtons(){
     // Keep focus on the same action as the book grows. Enter every
     // confirmation on Cancel, including reviews opened from a shortcut.
     const cancel=buttons.find(b=>b.padBox.id==='cancel');
-    const fallback=menu==='welcome'&&old==='prev'?'learn':
+    const preview=buttons.some(b=>b.padBox.id==='car4');
+    const fallback=old==='sponsor'?'stage'+Trip.data.stage:
+      preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
+      menu==='welcome'&&old==='prev'?'learn':
       menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';
     const target=cancel&&previousReview!==cancel.title?cancel:
       buttons.find(b=>b.padBox.id===old)||

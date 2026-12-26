@@ -94,7 +94,7 @@ const League=(()=>{
     const review=page===5||page>=9;
     const strip=min(44,max(34,mh*.16)),offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,offset,mh-offset);
-    const lights=[[0,1,2].some(T.claimable),S.ready(),T.eligible(),T.canPrestige()||d.medals];
+    const lights=[[0,1,2].some(T.claimable),S.names.some((_,i)=>S.ready(i)),T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
     const medals=n=>n+(n===1?' medal':' medals');
     const featured=L.featured();
@@ -136,7 +136,19 @@ const League=(()=>{
       text(n+' / '+(km?need:T.fmt(need)),x+w-9,y+h*.5-7,min(14,h*.5),c,w*.42,1);
       bar(x+3,y+h-3,w-6,met?1:have/need,c)
     };
-    if(page===6){
+    if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
+      // A completed tour stays complete. Both offers open a preview before any spend.
+      const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
+      const proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
+      poster(x,y,w,h-row-gap,4,tools,'champion','8/8  •  +'+medals(L.award()));
+      press('again',proto?'Proto NG+':'NG+ >',()=>open(3),[x,y+h-row,half,row],lavender,false,proto?'Preview Proto':'View seasons');
+      press('sponsor',track?'track stage':'rally >',()=>{if(track){if(S.choose(featured))open(1)}else RallyUI.open()},
+        [x+half+gap,y+h-row,half,row],cyan,false,track?'Track sponsor stage':'Browse rally courses');
+      desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
+      press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
+      press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
+      press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
+    }else if(page===6){
       const g=C.goal(),n=C.chapter(),cups=d.early||d.cup>T.requiredCups()?8:T.requiredCups();
       const [x,y,w,h]=slot(0,1),height=floor(h*.51);
       poster(x,y,w,height,n,tools,C.chapters[n],C.done()?'season '+(d.season+1):'chapter '+(n+1)+' / 4');
