@@ -11,7 +11,7 @@ const art={}, props=[], assets={source:'rally.webp',valley:'valley.webp',pano:'h
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const drive={
   time:0, speed:86, distance:518.7, meters:0, pause:false, pace:0, style:reduce?0:1, timer:0, remaining:0,
-  burst:0, burstCooldown:0,
+  pickup:0, burst:0, burstCooldown:0,
   auto:true, scene:0, age:0, from:null, fade:0, duration:0, weights:[1,0,0,0,0,0,0,0,0,0],
   places:['sunset valley','pine forest','red canyon','high desert','night city','violet tunnel','coral coast','frost pass','sakura ridge','aurora fjord'],
    cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
@@ -124,7 +124,8 @@ function advance(dt){
   const burstTime=min(dt,d.burst);
   d.burst=max(0,d.burst-dt);d.burstCooldown=max(0,d.burstCooldown-dt);
   const kick=24*smooth(d.burst/.9);
-  d.speed=mix(d.speed,Trip.cruiseSpeed()+kick+(Trip.data.boost>0?16:0)+sin(t*.29)*3+sin(t*.152)*4-sin(t*.82)*.8-d.weights[1]*6-d.weights[5]*3,1-Math.exp(-dt*(kick?3.5:1.6)));
+  d.speed=mix(d.speed,Trip.cruiseSpeed()+kick+(Trip.data.boost>0?16:0)+sin(t*.29)*3+sin(t*.152)*4-sin(t*.82)*.8-d.weights[1]*6-d.weights[5]*3,1-Math.exp(-dt*(kick?3.5:d.pickup>0?5:1.6)));
+  d.pickup=max(0,d.pickup-dt);
   d.distance+=d.speed*dt/3600;
   Trip.tick(dt,d.speed*dt/3600,burstTime);
   d.meters+=d.speed*dt*(reduce?.055:.115);

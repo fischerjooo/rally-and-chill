@@ -227,3 +227,18 @@ test('first distance payout replaces the meter once and keeps Jobs accessible',(
   assert(!controls(g).includes('Claim bolt'));
   assert(t.claimable(0));
 });
+
+test('the first fitted engine accelerates promptly toward its new cruise speed',()=>{
+  for(const start of [12,17,30,36]){
+    const g=game();
+    g.play(start,60);
+    const before=g.drive.speed;
+    assert(g.Trip.buy(0));
+    g.play(.5,60);
+    assert(g.drive.speed-before>4,'slow response at '+start);
+    assert.equal(g.Trip.cruiseSpeed(),92);
+    assert.match(g.Trip.notice.text,/cruise.*92 km\/h/);
+    g.play(1,60);
+    assert.equal(g.drive.pickup,0);
+  }
+});

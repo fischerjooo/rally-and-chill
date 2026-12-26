@@ -10,7 +10,7 @@ The animated welcome plays once over the live drive. **Show me** steps through t
 
 Start at **86 km/h**. Your first engine raises cruise speed to **92 km/h**. Engine levels 4, 8, 12 and every sixth level after that add 1 km/h. Odd levels of rally tyres and the aero wing each add another 1 km/h. A fully upgraded car cruises at **113 km/h** on the standard setting. Timed races keep their own physics.
 
-The little car at the bottom moves toward **12 CR**. Tap **Fit engine**, then fit your first part. After a kilometre, tap **CR → Claim job** for a bolt. The next goal stays under your balance.
+The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy it on the road. At 1 km, tap **Claim bolt** beside Garage to collect your credits and first bolt. The next goal stays under your balance.
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.

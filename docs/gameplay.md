@@ -22,8 +22,8 @@ Offline returns can earn several features at once. The guide groups batches of t
 | Player moment | New possibility | Why it matters |
 | --- | --- | --- |
 | First frame | Watch the car or skip the welcome | Income starts at 1 CR/s. After the intro, the title opens sound, pause, install or update when available, and full reset. |
-| 12 CR | Fit the engine | The first garage card offers one part. It raises base income to 1.65 CR/s. |
-| Engine and 1 km | Claim the distance job | Tap CR for the first bolt. Save it for Rookie. |
+| 12 CR | Fit the engine | Tap Fit engine on the road. It raises base income to 1.65 CR/s. |
+| Engine and 1 km | Claim the distance job | Tap Claim bolt beside Garage or use Jobs and earnings. Save it for Rookie. |
 | 1.8 km | Cockpit and navigator | Change view, zoom, use fullscreen or hire a reader. |
 | 2.6 km | Boost | Tap the car for a burst or spend a charged boost for extra income. |
 | 3 km | Cup goals | See the fee and the distance remaining. |

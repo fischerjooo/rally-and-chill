@@ -293,9 +293,14 @@ const Book=(()=>{
       }else text(full?speed:'+'+extra+' CR/s  +'+bump.gain+' km/h',X+93,cy+5,13,white,w-95);
       const cut=first?floor(w*.46):0,job=T.claimable(0);
       if(first){
-        press('firstJob',job?'job ready >':Math.ceil((1-d.progress[0])*1000)+' m to bolt',()=>job?open(2):go(),
-          [X,by,cut-5,bh],job?gold:green,true,job?'View first job':'Drive to first job');
-        bar(X,by+bh-3,cut-5,clamp(d.progress[0]),cyan)
+        const R=[X,by,cut-5,bh];
+        if(job)press('firstJob','job ready >',()=>open(2),R,gold,true,'View first job');
+        else{
+          const on=hit('firstJob','Drive to first job',R,go);
+          text('Drive >',X,by+3,14,on?white:cyan,cut-10);
+          text(Math.ceil((1-d.progress[0])*1000)+' m to bolt',X,by+22,12,white,cut-10);
+          bar(X,by+bh-3,cut-10,d.progress[0],cyan)
+        }
       }
       press('buy',full?'MAX':!ready&&!level?Math.ceil(price-d.wallet)+' CR to go':(first?'L'+next+'  ':level?'upgrade ':'fit engine ')+T.fmt(price)+' CR',()=>T.buy(0),
         [X+cut,by,w-cut,bh],ready?(level?T.tints[T.tierFor(0,level+1)]:gold):mute,ready,'Buy engine');
