@@ -258,7 +258,7 @@ function repeatedReview(ev){
 function cargoBox(){
   const {away,until}=Trip.notice;
   if(!away?.pending||!Trip.data.crate||!Trip.career.tab(3)||performance.now()>=until||hw<242)return;
-  const event=!drive.pause&&(Service.event()||Service.sprintResult());
+  const event=!drive.pause&&(Service.event()||Service.roadResult());
   const w=min(310,hw-32)-8,y=mt+(event&&hw<875?135:86)-6+43+(away.fuel?20:0);
   if(y+48<hh-mb-120)return [(hw-w)/2,y,w,44]
 }
@@ -560,7 +560,9 @@ function roadPrompt(e){
   if(left<=0)return;
   const title=S.names[e.kind];
   const inside=target&&steer.x>=target[0]&&steer.x<=target[1];
-  const word=coast?'release':target?inside?'hold':e.phase?'return':'drag':e.kind==='sprint'?'boost':'photo';
+  const sign=steer.held||steer.keys?steer.sign:cos(look.yaw)<0?-1:1;
+  const leftward=target&&(steer.x-target[0])*sign>0;
+  const word=coast?'release':target?inside?'hold':leftward?'< drag':'drag >':'photo';
   const {W,X,Y}=roadBox();
   const sprint=!e.won&&e.kind==='sprint';
   const h=sprint?44:!e.won&&target?53:35;
@@ -587,9 +589,14 @@ function roadPrompt(e){
   }
   else{
     type(title,X+36,Y+10,13,white,W*.48);
-    type(word,X+W-11,Y+10,13,accent,W*.32,1);
+    type(word,X+W-11,Y+10,13,inside&&!coast?green:accent,W*.32,1);
     if(target){
-      const width=W-32,sign=(steer.held||steer.keys?steer.sign:cos(look.yaw)<0?-1:1);
+      const control=buttons.find(b=>b.padBox.id==='road');
+      if(control&&control.cue!==word){
+        control.cue=word;
+        control.setAttribute('aria-description',coast?'Release steering':inside?'Hold position':leftward?'Drag left':'Drag right')
+      }
+      const width=W-32;
       const pos=x=>X+16+width*(sign>0?(x+.69)/3.9:(3.21-x)/3.9);
       const a=pos(target[0]),b=pos(target[1]),w=Math.abs(a-b);
       rect(X+16,Y+34,width,5,'#5d506f');
@@ -635,7 +642,7 @@ function songBox(boxes,length){
 }
 function songCard(now,boxes){
   const tag=Radio.banner;
-  if(!tag||(!hudBounds.touch&&shortcuts[hot])||Service.sprintResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
+  if(!tag||(!hudBounds.touch&&shortcuts[hot])||Service.roadResult()||Service.event()||Guide.teaching||now<Trip.notice.until)return;
   if(!Trip.data.jobs[0]&&!Trip.data.cup&&!Trip.data.season)return;
   if(tag.serial!==shownSong){shownSong=tag.serial;songAt=now}
   const age=now-songAt;
@@ -783,7 +790,7 @@ function home(now){
       if(progress>0)rect(x+i*piece,fy-6,(piece-1)*progress,3,green)
     }
   }
-  const e=Service.event()||Service.sprintResult();
+  const e=Service.event()||Service.roadResult();
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
     roadPrompt(e);
