@@ -63,7 +63,9 @@ function steerPad(axis){
 function quickBurst(){
   if(!driving()||!Trip.career.has('boost')||drive.burstCooldown>0)return;
   drive.burst=2.4;drive.burstCooldown=4;
-  Service.challenge('boost')
+  Service.challenge('boost');
+  // Acknowledge the tap before the next scene draw, even in reduced motion.
+  if(loaded)renderHUD(performance.now(),true)
 }
 function advanceSteer(dt){
   if((steer.keys||steer.held)&&!driving())releaseCar();

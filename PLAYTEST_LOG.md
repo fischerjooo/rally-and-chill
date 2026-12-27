@@ -2150,3 +2150,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S99 measure tap-to-burst response and visible acceleration across camera views, including reduced motion. Retain the open 25T endgame issue and unverified human comprehension.
 
 **Checkpoint** 98 passes and 156 improvements including inherited work pending independent review, green validation and public replay.
+
+### S99 · Car tap response
+
+- **Problem / impact** Medium. A free burst could show Ready during its own cooldown because the caption described charged Boost. Reduced motion omits lens movement and spray. In one 320px reduced-motion trial the HUD also skipped the first acceleration update, adding 58 ms.
+- **157** Draw the HUD once on accepted burst input before the next scene pass. No redraw on rejected repeats. Existing gesture checks, acceleration, charged Boost, steering and scoring stay intact.
+- **158** Use the same caption space for Burst then Tap in 2s / 1s. Retain the independent charge meter and higher priority bend, bonus and active multiplier displays. The exact charge percentage no longer appears in that temporary caption. An accessible description distinguishes the car tap from Boost and clears with recovery.
+- **Playtest** Chromium fresh launch then controlled unlocked drive at 320×568 touch and 1280×720 mouse. Paired exterior and cockpit captures with and without reduced motion. Eight taps per build. Release timestamp to first HUD draw median 181 → 174.5 ms, maximum 244 → 430 ms. All eight revised taps drew on acceptance. A repeat instrumented separately measured 101–199 ms before event delivery and 1–3 ms from delivery through HUD drawing. This does not explain the earlier outlier conclusively. Speed reached 107–121 km/h in revised samples around half a second after tapping. No physical presentation timing or proven acceleration gain.
+- **Profiles** Same seeded 30s 390×844 cockpit runs. Uncapped steady median/p95 37.2/85.6 → 44.4/79.5 ms, gaps over 100 ms 19 → 15. Transition 34.5/75.9 → 41.4/76.7 ms, gaps 9 → 11. All minimum/end scales 0.65/0.65. Separate ten Garage/back touch events to animation frame median/p95 200/270 → 194/303 ms. Mixed software-renderer results. These profiles do not trigger the new burst draw.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S100 independently reassess the complete first drive to veteran journey. Prioritize the most consequential remaining source of player overload or unclear payoff. Keep pre-dispatch delay, the 430 ms outlier and late wealth beyond 25T open. Human comprehension remains unverified.
+
+**Checkpoint** 99 passes and 158 improvements including inherited work pending independent review, green validation and public replay.

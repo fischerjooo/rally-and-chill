@@ -570,6 +570,9 @@ function roadBox(){
   const compact=hw<875,W=min(hw-2*margin,compact?250:275);
   return {W,X:splitRoad()?10:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
 }
+function burstLabel(){
+  return drive.burst?'Burst':drive.burstCooldown?'Tap in '+Math.ceil(drive.burstCooldown)+'s':''
+}
 function sprintAction(){
   const d=Trip.data;
   if(!d.boost&&d.charge>=100)return 'boost';
@@ -850,6 +853,12 @@ function home(now){
   const boost=buttons.find(b=>b.padBox.id==='boost');
   const name=call?'Boost: '+(turn?'follow '+(turn<0?'left':'right')+' bend for ':'claim ')+'charge and credits':'Boost';
   if(boost&&boost.title!==name){boost.title=name;boost.setAttribute('aria-label',name)}
+  const burst=burstLabel();
+  if(boost&&(boost.burst||'')!==burst){
+    boost.burst=burst;
+    if(burst)boost.setAttribute('aria-description','Car tap • '+burst+'. Separate from charged boost.')
+    else boost.removeAttribute('aria-description')
+  }
   const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.roadCard();
   if(boost&&!!boost.cue!==!!cue){
     boost.cue=cue;
@@ -877,7 +886,7 @@ function home(now){
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
   if(drive.burstCooldown>0){
-    if(!active&&!bonus&&!cue)type(charged?"Ready":"Charge "+floor(d.charge)+"%",r,cy-sz*.5-23,12,green,w,1);
+    if(!active&&!bonus&&!cue)type(burst,r,cy-sz*.5-23,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
       const progress=clamp(4-drive.burstCooldown-i);
