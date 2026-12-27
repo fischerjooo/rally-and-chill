@@ -820,3 +820,32 @@ test('a passive print refreshes the cup suggestion and an unopened delivery stay
   g.button('Drive for print').click();
   assert.equal(d.pin,2);
 });
+
+for(const input of ['touch','mouse','keyboard','cancellation'])test('delayed release after buying a song keeps the record until deliberate '+input+' input',()=>{
+  const {Trip:t,Radio:r,window:w,button}=game({width:320,height:568,unlocked:true,data:{wallet:150,earned:150}});
+  roadbook(w).open(5);
+  button('Get songs').click();
+  button('Keep It Up • Buy 100 CR').click();
+  w.requestAnimationFrame=fn=>fn();
+  const point={clientX:205,clientY:530,button:0,pointerId:4,pointerType:'touch'};
+  button('Keep It Up • Confirm 100 CR').emit('click',{...point,detail:1,timeStamp:1000});
+  const next=button('Next song');
+  next.emit('pointerdown',{...point,timeStamp:1426});
+  if(input==='cancellation'){
+    next.emit('pointercancel',{...point,timeStamp:1450});
+    next.emit('click',{...point,detail:1,timeStamp:1900});
+    assert.equal(r.index,0);
+    return
+  }
+  next.emit('pointerup',{...point,timeStamp:1800});
+  next.emit('click',{...point,detail:1,timeStamp:1810});
+  assert.equal(r.index,18);
+  assert.equal(t.data.wallet,50);
+  if(input==='keyboard')next.click();
+  else{
+    const press={...point,pointerType:input,timeStamp:2000};
+    next.emit('pointerdown',press);
+    next.emit('click',{...press,detail:1,timeStamp:2030});
+  }
+  assert.equal(r.index,0);
+});

@@ -220,12 +220,15 @@ function button(label,x,y,w,h,action,id){
   const b=document.createElement('button');
   b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
   b.style.cssText='left:'+(hudBounds.left+x*k)+'px;top:'+(hudBounds.top+y*k)+'px;width:'+w*k+'px;height:'+h*k+'px;min-height:0';
-  let pending;
+  let pending,repeat;
   const release=()=>{pending=null;b.removeAttribute('data-press')};
   b.addEventListener('pointerdown',ev=>{
     keyboard=false;pending=null;
+    // A repeat can land on a replacement control and lift after the guard.
+    repeat=ev.button===0&&repeatedReview(ev,true)?ev.pointerId:null;
     if(ev.button===0&&b.getAttribute?.('aria-disabled')!=='true')b.setAttribute('data-press','')
   });
+  b.addEventListener('pointercancel',()=>{repeat=null});
   // Fast touch down and up can arrive before a single paint. Keep the
   // highlight through that frame if click is delayed. Never synthesize it.
   b.addEventListener('pointerup',ev=>{
@@ -240,7 +243,9 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('click',ev=>{
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
-    if(repeatedReview(ev))return;
+    const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
+    repeat=null;
+    if(held||repeatedReview(ev))return;
     if((id==='garage'&&earlyEngine()||id==='cupGuide'||id==='cup'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
@@ -269,8 +274,8 @@ function button(label,x,y,w,h,action,id){
 }
 let reviewUntil=0,reviewX,reviewY;
 // A slow frame can delay delivery of a rapid second tap past the guard.
-function repeatedReview(ev){
-  return ev.detail&&(ev.timeStamp??performance.now())<reviewUntil&&
+function repeatedReview(ev,down=false){
+  return (down||ev.detail)&&(ev.timeStamp??performance.now())<reviewUntil&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
 // Keep the two touch surfaces in separate columns even as either
