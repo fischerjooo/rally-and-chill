@@ -279,13 +279,13 @@ const Book=(()=>{
         }
       }
     }
-    const income=i=>T.gain(i)/(d.boost>0?T.surge():1);
+    const boost=d.boost>0?T.surge():1,income=i=>T.gain(i)/boost;
     // Compare the next engine with keeping the CR at today's cruise rate.
     const clubEngine=()=>{
       if(d.cup!==1||d.season||!d.trips||!T.can(0))return;
       const targets=T.targets(),left=targets[4][2]-d.wallet;
       if(left<=0||d.bolts<targets[3][2]||T.gallery()<targets[1][2])return;
-      const wait=left/(T.rate()/(d.boost>0?T.surge():1));
+      const wait=left/(T.rate()/boost);
       return wait<=60||wait*income(0)<=T.cost(0)?'save':'upgrade'
     };
     const saveClub='Save CR for Club';
@@ -465,8 +465,8 @@ const Book=(()=>{
         'Away '+percent(rate)+(rate<1?' to '+percent(min(1,rate+.07)):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
       const descs=['+16% income per level','wider perfect photo zone',preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
-      if(d.cup===1&&!d.season&&points&&tree[0]<T.caps[0]){
-        const cruise=T.rate()/(d.boost>0?T.surge():1);
+      const cruise=d.cup===1&&!d.season&&points&&tree[0]<T.caps[0]?T.rate()/boost:0;
+      if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
       const depth=skillRows(),strip=26;
@@ -509,13 +509,15 @@ const Book=(()=>{
         d.trips%5===4&&C.has('crew')?'Finish a Crew trip':
         T.gallery()%5===4&&C.has('photo')?'Get a new print':'';
       const progress=!source&&T.rankProgress();
-      const engine=!i&&points&&!extra&&tree[0]<T.caps[0]&&clubEngine();
-      const tip=engine==='save'?saveClub:engine?'Or Engine '+T.cost(0)+' CR  +'+T.dec(income(0))+' CR/s':extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
+      // Never expand a permanent purchase over Car as the wallet fills.
+      const compare=!i&&cruise&&!extra&&d.trips;
+      const engine=compare&&clubEngine();
+      const tip=engine==='save'?saveClub:engine?'Engine '+T.cost(0)+' CR to '+T.dec(cruise+income(0))+' CR/s':extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
         T.skillTotal()>=T.skillCapacity?'Next point adds 2% income':
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':engine?'Torque  •  1 pt':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,null,'Learn '+T.skills[i]);
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque  •  1 pt':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);

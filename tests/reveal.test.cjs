@@ -884,9 +884,19 @@ test('Club compares an affordable engine with Torque and protects the last minut
   const t=g.Trip,d=t.data,book=roadbook(g.window),points=t.spare();
   const preview=()=>{book.open(1);return g.button('Learn torque')['aria-description']};
   const normal=preview();
-  assert(normal.includes('Engine 16 CR  +'+t.dec(t.gain(0))+' CR/s'));
+  const resulting=t.rate()+t.gain(0);
+  assert(normal.includes('Engine 16 CR to '+t.dec(resulting)+' CR/s'));
+  const gain=t.gain(0);
   d.boost=3;
   assert.equal(preview(),normal);
+  book.open(0);
+  g.button('navigator').click();
+  book.open(1);
+  g.button('Car: view engine').click();
+  assert.match(g.button('Buy engine')['aria-description'],/16 CR/);
+  assert.equal(t.spare(),points);
+  assert.equal(d.level[0],1);
+  near(t.gain(0)/t.surge(),gain);
   assert.equal(d.wallet,1650);
   d.wallet=19960;
   assert.match(preview(),/Save CR for Club/);
@@ -896,7 +906,11 @@ test('Club compares an affordable engine with Torque and protects the last minut
   assert.equal(t.spare(),points);
   assert(t.buy(0));
   assert.equal(d.wallet,19944);
+  near(t.rate()/t.surge(),resulting);
   d.wallet=20000;
   assert.equal(t.career.goal().id,'cup');
-  assert.doesNotMatch(preview(),/Save CR for Club|Engine 16 CR/)
+  assert.doesNotMatch(preview(),/Save CR for Club|Engine 16 CR/);
+  g.button('Car: view engine').click();
+  assert.equal(t.spare(),points);
+  assert.equal(d.wallet,20000)
 });
