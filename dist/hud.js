@@ -241,7 +241,7 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
-    if((id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord')&&ev.detail){
+    if((id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -389,6 +389,7 @@ function placeButtons(){
     const cancel=buttons.find(b=>b.padBox.id==='cancel');
     const preview=buttons.some(b=>b.padBox.id==='car4');
     const fallback=old==='sponsor'?'stage'+Trip.data.stage:
+      old==='cancel'&&menu==='book'&&Book.tab()===7?'close':
       preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
       menu==='welcome'&&old==='prev'?'learn':
       menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';

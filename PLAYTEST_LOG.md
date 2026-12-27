@@ -2073,3 +2073,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Short landscape prioritizes the selected goal over album totals. S92 inspect Drive settings, pause, camera versus road tours, update visibility and reset safeguards, then HUD and modals.
 
 **Checkpoint** 91 passes and 141 improvements including inherited work pending independent review, green PR, main and Pages replay.
+
+## S92 · Drive settings and safe resume
+
+- **Problem and impact** High. Independent review reproduced a rapid Resume repeat spending a full 100 charge on Boost. A second Pause tap reversed the decision. The previous settings panel emphasized Ascension, called automatic camera movement tour just like route selection and gave no hint that pause stops offline income. Cancelling final erase could drop keyboard focus.
+- **Changes** (142) Guard same-position repeat taps on Pause and Resume using input timestamps. Keyboard and deliberate later Boost remain available. (143) Give driving the top row with the offline consequence. Pair Auto camera with Change view, lower Ascension emphasis and reserve the highlighted app action for Update. (144) Match Review reset to its accessible name and return keyboard focus to Back to drive after cancellation. Preserve both confirmation gates.
+- **Verification** Failed the original rapid pointer test, then passed all 57 focused checks including gamepad, separate reset gates and keyboard cancellation across four layouts. Chromium fresh and advanced careers, portrait and desktop, with short landscape on advanced. Compared Pause, Resume, camera, pinned road and reset review using disposable saves. No economy or save format changes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** The pointer guard is local to the tap position and lasts 480 ms. S93 inspect competing road HUD guidance with earned resources and overlapping prompts, then modals and the whole player journey.
+
+**Checkpoint** 92 passes and 144 improvements including inherited work pending independent review, PR, main and public verification.

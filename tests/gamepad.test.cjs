@@ -264,7 +264,7 @@ test('a controller opens both resets on Cancel and a held A cannot spend or eras
   for(const [path,cancel] of [
     [['Ascension','Review New Game+'],'Cancel New Game+'],
     [['Ascension','Legacy tuning','Upgrade power'],'Cancel tuning'],
-    [['Reset all progression','Review full reset'],'Cancel erase']
+    [['Review reset','Review full reset'],'Cancel erase']
   ]){
     button('Drive settings').click();
     for(const name of path)button(name).click();

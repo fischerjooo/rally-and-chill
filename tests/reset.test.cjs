@@ -11,7 +11,7 @@ const career=()=>({
   music:false,pace:1,director:false,paused:true,repairs:{format:2,levels:[4,5,4,4,4],kits:18,records:[]}
 });
 const tap=(g,...labels)=>labels.forEach(name=>g.button(name).click());
-const settings='Drive settings',reset='Reset all progression',review='Review full reset',erase='Erase all progression';
+const settings='Drive settings',reset='Review reset',review='Review full reset',erase='Erase all progression';
 const ids=g=>g.window.document.getElementById('controls').children.map(b=>b.title);
 const separated=(g,first,second)=>{
   const a=g.button(first).padBox;
@@ -54,6 +54,7 @@ for(const [width,height] of [[320,568],[568,320],[390,844],[1280,720]]){
     assert.equal(focus(),'Cancel erase');
     const old=g.button(erase);
     tap(g,focus());
+    assert.equal(focus(),'Back to drive');
     old.click(); // A detached button cannot erase a different screen.
     assert.deepEqual(g.saved(),before);
     assert.equal(g.Trip.data.season,3);
