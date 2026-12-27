@@ -2027,3 +2027,9 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Exact bolt balance stays in Jobs. Only 283 compressed bytes of local headroom. Recover space before Map, utilities, HUD and modal work.
 
 **Checkpoint** 87 passes and 134 improvements including original series pending independent review, PR, main and Pages replay.
+
+### Cup accessibility follow-up to S87
+- **Issue** Independent review found that a locked Cup was still exposed as an available purchase. The accessible description omitted the shortage.
+- **Correction** Expose disabled state, refresh the first missing requirement on focus, and guide funded players toward photos or Crew trips when those milestones are missing. Retain visible distance shortcut guidance.
+- **Evidence** The new regression failed on missing disabled state. All 26 reveal tests now pass, including an automatic transition to eligible and each of five shortfalls. At 320×568, 568×320, 350×759 DPR 2.7 and 1280×720, the next Cup exposed the 80k CR and six-bolt price plus a four-bolt shortage. Enter left two bolts and Club ownership intact on reload. Chromium DOM inspection only. Assistive speech and physical devices unverified.
+- **Checkpoint** Scope is completion of S87. Counts stay at 87/134 and scores unchanged including OP 8.2. Investigate build-time engine artwork and verify startup, pixel equality, installed updates and offline behavior before adopting it. Then Map.

@@ -497,8 +497,23 @@ test('cup entry separates retained milestones from the exact fee',()=>{
   button('Buy cup').click();
   assert.deepEqual(state(),[1,25000,2,300,2,4]);
   assert.match(button('Buy cup')['aria-description'],/Pay 20k CR .*3 bolts/);
+  const buy=()=>button('Buy cup');
+  assert.equal(String(buy()['aria-disabled']),'true');
+  assert.match(buy()['aria-description'],/1 more bolt/);
   d.bolts++;
+  d.wallet=19990;
+  buy().focus();
+  assert.match(buy()['aria-description'],/10 more CR/);
+  d.wallet=25000;
+  for(const [key,value,pattern] of [['km',0,/Drive 10 km/],['cards',[],/new photos/],['trips',0,/Crew trips/]]){
+    const old=d[key];
+    d[key]=value;
+    button('Rally cups').click();
+    assert.match(buy()['aria-description'],pattern);
+    d[key]=old;
+  }
   book.draw();
+  assert.equal(String(buy()['aria-disabled']),'false');
   button('Buy cup').click();
   assert.deepEqual(state(),[2,5000,0,300,2,4]);
 });

@@ -316,13 +316,19 @@ const League=(()=>{
       }
       const ready=lights[2],fee=targets[3][2],price=targets[4][2];
       const pay='Pay '+T.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts');
-      const hint=d.bolts<fee?'Jobs: earn '+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
+      const hint=()=>d.bolts<fee?'Jobs: earn '+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
         d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
-        d.km<targets[0][2]&&C.has('pit')?C.shortcut():'Keep km, prints and trips';
-      desc(T.series[d.cup]+' cup  •  +25% CR',pay,hint);
+        d.km<targets[0][2]?'Drive '+targets[0][2]+' km total':
+        T.gallery()<targets[1][2]?'Take new photos':d.trips<targets[2][2]?'Finish Crew trips':'Keep km, prints and trips';
+      desc(T.series[d.cup]+' cup  •  +25% CR',pay,d.km<targets[0][2]&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
       action('cup',ready?'buy cup':'locked',()=>advance(T.promote),ready,
         T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup');
-      if(!tools.draw)buttons.at(-1).setAttribute('aria-description',pay+'. Keep km, prints and trips. +25% CR.')
+      if(!tools.draw){
+        const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. +25% CR.');
+        b.setAttribute('aria-disabled',!ready);
+        describe();
+        b.addEventListener('focus',describe)
+      }
     }else if(page===3){
       const unlocked=L.unlocked(),ready=T.canPrestige(),next=min(unlocked+1,L.models.length-1);
       const n=L.models.length,need=T.requiredCups(),head=slot(0,1);
