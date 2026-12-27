@@ -18,8 +18,8 @@ const League=(()=>{
     return [3,4,0,1,2].find(i=>targets[i][1]<targets[i][2])
   }
   function signature(){
-    const C=Trip.career;
-    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),page===6&&C.goal().id,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    const C=Trip.career,id=page===6&&C.goal().id;
+    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Four miniature travel posters. The horizon becomes a gold podium at
   // the finish. Keep live text on the dark side of the hills.
@@ -97,7 +97,8 @@ const League=(()=>{
     const review=page===5||page>=9;
     const strip=min(44,max(34,mh*.16)),offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,offset,mh-offset);
-    const lights=[[0,1,2].some(T.claimable),S.names.some((_,i)=>S.ready(i)),T.eligible(),T.canPrestige()||d.medals];
+    const rewards=C.rewards();
+    const lights=[rewards.jobs,rewards.kits,T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
     const medals=n=>n+(n===1?' medal':' medals');
     const medalSum=()=>d.medals+'+'+L.award()+'='+medals(d.medals+L.award());
@@ -194,44 +195,40 @@ const League=(()=>{
       if(pending>=0)press('claimStage','claim',()=>claimStage(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
       else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,false,'Keep driving')
     }else if(page===6){
-      const g=C.goal(),n=C.chapter(),cups=d.early||d.cup>T.requiredCups()?8:T.requiredCups();
-      const [x,y,w,h]=slot(0,1),height=floor(h*.51);
-      poster(x,y,w,height,n,tools,C.chapters[n],C.done()?'season '+(d.season+1):'chapter '+(n+1)+' / 4');
-      const base=y+height,space=h-height,pad=13;
+      // Keep the destination in view while the next action changes.
+      const g=C.goal(),[x,y,w,h]=slot(0,1),high=floor(h*.45);
+      const next=g.id==='plus',cup=T.series[d.cup],target=T.targets();
+      const title=next?L.models[d.season+1]||'New Game+':cup?cup+' cup':'champion';
+      const fee=next?'next season':cup&&C.has('cups')?T.fmt(target[4][2])+' CR + '+target[3][2]+(d.cup?' bolts':' bolt'):C.chapters[C.chapter()];
+      tile([x,y,w,high],'path','Progression path',()=>open(12),false,cyan);
+      poster(x,y,w,high,C.chapter(),tools,title,fee);
+      text('path >',x+w-8,y+high-17,12,white,w*.28,1);
+      const base=y+high,space=h-high,frac=g.need?clamp(g.have/g.need):1;
       box(x,base,w,space,low);
-      const step=(w-pad*2+4)/cups;
-      if(C.has('cups'))for(let i=0;i<cups;i++)box(x+pad+i*step,base-6,step-4,4,i<d.cup?gold:'#695776');
-      const fraction=g.need?clamp(g.have/g.need):1;
-      const amount=g.unit==='L'?T.litres(g.have):g.unit==='km'?floor(min(g.have,g.need)*10)/10:T.fmt(min(g.have,g.need));
-      const value=g.id==='collect'&&g.unit==='bolts'?'+'+T.fmt(g.have)+' bolts':g.id==='tune'?medals(g.have):
-        amount+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit;
-      const score=!C.has('cups')?'':g.unit==='cups'?'+'+medals(L.award()):d.cup+' / '+cups+' cups';
-      const size=min(19,space*.24);
-      pic(Guide.symbol(g.id),x+pad,base+space*.14,size,fraction>=1?green:gold);
-      text(g.title,x+pad+size+8,base+space*.14,size,white,w-pad*2-size-8);
-      const road=g.id.startsWith('discover')&&space>=76;
-      text(value,x+pad,base+space*(road?.46:.54),14,green,w*.57);
-      text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
-      if(road){
-        // Mirror the garage badge so the car travels toward the flag.
-        // Distance alone moves the car. Pausing also stops the lane marks.
-        const left=x+pad,end=x+w-pad-16,track=y+h-5;
-        const car=floor(left+18+(end-left-36)*fraction);
-        box(left,track,end-left,2,'#695776');
-        box(left,track,car-left,2,green);
-        badge((u,v,a,b,c)=>box(2*car-u-a,v,a,b,c),car,floor(track)-9,1,d.model,
-          reduce||drive.pause?0:elapsed);
-        pic('flag',end+2,track-12,13,gold)
-      }else bar(x+pad,y+h-9,w-pad*2,fraction,green);
-      if(!road&&!reduce&&fraction>0&&fraction<1){
-        const pos=x+pad+(w-pad*2)*fraction;
-        box(pos-1,y+h-12,3,8,white);
-        box(pos-3,y+h-10,7,4,green)
+      const size=min(19,space*.25);
+      pic(Guide.symbol(g.id),x+10,base+space*.12,size,cyan);
+      text(g.id==='cup'?'Entry ready':g.title,x+size+18,base+space*.12,size,white,w-size-26);
+      const value=g.unit==='km'?floor(min(g.have,g.need)*10)/10:g.unit==='L'?T.litres(g.have):T.fmt(min(g.have,g.need));
+      text(next?'+'+medals(L.award()):g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
+      bar(x+10,y+h-7,w-20,next?1:frac,green);
+      const build=g.id==='skill'&&C.pack();
+      const claims=next&&C.stages()&&rewards.total>1;
+      if(build){
+        desc(build.price+' CR  •  +'+Math.round((build.ratio-1)*100)+'% income','Or use 1 point for Torque','',cyan);
+        action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
+        return
       }
-      desc(g.hint,receipt?T.notice.text:g.next,'',cyan);
-      action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,
-        C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
-        ['path','path '+Guide.path.filter(([key])=>Guide.complete(key)).length+'/'+Guide.path.length,()=>open(12),cyan,false,'Progression path'])
+      const side=C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
+        claims?['all','bank all',()=>T.collectAll(),green,false,'Collect all']:
+        g.id.startsWith('discover')||g.id==='drive'?null:['drive','drive',go,cyan,false,'Back to road'];
+      if(g.id==='bank'){
+        let cr=d.haul;
+        for(let i=0;i<3;i++)if(T.claimable(i))cr+=T.reward(i);
+        S.names.forEach((_,i)=>{if(S.ready(i))cr+=S.reward(i)});
+        g.next='+'+T.fmt(cr)+' CR '+g.next
+      }
+      desc(next?'Keep driving or ascend':g.id==='cup'?'Pay entry fee for +25% CR':g.hint,receipt?T.notice.text:g.next,'',cyan);
+      action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -298,7 +295,8 @@ const League=(()=>{
       press('fitPack','fit build',()=>{
         if(offer===quote&&(C.fitPack(offer)||!T.notice.failed))open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
-      press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build')
+      press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build');
+      if(!tools.draw)buttons.at(-1).returnTo='setup'
     }else if(page===0){
       const jobs=[0,1,2].filter(i=>C.has(['jobs','photo','boost'][i]));
       for(const [j,i] of jobs.entries()){
@@ -321,10 +319,9 @@ const League=(()=>{
       const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+T.jobsDone()%3+'/3 skill':'');
       const multiplier='boost  '+T.dec(T.surge())+'x  •  '+T.duration()+'s';
       if(C.stages()){
-        const n=jobs.filter(T.claimable).length,count=S.names.filter((_,i)=>S.ready(i)).length;
-        const list=[n&&n+(n===1?' job':' jobs'),count&&count+(count===1?' stage':' stages'),d.crate&&'crew'].filter(Boolean);
+        const list=rewards.list;
         const cell=(iw-2*gap)/3;
-        desc(balance,list.length?list.join('  •  '):multiplier);
+        desc(balance,list||multiplier);
         press('hint','goal',()=>open(6),[ix,by,cell,bh],cyan,false,'Next goal');
         press('all',list.length?(cell<86?'all':'collect all'):'none',()=>T.collectAll(),[ix+cell+gap,by,cell,bh],list.length?gold:muted,!!list.length,'Collect all');
         if(!tools.draw&&!list.length)buttons.at(-1).setAttribute('aria-disabled','true');

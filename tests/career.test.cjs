@@ -494,3 +494,51 @@ test('Club fee tracks only banked bolts through both Recon claim orders',()=>{
     assert.equal(g.reload().Trip.data.bolts,3)
   }
 });
+
+test('Club tune-up is an optional reviewed purchase at ordinary prices',()=>{
+  const data={cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2]};
+  const g=game({width:320,height:568,data}),t=g.Trip,d=t.data;
+  const points=t.spare(),offer=t.career.pack(),rate=t.rate();
+  assert.equal(offer.count,4);
+  assert.equal(offer.price,t.cost(0,1)+t.cost(0,2)+t.cost(0,3)+t.cost(1,0));
+  assert.equal(offer.price,126);
+  assert(!t.career.has('builds'));
+  g.placeButtons();
+  const tap=name=>g.button(name).click();
+  tap('Jobs and earnings');
+  g.window.bindHUDKeys();
+  g.window.emit('keydown',{key:'Tab'});
+  g.button('Review tune-up').focus();
+  tap('Review tune-up');
+  assert.equal(g.window.document.activeElement.title,'Cancel team build');
+  tap('Cancel team build');
+  assert.equal(g.window.document.activeElement.title,'Review tune-up');
+  assert.equal(d.wallet,1650);
+  tap('Review tune-up');
+  tap('Fit team build');
+  assert.equal(d.wallet,1524);
+  assert.equal(d.bolts,3);
+  assert.equal(t.spare(),points);
+  near(t.rate(),rate*offer.ratio);
+  assert(!t.career.fitPack(offer));
+  assert(!t.career.pack());
+  assert.deepEqual(Array.from(g.reload().Trip.data.level.slice(0,2)),[4,1]);
+  const nearFee=game({data:{...data,earned:20000,wallet:19960}}).Trip;
+  assert(!nearFee.career.pack());
+});
+
+test('Journey combines pending jobs, crew and stages with one save and no duplicate payout',()=>{
+  const g=game({data:{cup:2,full:true,earned:1e6,km:60,level:[4,1,1],stageProgress:[4],progress:[12,8,3],crate:7,haul:180}});
+  const t=g.Trip,d=t.data,r=t.career.rewards(),before=g.saved().revision;
+  assert.equal(t.career.goal().id,'bank');
+  assert.equal(t.career.goal().have,d.bolts);
+  assert.equal(t.career.goal().need,6);
+  assert.equal(r.total,5);
+  assert.equal(r.bolts,13);
+  const bolts=d.bolts;
+  g.placeButtons();g.button('Jobs and earnings').click();g.button('Collect all').click();
+  assert.equal(d.bolts,bolts+13);
+  assert.equal(g.saved().revision,before+1);
+  assert(!t.collectAll());
+  assert.equal(g.reload().Trip.data.bolts,d.bolts);
+});

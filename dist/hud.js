@@ -246,7 +246,7 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev))return;
-    if((id==='garage'&&earlyEngine()||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
+    if((id==='garage'&&earlyEngine()||id==='all'||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -699,23 +699,25 @@ function roadPrompt(e){
 }
 // The first road has no toolbar. A pocket-sized odometer shows just
 // the next reward, then gives its space back to the driving view.
+function driveMeter(x,line,w,part,symbol,now){
+  const u=x+(w-39)*part,y=line-21;
+  rect(x,y+21,w,3,'#6b586b');rect(x,y+21,(w-39)*part,3,green);
+  const bob=reduce?0:Math.round(sin(now*.008));
+  icon(symbol,x+w-15,y+7,15,gold);
+  // A tiny moving coupé with a two-pixel windscreen and blinking tail.
+  rect(u,y+15+bob,20,5,white);rect(u+6,y+11+bob,9,5,white);
+  rect(u+9,y+12+bob,5,3,'#504264');rect(u,y+16+bob,3,2,pink);
+  rect(u+2,y+18+bob,4,4,'#35253b');rect(u+14,y+18+bob,4,4,'#35253b');
+}
 function firstMiles(now,garage){
   const d=Trip.data;
   if(garage&&!d.level[0])return;
   const x=margin+(garage?54:0),y=hh-mb-31,w=min(154,hw-x-margin-88);
   const part=garage?clamp(d.progress[0]):clamp(d.earned/12);
   const n=garage?Math.ceil((1-part)*1000)+' m to bolt':Math.ceil(12-d.earned)+' CR to engine';
-  const u=x+(w-39)*part;
   shadow(false);
-  rect(x,y+21,w,3,'#6b586b');rect(x,y+21,(w-39)*part,3,green);
-  const bob=reduce?0:Math.round(sin(now*.008));
-  icon(garage?'nut':'garage',x+w-15,y+7,15,gold);
-  // Keep the goal above the moving car, including at the finish line.
+  driveMeter(x,y+21,w,part,garage?'nut':'garage',now);
   type(n,x,y-9,13,part>=.9?green:gold,w);
-  // A tiny moving coupé with a two-pixel windscreen and blinking tail.
-  rect(u,y+15+bob,20,5,white);rect(u+6,y+11+bob,9,5,white);
-  rect(u+9,y+12+bob,5,3,'#504264');rect(u,y+16+bob,3,2,pink);
-  rect(u+2,y+18+bob,4,4,'#35253b');rect(u+14,y+18+bob,4,4,'#35253b');
   shadow();
   type(Math.round(drive.speed)+' km/h',hw-margin,y+6,hw<600?13:18,cyan,85,1)
 }

@@ -186,14 +186,8 @@ const Guide=(()=>{
       ui.drawImage(logo,floor(mid-lw/2),floor(top+3+10*(1-reveal)),lw,lh);
       ui.globalAlpha=1;
       const l=floor(mid-lw*.45),r=floor(mid+lw*.45),line=top+lh+21;
-      for(let j=0;j<3;j++)rect(l+(r-l)*j/3,line,(r-l)/3,3,[pink,gold,cyan][j]);
       const run=clamp(d.wallet/12);
-      rect(l,line,(r-l)*run,3,green);
-      const u=floor(mix(l,r-23,run));
-      rect(u,line-8,22,5,white);rect(u+6,line-12,9,4,white);
-      rect(u+9,line-11,4,3,'#574359');rect(u,line-7,3,2,pink);rect(u+20,line-8,3,2,gold);
-      for(const wheel of [3,16])rect(u+wheel,line-5,4,4,'#191020');
-      icon('flag',r-10,line-16,15,gold);
+      driveMeter(l,line,r-l,run,'garage',now);
       if(hh>=420)type('Your car drives itself',mid,y-49,15,white,w-12,.5);
       type(floor(12*run)+' / 12 CR   engine +6 km/h',mid,y-26,15,run===1?green:gold,w-12,.5)
     }else{
@@ -208,15 +202,11 @@ const Guide=(()=>{
       type(title,mid,py+s+5,hh<390?15:18,color,w,.5);
       type(hint,mid,py+s+(hh<390?28:34),wide?14:13,white,w,.5);
       ui.globalAlpha=1;
-      money(hw-margin,mt+3,min(270,hw*.53),true);
-      icon(image,margin,mt+4,20,color);
-      type(slide+' / 3',margin+29,mt+8,13,white)
-      const ratio=done?clamp(d.km):clamp(d.wallet/12),barW=min(180,hw*.44);
+      const ratio=done?clamp(d.km):clamp(d.wallet/12),barW=min(240,w);
       const marker=done?floor(ratio*1000)+' / 1000 m':floor(ratio*12)+' / 12 CR';
-      const yy=mt+55;
-      type(marker,hw-margin,yy,13,color,barW,1);
-      rect(hw-margin-barW,yy+19,barW,3,'#574359');
-      rect(hw-margin-barW,yy+19,barW*ratio,3,color)
+      const yy=mt+16;
+      type(marker,mid,yy,15,color,barW,.5);
+      driveMeter(mid-barW/2,yy+36,barW,ratio,done?'nut':'garage',now)
     }
     for(const b of buttons){
       const {id,cx,cy,w:width}=b.padBox,ok=id==='learn';

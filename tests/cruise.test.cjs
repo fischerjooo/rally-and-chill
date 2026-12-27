@@ -405,3 +405,17 @@ test('automatic prints resume at expiry and deliberate photos still respond imme
     assert.match(t.notice.text,/CR/);
   }
 });
+
+test('live calls accelerate once and late calls keep the original reward',()=>{
+  for(const live of [false,true]){
+    const g=game({data:{level:[2,1],cup:1,km:9,explored:9,charge:30}}),t=g.Trip,d=t.data;
+    const start=d.wallet,rate=t.rate();
+    t.pace.turn=live?1:0;t.pace.window=2;
+    assert(t.follow());
+    assert.equal(d.wallet-start,Math.ceil(rate*(live?8.4:4.4)));
+    assert.equal(d.charge,48);
+    assert.equal(g.drive.burst,live?2.4:0);
+    assert(!t.follow());
+    assert.equal(g.reload().Trip.data.wallet,d.wallet)
+  }
+});
