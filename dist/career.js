@@ -466,10 +466,10 @@ function createCareer(d,saveChange){
     const g=goal(),s=Trip.stages,l=Trip.legacy;
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
-      if(l.sponsor()){
-        const j=nextStar();
-        const task=j>=0&&routeTask(j),target=l.nextTour();
-        if(!task&&target)return {quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.tourBonus()+1).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:d.tourCR/target,ready:false};
+      if(l.sponsor()||d.stage!==l.featured()&&l.step()<5){
+        const j=l.sponsor()?nextStar():-1;
+        const task=j>=0&&routeTask(j),target=l.nextStop();
+        if(!task&&target)return {checkpoint:l.step(),quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.nextTier()).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:l.step()<5?l.fraction():d.tourCR/target,ready:false};
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
       const i=l.featured(),tracked=i===d.stage;

@@ -381,9 +381,11 @@ test('champions collect banked stages and see optional sponsor progress before r
 test('an optional sponsor leaves passive progress and the next season intact',()=>{
   const g=game({data:{season:4,cup:8,won:true,stage:1,stageProgress:[0,2]}});
   const t=g.Trip;
-  assert.equal(t.career.hud().label,'sponsor 0/2');
+  assert.equal(t.career.hud().checkpoint,0);
+  g.placeButtons();click(g,'Open quests');
+  assert.match(g.button('View seasons')['aria-description'],/0\/2 clears.*2 Diamonds/);
   assert(!t.career.hud().ready);
-  g.placeButtons();click(g,'Open quests','Keep driving');
+  click(g,'Keep driving');
   assert.equal(t.data.stage,1);
   assert.equal(t.data.stageProgress[1],2);
   assert(t.prestige());
@@ -795,7 +797,7 @@ test('the champion quest compares the next income record before and after earnin
   assert.match(t.career.hud().quest[1],/2\.05× after reset/);
   g.placeButtons();click(g,'Open quests');
   const preview=()=>g.button('Preview Proto')['aria-description'];
-  assert.match(preview(),/1\.70×.*45b CR.*2\.05×/);
+  assert.match(preview(),/1\.99×.*45b CR.*2\.05×/);
   t.credit(45e9,true);
   g.placeButtons();
   assert.match(preview(),/2\.05×.*2\.53×.*First-time bonus/);
@@ -803,4 +805,41 @@ test('the champion quest compares the next income record before and after earnin
   click(g,'Keep driving');
   assert.match(t.career.hud().quest[1],/2\.53× after reset/);
   assert.equal(t.data.season,3)
+});
+
+test('early champion checkpoints improve the quote without granting Diamonds or changing current pay',()=>{
+  for(const [i,goal] of [2e9,12e9,45e9,120e9].entries()){
+    const g=game({data:{season:3,cup:8,won:true,tourCR:goal-1,earned:goal-1,medals:7}});
+    const t=g.Trip,L=t.legacy;
+    assert.equal(L.step(),i);
+    assert.equal(L.nextStop(),goal);
+    const preview=L.forecast(L.nextTier()),pay=L.bonus(),award=L.award();
+    t.credit(1,true);
+    assert.equal(t.career.hud().checkpoint,i+1);
+    assert.equal(L.award(),award);
+    assert.equal(L.tourBonus(),0);
+    near(L.bonus(),pay);
+    near(L.forecast(),preview);
+    near(preview,1+.35*Math.sqrt(5+i));
+    assert(t.prestige());
+    assert(!t.prestige());
+    const r=g.reload().Trip;
+    near(r.legacy.bonus(),preview);
+    assert.equal(r.data.tourGrowth,i+1);
+    assert.equal(r.data.tourBest,(i+1)/5);
+    assert.equal(r.data.medals,7+award)
+  }
+});
+
+test('partial record credit survives reload and later ascensions pay only remaining record growth',()=>{
+  for(const [best,prior,cr,expected] of [[.8,4,250e9,5.8],[1,5,2e9,5.2],[.2,1.2,2e9,1.4],[3,45,120e9,45.8]]){
+    const g=game({data:{season:5,cup:8,won:true,tourCR:cr,earned:cr,tourGrowth:prior,tourBest:best}});
+    const t=g.Trip;
+    const preview=t.legacy.forecast();
+    assert(t.prestige());
+    const r=g.reload().Trip;
+    assert.equal(r.data.tourGrowth,expected);
+    near(r.legacy.bonus(),preview);
+    assert.equal(r.data.tourBest,Math.max(best,cr===250e9?1:0))
+  }
 });
