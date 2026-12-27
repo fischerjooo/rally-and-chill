@@ -20,7 +20,8 @@ function createSeason(d) {
   const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
   const nextTour=()=>targets[tourBonus()];
   const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+tourBonus()+(d.cup===8?2:0) : 0;
-  const bonus = (power=d.perks[0]) => (1+.35*Math.sqrt(d.season)+.15*power)*(d.season&&d.model===0?1.15:1);
+  const careerFactor = (season,power=d.perks[0]) => 1+.35*Math.sqrt(season)+.15*power;
+  const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function effect(i) {
     const level=d.perks[i],pct=n=>Math.round(n*10000)/100;
@@ -121,7 +122,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }
