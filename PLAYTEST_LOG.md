@@ -2285,3 +2285,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S111 assess road feel, world variety and navigation with a fresh independent critique. Surplus CR, untimed FM case and historical input latency remain open.
 
 **Checkpoint** 110 passes and 175 improvements including inherited work pending independent review, green validation and public replay.
+
+### S111 · Feel the first engine
+
+- **Problem** Independent fresh 320px review found 595 m (about 23 s) of passive driving after fitting L1. The first bolt already explained Rookie and the 16 CR upgrade. Medium impact on early agency.
+- **176** Enable the existing free acceleration with L1 and teach it once in the cruise receipt. Repeating a tap shows remaining time beside speed without restarting acceleration. No new button, charge, early challenge reward or currency multiplier. Keep charged Boost at its existing gate. A shorter road would also shorten the relaxing passive option.
+- **Replay** Before, the receipt only quoted speed. Fresh 320×568 reduced motion touch and 1280×720 mouse now showed a car tap reaching about 116 km/h from 92, zero charge, no Boost. Advanced cockpit and exterior retained 100 charge after a repeat. Simulated 60 Hz from a 12 s purchase, tapping every 4.1 s moved first claim readiness from 27.9 to 24.6 s after purchase. Earlier arrival leaves 40.59 instead of 46.04 CR at unchanged income, enough for L2. No change to saved fields. The earlier 430 ms outlier remains unresolved.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S112 review the first decision after L2, especially hiring versus continuing to upgrade, and check the compact opening credit repetitions.
+
+**Checkpoint** 111 passes and 176 improvements including inherited work pending independent review, green validation and public replay.

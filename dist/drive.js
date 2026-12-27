@@ -11,7 +11,7 @@ const art={}, props=[], assets={source:'rally.webp',valley:'valley.webp',pano:'h
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const drive={
   time:0, speed:86, distance:518.7, meters:0, pause:false, pace:0, style:reduce?0:1, timer:0, remaining:0,
-  pickup:0, burst:0, burstCooldown:0,
+  pickup:0, burst:0, burstCooldown:0, burstWait:false,
   auto:true, scene:0, age:0, from:null, fade:0, duration:0, weights:[1,0,0,0,0,0,0,0,0,0],
   places:['sunset valley','pine forest','red canyon','high desert','night city','violet tunnel','coral coast','frost pass','sakura ridge','aurora fjord'],
    cam:0, director:!reduce, cameras:['classic','orbit','chase','low','driver','cockpit']
@@ -61,9 +61,9 @@ function steerPad(axis){
   steer.target=pull*(pull<0?.69:3.21)
 }
 function quickBurst(){
-  if(!driving()||!Trip.career.has('boost')||drive.burstCooldown>0)return;
-  drive.burst=2.4;drive.burstCooldown=4;
-  Service.challenge('boost');
+  if(!driving()||(!Trip.data.level[0]&&!Trip.career.has('boost'))||drive.burstCooldown>0)return;
+  drive.burstWait=false;drive.burst=2.4;drive.burstCooldown=4;
+  if(Trip.career.has('boost'))Service.challenge('boost');
   // Acknowledge the tap before the next scene draw, even in reduced motion.
   if(loaded)renderHUD(performance.now(),true)
 }
@@ -433,7 +433,9 @@ function setupOrbit(){
     if(flick&&pointer?.car!==undefined&&pointer.id===e.pointerId&&!didDrag&&driving()&&
        (drive.cam!==5||pointer.y>innerHeight*.61)&&!hidden&&!screenMode&&performance.now()-pointer.start<450&&
        Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<tapRadius){
-      quickBurst()
+      // A second car tap asks when the next burst is available.
+      if(drive.burst>0&&!drive.burstWait){drive.burstWait=true;dirty=true}
+      else quickBurst()
     }
     releaseCar(flick);
     pinch=null;pointer=touches.size?anchor(touches.values().next().value):null;
