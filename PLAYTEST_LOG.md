@@ -2397,3 +2397,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S122 independently reassess road enjoyment, visual hierarchy and progression, especially the length of the passive Club approach.
 
 **Checkpoint** 121 passes and 187 improvements including inherited work pending review, green validation and public replay.
+
+### S122 · Engine or Torque on the way to Club
+
+- **Problem** High progression impact. A driver with six points saw another job prompt instead of a comparison with affordable upgrades. Garage emphasized a distant speed milestone over immediate earnings.
+- **188** Compare the next affordable engine with Torque in the existing Skills detail. Name the permanent point action explicitly. In Garage, show cruise payback while retaining immediate speed and fuel milestones. Suggest saving inside the last cruise minute or when the gain cannot recover the cost before the fee. All purchases remain optional. No price, reward, skill or save changes.
+- **Controlled comparison** Same 10 Hz profile as S121. From 1,650 CR, saving took 3,926 seconds, one Torque point 3,512, one engine upgrade 3,054, four upgrades costing 174 CR 1,881, and those four plus Torque 1,666. From 1,800.5 CR the respective times were 3,902 / 3,490 / 3,035 / 1,869 / 1,655. At 19,960 CR saving took 15 s and four upgrades took 30 s. These simulated waits vary with play. The reversal supports contextual guidance. No evidence yet for changing prices across all profiles.
+- **Replay** Fresh 320×568 touch and 1280×720 mouse journeys with accelerated driving intervals. Observed about +1.28 CR/s for 16 CR versus +0.52 CR/s for one point. Bought four engine levels and reloaded at level five with three bolts and all six points. Checked near-fee advice using a controlled wallet and replayed veteran touring. Regression covers Boost, optional purchase and Cup priority. Physical hardware and human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S123 investigate whether active driving rewards feel connected to the Club goal. Check compressed headroom before expanding UI.
+
+**Checkpoint** 122 passes and 188 improvements including inherited work pending review, green validation and public replay.

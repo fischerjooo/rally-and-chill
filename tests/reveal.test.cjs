@@ -878,3 +878,25 @@ test('Club shows the actual CR gap and Torque cruise gain without spending the f
   d.wallet=20000;
   assert.equal(t.career.goal().id,'cup')
 });
+
+test('Club compares an affordable engine with Torque and protects the last minute of saving',()=>{
+  const g=game({data:{cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2]}});
+  const t=g.Trip,d=t.data,book=roadbook(g.window),points=t.spare();
+  const preview=()=>{book.open(1);return g.button('Learn torque')['aria-description']};
+  const normal=preview();
+  assert(normal.includes('Engine 16 CR  +'+t.dec(t.gain(0))+' CR/s'));
+  d.boost=3;
+  assert.equal(preview(),normal);
+  assert.equal(d.wallet,1650);
+  d.wallet=19960;
+  assert.match(preview(),/Save CR for Club/);
+  book.open(0);
+  assert.match(g.button('Buy engine')['aria-description'],/Save CR for Club/);
+  assert.equal(d.wallet,19960);
+  assert.equal(t.spare(),points);
+  assert(t.buy(0));
+  assert.equal(d.wallet,19944);
+  d.wallet=20000;
+  assert.equal(t.career.goal().id,'cup');
+  assert.doesNotMatch(preview(),/Save CR for Club|Engine 16 CR/)
+});

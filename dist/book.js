@@ -280,6 +280,15 @@ const Book=(()=>{
       }
     }
     const income=i=>T.gain(i)/(d.boost>0?T.surge():1);
+    // Compare the next engine with keeping the CR at today's cruise rate.
+    const clubEngine=()=>{
+      if(d.cup!==1||d.season||!d.trips||!T.can(0))return;
+      const targets=T.targets(),left=targets[4][2]-d.wallet;
+      if(left<=0||d.bolts<targets[3][2]||T.gallery()<targets[1][2])return;
+      const wait=left/(T.rate()/(d.boost>0?T.surge():1));
+      return wait<=60||wait*income(0)<=T.cost(0)?'save':'upgrade'
+    };
+    const saveClub='Save CR for Club';
     if(L.first){
       const price=T.cost(0),ready=T.can(0),cy=(top+by)/2-2;
       // Four animated pistons are the only artwork in this first card.
@@ -407,10 +416,12 @@ const Book=(()=>{
       const evolved=fresh&&l>1&&T.grades(j).includes(l);
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
+      const club=j===0&&clubEngine();
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
-      const hint=calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
-      if(!failed&&!calls&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
+      const advice=club==='save'?saveClub:club&&!saving&&stepUp?.level!==l+1?'pays in '+payback:'';
+      const hint=calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
+      if(!failed&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
       if(show){
@@ -444,7 +455,7 @@ const Book=(()=>{
         if(!ready)bar(ix+start,by+bh-3,iw-start,d.wallet/price,accent);
         if(!draw){
           const message=(l?'Upgrade':'Fit')+' for '+price+' CR';
-          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(gain?' at cruise':'')+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(gain?' at cruise':'')+(club==='save'?'. '+saveClub:'')+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
         }
       }
     }else if(tab===1){
@@ -498,12 +509,13 @@ const Book=(()=>{
         d.trips%5===4&&C.has('crew')?'Finish a Crew trip':
         T.gallery()%5===4&&C.has('photo')?'Get a new print':'';
       const progress=!source&&T.rankProgress();
-      const tip=extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
+      const engine=!i&&points&&!extra&&tree[0]<T.caps[0]&&clubEngine();
+      const tip=engine==='save'?saveClub:engine?'Or Engine '+T.cost(0)+' CR  +'+T.dec(income(0))+' CR/s':extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
         T.skillTotal()>=T.skillCapacity?'Next point adds 2% income':
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,null,'Learn '+T.skills[i]);
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':engine?'Torque  •  1 pt':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);
