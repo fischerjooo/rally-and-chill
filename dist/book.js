@@ -64,12 +64,12 @@ const Book=(()=>{
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=tab===1&&portrait&&!flat?min(hh-12,max(naturalH,496)):naturalH;
+    const H=portrait&&!flat&&(tab===1||tab===4&&count>6)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
-    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===1&&portrait&&H>=480?106:93,h*.31));
+    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===4?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
     const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9;
@@ -190,7 +190,7 @@ const Book=(()=>{
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
     const carAction=Math.ceil(44/min(1,k));
-    const bh=tab===0||tab===3?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===0||tab===3||tab===4?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -232,7 +232,7 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const title=tab===2?League.title():tab===7?'settings':titles[tab];
+      const title=tab===2?League.title():tab===4?drive.auto?'Auto tour':'Pinned':tab===7?'settings':titles[tab];
       const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
       money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
@@ -574,17 +574,42 @@ const Book=(()=>{
         if(!draw)buttons.at(-1).setAttribute('aria-disabled','true')
       }else if(!browse)action('collect','send recon',()=>T.send(0),true,null,'Dispatch recon')
     }else if(tab===4){
-      const scenes=routes();
+      const scenes=routes(),name=drive.places[road],here=drive.scene===road;
       for(let n=0;n<count;n++){
         const i=scenes[n],current=drive.scene===i;
-        entry(cell(n),'pick'+i,drive.places[i],'peak',()=>{road=i},road===i,current?green:color,(x,cy,size)=>{
-          landscape(i,x,cy,size);
-          if(current)pic('check',x+2,cy-size/2+2,size-4,white)
-        })
+        entry(cell(n),'pick'+i,drive.places[i],'peak',()=>{road=i},road===i,color,(x,cy,size)=>{
+          if(current)pic('flag',x,cy-size/2,size,green);
+          else landscape(i,x,cy,size)
+        });
+        if(!draw){
+          const b=buttons.at(-1);
+          b.setAttribute('aria-pressed',road===i);
+          if(current)b.setAttribute('aria-current','location')
+        }
       }
-      mastery(drive.places[road],d.visits[road],drive.scene===road?green:color);
-      action('pin','pin route',()=>{if(T.pin(road))go()},true,
-        ['tour',drive.auto?'on tour':'auto tour',()=>{T.pin(-1);go()},green],'Pin '+drive.places[road])
+      const progress=()=>{
+        const seconds=d.visits[road],g=T.grade(seconds);
+        return g===3?'Route mastered':'Drive '+timeText(Math.ceil([60,300,1200][g]-seconds))+' for next star'
+      };
+      const grade=T.grade(d.visits[road]);
+      const tip=()=>here&&T.grade(d.visits[road])?C.nextSceneHint():'';
+      desc(name,progress(),tip()||'Stars boost CR on all roads',here?green:color);
+      for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<grade?gold:'#9686a9');
+      const setRoute=i=>{
+        if(!T.pin(i))return;
+        const status=i<0?'Auto tour resumed':'Pinned '+drive.places[i];
+        if(performance.now()>=T.notice.until)T.show(status,color,1.6);
+        document.getElementById('receipt').textContent=status;
+        go()
+      };
+      if(!drive.auto&&here)action('tour','Resume auto tour',()=>setRoute(-1),true,null,'Resume auto tour');
+      else action('pin',here?'Stay here':'Pin '+name,()=>setRoute(road),true,
+        drive.auto?null:['tour','Auto tour',()=>setRoute(-1),green,false,'Auto tour'],(here?'Stay here — ':'')+'Pin '+name);
+      if(!draw){
+        const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',
+          (drive.auto?'Auto tour':'Pinned')+' · '+drive.places[drive.scene]+'. '+progress()+'. Each star adds 2.5% to the journal bonus on all roads. '+tip());
+        describe();b.addEventListener('focus',describe)
+      }
     }else if(tab===5){
       const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=songs?null:stations();
       // Follow the playing track unless the listener is browsing a different page.
