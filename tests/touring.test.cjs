@@ -387,3 +387,37 @@ test('a return keeps only the latest passive unlock and manual feedback takes pr
     assert.equal(t.notice.text,manual?'manual':'+ coral coast');
   }
 });
+
+test('a trip arriving during the report updates only claimable cargo and keeps Fill fixed',()=>{
+  for(const crate of [0,4]){
+    const g=game({width:568,height:320,unlocked:true,data:{season:2,fuel:1,run:0,left:8,crate,haul:crate*30}});
+    g.Trip.save();
+    const a=g.reload(6),t=a.Trip,report=t.notice.away;
+    a.placeButtons();
+    const fill=a.button('Refuel free').padBox,banked=report.gains;
+    if(!crate)assert.throws(()=>a.button('Review crew cargo'));
+    a.play(3);a.placeButtons();
+    assert.equal(t.data.crate,crate+2);
+    assert.equal(report.pending,t.data.crate+' bolts  '+t.fmt(t.data.haul)+' CR');
+    assert.equal(report.gains,banked);
+    assert.equal(a.button('Review crew cargo')['aria-description'],report.pending+' ready to collect');
+    assert.deepEqual(a.button('Refuel free').padBox,fill);
+    a.button('Review crew cargo').click();
+    assert.equal(t.data.bolts,0);
+    a.button('Collect trip').click();
+    assert.equal(t.data.bolts,crate+2);
+    assert.equal(report.pending,'');
+    assert.equal(a.reload().Trip.data.crate,0)
+  }
+});
+
+test('healthy fuel details never displace cargo on wide short screens',()=>{
+  for(const [width,height] of [[875,320],[960,360],[1024,375]]){
+    const g=game({width,height,unlocked:true,data:{season:2,fuel:48,crate:4,haul:120}});
+    g.Trip.save();
+    const a=g.reload(900);
+    a.placeButtons();
+    const cargo=a.button('Review crew cargo').padBox;
+    assert(cargo.h*vm.runInContext('k',a.window)>=44)
+  }
+});

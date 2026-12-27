@@ -276,7 +276,7 @@ function repeatedReview(ev){
 // Keep the two touch surfaces in separate columns even as either
 // timer expires. All coordinates are inside the safe-area insets.
 const splitRoad=()=>hw>=528&&hw<875&&hh<=440;
-const roadHeight=()=>splitRoad()?Math.ceil(44/k):44;
+const roadHeight=()=>Math.ceil(44/min(1,k));
 function reportBox(){
   const w=min(310,hw-282);
   return [hw-10-w/2,mt+80,w]
@@ -284,13 +284,13 @@ function reportBox(){
 function returnActions(){
   const {away,until}=Trip.notice;
   if(!away||performance.now()>=until||hw<242)return;
-  const cargo=away.pending&&Trip.data.crate&&Trip.career.tab(3);
+  const cargo=Trip.data.crate&&Trip.career.tab(3);
   if(!cargo&&!away.low)return;
   const event=!drive.pause&&Service.roadCard();
   const [center,row,width]=splitRoad()?reportBox():[hw/2,mt+(event&&hw<875?135:86),min(310,hw-32)];
-  const w=width-8,y=row-6+43+(away.fuel&&!away.low?20:0);
+  const w=width-8,y=row-6+43;
   if(y+roadHeight()+4>=hh-mb-(splitRoad()?94:120))return;
-  const x=center-w/2,a=cargo&&away.low?(w-4)/2:w;
+  const x=center-w/2,a=(cargo||away.arriving)&&away.low?(w-4)/2:w;
   return {fill:away.low&&[x,y,a,roadHeight()],cargo:cargo&&[x+w-a,y,a,roadHeight()]}
 }
 function firstPayout(){
@@ -352,7 +352,7 @@ function homeBoxes(){
   },'cargo']);
   return items
 }
-const controlKey=boxes=>boxes.map(b=>['cargo','fill'].includes(b[6])?b[6]+b[2]:b[6]).join('.');
+const controlKey=boxes=>boxes.map(b=>b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null;
 function placeButtons(){
   const old=keyboard&&document.activeElement?.padBox?.id;
@@ -375,6 +375,7 @@ function placeButtons(){
     roadKeys=controlKey(boxes);
     boxes.forEach(b=>{
       button(...b);
+      if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',Trip.notice.away.pending+' ready to collect')
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
@@ -408,10 +409,11 @@ function money(r,y,maxW,mini=false,heading){
   const x=r-wb-wa-unit-14;
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
+  if(!mini&&Trip.notice.away&&performance.now()<Trip.notice.until)return;
   const total=heading||'EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
   type(total,r,ty,ht,mini?lavender:white,maxW,1);
-  if(mini||hidden||screenMode||firstPayout()||!Trip.career.tab(2)||Trip.notice.away&&performance.now()<Trip.notice.until)return;
+  if(mini||hidden||screenMode||firstPayout()||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),gap=min(small?54:78,maxW-min(maxW,total.length*ht*.834)-9);
   const start=r-min(maxW,total.length*ht*.834)-9-gap,seg=max(0,(gap-10)/6);
   for(let i=0;i<6;i++){
@@ -434,7 +436,8 @@ function toast(now,x,y,w){
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
   const reward=Trip.notice.reward;
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
-    const {title,gains,fuel,pending}=Trip.notice.away;
+    const {title,gains,pending}=Trip.notice.away;
+    const fuel=(!pending||Trip.notice.away.low)&&Trip.notice.away.fuel;
     const {fill,cargo}=menu==='home'&&returnActions()||{};
     const h=45+(fuel&&!fill?20:0)+(cargo||fill?roadHeight()+2:pending?22:0);
     const width=min(310,w),left=x-width/2,top=min(y-6,hh-h-4);
@@ -446,6 +449,7 @@ function toast(now,x,y,w){
       type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?'#142124':green,a-8,.5);
       type(low?'Fuel -'+Math.round(100*(1-Trip.fuelFactor()))+'%':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?'#142124':white,a-8,.5)
     }
+    if(fill&&!pending&&Trip.notice.away.arriving)type('Crew en route',x+width/4,fill[1]+15,12,white,width/2-12,.5);
     if(pending){
       const line=(dy,label,value,symbol,c)=>{
         rect(left+4,top+dy,width-8,19,'#292338');
@@ -453,11 +457,11 @@ function toast(now,x,y,w){
         type(label,left+26,top+dy+3,12,c,60);
         type(value,left+width-9,top+dy+3,12,white,width-99,1)
       };
-      line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
+      line(21,'Added',gains.replaceAll('  +','  ').slice(1),'coin',gold);
       if(cargo){
         const [u,v,a,b]=cargo;
         rect(u,v,a,b,hot==='cargo'?white:green);
-        type(fill?'Crew >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
+        type(fill?'Crew ready >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
         type(pending,u+a/2,v+25,12,'#142124',a-10,.5)
       }else line(43,'Crew',pending,'nut',green)
     }else type(gains,x,top+23,14,gold,width-12,.5);
@@ -522,12 +526,13 @@ const statusCar=(()=>{
     ui.imageSmoothingEnabled=aa
   }
 })();
-function conditionButton(x,y,w,h,small){
-  const n=Service.pending(),loss=Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
+function conditionButton(x,y,w,h,small,filling){
+  const n=Service.pending(),loss=filling?0:Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
   statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
   if(loss)type('-'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
   const fuel=Trip.data.fuel/Trip.capacity;
+  if(filling)return;
   if(Trip.fuelFactor()<1){
     const lift=reduce?0:Math.round(1.5*sin(performance.now()*.005));
     const tint=fuel?gold:pink;
@@ -785,7 +790,7 @@ function home(now){
       shadow(false);rect(x+2,y+2,w-4,h-4,'#19152bdf');shadow()
     }
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
-    if(key==='pit'){conditionButton(x,y,w,h,small);continue}
+    if(key==='pit'){conditionButton(x,y,w,h,small,box('fill'));continue}
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;
     const xx=cx-size/2;
     icon(icons[key],xx,top,size,hover?white:colors[key]);
