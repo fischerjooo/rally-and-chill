@@ -241,7 +241,7 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
-    if((id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
+    if((id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -356,7 +356,7 @@ const controlKey=boxes=>boxes.map(b=>b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.c
 let roadKeys='',newBadge=null;
 function placeButtons(){
   const old=keyboard&&document.activeElement?.padBox?.id;
-  const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel')?.title;
+  const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel');
   clearEventControl?.();clearEventControl=null;controlEvent=null;
   nav.replaceChildren();buttons=[];
   if(menu==='welcome')Guide.draw(false);
@@ -394,9 +394,11 @@ function placeButtons(){
       preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
       menu==='welcome'&&old==='prev'?'learn':
       menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';
-    const target=cancel&&previousReview!==cancel.title?cancel:
+    const target=cancel&&previousReview?.title!==cancel.title?cancel:
       buttons.find(b=>b.padBox.id===old)||
-      buttons.find(b=>b.padBox.id===fallback);
+      buttons.find(b=>b.padBox.id===previousReview?.returnTo)||
+      buttons.find(b=>b.padBox.id===fallback)||
+      (menu==='book'&&old?buttons.find(b=>b.padBox.id==='close'):null);
     target?.focus({preventScroll:true})
   }
 }
@@ -955,7 +957,12 @@ function bindHUDKeys(){
     }
     if(screenMode){if(!e.repeat&&['f','escape','h','enter'].includes(key)){e.preventDefault();fullScreen()}return}
     if(key==='tab'){keyboard=true;if(hidden)toggleHUD();return}
-    if(key==='escape'){switchMenu('home');return}
+    if(key==='escape'){
+      if(e.repeat)return;
+      const cancel=menu==='book'&&buttons.find(b=>b.padBox.id==='cancel');
+      if(cancel){keyboard=true;cancel.click()}else switchMenu('home');
+      return
+    }
     if((key==='enter'||key===' ')&&document.activeElement?.tagName==='BUTTON'){keyboard=true;return}
     if(key==='arrowup'||key==='arrowdown'){
       e.preventDefault();keyboard=true;if(hidden)toggleHUD();

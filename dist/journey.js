@@ -363,7 +363,13 @@ const Trip=(()=>{
     if(repeat)data.left+=n*duration;
     else{data.left=0;data.run=-1}
   }
-  function recall(){data.run=-1;data.left=0;save()}
+  function recall(){
+    const {run,left}=data;
+    if(run<0)return false;
+    data.run=-1;data.left=0;
+    if(saveChange())return true;
+    data.run=run;data.left=left;return false
+  }
   function collect(batch=false){
     if(!data.crate)return false;
     const {crate,haul}=data;

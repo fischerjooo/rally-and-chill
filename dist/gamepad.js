@@ -169,6 +169,7 @@ const GamepadInput=(()=>{
       }
       if(screenMode||hidden)return
     }else if(edge(1)){
+      if(menu==='book'&&byId('cancel')){byId('cancel').click();return}
       if(menu==='rally')Rally.dismiss();
       switchMenu('home');return
     }

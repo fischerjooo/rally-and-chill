@@ -274,3 +274,15 @@ test('a controller opens both resets on Cancel and a held A cannot spend or eras
     button('Back to drive').click()
   }
 });
+
+test('B cancels Recall in Crew before leaving the book',()=>{
+  const g=session({data:{run:2,left:50}});
+  g.press(15);
+  g.button('Garage').click();g.button('crew').click();g.button('recall').click();
+  assert.equal(g.focus(),'Cancel recall');
+  g.press(1);
+  g.button('recall');
+  assert.equal(g.Trip.data.run,2);
+  g.press(1);
+  g.button('Garage')
+});

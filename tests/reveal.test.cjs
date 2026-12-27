@@ -683,3 +683,80 @@ test('rapid pointer repeats neither undo pause nor spend boost on resume',()=>{
   tap('Boost',2500);
   assert(t.data.boost>0);
 });
+
+test('Recall puts Cancel under a repeat and rejects a completed or replaced trip',()=>{
+  const g=game({unlocked:true,width:320,height:568,data:{run:2,left:3,crate:4,haul:120}});
+  const {Trip:t,window:w,button}=g;
+  g.placeButtons();w.bindHUDKeys();w.emit('keydown',{key:'Tab'});
+  roadbook(w).open(3);
+  const first=button('recall').padBox;
+  button('recall').click();
+  assert.equal(w.document.activeElement.title,'Cancel recall');
+  const cancel=button('Cancel recall').padBox,yes=button('Recall enduro').padBox;
+  assert.equal(first.cx,cancel.cx);
+  assert(yes.cx-yes.w/2>cancel.cx+cancel.w/2);
+  button('Cancel recall').click();
+  assert.equal(t.data.run,2);
+  button('recall').click();
+  const stale=button('Recall enduro');
+  t.dispatch(4);
+  stale.click();
+  assert.equal(t.data.crate,34);
+  assert.equal(t.data.run,-1);
+  assert.throws(()=>button('Recall enduro'));
+});
+
+test('failed recall keeps the timer and cargo, deliberate recall persists',()=>{
+  const g=game({unlocked:true,data:{run:2,left:83,crate:4,haul:120}});
+  const {Trip:t,window:w,button}=g;
+  t.save();
+  roadbook(w).open(3);
+  const storage=w.localStorage,write=storage.setItem;
+  storage.setItem=()=>{throw Error('quota')};
+  button('recall').click();button('Recall enduro').click();
+  assert.deepEqual([t.data.run,t.data.left,t.data.crate,t.data.haul],[2,83,4,120]);
+  storage.setItem=write;
+  button('recall').click();button('Recall enduro').click();
+  const d=g.reload().Trip.data;
+  assert.deepEqual([d.run,d.left,d.crate,d.haul],[-1,0,4,120])
+});
+
+test('Escape cancels the current price review before closing the book',()=>{
+  const g=game({unlocked:true,data:{earned:200,wallet:200}});
+  const {window:w,button}=g;
+  g.placeButtons();w.bindHUDKeys();w.emit('keydown',{key:'Tab'});
+  roadbook(w).open(5);
+  button('Get songs').click();button('Keep It Up • Buy 100 CR').click();
+  w.emit('keydown',{key:'Escape'});
+  assert.equal(vm.runInContext('menu',w),'book');
+  assert.equal(w.document.activeElement.title,'Keep It Up • Buy 100 CR');
+  w.emit('keydown',{key:'Escape',repeat:true});
+  assert.equal(vm.runInContext('menu',w),'book');
+  assert.equal(g.Trip.data.wallet,200);
+  w.emit('keydown',{key:'Escape'});
+  assert.equal(vm.runInContext('menu',w),'home')
+});
+
+test('an old recall cannot stop the next automatic Enduro',()=>{
+  const g=game({unlocked:true,data:{run:2,left:3}});
+  const {Trip:t,window:w,button}=g;
+  t.data.tree[11]=1;
+  roadbook(w).open(3);button('recall').click();
+  const stale=button('Recall enduro');
+  t.dispatch(4);
+  stale.click();
+  assert.equal(t.data.run,2);
+  assert.equal(t.data.crate,30);
+  assert.throws(()=>button('Recall enduro'))
+});
+
+test('a second recall confirmation tap cannot dispatch Recon',()=>{
+  const g=game({unlocked:true,data:{run:2,left:50}});
+  roadbook(g.window).open(3);
+  const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:200,clientY:530,timeStamp});
+  g.button('recall').click();tap('Recall enduro',1000);
+  tap('Dispatch recon',1100);
+  assert.equal(g.Trip.data.run,-1);
+  tap('Dispatch recon',1600);
+  assert.equal(g.Trip.data.run,0)
+});

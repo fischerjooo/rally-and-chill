@@ -501,6 +501,21 @@ const Book=(()=>{
         visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i);if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
       const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
+      const trips=d.trips;
+      if(curr>=0&&confirm==='end'+trips){
+        const name=T.runs[curr],loss='Lose trip CR and '+T.bolts[curr]+' bolts';
+        box(X,top,mw,mh,low);
+        text('Recall '+name+'?',X+mw/2,top+mh*.34-8,16,white,mw-16,.5);
+        text(timeText(Math.ceil(d.left))+' left',X+mw/2,top+mh*.64-7,14,gold,mw-16,.5);
+        desc(loss,delivery?'Ready cargo stays yours':'Cancel keeps the trip going','',pink);
+        const cut=min(117,iw*.35);
+        press('cancel','Cancel',()=>{},[ix,by,cut-5,bh],green,true,'Cancel recall');
+        press('endTrip','Recall '+name,()=>{
+          if(d.run===curr&&d.trips===trips)T.recall()
+        },[ix+cut,by,iw-cut,bh],pink);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',loss);
+        return
+      }
       const height=mh-(shop?carAction+gap:0);
       const bolts=T.fmt(d.bolts)+' bolts available',pay=T.fmt(d.haul)+' CR + '+T.fmt(d.crate)+' bolts';
       if(shop)press('confirmShop',browse?delivery?'< Delivery':'< Crew trips':'Crew upgrades >',()=>{
@@ -561,9 +576,7 @@ const Book=(()=>{
         box(ix,by-4,iw*pulse,2,cyan);
         box(X,y+head-3,min(112,mw*.35)*pulse,2,gold)
       }
-      const alt=curr>=0?['confirmEnd',confirm==='end'?'sure?':'recall',()=>{
-        if(confirm==='end'){T.recall();confirm=''}else confirm='end'
-      },pink]:null;
+      const alt=curr>=0?['confirmEnd','recall',()=>{confirm='end'+trips},pink]:null;
       // Keep the receipt under the collecting finger. Route tiles remain available.
       const busy=curr>=0&&!d.crate,receipt=collected&&!busy&&!d.crate;
       if(delivery){
@@ -700,6 +713,7 @@ const Book=(()=>{
             }else confirm=i
           },ok,['cancel','Cancel',()=>{},light,false,'Cancel purchase'],title+' • Confirm '+cost);
           if(!draw){
+            buttons.at(-2).returnTo='confirmSong'+i;
             const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',detail());
             b.setAttribute('aria-disabled',!ok);describe();b.addEventListener('focus',describe)
           }

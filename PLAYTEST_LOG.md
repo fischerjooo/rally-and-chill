@@ -2093,3 +2093,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** A returning player who leaves immediately can still review cargo in Crew. S94 inspect modal priorities, cancellations and focus during overlapping prompts, then fresh-to-advanced journeys.
 
 **Checkpoint** 93 passes and 146 improvements including inherited work pending independent review and release checks.
+
+## S94 · Safe cancellation and Crew recall
+
+- **Problem and impact** High. The same two taps on Recall then sure? cancelled an Enduro at 320×568, 568×320, 350×759 and 1280×720. Independent Chromium review reproduced the persisted loss with about 30 seconds left. Saving could also fail silently. Keyboard cancellation could leave focus on the page body and Escape abandoned the book entirely.
+- **Changes** (147) Replace the route grid during recall with the active trip, time left and reward at stake. Put Cancel on the original target with default focus and move Recall away. Reject a stale confirmation after completion, guard a repeated confirmation from dispatching Recon and roll back the timer on storage failure. Already earned cargo stays intact. (148) Escape and controller B cancel the current book review before exiting. FM returns keyboard focus to the selected offer. Keep a safe close target when the previous control disappears.
+- **Verification** Paired Chromium captures on all four layouts kept Enduro running on the second tap after the change. Fresh Engine flow checked separately. The three initial regressions failed on main. 63 focused checks passed after implementation, including a replacement automatic Enduro, failed write then retry, reload, reset gates, controller B, repeated Escape, price review and deliberate later dispatch.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** S95 trace the whole journey from first earnings and first bolt to upgrades, cup gates and returning advanced play. Recheck FM repeat timing under load before attributing a cause.
+
+**Checkpoint** 94 passes and 148 improvements including inherited work pending independent review and green release verification.
