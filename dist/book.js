@@ -347,6 +347,7 @@ const Book=(()=>{
       // Show relative progress here and exact levels in the selected detail.
       const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
       const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
+      const calling=C.has('boost');
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
       for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
@@ -360,11 +361,14 @@ const Book=(()=>{
         if(!draw){
           const b=buttons.at(-1);
           b.setAttribute('aria-pressed',String(selected));
-          b.setAttribute('aria-description','Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i&&!lev?'. Bend calls with boost at 2.6 km':''):'')))
+          b.setAttribute('aria-description','Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i?'. Bend calls'+(calling?'':' at 2.6 km')+'. Tap the prompt for credits and charge':''):'')))
         }
         if(compare){
-          pic(i?'notes':'engine',cx-12,v+b*.16-10,24,c);
-          text(T.upgrades[i],cx,v+b*.4-6,13,white,a-8,.5);
+          const step=T.speedStep(i);
+          const perk=i?(calling?'Bend calls':'Bend calls 2.6 km'):step?'Speed at L'+step.level:'Income';
+          pic(i?'notes':'engine',cx-min(i?63:47,a*.46),v+b*.16-9,18,c);
+          text(T.upgrades[i],cx+11,v+b*.16-6,13,white,a-30,.5);
+          text(perk,cx,v+b*.4-6,12,light,a-8,.5);
           text(T.fmt(T.cost(i))+' CR',cx,v+b*.62-6,12,T.can(i)?green:gold,a-8,.5);
           text('+'+quote+' CR/s',cx,v+b*.83-6,12,cyan,a-8,.5);
           continue
@@ -396,7 +400,7 @@ const Book=(()=>{
       const benefit=(pair||maxed)&&j===0?T.cruiseSpeed()+' km/h':effect;
       const failed=(flat||portrait&&y<270)&&T.notice.failed&&now<T.notice.until;
       if(failed)text(T.notice.text,ix,line,13,pink,iw);
-      else text(calls?'bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
+      else text(calls?'Tap bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
@@ -405,7 +409,7 @@ const Book=(()=>{
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
-      const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
+      const hint=calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!failed&&!calls&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
