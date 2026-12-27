@@ -142,8 +142,9 @@ const Book=(()=>{
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
       (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
-      d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),tab===0&&T.fuelFactor(),...[0,1,2].map(T.claimable)].join('/')
+      d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
+  let pitButton, pitStatus;
   function compose(draw){
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
     const color=colors[tab],gap=mh<254?4:6,little=mw<368;
@@ -336,7 +337,9 @@ const Book=(()=>{
         tile([X,top,mw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
         if(draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
         const loss=wear?'-'+wear+'% CR':'';
-        if(!draw)buttons.at(-1).setAttribute('aria-description',Math.round(Service.condition()*100)+'% condition. '+alert+' '+loss);
+        if(!draw){pitButton=buttons.at(-1);pitStatus=''}
+        const status=Math.round(Service.condition()*100)+'% condition. '+alert+' '+loss;
+        if(status!==pitStatus)pitButton.setAttribute('aria-description',pitStatus=status);
         text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,mw*.29);
         if(wear)text(loss,X+mw*.47,top+strip*.5-6,12,pink,mw*.22);
         text(alert||'>',X+mw-9,top+strip*.5-6,13,hue,mw*.19,1)
