@@ -308,3 +308,37 @@ test('the engine review leaves space for cockpit controls and stays out of older
     assert.ok(g.button('Garage').padBox.w<=54);
   }
 });
+
+test('dense Garage preserves every part and distinguishes the next gain from later speed',()=>{
+  for(const [width,height] of [[320,568],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{earned:1e9,wallet:37700000,km:80,level:[22,11,3,1,1,1,1,1],cup:3}});
+    g.placeButtons();g.button('Garage').click();
+    const t=g.Trip;
+    for(const [i,name] of t.upgrades.entries()){
+      const b=g.button(name);
+      assert.match(b['aria-description'],new RegExp('Level '+t.data.level[i]+' of '+t.limit[i]));
+      b.click();
+      assert.equal(g.button(name)['aria-pressed'],'true');
+    }
+    g.button('engine').click();
+    assert.match(g.button('Buy engine')['aria-description'],/CR\/s.*L24.*km\/h/);
+    assert.match(g.button('Pit stop')['aria-description'],/100%/);
+    assert.equal(t.data.wallet,37700000);
+  }
+});
+
+test('Garage separates earning kits from using them and shows the exact balance',()=>{
+  const g=game({unlocked:true,data:{earned:1e9,wallet:37700000,km:80,level:[22,11,3,1,1,1,1,1],cup:3}});
+  const s=g.Service,price=s.cost(0);
+  s.state.kits=1;
+  g.placeButtons();g.button('Garage').click();
+  assert.match(g.button('Open repair bay')['aria-description'],new RegExp('1 of '+price+' kits'));
+  s.state.kits=price;
+  g.placeButtons();
+  const fit=g.button('Fit engine with kits');
+  assert.match(fit['aria-description'],new RegExp('Spend '+price+' kits'));
+  fit.click();
+  assert.equal(s.state.kits,0);
+  assert.equal(g.Trip.data.wallet,37700000);
+  assert.equal(g.Trip.data.level[0],23);
+});
