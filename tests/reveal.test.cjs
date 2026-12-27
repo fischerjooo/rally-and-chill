@@ -48,7 +48,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   right();button('Career journey');
   assert.deepEqual(list('league'),['Career journey','Jobs list']);
   assert(t.claim(0));
-  right();button('Reset all progression');
+  right();button('Review reset');
   assert.deepEqual(list('setting'),['drive pause']);
   play(28,1);
   book.draw();
@@ -175,13 +175,13 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   w.RallyApp={action:()=>'install',apply(){}};
   placeButtons();
   tap('Drive settings');
-  const initial=['Back to drive','drive pause','Install Rally & Chill','Reset all progression'];
+  const initial=['Back to drive','drive pause','Install Rally & Chill','Review reset'];
   assert.deepEqual(labels(),initial);
-  tap('Reset all progression','Cancel reset');
+  tap('Review reset','Cancel reset');
   assert.deepEqual(labels(),initial);
   tap('Back to drive');
   t.credit(12,true);placeButtons();
-  tap('Buy engine','Drive settings','Reset all progression','Review full reset');
+  tap('Buy engine','Drive settings','Review reset','Review full reset');
   assert(!labels().includes('Journey'));
   tap('Erase all progression');
   assert.deepEqual(labels(),['Drive settings']);
@@ -221,7 +221,7 @@ test('late game controls and pixel labels fit narrow views even with an availabl
         }
       }
     }
-    button('Ascension');button('Reset all progression');button('Update and reload Rally & Chill');
+    button('Ascension');button('Review reset');button('Update and reload Rally & Chill');
     const config=window.document.getElementById('controls').children.filter(b=>!/^tab|^close/.test(b.padBox.id));
     assert(config.length<=8);
     assert(config.every(b=>b.padBox.h>=36));
@@ -664,4 +664,22 @@ test('Pics respects earned stamps without images, preserves playback and waits f
   assert.equal(reload.Trip.data.station,10);
   assert.equal(reload.Trip.data.pin,2);
   assert.equal(reload.Trip.gallery(),3);
+});
+
+test('rapid pointer repeats neither undo pause nor spend boost on resume',()=>{
+  const {Trip:t,window:w,button,drive}=game({width:320,height:568,unlocked:true,data:{charge:100,earned:2e6}});
+  roadbook(w).open(7);
+  const tap=(name,timeStamp)=>button(name).emit('click',{detail:1,clientX:105,clientY:350,timeStamp});
+  tap('drive pause',1000);
+  tap('drive resume',1100);
+  assert(drive.pause);
+  button('drive resume').click();
+  assert(!drive.pause);
+  button('drive pause').click();
+  button('Back to drive').click();
+  tap('Resume drive',2000);
+  tap('Boost',2100);
+  assert.equal(t.data.charge,100);
+  tap('Boost',2500);
+  assert(t.data.boost>0);
 });

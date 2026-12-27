@@ -819,33 +819,33 @@ const Book=(()=>{
     }else{
       // A deliberately short dashboard. The second group contains only
       // save and app actions, visually separated from driving controls.
-      const option=(i,id,symbol,label,title,fn,c=color)=>{
-        const [u,v,a,b]=rows(i,Math.ceil(count/2));
-        const R=[u,v,i===count-1&&count%2?mw:a,b];
-        tile(R,id,title,fn,false,c);
-        const size=min(21,b*.52);
-        pic(symbol,u+12,v+(b-size)/2,size,c);
-        const toggle=id==='director';
-        text(label,u+size+20,v+b*.5-7,14,white,R[2]-size-(toggle?60:27));
-        if(toggle){
-          if(!draw)buttons.at(-1).setAttribute('aria-pressed',String(drive.director));
-          const end=u+R[2]-36;
-          box(end,v+b/2-7,28,14,drive.director?cyan:edge);
-          box(end+(drive.director?16:2),v+b/2-5,10,10,drive.director?dark:white)
-        }
-      };
-      let n=0;
-      option(n++,'setting5',drive.pause?'play':'pause',drive.pause?'resume':'pause',drive.pause?'drive resume':'drive pause',()=>setPause(!drive.pause),green);
-      if(C.has('camera'))option(n++,'director','camera','tour','Toggle camera tour',()=>{setDirector(!drive.director);T.save()},cyan);
-      const camera='camera '+drive.cameras[drive.cam];
-      if(C.has('camera'))option(n++,'setting1','cockpit',camera,camera,changeCamera,cyan);
+      const camera=C.has('camera'),paused=drive.pause;
+      const [u,v,w,h]=rows(0,camera?2:1,1);
+      const note=paused?'Offline income stopped':'Stops offline income';
+      tile([u,v,w,h],'setting5',paused?'drive resume':'drive pause',()=>setPause(!paused),paused,green);
+      if(!draw)buttons.at(-1).setAttribute('aria-description',note);
+      pic(paused?'play':'pause',u+10,v+h/2-9,18,green);
+      text(paused?'Resume':'Pause',u+35,v+h/2-7,14,green,w*.28);
+      text(note,u+w-9,v+h/2-6,12,light,w*.58,1);
+      if(camera){
+        const on=drive.director,cam=drive.cameras[drive.cam];
+        const control=(i,id,name,fn,label,value)=>{
+          const R=rows(i,2),[x,y,a,b]=R;
+          tile(R,id,name,fn,false,cyan);
+          text(label,x+a/2,y+b/2-15,11,light,a-10,.5);
+          text(value,x+a/2,y+b/2+1,13,cyan,a-10,.5)
+        };
+        control(2,'director','Toggle camera tour',()=>{setDirector(!on);T.save()},'Auto camera',on?'On':'Off');
+        if(!draw)buttons.at(-1).setAttribute('aria-pressed',String(on));
+        control(3,'setting1','camera '+cam,changeCamera,'Change view',cam+' >')
+      }
       const app=appAction(),update=app==='update',asc=C.has('ascend');
       const dy=min(50,asc?(ih-6)/2:ih),sy=iy+ih/2+(asc?3:-dy/2);
-      if(asc)press('ascend','Ascension',()=>{open(2);League.open(3)},[ix,sy-dy-6,iw,dy],lavender,true);
+      if(asc)press('ascend','Ascension',()=>{open(2);League.open(3)},[ix,sy-dy-6,iw,dy],lavender,false);
       const split=app?iw*.45:0;
-      if(app)press(app,app,RallyApp.apply,[ix,sy,split-5,dy],update?green:cyan,update,
+      if(app)press(app,update?'Update >':app,RallyApp.apply,[ix,sy,split-5,dy],update?green:cyan,update,
         update?'Update and reload Rally & Chill':'Install Rally & Chill');
-      const warning=hit('resetSave','Reset all progression',[ix+split,sy,iw-split,dy],()=>open(2,true));
+      const warning=hit('resetSave','Review reset',[ix+split,sy,iw-split,dy],()=>open(2,true));
       text('Review reset >',ix+(iw+split)/2,sy+dy/2-6,13,warning?white:pink,iw-split-14,.5)
     }
     if(draw){

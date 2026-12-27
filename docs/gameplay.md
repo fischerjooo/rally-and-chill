@@ -21,7 +21,7 @@ Offline returns can earn several features at once. The guide groups batches of t
 
 | Player moment | New possibility | Why it matters |
 | --- | --- | --- |
-| First frame | Watch the car or skip the welcome | Income starts at 1 CR/s. After the intro, the title opens sound, pause, install or update when available, and full reset. |
+| First frame | Watch the car or skip the welcome | Income starts at 1 CR/s. After the intro, the title opens Drive settings. Pause stops driving and offline income. Install or Update appears when available. |
 | 12 CR | Fit the engine | Tap Fit engine on the road. It raises base income to 1.65 CR/s. |
 | Engine and 1 km | Claim the distance job | Tap Claim bolt beside Garage or use Jobs and earnings. Save it for Rookie. |
 | 1.8 km | Cockpit and navigator | Change view, zoom, use fullscreen or hire a reader. |
@@ -143,7 +143,7 @@ Review and confirmation use different button positions. Cancel is the default fo
 
 ### Full reset
 
-Choose **title → Reset save**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
+Choose **title → Review reset**. The first screen lists what is at stake. **Review reset** leads to a separate **Erase all** choice. The confirmation moves to the other side of the panel so repeating a tap cannot erase a save. Audio, volume, camera tour and pause preferences remain. Pace returns to Relax and the playlist returns to its first song. All progression, including medals, stages, race times, stars, repairs, models, photos and the championship, starts from zero. Each beta has its own save key.
 
 ## Balance checks with touring upgrades
 
