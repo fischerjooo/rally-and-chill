@@ -115,6 +115,10 @@ function advanceSteer(dt){
     steer.x=steer.v=steer.wheel=steer.heading=steer.lean=0
   }
 }
+function nextTourStop(){
+  const next=nextRoad();
+  transition(next,next===5||drive.scene===5?4.25:5.4)
+}
 function advance(dt){
   if(Rally.state?.paused)return;
   const d=drive;
@@ -139,10 +143,7 @@ function advance(dt){
       d.portal=[mix(d.portalFrom[0],d.scene===5?-146:146,u),mix(d.portalFrom[1],146,u)]
     }else d.portal=null;
     if(amt===1)d.from=null;
-  }else if(d.auto && (d.age+=dt)>lengths[d.scene]){
-    const next=nextRoad();
-    transition(next,next===5||d.scene===5?4.25:5.4)
-  }
+  }else if(d.auto && (d.age+=dt)>lengths[d.scene])nextTourStop();
   Radio.setDrive(d.speed,d.weights[5])
 }
 let resolution=1,framesObserved=0,frameWindow=0;

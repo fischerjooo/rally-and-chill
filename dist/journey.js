@@ -482,8 +482,10 @@ const Trip=(()=>{
   function pin(i,station=null){
     if(!career.tab(4)||i!==-1&&!career.scene(i))return false;
     if(station!==null&&(!career.tab(5)||!career.station(station)))return false;
+    if(i===-1){
+      if(!drive.auto)nextTourStop()
+    }else if(i!==drive.scene)transition(i,4);
     drive.auto=i===-1;data.pin=i;
-    if(i===-1)drive.age=0;else if(i!==drive.scene)transition(i,4);
     // A postcard pairing changes the dial without restarting the song.
     if(station!==null)return tune(station,true);
     save();return true
