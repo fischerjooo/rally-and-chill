@@ -19,7 +19,11 @@ function createSeason(d) {
   const targets=[250e9,2.5e12,25e12];
   const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
   const nextTour=()=>targets[tourBonus()];
-  const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+tourBonus()+(d.cup===8?2:0) : 0;
+  const prizes=()=>[['Cups',1+d.cup-requiredCups()],['Stages',extra()],['Sponsor',sponsor()],['Earnings',tourBonus()],['Legend',d.cup===8?2:0]].filter(row=>row[1]>0);
+  const award = () => canPrestige() ? prizes().reduce((sum,row)=>sum+row[1],0) : 0;
+  // Retired plates sponsor the next car. Flat base pay stops growing at
+  // the first twelve trophies (3 + 4 + 5), before World Tour.
+  const support=(cups=d.trophies)=>4*Math.min(12,cups);
   const careerFactor = (season,power=d.perks[0]) => 1+.35*Math.sqrt(season)+.15*power;
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
@@ -40,7 +44,7 @@ function createSeason(d) {
     if(Trip.save())return true;
     d.perks[i]--;
     d.medals+=price;
-    Trip.show('save failed  •  medals kept','#ffb18e');
+    Trip.show('save failed  •  Diamonds kept','#ffb18e');
     return false;
   }
   function select(i) {
@@ -92,10 +96,13 @@ function createSeason(d) {
   }
   function restore(s,int,num) {
     d.season=int(s.season,1e6);
+    // The marker is written only by a confirmed ascension. Do not apply
+    // new route gates retroactively to a career already under way.
+    d.newRun=d.season>0&&s.newRun===true;
+    d.pastCR=num(s.pastCR);
     d.model=int(s.model,unlocked());
-    // Legacy early retirement rights can add two extra cups in season
-    // three and one in season four. Preserve those medals across reload.
-    d.medals=int(s.medals,d.season*11+(d.season>=4?2:0)+(d.season>=5?1:0));
+    // Read the stored balance, never reconstruct it from seasons or past spending.
+    d.medals=d.season?int(s.medals,Number.MAX_SAFE_INTEGER):0;
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
     d.trophies=int(s.trophies,d.season*8);
     d.best=num(s.best);
@@ -105,24 +112,24 @@ function createSeason(d) {
     d.finishes=names.map((_,i)=>int(s.finishes?.[i],1e8));
     d.stageProgress=names.map((_,i)=>num(s.stageProgress?.[i],target(i)));
   }
-  // Build a detached candidate. The live game only adopts it once the full
-  // save, including permanent unlocks and postcards, has been written.
+  // The on-disk medals key is the Diamond wallet (1:1). No duplicate
+  // balance. Whitelist purchases, historical records and preferences.
   function restart(s) {
     const season=d.season+1;
     return {
-      format:2,revision:s.revision,time:s.time,season,model:Math.min(models.length-1,season),
-      medals:d.medals+award(),perks:d.perks,trophies:d.trophies+d.cup,
-      elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
-      best:d.best?Math.min(d.best,d.tourTime):d.tourTime,
-      full:d.full,explored:d.explored,passExplore:d.passExplore,earned:d.earned,tourCR:0,records:d.records,rallyWins:d.rallyWins,stars:d.stars,cards:d.cards,prints:d.prints,visits:d.visits,air:d.air,
-      station:d.station,pin:d.pin,lessons:d.lessons,music:s.music,song:s.song,recordsBought:s.recordsBought,
-      pace:s.pace,style:s.style,director:s.director,paused:s.paused,timer:s.timer,remaining:s.remaining,
-      repairs:{format:2,records:[],sound:s.repairs.sound,levels:s.repairs.levels,legacy:s.repairs.legacy}
-    };
+      format:2,revision:s.revision,time:s.time,season,newRun:true,
+      model:Math.min(models.length-1,season),medals:d.medals+award(),perks:d.perks,
+      trophies:d.trophies+d.cup,elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
+      best:d.best?Math.min(d.best,d.tourTime):d.tourTime,pastCR:d.pastCR+d.earned,
+      records:d.records,rallyWins:d.rallyWins,stars:d.stars,recordsBought:s.recordsBought,prints:s.prints,
+      full:false,passExplore:0,lessons:['plus','ascend'],music:s.music,song:{volume:s.song.volume},
+      style:s.style,director:s.director,paused:s.paused,
+      repairs:{format:2,records:[],sound:s.repairs.sound}
+    }
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

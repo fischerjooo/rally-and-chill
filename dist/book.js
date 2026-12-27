@@ -329,7 +329,7 @@ const Book=(()=>{
     const boost=d.boost>0?T.surge():1,income=i=>T.gain(i)/boost;
     // Compare the next engine with keeping the CR at today's cruise rate.
     const clubEngine=()=>{
-      if(d.cup!==1||d.season||!d.trips||!T.can(0))return;
+      if(d.cup!==1||!C.guided()||!d.trips||!T.can(0))return;
       const targets=T.targets(),left=targets[4][2]-d.wallet;
       if(left<=0||d.bolts<targets[3][2]||T.gallery()<targets[1][2])return;
       const wait=left/(T.rate()/boost);
@@ -347,7 +347,7 @@ const Book=(()=>{
         box(px,cy+dy-5,14,9,c);box(px,cy+dy-5,14,3,light);
         if(dy<=-4)box(px,cy-16,14,3,gold)
       }
-      const first=level&&!d.jobs[0]&&!d.cup&&!d.season;
+      const first=level&&!d.jobs[0]&&!d.cup&&C.guided();
       const full=level>=T.limit[0],next=level+1,bump=T.speedStep(0);
       // Quote the normal gain so a temporary boost cannot inflate the offer.
       const extra=full?'':T.dec(income(0));
@@ -512,7 +512,7 @@ const Book=(()=>{
         'Away '+percent(rate)+(rate<1?' to '+percent(min(1,rate+.07)):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
       const descs=['+16% income per level','wider perfect photo zone',preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
-      const cruise=d.cup===1&&!d.season&&points&&tree[0]<T.caps[0]?T.rate()/boost:0;
+      const cruise=d.cup===1&&C.guided()&&points&&tree[0]<T.caps[0]?T.rate()/boost:0;
       if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
@@ -854,7 +854,7 @@ const Book=(()=>{
             const full=records.every(T.ownsSong);
             desc(full?'Collection complete':'Permanent records',full?'Choose a song to play':'Select to review the price','Keep through ascension',color,iy+ih)
           }else{
-            const km=T.songKm[next],club=km>20&&d.cup<2&&!d.season;
+            const km=T.songKm[next],club=km>20&&d.cup<2&&C.guided();
             const hint=club?'Buy Club cup to explore past 20 km':'Explore '+km+' km to unlock';
             desc('Free: '+tracks[next].title,hint);
             action('free',club?'View Club cup':'Drive for free song',()=>{if(club){open(2);League.open(2)}else go()},true,null,club?'View Club cup':'Drive for free song');
@@ -918,7 +918,7 @@ const Book=(()=>{
         const pw=min(w,h*5/3),ph=pw*3/5;
         ui.drawImage(img,x+(w-pw)/2,y+(h-ph)/2,pw,ph)
       }
-      const status=j=>['Missing','Print','Star'][d.cards[j]];
+      const status=j=>!d.cards[j]&&d.prints[j]?'Previous run':['Missing','Print','Star'][d.cards[j]];
       const bands=count>5?2:1;
       for(const [n,i] of scenes.entries()){
         const j=10*page+i,R=rows(n,bands,Math.ceil(count/bands),py,thumbH),[u,v,a,b]=R,img=draw&&T.photo(j);

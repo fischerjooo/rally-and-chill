@@ -64,7 +64,7 @@ test('even a long idle return must earn every mode, beginning with a single engi
   assert(t.data.explored===20&&c.pitCount()===1);
 });
 
-test('early Touring and retirement carry exploration without opening every repair',()=>{
+test('early Touring keeps exploration until a deliberate new run',()=>{
   let g=game({data:{full:false,cup:2,km:198,passExplore:0,explored:34,earned:1e6,wallet:1e6,
     level:[1],bolts:12,trips:2,cards:[1,1,1,1]}});
   const t=g.Trip;
@@ -75,9 +75,10 @@ test('early Touring and retirement carry exploration without opening every repai
   assert(t.prestige());
   g=g.reload();
   assert.equal(g.Trip.data.km,0);
-  assert.equal(g.Trip.data.explored,34);
+  assert.equal(g.Trip.data.explored,0);
   assert(!g.Trip.career.has('builds'));
-  assert.equal(g.Service.openCount(),2);
+  assert.equal(g.Service.openCount(),0);
+  g.Trip.data.cup=2;g.Trip.career.explore(34);assert.equal(g.Service.openCount(),2);
   g.play(210,1);
   assert(g.Trip.career.has('builds'));
   assert.equal(g.Service.openCount(),3);

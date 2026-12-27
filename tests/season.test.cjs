@@ -52,18 +52,18 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
   assert.equal(s.trophies, 3);
   assert.equal(s.best, 1234);
   assert.equal(s.medals, 2);
-  assert.equal(s.earned, 1e6);
-  assert.equal(Trip.gallery(), 2);
+  assert.equal(s.earned, 0);assert.equal(s.pastCR,1e6);
+  assert.equal(Trip.gallery(), 0);
   assert.equal(s.prints[0], before.prints[0]);
-  assert.equal(s.air[0], 430);
-  assert.equal(s.visits[0], 240);
-  assert.equal(s.pin, 1);
-  assert.equal(next.drive.pace, 1);
+  assert.equal(s.air[0], 0);
+  assert.equal(s.visits[0], 0);
+  assert.equal(s.pin, -1);
+  assert.equal(next.drive.pace, 0);
   assert.equal(next.Radio.playing, false);
-  assert.equal(next.Radio.index, 1);
-  assert.equal(next.Radio.position, 95);
-  assert.equal(next.Radio.station, 2);
-  assert.equal(Service.crew(), 1);
+  assert.equal(next.Radio.index, 0);
+  assert.equal(next.Radio.position, 0);
+  assert.equal(next.Radio.station, 0);
+  assert.equal(Service.crew(), 0);
   assert.equal(Service.pending(), 0);
   assert.equal(Service.state.kits, 0);
   assert.equal(s.run, -1);
@@ -370,7 +370,7 @@ test('champions collect banked stages and see optional sponsor progress before r
   click(g,'Claim stage');
   assert.equal(t.legacy.award(),8);
   assert.equal(t.data.medals,4);
-  assert.equal(hud().label,'NG+ 8 medals');
+  assert.equal(hud().label,'NG+ 8 Diamonds');
   assert(!hud().ready);
   const back=g.reload().Trip;
   assert.equal(back.data.medals,4);
@@ -439,7 +439,7 @@ test('failed World Tour retirement keeps the optional bonus and banked stages',(
 test('the road names the champion action and a banked stage takes priority over NG+',()=>{
   const g=game({data:{season:3,cup:8,won:true,model:3,finishes:[9,0,2],stage:0}});
   const road=()=>{g.placeButtons();return g.button('Open quests')['aria-label']};
-  assert.match(road(),/Quest.*NG\+.*medals/);
+  assert.match(road(),/Quest.*NG\+.*Diamonds/);
   g.Trip.data.stageProgress[0]=g.Trip.stages.target(0);
   assert.match(road(),/Quest.*claim stage/);
   click(g,'Open quests');
@@ -487,7 +487,7 @@ test('a cleared sponsor points to the next medal without switching stages or pay
     const t=g.Trip,award=t.legacy.award();
     g.placeButtons();click(g,'Open quests');
     const hint=g.button('Preview Proto')['aria-description'];
-    assert.match(hint,clears===9?/22t CR for \+1 NG\+ medal/:/1 stage for \+1 NG\+ medal/);
+    assert.match(hint,clears===9?/22t CR for \+1 NG\+ Diamond/:/1 stage for \+1 NG\+ Diamond/);
     assert.equal(t.data.stage,0);
     t.stages.advance(0,8);g.placeButtons();
     click(g,'Claim stage');
@@ -530,7 +530,7 @@ test('tuning preview warns before permanent capped spending and retains the bene
   const t=g.Trip;
   assert.equal(t.legacy.effect(1),'24h 100% cap');
   g.placeButtons();click(g,'Open quests','New Game+','Legacy tuning','Select endurance','Upgrade endurance');
-  assert.match(g.button('Confirm endurance')['aria-description'],/2 medals.*24h 100% cap.*NG\+/);
+  assert.match(g.button('Confirm endurance')['aria-description'],/2 Diamonds.*24h 100% cap.*NG\+/);
   click(g,'Cancel tuning');
   assert.equal(t.data.medals,11);
   click(g,'Upgrade endurance','Confirm endurance');
@@ -564,7 +564,7 @@ test('champion forecast separates the permanent drive factor from the current ca
     g.placeButtons();click(g,'Open quests','New Game+');
     const quote=g.button('Review New Game+')['aria-description'];
     assert.match(quote,/2\.45.*2\.53/);
-    assert.match(quote,/3.*11.*14 medals/);
+    assert.match(quote,/3.*11.*14 Diamonds/);
     click(g,'Review New Game+');
     assert.equal(g.button('Start New Game+')['aria-description'],quote);
     click(g,'Cancel New Game+');
@@ -649,7 +649,7 @@ test('capped champions preview the nearest route star without rerouting, paying 
     const r=g.reload();
     assert.equal(r.Trip.grade(r.Trip.data.visits[1]),3);
     assert(r.Trip.prestige());
-    assert.equal(r.reload().Trip.grade(r.Trip.data.visits[1]),3)
+    assert.equal(r.reload().Trip.grade(r.Trip.data.visits[1]),0)
   }
 });
 
@@ -671,4 +671,98 @@ test('pending cargo and failed first claim do not reveal bolts, ascension retain
   assert(t.reset());
   assert(!visible());
   assert.equal(g.reload().Trip.data.seenBolts,false)
+});
+
+test('Diamond migration is 1:1 even above the obsolete season cap and never replays an old purchase',()=>{
+  const g=game({data:{format:2,season:4,cup:8,won:true,full:true,medals:125000,
+    trophies:24,earned:9e13,tourCR:9e13,wallet:500,level:[5],builds:[[2]],bolts:8,
+    perks:[5,2,1],finishes:[9,0,2],jobs:[3],trips:7,km:800,visits:[2000]}});
+  const t=g.Trip,d=t.data;
+  assert(!d.newRun);
+  assert.deepEqual([d.medals,d.wallet,d.level[0],d.tree[0],d.bolts,d.cup],[125000,500,5,2,8,8]);
+  assert.equal(t.legacy.cost(0),2);
+  assert(t.legacy.train(0));
+  const stale=g.reload(),active=stale.reload(),a=active.Trip;
+  assert.equal(a.data.medals,124998);
+  assert.equal(a.data.perks[0],6);
+  const payout=a.legacy.award();
+  assert.equal(payout,11);
+  active.placeButtons();
+  click(active,'Open quests','New Game+','Review New Game+');
+  assert.match(active.button('Start New Game+')['aria-description'],/124998 held plus 11.*125009 Diamonds.*Stages \+3.*Earnings \+3/);
+  click(active,'Cancel New Game+');
+  assert.equal(a.data.medals,124998);
+  assert(a.prestige());
+  assert(!stale.Trip.prestige());
+  assert(!a.prestige());
+  const r=active.reload().Trip;
+  assert.equal(r.data.medals,125009);
+  assert.equal(r.data.perks[0],6);
+  assert(r.data.newRun);
+  assert.equal(r.data.pastCR,9e13);
+  assert.equal(r.legacy.support(),48);
+  assert.equal(r.spare(),0);
+  assert.equal(r.gallery(),0);
+  for(const k of ['wallet','bolts','cup','earned','explored','trips','km','tourCR'])assert.equal(r.data[k],0,k);
+  for(const k of ['skills','crew','map','rally','photo','radio','builds'])assert(!r.career.has(k),k);
+  assert.equal(r.career.goal().action,'keep driving');
+});
+
+test('the automatic crew works only beyond the nine kilometre gate on a repeat run',()=>{
+  const data={format:2,newRun:true,season:2,cup:1,level:[1],earned:1000,
+    full:false,passExplore:0,km:8,explored:8,repairs:{format:2,records:[]}};
+  const g=game({data});
+  assert(!g.Trip.career.has('crew'));
+  const t=g.reload(180).Trip;
+  const expected=180-5400/g.Trip.cruiseSpeed();
+  assert(t.career.has('crew'));
+  near(t.data.scout+t.data.trips*t.journeyTime(0),expected);
+  const first=game({data:{...data,cup:0,km:1,explored:1}}).reload(3600).Trip;
+  assert.equal(first.data.scout+first.data.trips,0);
+});
+
+test('permanent music, photographs and special rewards survive without granting ordinary quest credit',()=>{
+  const g=game({unlocked:true,data:{format:2,season:1,cup:4,km:210,earned:3e6,wallet:4550,
+    station:2,pin:4,cards:[2],prints:{0:'data:image/jpeg;base64,T0xE'},jobs:[3],builds:[[1]],
+    repairs:{format:2,kits:14,levels:[4,4,4,4,4],records:[]}}});
+  const t=g.Trip;
+  assert(t.ownsSong(17)&&t.buySong(18));
+  const old=g.reload();
+  assert(old.Trip.ownsSong(18)&&old.Trip.ownsSong(17));
+  assert.equal(old.Trip.data.tree[0],1);
+  assert.equal(old.Service.state.kits,14);
+  assert(old.Trip.prestige());
+  const next=old.reload(),r=next.Trip,d=r.data;
+  assert(r.ownsSong(18)&&!r.ownsSong(17));
+  assert.equal(d.prints[0],'data:image/jpeg;base64,T0xE');
+  assert.equal(r.gallery(),0);
+  assert.equal(d.pin,-1);
+  assert.equal(d.station,0);
+  assert.equal(next.Service.state.kits,0);
+  assert.equal(next.Service.crew(),0);
+  assert(!r.career.tab(5));
+  assert.equal(r.autoPeriod(),0);
+  d.cup=1;r.career.explore(4);
+  assert.equal(r.autoPeriod(),28);
+  assert(!r.career.tab(5));
+  r.career.explore(3);
+  assert(r.career.tab(5)&&r.ownsSong(18));
+  assert(!r.ownsSong(17));
+  assert(r.pin(0));
+  next.play(29);
+  assert(r.data.cards[0]>0);
+  assert.equal(next.reload().Trip.data.prints[0],'data:image/jpeg;base64,T0xE')
+});
+
+test('the first engine quotes the actual change after a career restart',()=>{
+  const g=game({data:{format:2,season:3,cup:8,trophies:12,perks:[3],won:true}});
+  const t=g.Trip;
+  assert(t.prestige());
+  g.play(1);
+  g.placeButtons();
+  const before=t.rate(),gain=t.gain(0);
+  assert(gain>.65);
+  const button=g.button('Buy engine');
+  assert(button['aria-description'].includes('+'+t.dec(gain)+' credits per second'));
+  button.click();near(t.rate()-before,gain);
 });

@@ -183,7 +183,12 @@ test('a first-time driver following only the suggested actions can finish within
       // Let the car cover the distance. Never edit the save, select perks
       // from hidden menus or pay an entry unless the journey offers it.
       if(['discover','drive','trips','bolts','save'].includes(id))continue;
-      if((id==='job0'||id.startsWith('garage'))&&goal.have<goal.need)continue;
+      // Club shows banked bolts, not distance, when the ready task pays the final bolt.
+      if(id==='job0'){
+        if(goal.action!=='claim task'){assert(!t.claimable(0));continue}
+        assert(t.claimable(0))
+      }
+      if(id.startsWith('garage')&&goal.have<goal.need)continue;
       g.placeButtons();
       if(!t.career.tab(2)){
         if(id!=='garage0')continue;

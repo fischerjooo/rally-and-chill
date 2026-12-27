@@ -109,6 +109,8 @@ test('clean payout locks at the start, pays once, advances Pace Setter and keeps
   assert.equal(next.Trip.data.bolts,0);
   assert.equal(next.Trip.data.records[0],result.time);
   assert.equal(next.Trip.data.rallyWins[0],1);
+  assert(!next.Rally.unlocked(1));
+  next.Trip.data.cup=2;next.Trip.career.explore(20);
   assert(next.Rally.unlocked(1));
 });
 
@@ -248,6 +250,8 @@ test('older personal bests count toward mastery without replaying or duplicating
   const again=g.reload();
   assert.equal(again.Rally.bonus(),r.bonus());
   assert.equal(again.Rally.stars(0),r.stars(0));
+  assert(!again.Rally.unlocked(3));
+  again.Trip.data.cup=2;again.Trip.career.explore(20);
   assert(again.Rally.unlocked(3));
 });
 

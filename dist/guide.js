@@ -4,7 +4,7 @@
 const Guide=(()=>{
   const C=Trip.career,d=Trip.data;
   const hints={
-    garage:'Fit the engine for +65% income',
+    garage:'Fit engine for more CR and +6 km/h',
     jobs:'Claim your first bolt',
     camera:'Tap wheel  •  Hire in Garage',
     get boost(){return d.level[1]?'Tap calls for CR + charge':'Use Boost at 100% charge'},
@@ -23,7 +23,7 @@ const Guide=(()=>{
     builds:'Fit several car parts at once',
     ascend:'Review your next car in Quests',
     plus:'Trade this season for a new car',
-    tune:'Spend medals on lasting upgrades'
+    tune:'Spend Diamonds on lasting upgrades'
   };
   const path=[
     ['garage',0,'garage','garage'],...C.roads.filter(a=>a[1]<C.gates.rally),
@@ -33,7 +33,7 @@ const Guide=(()=>{
   function earned(key){
     return key==='plus'?d.season>0||Trip.canPrestige():C.has(key)
   }
-  const pendingAction=key=>!d.cup&&!d.season&&
+  const pendingAction=key=>!d.cup&&C.guided()&&
     (key==='jobs'&&!d.jobs[0]?'claim bolt':key==='garage'&&!d.level[0]?'fit engine':'');
   const complete=key=>earned(key)&&!pendingAction(key);
   function gate([key,km]){
@@ -41,8 +41,8 @@ const Guide=(()=>{
     if(key==='ascend')return 'Club';
     if(key==='plus')return '3 cups';
     if(key==='tune')return 'first NG+';
-    if(km>=C.gates.rally&&!d.season&&d.cup<2)return 'Club + '+km+' km';
-    if(km>=4&&!d.season&&!d.cup)return 'Rookie + '+km+' km';
+    if(km>=C.gates.rally&&C.guided()&&d.cup<2)return 'Club + '+km+' km';
+    if(km>=4&&C.guided()&&!d.cup)return 'Rookie + '+km+' km';
     if(km>=1.8&&pendingAction('jobs'))return '1 task + '+km+' km';
     if(pendingAction('garage'))return 'engine + 1 km';
     return floor(min(km,d.explored)*10)/10+' / '+km+' km'
