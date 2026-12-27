@@ -30,6 +30,22 @@ function metadata(env) {
   return {version, revision, head, channel:pr?'beta':'main', pr};
 }
 
+function compact(source,file){
+  if (/\\\r?\n|@license|copyright/i.test(source)) return source;
+  if (source.includes('`') && (file!=='motor.js' ||
+      source.replace(/const (VERTEX|FRAGMENT)=`[^`$]*`/g,'').includes('`'))) return source;
+  const clean=source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,'').replace(/\n+/g,'\n');
+  // Keep GLSL and the service worker inventory on their own lines. Preserve
+  // comments and boundaries where automatic semicolon insertion might split statements.
+  if(clean.includes('`')||file==='sw.js')return clean;
+  return clean.split('\n').map((line,i,lines)=>{
+    const next=lines[i+1];
+    const join=next && !line.includes('//')&&!line.includes('/*') &&
+      (/[;,{(]$/.test(line)||/^[})\]]/.test(next));
+    return join||next===undefined?line:line+'\n';
+  }).join('');
+}
+
 function build(out = '_site', env = process.env) {
   const m = metadata(env);
   const {pr,revision,version} = m;
@@ -71,14 +87,9 @@ function build(out = '_site', env = process.env) {
   fs.writeFileSync(path.join(out,'engine.png'),engine.png);
   change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");
   change('sw.js',"'horizons.webp'","'horizons.webp', 'engine.png'");
-  // Preserve line breaks for automatic semicolon insertion. Only compact
-  // template literals when the only two are our fixed GLSL programs.
   for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
-    const target=path.join(out,file), source=fs.readFileSync(target,'utf8');
-    if (/\\\r?\n|@license|copyright/i.test(source)) continue;
-    if (source.includes('`') && (file!=='motor.js' ||
-        source.replace(/const (VERTEX|FRAGMENT)=`[^`$]*`/g,'').includes('`'))) continue;
-    fs.writeFileSync(target,source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,'').replace(/\n+/g,'\n'));
+    const target=path.join(out,file);
+    fs.writeFileSync(target,compact(fs.readFileSync(target,'utf8'),file));
   }
   // Compress adjacent scripts together. Keep the PWA entry separate so
   // offline.cjs can substitute its standalone implementation.
@@ -101,4 +112,4 @@ function build(out = '_site', env = process.env) {
   return m;
 }
 if (require.main === module) console.log(build());
-module.exports = {build,metadata};
+module.exports = {build,metadata,compact};

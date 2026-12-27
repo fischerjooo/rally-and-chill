@@ -2199,3 +2199,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S103 recover compressed headroom. Check asset transfer and offline integrity before accepting any build change. Revisit late wealth, FM timing and the unresolved 430 ms input sample.
 
 **Checkpoint** 102 passes and 164 improvements including inherited work pending independent review, green validation and public replay.
+
+### S103 · Release size and startup
+
+- **Risk** Only 692 compressed bytes remained for improvements. Rejected baking wheel art after individually deflated RGBA buffers totalled about 128 KB before atlas packing.
+- **165** Join script lines at delimiters while retaining statement boundaries, line comments, service worker inventory and shader handling. No extra dependencies, assets, requests, save or gameplay changes. Generated lines can be longer to debug. Added packaging regressions for automatic semicolon insertion, comments and literals.
+- **Measured** Same v1.13.171 metadata, application 1,582,302 → 1,571,674 bytes. Gzipped code 204,108 → 202,042 of 204,800. Four interleaved new Chromium contexts each on localhost at 360×800 with workers blocked. Navigation to observed loaded view median 1,279 → 1,167 ms, ranges 1,195–1,504 and 1,101–1,405 ms. Overlap and small sample preclude a speed claim.
+- **Replay** Compared pre103 and post103 fresh first engine and veteran Rack, engine 22→23, reload, fuel warning and Pit on 320×568 and 1280×720, also veteran 568×320. No visible layout or art regression. Live counters and camera timing vary. No physical phone, human comprehension or assistive speech verification.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S104 investigate FM repeat input with controlled timing and separate intentional presses from accidental repeats. Keep the 430 ms input sample and late wealth open.
+
+**Checkpoint** 103 passes and 165 improvements including inherited work pending independent review, green validation and public replay.
