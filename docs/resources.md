@@ -72,3 +72,6 @@ The road leads with the spendable wallet and current rate. The bar below belongs
 
 ### S96 · Champion goals
 A pending stage takes priority. After the sponsor, Journey shows the tracked stage and how many clears earn the next medal, up to nine clears. The next season earnings goal then takes that space. View NG+ shows the season reward independently. The thresholds use season CR earned, including purchases. No CR is deducted. An eight-cup World Tour gives up to three income medals at the existing retirement confirmation. The wallet and season counter still reset only under the existing reset rules.
+
+### S97 · Spending medals
+Journey → NG+ → Tune shows the available medal balance. Select a permanent upgrade to review its cost, then confirm or cancel. Power shows the relative gain in driving income at the current level. Pit crew shows how much shorter future trips become. The current countdown stays intact. Endurance shows the extra offline hours and percentage points of income available under the current caps. At 24 hours and 100%, another level can still help after ascension resets seasonal upgrades. Keeping the medals is always an option.

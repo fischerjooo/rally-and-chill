@@ -378,31 +378,44 @@ const League=(()=>{
         action('review',ready?'ascend':'view cups',()=>open(ready?5:2),true,null,ready?'Review New Game+':'View cup goals');return
       }
       pair('review',ready?'ascend':'view cups',ready?'Review New Game+':'View cup goals',()=>open(ready?5:2),
-        'perks','tune '+T.fmt(d.medals),'Legacy tuning',()=>open(4),gold)
-    }else if(page===4){
-      for(let i=0;i<3;i++){
-        const R=slot(i,3),[x,y,w,h]=R;
-        const tint=T.rankTint(d.perks[i],L.limits[i]);
-        tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,tint);
-        pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,tint);
-        text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-42);
-        text(L.effects[i],x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
-        bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],tint)
-      }
+        'perks','tune '+medals(d.medals),'Legacy tuning',()=>open(4),gold)
+    }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
-      desc(medals(d.medals),'permanent  •  '+(d.season?'NG+ tuning':'ascend to earn medals'),'',gold);
-      press('back','back',()=>open(3),[ix,by,iw*.48,bh],white);
-      press('upgrade',maxed?'MAX':'spend '+medals(cost),()=>{if(ok)open(11)},
-        [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
-    }else if(page===11){
-      const [x,y,w,h]=slot(0,1);
-      const center=x+w/2;
-      box(x,y,w,h,low);
-      pic(['bolt','timer','crew'][perk],center-14,y+h*.15,28,gold);
-      text(L.perks[perk]+'  '+d.perks[perk]+' > '+(d.perks[perk]+1),center,y+h*.45,17,white,w-20,.5);
-      text(L.effects[perk],center,y+h*.68,15,green,w-20,.5);
-      desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  medals kept','',T.stored?gold:pink);
-      confirm('train','upgrade',()=>{if(L.train(perk))open(4)},()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
+      const hint=perk===1&&!maxed?(T.reserveFull()?'Helps after NG+':'Away time and income rate'):'';
+      const quote=medals(cost)+' • '+L.effect(perk)+' • '+hint+' permanent, no refund';
+      if(page===4){
+        for(let i=0;i<3;i++){
+          const R=slot(i,3),[x,y,w,h]=R;
+          const tint=T.rankTint(d.perks[i],L.limits[i]);
+          tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,tint);
+          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',L.effect(i));
+          pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,tint);
+          text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-56);
+          text(L.effect(i),x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
+          bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],tint)
+        }
+        desc(medals(d.medals),hint||'Permanent • no refund','',gold);
+        press('back','back',()=>open(3),[ix,by,iw*.48,bh],white);
+        press('upgrade',maxed?'MAX':(ok?'review ':'need ')+medals(cost),()=>{if(ok)open(11)},
+          [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
+        if(!tools.draw){
+          buttons.at(-1).setAttribute('aria-disabled',!ok);
+          buttons.at(-1).setAttribute('aria-description',maxed?'Max level':quote)
+        }
+      }else{
+        const [x,y,w,h]=slot(0,1);
+        const center=x+w/2;
+        box(x,y,w,h,low);
+        pic(['bolt','timer','crew'][perk],center-14,y+h*.15,28,gold);
+        text(L.perks[perk]+'  '+d.perks[perk]+' > '+(d.perks[perk]+1),center,y+h*.45,17,white,w-20,.5);
+        text(L.effect(perk)+(hint?' • '+hint:''),center,y+h*.68,15,green,w-20,.5);
+        desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  medals kept','',T.stored?gold:pink);
+        confirm('train','upgrade',()=>{if(L.train(perk))open(4)},()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
+        if(!tools.draw){
+          buttons.at(-2).setAttribute('aria-description',quote);
+          buttons.at(-1).returnTo='perk'+perk
+        }
+      }
     }else if(page===5){
       const [x,y,w,h]=slot(0,1),height=h*.38;
       const model=min(L.models.length-1,d.season+1);

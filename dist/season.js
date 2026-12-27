@@ -5,7 +5,6 @@ function createSeason(d) {
   const models = ['Works','Club Hatch','Alpine Raid','Evo GT','Proto'];
   const traits = ['+15% drive CR in NG+','+50% photo CR','+20% away rate','+0.8x boost','+25% payouts'];
   const perks = ['power','endurance','pit crew'];
-  const effects = ['+15% income','+1h and +4% away','-4% trip time'];
   const limits = [20,8,10];
   const requiredCups = () => d.season<3||d.early?3+d.season:8;
   const canPrestige = () => d.cup>=requiredCups();
@@ -21,8 +20,17 @@ function createSeason(d) {
   const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
   const nextTour=()=>targets[tourBonus()];
   const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+tourBonus()+(d.cup===8?2:0) : 0;
-  const bonus = () => (1+.35*Math.sqrt(d.season)+.15*d.perks[0])*(d.season&&d.model===0?1.15:1);
+  const bonus = (power=d.perks[0]) => (1+.35*Math.sqrt(d.season)+.15*power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
+  function effect(i) {
+    const level=d.perks[i],pct=n=>Math.round(n*10000)/100;
+    if(level>=limits[i])return 'Max level';
+    if(i===0)return 'Drive +'+pct(bonus(level+1)/bonus()-1)+'%';
+    if(i===2)return 'Next trips -'+pct(1-Trip.journeyTime(0,level+1)/Trip.journeyTime(0))+'%';
+    if(Trip.reserveFull())return '24h 100% cap';
+    const hours=Trip.cap()<24?'+1h':'',points=pct(Math.min(.04,1-Trip.awayRate()));
+    return (hours+(points?' +'+points+' pt':'')).trim()
+  }
   function train(i) {
     if (!Number.isInteger(i)||!perks[i]||d.perks[i]>=limits[i]||d.medals<cost(i)) return false;
     const price=cost(i);
@@ -113,7 +121,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }
