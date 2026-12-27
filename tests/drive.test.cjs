@@ -691,3 +691,42 @@ test('first engine enables optional acceleration without early charge or bonus m
   assert.equal(times.length,2);
   assert(times[0]-times[1]>1,JSON.stringify(times));
 });
+
+test('resuming a pin blends immediately to the next unlocked tour stop and keeps normal dwell',()=>{
+  for(const [pin,next,full,duration] of [[1,0,false,5.4],[3,5,true,4.25],[5,4,true,4.25],[9,0,true,5.4]]){
+    const g=game({unlocked:full,data:{pin,km:6.2,explored:6.2,earned:2e6,cup:1,level:[1],jobs:[1]}});
+    const {drive:d,Trip:t}=g;
+    assert.equal(d.scene,pin);
+    g.play(33);
+    assert.equal(d.scene,pin);
+    assert(t.pin(-1));
+    assert.equal(d.scene,next);
+    assert.equal(d.duration,duration);
+    near(d.weights[pin],1);
+    g.play(1);
+    assert(d.weights[next]>0&&d.weights[pin]>.5);
+    g.play(5);
+    near(d.weights[next],1);
+    assert(d.auto);
+    g.play(10);
+    assert.equal(d.scene,next);
+    assert.equal(g.reload().Trip.data.pin,-1);
+  }
+});
+
+test('resuming mid-blend retains the current mix and repeats do not skip stops',()=>{
+  const g=game({unlocked:true,data:{earned:2e6}});
+  const {drive:d,Trip:t}=g;
+  assert(t.pin(3));g.play(2);
+  const weights=d.weights.slice();
+  assert(t.pin(-1));
+  assert.deepEqual(d.weights,weights);
+  g.play(.1);
+  assert(d.weights.every((v,i)=>Math.abs(v-weights[i])<.04));
+  const fade=d.fade;
+  assert(t.pin(-1));
+  assert.equal(d.fade,fade);
+  assert.equal(d.scene,5);
+  g.play(360,10);
+  near(d.weights.reduce((a,b)=>a+b),1);
+});

@@ -2336,3 +2336,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S116 evaluate what happens after a route is pinned, including discovering how to resume a relaxing tour, and inspect late auto-tour view variety.
 
 **Checkpoint** 115 passes and 181 improvements including inherited work pending independent review, green validation and public replay.
+
+### S116 · Leave the pinned road
+
+- **Problem** Medium. Resume reset the timer, leaving High Desert for another 24 seconds or Pine Forest for 26 seconds before the first visible change. The receipt disappeared long before that.
+- **182** Preview the next unlocked scene in the existing pinned route detail, retaining the Club photo hint when relevant. Explicit resume now starts the regular 5.4 s blend (4.25 s at tunnels) and names the destination. Keep the original order and subsequent dwell times, pin and camera choices, visual assets and effects.
+- **Replay** 320×568 reduced touch and 1280×720 mouse. At the six-second capture both veteran baselines still showed desert, both candidates showed Violet Tunnel, then Night City after accelerated driving. Fresh accelerated Rookie runs through two real photographs and a restored pin reached Sunset Valley from Pine Forest. Mobile baseline remained in the forest. Excluded fresh desktop baseline because its reload overlapped the rebuild. Auto mode survived reload in all candidate runs. Simulated six-minute coverage, interrupted blend, repeated resume, gated scenes, tunnel and wraparound tested. Leaving sooner changes which road earns visit time. No automatic skip for drivers staying pinned.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S117 inspect visual continuity during the tunnel exit and dense forest blends in both renderers, especially near the horizon and car silhouette.
+
+**Checkpoint** 116 passes and 182 improvements including inherited work pending independent review, green validation and public replay.

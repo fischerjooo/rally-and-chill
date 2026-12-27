@@ -618,13 +618,13 @@ const Book=(()=>{
         return g===3?'Route mastered':'Drive '+timeText(Math.ceil([60,300,1200][g]-seconds))+' for next star'
       };
       const grade=T.grade(d.visits[road]);
-      const tip=()=>road===C.clubView()?'Photo here for Club print 2':here&&T.grade(d.visits[road])?C.nextSceneHint():'';
+      const tip=()=>road===C.clubView()?'Photo here for Club print 2':here&&!drive.auto?'Tour next  •  '+drive.places[nextRoad()]:here&&T.grade(d.visits[road])?C.nextSceneHint():'';
       desc(name,progress(),tip()||'Stars boost CR on all roads',here?green:color);
       for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<grade?gold:'#9686a9');
       const setRoute=i=>{
         if(!T.pin(i))return;
         if(i===C.clubView())T.aimCamera();
-        const status=i<0?'Auto tour resumed':'Pinned '+drive.places[i];
+        const status=(i<0?'Auto tour  •  ':'Pinned ')+drive.places[drive.scene];
         if(performance.now()>=T.notice.until)T.show(status,color,1.6);
         document.getElementById('receipt').textContent=status;
         go()
