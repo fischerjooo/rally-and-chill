@@ -488,12 +488,15 @@ const Trip=(()=>{
     if(station!==null)return tune(station,true);
     save();return true
   }
+  function aimCamera(first=false){
+    notice.camera={first,id:data.station*10+drive.scene,until:performance.now()+12000}
+  }
   function frameShot(road,station){
     if(!career.has('photo')||!career.tab(5)&&station!==data.station)return false;
     if(career.tab(4)){
       if(!pin(road,career.tab(5)?station:null))return false
     }else if(road!==drive.scene||station!==data.station)return false;
-    notice.camera={id:station*10+road,until:performance.now()+12000};
+    aimCamera();
     return true
   }
   const sweep=()=>.5-.5*Math.cos(drive.time*1.52);
@@ -832,7 +835,7 @@ const Trip=(()=>{
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
-    tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
+    tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

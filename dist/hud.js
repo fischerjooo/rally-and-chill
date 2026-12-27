@@ -430,7 +430,7 @@ function money(r,y,maxW,mini=false,heading){
   if(!mini&&Trip.notice.away&&performance.now()<Trip.notice.until)return;
   const ty=y+h+7;
   if(mini)return type(heading||'EARNED '+Trip.fmt(d.earned),r,ty,12,lavender,maxW,1);
-  if(hidden||screenMode||firstPayout()||!Trip.career.tab(2))return;
+  if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),line=goal.label+' >';
   nameJourney(buttons.find(b=>b.padBox.id==='cash'),goal);
   const tint=hot==='cash'?white:goal.ready?green:gold;

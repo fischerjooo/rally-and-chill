@@ -253,8 +253,12 @@ function createCareer(d,saveChange){
       return item('fuel','free pit stop',d.fuel,t.capacity,'L',
         'Fuel reduces income by '+loss+'%','Fill up to earn '+t.dec(t.rate()/t.fuelFactor())+' CR/s','open pump',()=>Pit.open(),'refuel free')
     }
+    if(i===1&&!d.season&&has('photo')&&!t.autoPeriod()&&!t.notice.camera&&!t.gallery())
+      return item('print0','first postcard',0,1,'print',
+        'Free photo  •  tap camera',drive.pause?'Resume to take a photo':'Aim for green to earn more CR',
+        'show camera',(_,__,go)=>{go();t.aimCamera(true)},'first photo');
     if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
-      'collect photos as you drive','earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
+      'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))

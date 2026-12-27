@@ -383,3 +383,26 @@ test('a failed team build keeps the exact offer, wallet and car until one succes
   assert.deepEqual([...saved.level],[...levels].map((n,i)=>n+quote.levels[i]));
   assert.equal(saved.bolts,7);
 });
+
+test('Rookie can frame a free postcard before buying automation without pinning the road',()=>{
+  for(const km of [4,7]){
+    const g=game({data:{km,explored:km,earned:1200,wallet:1000,bolts:1,level:[2],jobs:[1]}});
+    const t=g.Trip,d=t.data;
+    assert(t.promote());
+    const goal=t.career.goal(),auto=g.drive.auto;
+    assert.equal(goal.id,'print0');
+    let exits=0;
+    goal.run(null,null,()=>exits++);
+    assert.equal(exits,1);
+    assert.equal(g.drive.auto,auto);
+    assert.equal(t.notice.camera.id,d.station*10+g.drive.scene);
+    assert.equal(t.career.goal().id,"garage2","skipping a photo still offers automation");
+    assert.equal(d.wallet,0);
+    assert.equal(t.gallery(),0);
+    assert(t.snap());
+    assert.equal(t.gallery(),1);
+    assert(!t.snap());
+    assert.equal(t.career.goal().id,'garage2');
+    assert.equal(d.level[2],0);
+  }
+});
