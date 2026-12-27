@@ -8,7 +8,7 @@ const Guide=(()=>{
     jobs:'Claim your first bolt',
     camera:'Tap wheel  •  Hire in Garage',
     get boost(){return d.level[1]?'Tap calls for CR + charge':'Use Boost at 100% charge'},
-    cups:'CR + bolts enter Cups for +25% CR',
+    cups:'CR + bolts enter Cups for more CR',
     photo:'Tap the camera in the green zone',
     map:'Pick a route for new postcards',
     radio:'Change songs or tune a station',
@@ -52,7 +52,7 @@ const Guide=(()=>{
     if(id.startsWith('print'))return 'camera';
     if(id.startsWith('part'))return Trip.actions[+id.slice(4)]||'garage';
     if(id==='discover')return C.trail()?.[3]||'map';
-    return ({fuel:'fuel',tune:'settings',finish:'star',plus:'star',cup:'flag',garage0:'engine',garage2:'camera',
+    return ({service:'mechanic',air:'FM',scenic:'star',bank:'jobs',fuel:'fuel',tune:'settings',finish:'star',plus:'star',cup:'flag',garage0:'engine',garage2:'camera',
       skill:'skills',discoverCrew:'crew',collect:'nut',send:'crew',stage:'peak',bolts:'nut',trips:'crew',build:'garage',save:'coin',drive:'map'})[id]||'flag'
   }
   const announce=text=>{$('coach').textContent=text};
