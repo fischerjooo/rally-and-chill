@@ -66,12 +66,12 @@ const Book=(()=>{
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=portrait&&!flat&&(tab===1||tab===4&&count>6)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=portrait&&!flat&&(tab===1||(tab===4||tab===6)&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
-    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===4||tab===5?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
+    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab>=4&&tab<=6?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
     const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9;
@@ -138,7 +138,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -192,7 +192,7 @@ const Book=(()=>{
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
     const carAction=Math.ceil(44/min(1,k));
-    const bh=tab===0||tab===3||tab===4||tab===5?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===0||tab>=3&&tab<=6?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -760,23 +760,29 @@ const Book=(()=>{
         range('volume','Music volume',x+22,by+bh/2,unit-22,bh,()=>Radio.volume,v=>Radio.setVolume(v),.1,color)
       }
     }else if(tab===6){
-      const scenes=routes(),id=page*10+card,pair=C.has('radio')&&C.has('map');
+      const scenes=routes(),id=page*10+card,pair=C.tab(5)&&C.tab(4);
       const pg=pair?min(44,mh*.22):0;
       function turn(step){const a=stations();page=a[mod(a.indexOf(page)+step,a.length)]}
       if(pair)press('prev','<',()=>turn(-1),[X,top,43,pg],color,false,'Previous station');
       if(pair)press('next','>',()=>turn(1),[X+mw-43,top,43,pg],color,false,'Next station');
       if(pair)text(T.stations[page]+'  '+T.setCount(page)+'/10',X+mw/2,top+pg/2-7,14,white,mw-98,.5);
-      const compact=flat||mh<222||count<=5;
-      const thumbH=compact?mh-pg-6:(mh-pg-6)*.45;
+      const compact=flat||mh<226||count<=5;
+      const thumbH=compact?mh-pg-6:max(96,(mh-pg-6)*.45);
       const py=pg+6;
       function print(img,x,y,w,h){
         const pw=min(w,h*5/3),ph=pw*3/5;
         ui.drawImage(img,x+(w-pw)/2,y+(h-ph)/2,pw,ph)
       }
+      const status=j=>['Missing','Print','Star'][d.cards[j]];
       const bands=count>5?2:1;
       for(const [n,i] of scenes.entries()){
         const j=10*page+i,R=rows(n,bands,Math.ceil(count/bands),py,thumbH),[u,v,a,b]=R,img=draw&&T.photo(j);
         tile(R,'card'+j,drive.places[i],()=>{card=i},i===card);
+        if(!draw){
+          const control=buttons.at(-1);
+          control.setAttribute('aria-pressed',i===card);
+          control.setAttribute('aria-description',T.stations[page]+'. '+status(j)+(d.cards[j]&&!d.prints[j]?' earned, no photo':''))
+        }
         if(img)print(img,u+4,v+4,a-8,b-8);
         else if(a<=62&&b>=48){
           const size=min(36,a-10,b-24);
@@ -793,18 +799,23 @@ const Book=(()=>{
         const y=top+py+thumbH+6,h=mh-py-thumbH-6,a=Math.min(mw*.56,h*5/3);
         const img=draw&&T.photo(id);
         if(img)print(img,X,y,a,h);else{
-          box(X,y,a,h,'#20192d');pic('camera',X+a*.5-15,y+h*.5-15,30,lavender)
+          box(X,y,a,h,'#20192d');
+          const size=min(a,h)-8;
+          if(draw)landscape(card,X+(a-size)/2,y+h/2,size)
         }
         const px=X+a+11,space=mw-a-12;
-        text(T.gallery()+'/'+T.albumSize,px,y+h*.12,16,white,space);
-        pic('star',px,y+h*.42,14,gold);
-        text(T.stars(),px+19,y+h*.42,13,gold,space-19);
-        text(T.fullSets()+' sets',px,y+h*.7,13,green,space)
+        text(T.gallery()+' prints',px,y+h*.18,14,white,space);
+        text(T.stars()+(T.stars()===1?' star':' stars'),px,y+h*.57,13,gold,space)
       }
-      desc(drive.places[card]+'  '+['','print','star'][d.cards[id]],pair&&compact?
-        T.gallery()+'/'+T.albumSize+'  '+T.stars()+' stars':d.cards[id]===2?'print +3.2%  •  set +25%':'shoot on green for a star');
-      if(pair)action('pair','drive pair',()=>{if(T.pin(card)&&T.tune(page))go()},true,null,'Drive pair');
-      else action('back','drive',go)
+      const rank=d.cards[id],missing=rank&&!d.prints[id];
+      const guide=rank===0?'Tap camera for a new print':rank===1?'Shoot on green for a star':
+        missing?'Take a photo for this stamp':'Best print earned';
+      const label=['Drive for print','Drive for star',missing?'Drive for photo':'Revisit road'][rank];
+      desc(drive.places[card]+'  •  '+status(id),guide,
+        rank===2?'New shots still pay CR':rank?'Star adds a CR bonus':'New prints boost income');
+      action(pair?'pair':'back',label,()=>{if(T.frameShot(card,page))go()},true);
+      if(!draw)buttons.at(-1).setAttribute('aria-description',
+        (C.tab(4)?'Pin ':'Drive ')+drive.places[card]+(pair?' with '+T.stations[page]:'')+'. '+guide)
     }else{
       // A deliberately short dashboard. The second group contains only
       // save and app actions, visually separated from driving controls.

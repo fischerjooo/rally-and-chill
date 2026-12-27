@@ -277,7 +277,7 @@ function createCareer(d){
       const pair=d.cards.findIndex((v,j)=>!v&&station(Math.floor(j/10))&&scene(j%10));
       if(pair>=0)return item('print'+pair,'collect new prints',t.gallery(),prints,'prints',
         drive.places[pair%10]+'  +  '+t.stations[Math.floor(pair/10)],'Tap camera or let it auto shoot','drive new pair',(visit,open,go)=>{
-          t.pin(pair%10);t.tune(Math.floor(pair/10));go()
+          if(t.frameShot(pair%10,Math.floor(pair/10)))go()
         },'new prints')
     }
     if(has('crew')&&d.trips<trips)return item('trips','crew on tour',d.trips,trips,'trips',d.season>=2?'auto recon is running':'crew returns in '+Math.ceil(d.left)+'s',

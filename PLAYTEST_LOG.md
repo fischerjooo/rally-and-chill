@@ -2063,3 +2063,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Get prioritizes the next free song over the full list of future unlocks. S91 Pics should clarify the route and station pairing, first prints, better shots and rewards. Then Settings, HUD and modals.
 
 **Checkpoint** 90 passes and 139 improvements including original series pending independent review, PR, main and Pages replay.
+
+## S91 · Pics to camera
+
+- **Problem and impact** High. At 6–7 km selecting Pine Forest and driving returned to Sunset Valley on 320 and 1280 because Map was available before FM. During a transition an immediate shutter could also record the previous road. Medium. Compact portrait omitted the enlarged photo and generic Drive pair gave the same instruction for empty slots and completed stars.
+- **Changes** (140) A contextual album distinguishes missing prints, earned stamps and saved photos. It brings the selected picture back into compact portrait and explains the next reward. (141) Album and career target the road with the available dial, preserve the song and briefly highlight the ready shutter with a static reduced-motion alternative. The outgoing road cannot consume the shot even if the cue expires. No new reward, price or save field.
+- **Playtest** Chromium fresh first Engine on mobile and desktop. Advanced album before/after at 320×568, 568×320, 350×759 and 1280 desktop. Two stamps, one star, selected missing Red Canyon, drove, took a photo and reopened Pics with three stamps. Pine Forest persisted as the chosen road before FM. Checked station change with song retained, shutter during transition, reload and missing image states in regression tests.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** Short landscape prioritizes the selected goal over album totals. S92 inspect Drive settings, pause, camera versus road tours, update visibility and reset safeguards, then HUD and modals.
+
+**Checkpoint** 91 passes and 141 improvements including inherited work pending independent review, green PR, main and Pages replay.
