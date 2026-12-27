@@ -297,7 +297,7 @@ const Trip=(()=>{
     const level=data.level[i],tier=tierFor(i);
     const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
     if(automatic&&reporting())return milestone(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
-    if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed,tints[tier],1.9);
+    if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+(career.has('boost')?speed:' • tap car to burst'),tints[tier],3.5);
     else if(i===0&&level===2&&!automatic&&!career.has('camera'))show('engine L2  '+dec(rate())+' CR/s',tints[tier],2.5);
     else if(i===0&&level%5===0&&!automatic){
       show('engine L'+level+'  '+consumption()+' L/100 km',tints[tier],2.7)

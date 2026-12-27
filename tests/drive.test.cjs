@@ -637,3 +637,57 @@ test('a free burst acknowledges once immediately and keeps its cooldown separate
   near(g.Trip.data.charge,100);
   assert.equal(g.Trip.data.boost,0);
 });
+
+test('tapping again during a free burst explains the remaining wait without restarting it',()=>{
+  for(const reducedMotion of [true,false]){
+    const g=game({unlocked:true,reducedMotion});
+    const label=()=>vm.runInContext('burstLabel()',g.window);
+    const tap=(end='pointerup')=>{
+      const {focusX,focusY}=g.camera();
+      const p={pointerId:1,button:0,clientX:focusX*390,clientY:focusY*844};
+      g.view.emit('pointerdown',p);
+      g.view.emit(end,p);
+    };
+    g.Trip.data.charge=100;
+    tap();g.play(.7);
+    tap('pointercancel');
+    assert.equal(label(),'Burst');
+    tap();
+    assert.equal(label(),'Tap in 4s');
+    near(g.drive.burst,1.7);
+    near(g.drive.burstCooldown,3.3);
+    g.play(1);tap();
+    assert.equal(label(),'Tap in 3s');
+    assert.equal(g.Trip.data.charge,100);
+    assert.equal(g.Trip.data.boost,0);
+    assert.equal(g.Trip.data.progress[2],0);
+    g.play(2.4);
+    assert.equal(label(),'');
+    tap();
+    assert.equal(label(),'Burst');
+  }
+});
+
+test('first engine enables optional acceleration without early charge or bonus money',()=>{
+  const times=[];
+  for(const active of [false,true]){
+    const g=game({reducedMotion:active});
+    const tap=()=>vm.runInContext('quickBurst()',g.window);
+    g.play(12);tap();assert.equal(g.drive.burst,0);
+    assert(g.Trip.buy(0));
+    assert.match(g.Trip.notice.text,/tap car/i);
+    const {charge,wallet}=g.Trip.data;
+    for(let i=0;i<400;i++){
+      if(active&&i%41===0)tap();
+      g.play(.1,60);
+      if(i===6){
+        assert.equal(g.drive.burst>0,active);
+        near(g.Trip.data.wallet,wallet+.7*g.Trip.rate());
+      }
+      assert.equal(g.Trip.data.charge,charge);
+      if(g.Trip.claimable(0)){times.push((i+1)/10);break}
+    }
+  }
+  assert.equal(times.length,2);
+  assert(times[0]-times[1]>1,JSON.stringify(times));
+});

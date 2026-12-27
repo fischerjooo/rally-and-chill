@@ -582,7 +582,7 @@ function roadBox(){
   return {W,X:splitRoad()?10:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
 }
 function burstLabel(){
-  return drive.burst?'Burst':drive.burstCooldown?'Tap in '+Math.ceil(drive.burstCooldown)+'s':''
+  return drive.burst&&!drive.burstWait?'Burst':drive.burstCooldown?'Tap in '+Math.ceil(drive.burstCooldown)+'s':''
 }
 function sprintAction(){
   const d=Trip.data;
@@ -850,6 +850,7 @@ function home(now){
   }
   shortcutHint(boxes);
   if(!box('boost')){
+    if(drive.burstCooldown)type(burstLabel(),r,hh-mb-47,12,green,80,1);
     if(!Trip.career.tab(2)&&!box('fit'))firstMiles(now,!!box('garage'));
     else type(Math.round(drive.speed)+' km/h',r,hh-mb-28,small?14:19,cyan,105,1);
     toast(now,hw/2,mt+86,min(315,hw-32));return
