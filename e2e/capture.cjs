@@ -637,6 +637,12 @@ async function mobile(browser, site) {
   await button(page, 'Exterior view').tap()
   await page.waitForFunction(() => !lastView.cockpit && Math.abs(steer.x)<.02 && film.change>=1.55)
   await button(page, 'Pit stop').waitFor({state:'visible'})
+  await button(page, 'Garage').tap()
+  const priorFuel = await page.evaluate(() => {const d=Trip.data, fuel=d.fuel; d.fuel=0; return fuel})
+  await page.waitForFunction(() => buttons.some(b => b.padBox.id==='inspect' && b.getAttribute('aria-description')?.includes('Refuel')))
+  await page.evaluate(fuel => {Trip.data.fuel=fuel}, priorFuel)
+  await page.waitForFunction(() => buttons.some(b => b.padBox.id==='inspect' && !b.getAttribute('aria-description')?.includes('Refuel')))
+  await button(page, 'Back to drive').tap()
   const point = await page.evaluate(() => {
     const x = innerWidth * lastView.focusX, y = innerHeight * lastView.focusY
     if (!onCar(x,y)) throw Error('Car hit test missed')
