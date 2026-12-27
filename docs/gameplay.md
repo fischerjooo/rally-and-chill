@@ -6,7 +6,7 @@ The target is **one to three elapsed days** of short visits. A player can spend 
 
 ## How a visit feels
 
-1. **Look at the car.** The first meter leads to the engine. Once Journey opens, a compact line below total CR shows the next objective. Its six segments fill as you progress. Tap CR for the chapter poster, cup markers, one action and a preview of what comes next.
+1. **Look at the car.** The first meter leads to the engine. Tap the objective beside your balance for **Quests**. Follow one next step here. **Tasks** repeat for credits and bolts. **Milestones** shows the Cups you won and what you need for the next one.
 2. **Make one decision.** Claim an earned reward, pay the next entry, improve the car, or try a shortcut. Ordinary income continues behind the panel. You can always leave the panel without spending.
 3. **See the difference.** The part appears on the car, the crew leaves, the plate changes or the distance goal drops. The next suggested action comes from the current save. Choosing a different way to play never requires restarting a guided sequence.
 4. **Leave something running.** Fit a camera, put a crew on recon and track Long Road. Return to new stamps, a crate and a completed stage. There is no missed-day penalty.
@@ -23,8 +23,8 @@ Offline returns can earn several features at once. The guide groups batches of t
 | --- | --- | --- |
 | First frame | Watch the car or skip the welcome | Income starts at 1 CR/s. After the intro, the title opens Drive settings. Pause stops driving and offline income. Install or Update appears when available. |
 | 12 CR | Fit the engine | Tap Fit engine on the road. It raises base income to 1.65 CR/s. |
-| Engine and 1 km | Claim the distance job | Tap Claim bolt beside Garage or use Jobs and earnings. Save it for Rookie. |
-| 1.8 km | Cockpit and navigator | Change view, zoom, use fullscreen or hire a reader. |
+| Engine and 1 km | Claim the distance task | Tap Claim bolt beside Garage or use Quests. Save it for Rookie. |
+| 1.8 km | Cockpit and navigator | Change view, zoom or use fullscreen. Hire a navigator for income and bend calls at 2.6 km. |
 | 2.6 km | Boost | Tap the car for a burst or spend a charged boost for extra income. |
 | 3 km | Cup goals | See the fee and the distance remaining. |
 | Rookie and 4 km | Postcards and album | Shoot manually or fit the dash cam for 65 CR. |
@@ -68,7 +68,7 @@ Each season has one optional challenge. Completing it reduces every distance req
 
 **World champion** keeps the gold trim on every model. Drive on, open the finish poster again, or confirm another eight-cup season. The first finish time is frozen. It sums credited driving time, including credited offline intervals. Pauses and time beyond the away cap are excluded. For older saves missing previous season times the clock starts with the available season history.
 
-**Proto** is the fourth ascension car. The twin fins, strip lights and endurance body stay in the garage for future seasons. Its equipped bonus multiplies CR payouts from jobs, stages, crew and paid Rally by 1.25. Existing drivers with at least four completed seasons also have access. Beyond this, the medal and sponsor loop continues.
+**Proto** is the fourth ascension car. The twin fins, strip lights and endurance body stay in the garage for future seasons. Its equipped bonus multiplies CR payouts from tasks, stages, crew and paid Rally by 1.25. Existing drivers with at least four completed seasons also have access. Beyond this, the medal and sponsor loop continues.
 
 ### One cup at a time
 
@@ -102,9 +102,9 @@ Drivers updating from v1.11 keep earned unlocks and met distance requirements, i
 
 Spend CR on parts and bolts on the workshop, or reserve them for a cup. Lifetime earnings still unlock parts, stations and scenery after spending. Kits can pay for individual parts. Crew missions trade short, frequent returns for larger payouts on long trips.
 
-When a cup is still expensive, Journey suggests a part based on the added drive income per credit. At 38 km it can quote a **team build** of two to eight levels across the engine, navigator, tyres and aerial. It spends at most a quarter of the wallet at ordinary garage prices. Review exactly which levels would change, their combined cost and the expected percentage gain. Cancel keeps the car as it was. If automatic purchases change the car before confirmation, the quote expires. With about a minute of income left to save, the suggestion switches to saving for the cup. In later seasons, spare cash can fund a longer overnight drive or better parts while protecting the next entry fee.
+When a cup is still expensive, The Quests screen suggests a part based on the added drive income per credit. At 38 km it can quote a **team build** of two to eight levels across the engine, navigator, tyres and aerial. It spends at most a quarter of the wallet at ordinary garage prices. Review exactly which levels would change, their combined cost and the expected percentage gain. Cancel keeps the car as it was. If automatic purchases change the car before confirmation, the quote expires. With about a minute of income left to save, the suggestion switches to saving for the cup. In later seasons, spare cash can fund a longer overnight drive or better parts while protecting the next entry fee.
 
-Skill points come from the season CR rank, every three completed jobs, five distinct prints or five crew trips. Each column has prerequisites. Follow Reserve, Scout, Mechanic and Relay for repeating trips. Reserve shows the actual change to away income and hours. At 100% and 24 hours, the first point still unlocks Scout. Further capped ranks wait until all other skills are complete or a car change makes Reserve useful again. Focus, Stereo and Auto DJ encourage print collection. Auto DJ changes stations every 44 seconds while driving. Away earnings and crew payouts use your best unlocked FM bonus with Auto DJ, whatever was playing when you left. Torque and Overrun support active boosts. One skill tree stays fixed until you ascend or start a new game. Older saves retain the active skills and unspent points. A recommendation to spend points or medals can be skipped.
+Skill points come from the season CR rank, every three completed tasks, five distinct prints or five crew trips. Each column has prerequisites. Follow Reserve, Scout, Mechanic and Relay for repeating trips. Reserve shows the actual change to away income and hours. At 100% and 24 hours, the first point still unlocks Scout. Further capped ranks wait until all other skills are complete or a car change makes Reserve useful again. Focus, Stereo and Auto DJ encourage print collection. Auto DJ changes stations every 44 seconds while driving. Away earnings and crew payouts use your best unlocked FM bonus with Auto DJ, whatever was playing when you left. Torque and Overrun support active boosts. One skill tree stays fixed until you ascend or start a new game. Older saves retain the active skills and unspent points. A recommendation to spend points or medals can be skipped.
 
 ### Stages and sponsors
 
@@ -135,7 +135,7 @@ A retirement pays one medal, one per extra cup above the minimum, one per three 
 | --- | --- |
 | Lifetime earnings, album, station and route mastery, purchased songs, music and drive preferences | Wallet, season earnings, distance, boosts, charge and current shortcut |
 | Repair skills, permanent abilities, models, medals and tuning | Part upgrades, paint, wear, kits, active tasks and road events |
-| Retired cup tally, best season, records, race wins, Rally stars, championship and first finish | Skills, bolts, workshop, jobs, cups, stages, trips and unclaimed crates |
+| Retired cup tally, best season, records, race wins, Rally stars, championship and first finish | Skills, bolts, workshop, tasks, cups, stages, trips and unclaimed crates |
 
 If you can afford a missing song, select **songs >** on the New Game+ review to browse it before your wallet resets. Opening the list spends nothing. Select a price and confirm to buy. You can also ascend without buying anything.
 

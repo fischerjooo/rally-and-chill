@@ -25,7 +25,7 @@ const power = [0, 3, 6, 9, 2, 5, 1, 4]; // no repeat trips or station changes
 // includes opening the relevant page. Confirmation takes its own slot.
 function roadbook(tab,...labels) {
   tab.placeButtons();
-  for (const label of ['Jobs and earnings',...labels]) tab.button(label).click();
+  for (const label of ['Open quests',...labels]) tab.button(label).click();
 }
 
 function decide(tab, player, elapsed) {
@@ -69,7 +69,7 @@ function decide(tab, player, elapsed) {
     // Both routes must take a driver to the same finish screen.
     const goal = t.career.goal();
     if (player.passive && goal.id==='cup') roadbook(tab,goal.action);
-    else roadbook(tab,'Rally cups','Buy cup');
+    else roadbook(tab,'Milestones','Buy cup');
     assert.equal(d.cup,before+1);
     tab.button(!finished && t.career.done()?'Keep driving':'Back to drive').click();
     return 'cup';

@@ -30,7 +30,7 @@ test('ascension stays hidden until Club, then shows the first car before the thi
   g.placeButtons();tap(g,settings,'Ascension','Locked Club Hatch');
   assert(ids(g).includes('View cup goals'));
   assert(!ids(g).includes('Review New Game+'));
-  tap(g,'Back to drive','Jobs and earnings','New Game+');
+  tap(g,'Back to drive','Open quests','New Game+');
   assert(!g.Trip.canPrestige()&&!g.Trip.data.model);
   assert(!ids(g).includes('Start New Game+'))
 });

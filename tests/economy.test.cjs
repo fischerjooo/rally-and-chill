@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {game, near, start, saveKey} = require('./fixtures/game.cjs');
 
-test('first minute offers the engine and first job without starting wear', () => {
+test('first minute offers the engine and first task without starting wear', () => {
   const {Trip, Service, play} = game();
   assert.equal(Trip.rate(), 1);
   assert.equal(Trip.buy(0), false);

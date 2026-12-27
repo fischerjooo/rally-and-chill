@@ -1,6 +1,6 @@
 'use strict';
 // Each entry points at an actual career gate. The same words and symbols
-// guide a new driver on the road and explain earlier unlocks in Journey.
+// guide a new driver on the road and explain earlier unlocks in Quests.
 const Guide=(()=>{
   const C=Trip.career,d=Trip.data;
   const hints={
@@ -21,7 +21,7 @@ const Guide=(()=>{
     rally:'Start with a free practice run',
     stages:'Pick a goal to earn bolts and kits',
     builds:'Fit several car parts at once',
-    ascend:'Review your next car in Journey',
+    ascend:'Review your next car in Quests',
     plus:'Trade this season for a new car',
     tune:'Spend medals on lasting upgrades'
   };
@@ -43,7 +43,7 @@ const Guide=(()=>{
     if(key==='tune')return 'first NG+';
     if(km>=C.gates.rally&&!d.season&&d.cup<2)return 'Club + '+km+' km';
     if(km>=4&&!d.season&&!d.cup)return 'Rookie + '+km+' km';
-    if(km>=1.8&&pendingAction('jobs'))return '1 job + '+km+' km';
+    if(km>=1.8&&pendingAction('jobs'))return '1 task + '+km+' km';
     if(pendingAction('garage'))return 'engine + 1 km';
     return floor(min(km,d.explored)*10)/10+' / '+km+' km'
   }
@@ -118,7 +118,7 @@ const Guide=(()=>{
     ['flag','Welcome to Rally & Chill','Your car drives itself. Earn 12 CR for an engine.',6500],
     ['coin','Cruise','Earn CR even while you’re away.',4300],
     ['garage','Upgrade','Fit the engine for 12 CR and gain 6 km/h.',4200],
-    ['jobs','First job','Fit engine. Claim a bolt at 1 km.',4200]
+    ['jobs','First task','Fit engine. Claim a bolt at 1 km.',4200]
   ];
   let slide=0,since=0,manual=false;
   // Once a driver goes back or starts using the keyboard, keep the

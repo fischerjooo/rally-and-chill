@@ -69,8 +69,8 @@ const routeCard=(()=>{
 const Book=(()=>{
   let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
-  const titles=['garage','skills','Journey','crew','routes','radio','album','Drive settings'];
-  const shortTabs=['Car','Skill','Trip','Crew','Map','FM','Pics','Set'];
+  const titles=['garage','skills','Career','crew','routes','radio','album','Drive settings'];
+  const shortTabs=['Car','Skill','Career','Crew','Map','FM','Pics','Set'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
@@ -361,9 +361,9 @@ const Book=(()=>{
       const cut=first?floor(w*.46):0,job=T.claimable(0);
       if(first){
         const R=[X,by,cut-5,bh];
-        if(job)press('firstJob','job ready >',()=>open(2),R,gold,true,'View first job');
+        if(job)press('firstJob','task ready >',()=>open(2),R,gold,true,'View first task');
         else{
-          const on=hit('firstJob','Drive to first job',R,go);
+          const on=hit('firstJob','Drive to first task',R,go);
           text('Drive >',X,by+3,14,on?white:cyan,cut-10);
           text(Math.ceil((1-d.progress[0])*1000)+' m to bolt',X,by+22,12,white,cut-10);
           bar(X,by+bh-3,cut-10,d.progress[0],cyan)
@@ -442,7 +442,7 @@ const Book=(()=>{
         '','','auto shot  '+(28-4*(maxed?l:l+1))+'s','+'+13*step+'% photo CR','','',
         '+'+T.dec(.12*step)+'x boost',away+'% away '+hours+'h','+'+14*step+'% pay  -'+2*step+'% impact'][j];
       const nextName=()=>T.paints[(d.paint+1)%(min(l,4)+1)];
-      const alt=j===1&&l&&(!d.tree[8]||maxed)?['reader','view',()=>{nextCamera(4,true);go()},cyan,true,'View navigator']:j===9&&l&&(maxed||d.target!==9)?['paint',nextName(),()=>T.paint((d.paint+1)%(min(l,4)+1)),swatches[(d.paint+1)%(min(l,4)+1)],true,'Change paint']:
+      const alt=j===9&&l&&(maxed||d.target!==9)?['paint',nextName(),()=>T.paint((d.paint+1)%(min(l,4)+1)),swatches[(d.paint+1)%(min(l,4)+1)],true,'Change paint']:
         d.tree[8]&&!maxed&&(j!==9||d.target===9)?['target','auto',()=>T.mechanic(j),gold,d.target===j,'Toggle automatic purchases for '+T.upgrades[j]]:null;
       const kit=Service.cost(j),owned=Service.state.kits;
       const active=Service.can(j),show=pit&&owned>0&&!maxed;
@@ -525,7 +525,7 @@ const Book=(()=>{
         const rank=T.rank(),milestones=T.skillTotal()-rank;
         const total=rank+milestones,spent=total-extra-points;
         const source=extra||spent?total+' earned  •  '+spent+' spent'+(extra?'  •  '+extra+' Veteran':''):
-          rank+' from CR'+(milestones?'  •  '+milestones+' from jobs, trips and prints':' ranks');
+          rank+' from CR'+(milestones?'  •  '+milestones+' from tasks, trips and prints':' ranks');
         text(source,X,top+26,12,mute,mw)
       }
       for(let i=0;i<depth*3;i++){
@@ -564,7 +564,7 @@ const Book=(()=>{
       }
       const i=skill;
       const complete=tree.every((n,k)=>n===T.caps[k]);
-      const source=T.jobsDone()%3===2&&[0,1,2].some(T.claimable)?'Claim a job':
+      const source=T.jobsDone()%3===2&&[0,1,2].some(T.claimable)?'Claim a task':
         d.trips%5===4&&C.has('crew')?'Finish a Crew trip':
         T.gallery()%5===4&&C.has('photo')?'Get a new print':'';
       const progress=!source&&T.rankProgress();

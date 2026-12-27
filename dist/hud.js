@@ -360,7 +360,7 @@ function homeBoxes(){
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
   items.push(['Drive settings',margin-5,mt-6,early?title+24:hw>=910?266:44,early||hw>=910?max(44,title*.18+20):54,()=>Book.open(7),'title']);
-  if(!early)items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,56,()=>Book.open(2),'cash']);
+  if(!early)items.push(['Open quests',cashX,mt-6,right-cashX+6,56,()=>Book.open(2),'cash']);
   const {fill,cargo}=returnActions()||{};
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
@@ -373,7 +373,7 @@ function homeBoxes(){
 const controlKey=boxes=>boxes.map(b=>b[6]==='garage'&&b[3]>54?'garage.wide':b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null,questKey,questAt;
 function nameJourney(b,goal){
-  const name='Journey • '+(Trip.fitted.test?'Road test':goal.label);
+  const name='Quest • '+(Trip.fitted.test?'Road test':goal.label);
   if(b&&b.getAttribute?.('aria-label')!==name)b.setAttribute('aria-label',name)
 }
 function placeButtons(){
@@ -461,9 +461,10 @@ function money(r,y,maxW,mini=false,heading){
     icon('nut',divide+4,y,h,cyan);
     type(n,r,y,h,cyan,boltW-h-6,1)
   }
-  const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&d.cup;
-  const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 cups':velocity;
-  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
+  const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&League.title()==='milestones'&&d.cup;
+  const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 Cups won':velocity;
+  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,cups?maxW:heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
+  if(mini&&cups)return;
   if(mini)return type(heading||'',r-maxW,ty,12,lavender,maxW*.48);
   if(unlocked){
     const lift=sin(Math.PI*clamp((skillFlash-performance.now())/900))*3;
@@ -472,10 +473,10 @@ function money(r,y,maxW,mini=false,heading){
   }
   if(hidden||screenMode||!button)return;
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
-  const [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View Journey'];
+  const [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+'. '+title+'. '+prize+'. Open Journey';
+  const spoken=summary+'. '+title+'. '+prize+'. Open quests';
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
   rect(x,top,w,48,'#100c22ec');
   const accent=w>190?40:0;
@@ -1107,7 +1108,6 @@ function bindHUDKeys(){
       case 'd':nextCamera(drive.cam===4?look.previous:4);updateMenu();break;
       case 's':Book.open(4);break;
       case 'x':Trip.boost()||Trip.follow();break;
-      case 'n':if(Trip.career.has('camera')&&Trip.data.level[1]){nextCamera(drive.cam===4&&look.reader?look.previous:4,true);switchMenu('home')}break;
       case 'arrowright':case 'arrowleft':
         if(menu==='pit')Pit.change(key==='arrowright'?1:-1);
         else if(menu==='book')Book.cycle(key==='arrowright'?1:-1);
