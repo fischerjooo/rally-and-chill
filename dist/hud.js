@@ -354,6 +354,10 @@ function homeBoxes(){
 }
 const controlKey=boxes=>boxes.map(b=>b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null;
+function nameJourney(b,goal){
+  const name='Journey • '+goal.label;
+  if(b&&b.getAttribute?.('aria-label')!==name)b.setAttribute('aria-label',name)
+}
 function placeButtons(){
   const old=keyboard&&document.activeElement?.padBox?.id;
   const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel');
@@ -375,6 +379,7 @@ function placeButtons(){
     roadKeys=controlKey(boxes);
     boxes.forEach(b=>{
       button(...b);
+      if(b[6]==='cash')nameJourney(buttons.at(-1),Trip.career.hud());
       if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',Trip.notice.away.pending+' ready to collect')
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
@@ -412,23 +417,20 @@ function money(r,y,maxW,mini=false,heading){
   icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
   type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
   if(!mini&&Trip.notice.away&&performance.now()<Trip.notice.until)return;
-  const total=heading||'EARNED '+Trip.fmt(d.earned),ht=12;
   const ty=y+h+7;
-  type(total,r,ty,ht,mini?lavender:white,maxW,1);
-  if(mini||hidden||screenMode||firstPayout()||!Trip.career.tab(2))return;
-  const goal=Trip.career.hud(),gap=min(small?54:78,maxW-min(maxW,total.length*ht*.834)-9);
-  const start=r-min(maxW,total.length*ht*.834)-9-gap,seg=max(0,(gap-10)/6);
-  for(let i=0;i<6;i++){
-    const left=start+i*(seg+2),fill=clamp(goal.ratio*6-i);
-    rect(left,ty,seg,ht,'#544960');
-    if(fill)rect(left,ty,seg*fill,ht,goal.ready?green:gold);
-    if(seg>0&&!reduce&&fill>0&&fill<1)rect(left+seg*fill-1,ty,1,ht,white)
-  }
+  if(mini)return type(heading||'EARNED '+Trip.fmt(d.earned),r,ty,12,lavender,maxW,1);
+  if(hidden||screenMode||firstPayout()||!Trip.career.tab(2))return;
+  const goal=Trip.career.hud(),line=goal.label+' >';
+  nameJourney(buttons.find(b=>b.padBox.id==='cash'),goal);
   const tint=hot==='cash'?white:goal.ready?green:gold;
-  const line=goal.label+' >',width=min(maxW-ht-8,line.length*(ht+1)*.834);
+  const width=min(maxW-21,line.length*11.7),left=r-width-21;
   const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
-  icon(Guide.symbol(goal.id),r-width-ht-7-beat/2,ty+ht+6-beat/2,ht+2+beat,tint);
-  type(line,r,ty+ht+7,ht+1,tint,width,1)
+  icon(Guide.symbol(goal.id),left-beat/2,ty-beat/2,15+beat,tint);
+  type(line,r,ty,14,tint,width,1);
+  if(goal.ratio<1){
+    rect(left,ty+19,width+21,3,'#544960');
+    rect(left,ty+19,(width+21)*clamp(goal.ratio),3,tint)
+  }
 }
 function toast(now,x,y,w){
   if(now>=Trip.notice.until)return Guide.popup(now);
@@ -478,9 +480,12 @@ function toast(now,x,y,w){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
     const width=min(284,w),left=x-width/2,top=y+rise-8;
     const earned=reduce?1:1-(1-clamp((now-reward.at)/320))**3;
-    rect(left,top,width,32,'#140f20f7');
-    rect(left,top,3,32,gold);
-    rect(left+4,top+30,(width-4)*earned,2,'#766043');
+    const tip=reward.tip&&menu==='home'&&top+51<hh-mb-100;
+    const h=tip?51:32;
+    rect(left,top,width,h,'#140f20f7');
+    rect(left,top,3,h,gold);
+    rect(left+4,top+h-2,(width-4)*earned,2,'#766043');
+    if(tip)type(reward.tip,x,top+30,12,white,width-16,.5);
     icon('coin',left+10,top+7,18,gold);
     type('+'+Trip.fmt(floor(reward.cr*earned))+' CR',left+34,top+9,14,gold,width*.53-39);
     icon('nut',x+6,top+7,18,cyan);

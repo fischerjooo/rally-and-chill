@@ -2103,3 +2103,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** S95 trace the whole journey from first earnings and first bolt to upgrades, cup gates and returning advanced play. Recheck FM repeat timing under load before attributing a cause.
 
 **Checkpoint** 94 passes and 148 improvements including inherited work pending independent review and green release verification.
+
+## S95 · From the first bolt to the champion screen
+
+- **Problem and impact** Medium. The first bolt left players with a wallet, lifetime earnings, an unlabeled segmented meter and a cockpit goal while its use was explained inside Journey. A champion saw NG+ medals but Journey highlighted Drive on. The accessible road shortcut said Jobs and earnings regardless of destination.
+- **Changes** (149) Retain wallet and CR/s, connect the visible progress line and accessible Journey name to the same goal and put the Rookie use on the first bolt receipt. Lifetime earnings still count. (150) Match the champion highlight to the outstanding stage, sponsor or next season preview. Keep driving remains available. No automatic spending or retirement.
+- **Evidence** Chromium at 320×568 and 1280×720, fresh Engine, first kilometre, Claim bolt, Journey, Garage, reload and a separate controlled completed career. The middle and long term were simulated. The accessible label and reward regressions failed before implementation. The first desktop FM timing probe lost its element box during redraw. Retrying the measurement gave a 223 ms repeat on desktop and a 355 ms repeat on mobile in the first run. Both kept record 18, later intentional Next worked. The earlier untimed skip remains unexplained.
+- **Economy** Byte-identical scripts/economy.cjs results before and after across 13 checkpoints from 10 seconds through 30 days. Active and occasional policies first finished at 172806 and 302412 simulated seconds. Day 7 to day 30 wallets grew from 42.9 to 377.8 trillion CR and 1.07 to 77.6 trillion respectively, both at 186 fitted levels. Unattended stopped at 31,698 CR before the first purchase. These are policy simulations, not human retention data.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** S96 evaluate whether post-championship recommendations still point to useful choices after all upgrades, without devaluing accumulated income or creating compulsory chores.
+
+**Checkpoint** 95 passes and 150 improvements including inherited work pending independent review and release checks.

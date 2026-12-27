@@ -66,3 +66,6 @@ Each unlocked road and FM station pair has one album slot. A missing print is a 
 
 ### S93 · Returning to the road
 Added is the historical drive payout, already credited. Crew ready is the total available to review in Crew, including trips completed since the report opened. Entering Crew does not dispatch or pay. Collect trip moves that cargo into spendable balances once. Refuelling is free and leaves cargo intact.
+
+### S95 · From the road to Journey
+The road leads with the spendable wallet and current rate. The bar below belongs to the next goal. Lifetime earnings still determine unlocks and skill progress, even after spending. The first distance receipt links the new bolt to Rookie entry. Champion Journey highlights a pending stage claim first, then the sponsor or next season preview. A preview never retires a car.
