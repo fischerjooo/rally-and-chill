@@ -246,7 +246,7 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev))return;
-    if((id==='garage'&&earlyEngine()||id==='cupGuide'||id==='cup'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
+    if((id==='garage'&&earlyEngine()||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';

@@ -2408,3 +2408,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S123 investigate whether active driving rewards feel connected to the Club goal. Check compressed headroom before expanding UI.
 
 **Checkpoint** 122 passes and 188 improvements including inherited work pending review, green validation and public replay.
+
+### S123 · Comparable cruise rates and direct Engine review
+
+- **Problem** At 320 px the Skills screen showed Torque as a resulting rate and Engine as a gain. The only bottom action spent a permanent point. Returning to Car could restore a different selected part.
+- **189** Show both resulting CR/s at cruise with temporary Boost excluded. Use the existing split action row for Car and Torque. Car opens Engine without buying. Keep that target stable as the wallet crosses the fee and guard repeated taps. Preserve the point cost, permanence warning and near-fee saving advice.
+- **Replay** Compared 320×568 touch/reduced motion and 1280×720 mouse with prior captures. Fresh accelerated journeys showed 3.26 CR/s becoming 3.78 with Torque or 4.54 with Engine on mobile. Two immediate Car taps did not buy anything. Four deliberate upgrades persisted with all six points and three bolts. Veteran tour reloads passed. Regression covers a previous Navigator selection, actual rate under Boost and the fee threshold.
+- **Driving check** Separate early Navigator browser profiles, both sizes. Real-time bend calls awarded 13 CR and 18% charge. After natural recharge the Boost multiplier and countdown gave way to +43 CR. Accelerating recharge in the fixture had left the previous real-time toast visible. That did not reproduce at normal speed. No reward or timing changes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S124 recover compressed headroom through measured simplification. Keep existing rendering and offline behavior.
+
+**Checkpoint** 123 passes and 189 improvements including inherited work pending review, green validation and public replay.
