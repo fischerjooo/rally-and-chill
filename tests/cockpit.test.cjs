@@ -46,11 +46,18 @@ for (const [width,height] of [[320,568],[390,844],[600,320],[844,390],[1280,720]
   });
 }
 
-test('switching seats restores the navigator inspection, zoom and previous camera', () => {
+test('legacy passenger requests recover to driver view, preserving zoom through cockpit', () => {
   const g = game({unlocked:true});
   g.Trip.data.level[1]=1;
   g.nextCamera(3);
+  g.placeButtons();
+  g.window.emit('keydown',{key:'n'});
+  assert.equal(g.drive.cam,3);
   g.nextCamera(4,true);
+  assert.equal('reader' in g.look,false);
+  assert.equal('occupant' in g.look,false);
+  g.camera();
+  assert(g.look.yaw>0);
   g.zoomCamera(1);
   g.camera();
   const before = {...g.look};

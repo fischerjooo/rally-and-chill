@@ -203,7 +203,7 @@ function buildAtlas(){
   buildSkies(ctx);
   return map
 }
-const look={yaw:.576,tilt:0,height:1.61,distance:7.2,classic:1,orbit:0,close:0,previous:0,reader:false,occupant:0,
+const look={yaw:.576,tilt:0,height:1.61,distance:7.2,classic:1,orbit:0,close:0,previous:0,
   zoom:1,magnification:1,scale:1,pan:0,rise:.484};
 let pointer=null,manualUntil=-1,didDrag=false,drawer=0;
 // A continuous tracking shot, keyed in seconds, radians and metres. Camera
@@ -270,14 +270,14 @@ let exterior=null;
 function toggleCockpit(){
   if(!cameraReady())return;
   if(drive.cam===5&&exterior){
-    // V returns to the original inspection angle, including the navigator.
+    // V returns to the previous exterior angle and zoom.
     const {index,pose}=exterior;
-    nextCamera(index,pose.reader);
+    nextCamera(index);
     Object.assign(look,pose)
   }else nextCamera(drive.cam===5?0:5);
   updateMenu()
 }
-function nextCamera(index=(drive.cam+1)%drive.cameras.length,reader=false){
+function nextCamera(index=(drive.cam+1)%drive.cameras.length){
   if(index!==0&&!cameraReady())return;
   if(index===5)Cockpit.center();
   if((drive.cam===5)!==(index===5)){
@@ -287,10 +287,7 @@ function nextCamera(index=(drive.cam+1)%drive.cameras.length,reader=false){
     look.yaw=Math.PI;look.close=0;look.magnification=1;
     if(!reduce)view.animate?.([{opacity:.18},{opacity:1}],{duration:285,easing:'ease-out'});
   }
-  if(index===4){
-    if(drive.cam!==4)look.previous=drive.cam;
-    look.reader=reader&&Trip.data.level[1]>0
-  }
+  if(index===4&&drive.cam!==4)look.previous=drive.cam;
   drive.cam=index;look.zoom=1;film.rotate=false;film.change=0;interruptShot(false);
   manualUntil=-1;clearCameraGesture();skyStamp=-Infinity
 }
@@ -338,8 +335,7 @@ function onCar(px,py){
 function rotateView(base,dx,dy){
   if(!cameraReady())return;
   if(drive.cam===4){
-    const side=look.reader?-1:1;
-    look.yaw=side*max(.615,min(1.46,side*(wraps(base.yaw)+dx*1.25)));
+    look.yaw=max(.615,min(1.46,wraps(base.yaw)+dx*1.25));
     look.tilt=max(-.035,min(.073,base.tilt-dy*.22))
   }else{
     film.rotate=true;look.yaw=base.yaw+dx*TAU/max(460/innerWidth,1.12);
@@ -475,23 +471,18 @@ const carOutline=[[.58,2.26,1.31],[.84,2.16,1.31],[.91,1.72,.87],[1,-.55,.97],
   [.92,-1.65,.78],[.81,-2.08,.77],[.71,-2.24,.75],[.17,-2.28,.78]];
 // Orbit the live car in the space beside the parts list. Do not write to
 // the driver's camera, director clock, manual zoom or cockpit controls.
-let inspectAngle=null,seatFocus=0;
+let inspectAngle=null;
 function inspectCar(L,dt,instant){
-  const part=Book.part(),goal=[.53,-.82,-.24,.32,1.22,2.4,2.61,2.09,1.41,.91][part];
+  const part=Book.part(),goal=[.53,.53,-.24,.32,1.22,2.4,2.61,2.09,1.41,.91][part];
   const direct=instant||reduce||drive.pause||inspectAngle===null;
   inspectAngle=direct?goal:inspectAngle+wraps(goal-inspectAngle)*(1-Math.exp(-dt*5.4));
   const yaw=inspectAngle+(reduce?0:.048*sin(t*.71)),s=sin(yaw),c=cos(yaw);
   const W=view.width,H=view.height,ratio=W/H,landscape=smooth((ratio-.82)/.93);
   const fw=L.portrait?W:W*(hudBounds.left+k*L.x)/innerWidth;
   const fh=L.portrait?H*(hudBounds.top+k*L.y)/innerHeight:H;
-  // Frame the actual passenger seat inside the Garage only.
-  seatFocus=mix(seatFocus,+(part===1),direct?1:1-Math.exp(-dt*5));
-  const focus=smooth(seatFocus);
-  const radius=7.1,tilt=mix(.186-.089*Math.abs(s)+.087*max(0,-s),.046,focus),ct=cos(tilt),st=sin(tilt);
-  const size=min(fw/(4+1.12*Math.abs(s)),fh/2.95);
-  const scale=mix(size,min(fw/1.52,fh/1.22),focus),focal=scale*radius;
-  const cx=fw*.5+scale*mix(.285*sin(2*yaw),.435*c-.314*s,focus);
-  const cy=fh*.45+scale*.216*focus;
+  const radius=7.1,tilt=.186-.089*Math.abs(s)+.087*max(0,-s),ct=cos(tilt),st=sin(tilt);
+  const scale=min(fw/(4+1.12*Math.abs(s)),fh/2.95),focal=scale*radius;
+  const cx=fw*.5+scale*.285*sin(2*yaw),cy=fh*.45;
   const lift=carModel?.lift||0,night=drive.weights[4]+drive.weights[5]+.89*drive.weights[9];
   const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],[2*focal/W,2*focal/H,.89,m],
     [night,drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,0,lift]];
@@ -510,7 +501,7 @@ function lens(dt,now,instant=false){
   const swing=reduce?.25:1,cruise=sin(phase*.193)*.014+sin(phase*.093)*.011;
   const hold=!shot&&(film.hold||(pointer&&didDrag&&!pinch)||now<manualUntil)&&cameraReady();
   if(!shot&&!hold&&mode===1&&!inMenu&&!pointer&&!drive.pause)look.orbit+=dt*.144*swing;
-  const windowAngle=(look.reader?-.94:.856)+swing*(.112*sin(.24*phase)+.071*sin(.112*phase));
+  const windowAngle=.856+swing*(.112*sin(.24*phase)+.071*sin(.112*phase));
   const goal=shot?shot.yaw:hold?look.yaw:[.576+cruise*swing,look.orbit,Math.PI+.14*sin(phase*.15)*swing,.98+.15*sin(phase*.15)*swing,windowAngle][mode];
   const direct=instant||drive.pause||reduce&&!shot;
   let approach=drive.pause&&shot&&!instant?0:direct?1:1-Math.exp(-dt*(shot?mix(.8,2.4,smooth(film.join/2.5)):2.35));
@@ -534,8 +525,6 @@ function lens(dt,now,instant=false){
     look.pan=mix(look.pan,shot?shot.pan:0,approach);
     look.rise=mix(look.rise,shot?shot.rise:mode===2?.448:.484,approach)
   }
-  // Cross the windscreen between seats instead of snapping across the cabin.
-  look.occupant=mix(look.occupant,+look.reader,look.close?approach:1);
   const zoomStep=direct||reduce?1:dt/1.65;
   look.close=clamp(look.close+(mode===4?zoomStep:-zoomStep));
   look.magnification=mix(look.magnification,look.zoom,direct||reduce?1:1-Math.exp(-dt*(shot?1.5:12)));
@@ -570,14 +559,14 @@ function lens(dt,now,instant=false){
   const roll=.0035*sin(t*.87)+.0012*sin(4*t)+steer.lean,lift=(carModel?.lift||0)+.003*sin(t*4.8)+.0014*sin(13*t);
   let seatX=.5,seatY=.5;
   if(close>0){
-    const side=mix(.455,-.435,look.occupant),transfer=4*look.occupant*(1-look.occupant);
-    const x=bob+side*cos(roll)-.606*sin(roll),z=mix(.352,.314,look.occupant),y=.5+.606*cos(roll)+side*sin(roll)+lift-look.height;
+    const side=.455;
+    const x=bob+side*cos(roll)-.606*sin(roll),z=.352,y=.5+.606*cos(roll)+side*sin(roll)+lift-look.height;
     const dz=c*z-s*x,depth=radius+ct*dz-st*y;
     const dx=(c*x+s*z)/depth,dy=-(st*dz+ct*y)/depth;
     const ax=mix(cx+dx*focal,W*(.518+.068*landscape),close);
     const ay=mix(cy+dy*focal,H*(.492-.018*landscape),close);
     seatX=ax/W;seatY=ay/H;
-    const zoom=depth*min(H/(.84+.16*transfer),W/(.644+.79*transfer));
+    const zoom=depth*min(H/.84,W/.644);
     focal*=Math.pow(zoom/focal,close);
     cx=ax-dx*focal;cy=ay-dy*focal;
   }
@@ -606,7 +595,7 @@ function lens(dt,now,instant=false){
       }
     }
   }
-  // Magnify around the car or occupant in camera space. Re-centering is
+  // Magnify around the car or driver in camera space. Re-centering is
   // gradual so a pinch never pushes the subject beyond the screen edge.
   const zoom=look.magnification;
   if(Math.abs(zoom-1)>.0001){

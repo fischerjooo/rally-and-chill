@@ -56,7 +56,7 @@ test('team build is optional, uses ordinary prices, and rejects a stale or repea
   assert.equal(c.goal().id,'build');
   const stale=c.pack();
   g.placeButtons();
-  for(const action of ['Jobs and earnings','review build','Cancel team build'])g.button(action).click();
+  for(const action of ['Open quests','review build','Cancel team build'])g.button(action).click();
   assert.equal(d.wallet,4500);
   assert(t.buy(1));
   const balance=d.wallet;
@@ -84,7 +84,7 @@ test('unspent medals do not block jobs, and the permanent camera mails stamps on
   assert.equal(t.autoPeriod(),28);
   assert.equal(t.career.goal().id,'tune');
   g.placeButtons();
-  g.button('Jobs and earnings').click();
+  g.button('Open quests').click();
   g.button('legacy tuning').click();
   assert.equal(t.data.medals,1);
   assert.notEqual(t.career.goal().id,'tune');
@@ -188,7 +188,7 @@ test('a first-time driver following only the suggested actions can finish within
       if(!t.career.tab(2)){
         if(id!=='garage0')continue;
         click('Buy engine');assert.equal(t.data.level[0],1);continue
-      }else{click('Jobs and earnings');click(goal.action)}
+      }else{click('Open quests');click(goal.action)}
       if(id==='cup'){
         cups++;
         if(t.career.done()){
@@ -286,8 +286,11 @@ test('first Garage choice compares unboosted income and previews the navigator w
   g.Trip.data.boost=5;g.placeButtons();
   assert.equal(info('navigator'),quote);
   g.button('navigator').click();
-  const seat=g.camera();
-  assert(seat.focal>nose.focal*1.5);
+  const crew=g.camera();
+  assert.equal(crew.focal,nose.focal);
+  assert.equal(crew.yaw,nose.yaw);
+  assert.equal(crew.cx,nose.cx);
+  assert.equal(crew.cy,nose.cy);
   assert.equal(g.Trip.data.wallet,140);
   g.button('Buy navigator').click();
   assert.equal(g.Trip.data.wallet,108);
@@ -364,7 +367,7 @@ test('a failed team build keeps the exact offer, wallet and car until one succes
   const {Trip:t}=g,d=t.data,store=g.window.localStorage,write=store.setItem;
   const quote=t.career.pack(),levels=d.level.slice(),fitted={...t.fitted};
   g.placeButtons();
-  for(const label of ['Jobs and earnings','review build'])g.button(label).click();
+  for(const label of ['Open quests','review build'])g.button(label).click();
   const before=g.saved();
   store.setItem=()=>{throw Error('quota')};
   g.button('Fit team build').click();
@@ -415,7 +418,7 @@ test('Club previews a missing second view without taking over the tour',()=>{
     assert.equal(goal.have,1);
     assert.equal(goal.need,2);
     assert(goal.hint.includes(g.drive.places[road]));
-    g.placeButtons();g.button('Jobs and earnings').click();g.button(goal.action).click();
+    g.placeButtons();g.button('Open quests').click();g.button(goal.action).click();
     assert.equal(String(g.button(g.drive.places[road])['aria-pressed']),'true');
     assert.equal(d.pin,-1);
     assert(g.drive.auto);
@@ -485,7 +488,7 @@ test('Club fee tracks only banked bolts through both Recon claim orders',()=>{
     assert(!t.collect());
     if(!jobFirst){
       assert.equal(goal().have,2);
-      assert.equal(goal().action,'claim job');
+      assert.equal(goal().action,'claim task');
       goal().run()
     }
     assert.equal(d.bolts,3);
@@ -505,7 +508,7 @@ test('Club tune-up is an optional reviewed purchase at ordinary prices',()=>{
   assert(!t.career.has('builds'));
   g.placeButtons();
   const tap=name=>g.button(name).click();
-  tap('Jobs and earnings');
+  tap('Open quests');
   g.window.bindHUDKeys();
   g.window.emit('keydown',{key:'Tab'});
   g.button('Review tune-up').focus();
@@ -536,7 +539,7 @@ test('Journey combines pending jobs, crew and stages with one save and no duplic
   assert.equal(r.total,5);
   assert.equal(r.bolts,13);
   const bolts=d.bolts;
-  g.placeButtons();g.button('Jobs and earnings').click();g.button('Collect all').click();
+  g.placeButtons();g.button('Open quests').click();g.button('Collect all').click();
   assert.equal(d.bolts,bolts+13);
   assert.equal(g.saved().revision,before+1);
   assert(!t.collectAll());
@@ -550,7 +553,7 @@ test('a road test meters real drive CR, ignores cargo and never issues a second 
     g.placeButtons();
     d.boost=10;
     const start=t.dec(t.rate()/t.surge());
-    for(const name of ['Jobs and earnings','Review tune-up','Fit team build'])g.button(name).click();
+    for(const name of ['Open quests','Review tune-up','Fit team build'])g.button(name).click();
     const receipt=start+' > '+t.dec(t.rate()/t.surge())+' CR/s';
     assert.equal(t.notice.text,receipt);
     g.button('Test drive • '+receipt).click();
@@ -643,7 +646,7 @@ test('veteran Journey separates pending rewards and Cup shortfall from a reset p
       wallet:37700000,bolts:2,crate:22,haul:360000,trips:102,level:[22,11],jobs:[40,20,11],progress:[999,999]}});
     const t=g.Trip,d=t.data,cr=t.quoteAll();
     assert.equal(t.career.hud().label,'collect 3');
-    g.placeButtons();g.button('Jobs and earnings').click();
+    g.placeButtons();g.button('Open quests').click();
     const claim=g.button('Collect all');
     assert.match(claim['aria-description'],/24 bolts.*2 bolts held.*10 more bolts/);
     assert.equal(d.bolts,2);assert.equal(d.crate,22);
@@ -730,8 +733,31 @@ test('the objective draws beside the wallet across compact and wide HUD layouts 
     g.Trip.show('A receipt');
     g.window.Pixel.draw=()=>{};
     require('node:vm').runInContext("icon=()=>{};money(hw-margin,mt+4,min(235,hw*.425-margin*.35))",g.window);
-    const b=g.button('Jobs and earnings');
+    const b=g.button('Open quests');
     assert.match(b['aria-description'],/club 1\/2.*Photo.*pine/i);
     assert.match(b['aria-description'],/350 CR/);
+  }
+});
+
+test('Quests, Tasks and Milestones stay in place and distinguish rewards from Cup entry',()=>{
+  for(const width of [320,568,1280]){
+    const g=game({width,height:width===568?320:720,data:{cup:1,km:8.9,explored:8.9,passExplore:0,earned:1500,wallet:500,level:[2],jobs:[1],cards:[1,1],progress:[3]}});
+    const t=g.Trip;
+    g.placeButtons();g.button('Open quests').click();
+    const tabs=['Quests','Tasks','Milestones'];
+    const coords=()=>tabs.map(n=>{const b=g.button(n).padBox;return [b.cx,b.cy,b.w,b.h]});
+    const original=coords();
+    assert.equal(t.career.goal().id,'discoverCrew');
+    assert.match(t.career.goal().next,/2 bolts for Club/);
+    for(const n of ['Tasks','Milestones','Quests']){
+      g.button(n).click();
+      assert.equal(g.button(n)['aria-current'],'page');
+      assert.deepEqual(coords(),original);
+      if(n==='Tasks')assert.match(g.button(n)['aria-description'],/Repeat/);
+      if(n==='Milestones')assert.match(g.button(n)['aria-description'],/Cups won/);
+      assert.equal(t.data.cup,1);assert.equal(t.data.bolts,0)
+    }
+    g.button('Tasks').click();g.button('Claim distance').click();
+    assert.equal(t.data.bolts,1);assert.equal(t.data.cup,1)
   }
 });

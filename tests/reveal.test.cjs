@@ -39,14 +39,14 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Buy engine').click();
   t.credit(5000,true);
   book.draw();
-  assert.deepEqual(list(''),['Back to drive','Drive to first job','Buy engine'],'cash cannot skip the opening lesson');
+  assert.deepEqual(list(''),['Back to drive','Drive to first task','Buy engine'],'cash cannot skip the opening lesson');
 
   play(48,1);
   book.draw();
   assert.equal(w.document.activeElement.title,'Buy engine','adding a tab must preserve focus');
-  assert.deepEqual(list('tab'),['garage','Journey','Drive settings']);
-  right();button('Career journey');
-  assert.deepEqual(list('league'),['Career journey','Jobs list']);
+  assert.deepEqual(list('tab'),['garage','Career','Drive settings']);
+  right();button('Quests');
+  assert.deepEqual(list('league'),['Quests','Tasks']);
   assert(t.claim(0));
   right();button('Review reset');
   assert.deepEqual(list('setting'),['drive pause']);
@@ -57,10 +57,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('part'),['engine','navigator']);
   play(95,1);
   book.draw();
-  assert.deepEqual(list('tab'),['garage','Journey','Drive settings']);
+  assert.deepEqual(list('tab'),['garage','Career','Drive settings']);
   assert(t.promote());
   book.draw();
-  assert.deepEqual(list('tab'),['garage','Journey','album','Drive settings']);
+  assert.deepEqual(list('tab'),['garage','Career','album','Drive settings']);
   assert.deepEqual(list('part'),['engine','navigator','dash cam']);
   right();right();
   assert.equal(list('card').length,1);
@@ -82,7 +82,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Learn torque').click();
   assert.equal(list('skill').length,6);
   left();button('Pit stop');
-  assert.deepEqual(list('tab'),['garage','skills','Journey','crew','routes','radio','album','Drive settings']);
+  assert.deepEqual(list('tab'),['garage','skills','Career','crew','routes','radio','album','Drive settings']);
   left();assert.deepEqual(list('ascend'),[]);
 });
 
@@ -182,7 +182,7 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   tap('Back to drive');
   t.credit(12,true);placeButtons();
   tap('Buy engine','Drive settings','Review reset','Review full reset');
-  assert(!labels().includes('Journey'));
+  assert(!labels().includes('Career'));
   tap('Erase all progression');
   assert.deepEqual(labels(),['Drive settings']);
   assert.equal(t.data.level[0],0);
@@ -327,14 +327,14 @@ test('the final spendable rank explains the next automatic bonus',()=>{
 test('first bolt separates settings from the return to the road without spending a bolt',()=>{
   const g=game({data:{earned:60,km:1,level:[1],progress:[1]}});
   const book=roadbook(g.window);
-  g.placeButtons();g.button('Jobs and earnings').click();g.button('claim job').click();
+  g.placeButtons();g.button('Open quests').click();g.button('claim task').click();
   const labels=()=>g.window.document.getElementById('controls').children.map(b=>b.title);
   assert.equal(new Set(labels()).size,labels().length);
   g.button('Drive settings').click();assert.equal(book.tab(),7);
-  g.button('drive pause').click();g.button('Journey').click();
+  g.button('drive pause').click();g.button('Career').click();
   assert(labels().includes('View road'));
   g.button('Drive settings').click();g.button('drive resume').click();
-  g.button('Journey').click();g.button('Keep driving').click();
+  g.button('Career').click();g.button('Keep driving').click();
   assert.equal(vm.runInContext('menu',g.window),'home');
   assert.equal(g.Trip.data.bolts,1);
   assert.equal(g.Trip.data.jobs[0],1);
@@ -344,7 +344,7 @@ test('keyboard return to a paused road focuses Resume without starting the car',
   const g=game({data:{earned:75,km:1.1,level:[1],jobs:[1],bolts:1}});
   g.window.bindHUDKeys();g.placeButtons();
   g.button('Drive settings').click();g.button('drive pause').click();
-  g.button('Journey').click();g.window.emit('keydown',{key:'Tab'});
+  g.button('Career').click();g.window.emit('keydown',{key:'Tab'});
   const road=g.button('View road');
   road.focus();road.click();
   assert.equal(g.drive.pause,true);
@@ -455,7 +455,7 @@ test('a completed part reports Garage mastery without offering a purchase',()=>{
   g.button('navigator').click();
   assert.equal(g.button('navigator fully fitted')['aria-disabled'],true);
   assert.match(g.button('navigator fully fitted')['aria-description'],/9 of 10/);
-  g.button('View navigator');
+  assert.throws(()=>g.button('View navigator'),/Missing button/);
   g.button('engine').click();
   g.button('Buy engine').click();
   assert.throws(()=>g.button('Buy engine'),/Missing button/);
@@ -469,11 +469,11 @@ test('a completed part reports Garage mastery without offering a purchase',()=>{
   assert.equal(g.reload().Trip.data.paint,g.Trip.data.paint);
 });
 
-test('Skills connects claimable jobs, trips and prints to the next spendable point',()=>{
+test('Skills connects claimable tasks, trips and prints to the next spendable point',()=>{
   const g=game({unlocked:true,data:{full:true,earned:2e6,jobs:[2],progress:[5],trips:4,cards:[1,1,1,1]}});
   const t=g.Trip,initial=t.availablePoints();
   const info=()=>{roadbook(g.window).open(1);return g.button('Learn torque')['aria-description']};
-  assert.match(info(),/Claim a job.*1 point/);
+  assert.match(info(),/Claim a task.*1 point/);
   assert.ok(t.claim(0));
   assert.equal(t.availablePoints(),initial+1);
   assert.match(info(),/Crew trip.*1 point/);
@@ -500,7 +500,7 @@ test('cup entry separates retained milestones from the exact fee',()=>{
   const {Trip:t,window:w,button}=game({data:{full:true,cup:1,earned:2e6,wallet:25000,bolts:2,cards:[1,1],km:300,trips:4}});
   const book=roadbook(w);
   book.open(2);
-  button('Rally cups').click();
+  button('Milestones').click();
   const d=t.data;
   const state=()=>[d.cup,d.wallet,d.bolts,d.km,t.gallery(),d.trips];
   button('Buy cup').click();
@@ -517,7 +517,7 @@ test('cup entry separates retained milestones from the exact fee',()=>{
   for(const [key,value,pattern] of [['km',0,/Drive 10 km/],['cards',[],/new photos/],['trips',0,/Crew trips/]]){
     const old=d[key];
     d[key]=value;
-    button('Rally cups').click();
+    button('Milestones').click();
     assert.match(buy()['aria-description'],pattern);
     d[key]=old;
   }
@@ -764,7 +764,7 @@ test('a second recall confirmation tap cannot dispatch Recon',()=>{
 test('locked Sport previews an unearned print without spending or changing the drive',()=>{
   const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:226,km:80,trips:102,cards:[1],station:0}});
   const t=g.Trip,d=t.data,book=roadbook(g.window);
-  book.open(2);g.button('Rally cups').click();
+  book.open(2);g.button('Milestones').click();
   const state=()=>[d.pin,d.station,g.drive.scene,g.drive.auto,d.wallet,d.bolts,d.cup,t.gallery()];
   const before=state();
   g.button('Find missing print').click();
@@ -781,8 +781,8 @@ test('locked cup paths open Jobs and Crew without claiming, spending or dispatch
   for(const bolts of [1,10]){
     const g=game({unlocked:true,data:{full:true,cup:1,earned:2e6,wallet:25000,bolts,km:300,cards:[1,1]}});
     const d=g.Trip.data;
-    roadbook(g.window).open(2);g.button('Rally cups').click();
-    g.button(bolts===1?'View bolt jobs':'View crew trips').click();
+    roadbook(g.window).open(2);g.button('Milestones').click();
+    g.button(bolts===1?'View bolt tasks':'View crew trips').click();
     if(bolts===10)g.button('Send recon');
     assert.deepEqual([d.cup,d.bolts,d.wallet,d.run],[1,bolts,25000,-1]);
   }
@@ -792,13 +792,13 @@ test('a rapid second cup tap cannot pin a print or pay another fee',()=>{
   const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:226,km:80,trips:102,cards:[1]}});
   const d=g.Trip.data;
   const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:205,clientY:530,timeStamp});
-  roadbook(g.window).open(2);g.button('Rally cups').click();
+  roadbook(g.window).open(2);g.button('Milestones').click();
   tap('Find missing print',1000);tap('Drive for print',1100);
   assert.equal(d.pin,-1);
   tap('Drive for print',1600);
   assert.ok(d.pin>=0);
   d.cards.fill(1);
-  roadbook(g.window).open(2);g.button('Rally cups').click();
+  roadbook(g.window).open(2);g.button('Milestones').click();
   tap('Buy cup',3000);tap('Buy cup',3100);
   assert.equal(d.cup,4);
   assert.equal(d.bolts,217);
@@ -810,7 +810,7 @@ test('a rapid second cup tap cannot pin a print or pay another fee',()=>{
 test('a passive print refreshes the cup suggestion and an unopened delivery stays banked',()=>{
   const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:0,km:80,trips:102,cards:[1],crate:10,haul:300}});
   const d=g.Trip.data,book=roadbook(g.window);
-  const cups=()=>{book.open(2);g.button('Rally cups').click()};
+  const cups=()=>{book.open(2);g.button('Milestones').click()};
   cups();g.button('View crew cargo').click();
   g.button('Collect trip');
   assert.equal(d.crate,10);

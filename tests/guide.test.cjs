@@ -81,7 +81,7 @@ test('feature hints wait for the road, are seen once and follow purchases',()=>{
   next.play(60,1);
   assert(!next.Trip.career.has('jobs'));
   assert(next.Trip.buy(0));next.tick(.1);
-  assert.match(next.title(),/distance job.+bolt/);
+  assert.match(next.title(),/distance task.+bolt/);
   next.setPause(true);
   for(let n=0;n<40;n++)next.tick(.2);
   assert.equal(next.Trip.data.lessons.length,2)
@@ -92,7 +92,7 @@ test('the path explains the whole career without granting locked controls or spe
     const g=boot(game({width,height,data:{level:[1],earned:40,wallet:28,km:1}}));
     const {tap,guide,Trip:t}=g;
     const before=JSON.stringify(t.data);
-    tap('Jobs and earnings');tap('Progression path');
+    tap('Open quests');tap('Unlock guide');
     const visited=new Set();
     for(let i=0;i<guide.path.length;i++){
       const label=vm.runInContext("buttons.find(b=>b.padBox.id.startsWith('mile') && b.title.startsWith('Explain')).title",g.window);
@@ -106,7 +106,7 @@ test('the path explains the whole career without granting locked controls or spe
     }
     assert.equal(visited.size,guide.path.length-2);
     assert(guide.path.every(row=>guide.hints[row[0]]&&guide.gate(row)));
-    tap('Back to journey');tap('Back to drive');
+    tap('Back to quests');tap('Back to drive');
     assert.equal(before,JSON.stringify(t.data));
     assert(!g.Rally.unlocked(0));assert(!t.career.has('camera'))
   }
@@ -118,7 +118,7 @@ test('fast returning drivers see the next earned feature and true exploration di
   assert(Math.abs(t.data.km-86/3)<.001&&t.data.explored===1);
   assert(t.buy(0));
   const camera=guide.path.find(p=>p[0]==='camera');
-  assert.match(guide.gate(camera),/1 job/);
+  assert.match(guide.gate(camera),/1 task/);
   assert.equal(guide.pendingAction('jobs'),'claim bolt');
   assert(t.claim(0));
   assert.equal(guide.gate(camera),'1 / 1.8 km');
@@ -186,13 +186,13 @@ test('a grouped return opens Path on the first new lesson once, then the next go
     away.tick(.1);
     assert.match(away.title(),/crew.*5 more.*path/i);
     const before=JSON.stringify(away.Trip.data);
-    away.tap('Jobs and earnings');away.tap('Progression path');
+    away.tap('Open quests');away.tap('Unlock guide');
     assert(away.button('Explain crew'));
     assert(away.button('Explain pit stop'));
     assert(!away.guide.teaching);
     away.tap('Next milestone');
     assert(away.button('Explain skills'));
-    away.tap('Back to journey');away.tap('Progression path');
+    away.tap('Back to quests');away.tap('Unlock guide');
     assert(away.button('Explain NG+ preview'));
     assert.equal(JSON.stringify(away.Trip.data),before)
   }

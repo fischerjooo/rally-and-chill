@@ -37,7 +37,7 @@ test('even a long idle return must earn every mode, beginning with a single engi
   noModes(g);
   assert(!t.claim(0));
   assert(t.buy(0)&&t.claimable(0));
-  assert.deepEqual(controls(g),['Garage','Claim bolt','Drive settings','Jobs and earnings']);
+  assert.deepEqual(controls(g),['Garage','Claim bolt','Drive settings','Open quests']);
   g.play(150,1);
   assert(!c.has('camera')&&!c.has('boost')&&!c.has('cups')&&!t.promote());
   assert(t.claim(0)&&c.has('camera'));
@@ -112,11 +112,11 @@ test('first fit keeps both the next goal and the next purchase in reach',()=>{
   g.button('Buy engine').click();
   assert(!t.can(0));
   g.button('Garage').click();
-  g.button('Drive to first job').click();
+  g.button('Drive to first task').click();
   g.play(30,1);g.placeButtons();
   g.button('Garage').click();
-  g.button('View first job').click();
-  g.button('claim job').click();
+  g.button('View first task').click();
+  g.button('claim task').click();
   assert.equal(t.data.bolts,1);
   assert(!t.claim(0));
 });
@@ -149,7 +149,7 @@ test('the compact garage keeps its purchase, drive and close targets thumb-sized
   for(const [width,height] of [[320,568],[568,320],[390,844]]){
     const g=game({width,height,data:{earned:28,wallet:16,level:[1]}});
     g.placeButtons();g.button('Garage').click();
-    for(const name of ['Drive to first job','Buy engine','Back to drive']){
+    for(const name of ['Drive to first task','Buy engine','Back to drive']){
       const {w,h}=g.button(name).padBox;
       assert(w>=44&&h>=44,name+' '+width+'×'+height);
     }
@@ -208,7 +208,7 @@ test('queued repeat taps use input time and leave a later Garage press available
 test('first distance payout replaces the meter once and keeps Jobs accessible',()=>{
   const g=game({width:320,height:568,data:{earned:60,km:1,level:[1],progress:[1]}});
   const t=g.Trip;
-  assert(controls(g).includes('Jobs and earnings'));
+  assert(controls(g).includes('Open quests'));
   const claim=g.button('Claim bolt'),before=t.data.wallet,payout=t.reward(0);
   assert(claim.padBox.w>=44&&claim.padBox.h>=44);
   assert.match(claim["aria-description"],/credits and one bolt/);
@@ -221,7 +221,7 @@ test('first distance payout replaces the meter once and keeps Jobs accessible',(
   claim.click();claim.click();
   assert.equal(t.data.wallet,before+payout);
   assert.match(g.window.document.getElementById('receipt').textContent,/Rookie/);
-  assert.match(g.button('Jobs and earnings')['aria-label'],/Journey.*cockpit/i);
+  assert.match(g.button('Open quests')['aria-label'],/Quest.*cockpit/i);
   assert.equal(t.data.bolts,1);
   assert.equal(g.reload().Trip.data.jobs[0],1);
   assert(!controls(g).includes('Claim bolt'));

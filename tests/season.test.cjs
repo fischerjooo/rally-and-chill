@@ -37,7 +37,7 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
   tab.placeButtons();
   const t = tab.Trip, d = t.data;
   const before = tab.saved();
-  click(tab, 'Jobs and earnings','New Game+','Review New Game+','Cancel New Game+');
+  click(tab, 'Open quests','New Game+','Review New Game+','Cancel New Game+');
   assert.deepEqual(tab.saved(), before);
   assert.equal(t.legacy.award(), 2);
   click(tab, 'Review New Game+', 'Start New Game+');
@@ -74,7 +74,7 @@ test('reviewing and cancelling New Game+ does nothing, then retirement banks onl
   assert.equal(Trip.prestige(), false);
   near(Trip.photoFactor(), 1.5);
   next.placeButtons();
-  click(next,'Jobs and earnings','New Game+','Legacy tuning','Upgrade power','Confirm power');
+  click(next,'Open quests','New Game+','Legacy tuning','Upgrade power','Confirm power');
   assert.equal(next.saved().medals, 1);
   assert.equal(next.saved().perks[0], 1);
   assert.equal(Trip.legacy.select(2), false);
@@ -144,7 +144,7 @@ test('offline distance counts toward one tracked stage with a single payout acro
   assert(t.stages.ready());
   const before=t.data.wallet, prize=t.stages.reward(0);
   returning.placeButtons();
-  click(returning,'Jobs and earnings','Rally stages','Claim stage');
+  click(returning,'Open quests','Rally stages','Claim stage');
   near(t.data.wallet, before+prize);
   assert.equal(t.data.bolts, 3);
   assert.equal(s.state.kits, 1);
@@ -244,13 +244,13 @@ test('champions can preview Proto or track their sponsor without retiring',()=>{
   const g=game({data:{season:3,cup:8,model:3,finishes:[0,0,1],stage:0,medals:4,won:true,finishTime:8000}});
   const d=g.Trip.data;
   g.placeButtons();
-  click(g,'Jobs and earnings');
-  g.button('Progression path');g.button('view finish');
+  click(g,'Open quests');
+  g.button('Unlock guide');g.button('view finish');
   click(g,'Preview Proto');
   g.button('Locked Proto');g.button('Review New Game+');
-  click(g,'Career journey','Track sponsor stage');
+  click(g,'Quests','Track sponsor stage');
   assert.equal(d.stage,2);
-  click(g,'Career journey','Keep driving');
+  click(g,'Quests','Keep driving');
   assert.equal(d.season,3);assert.equal(d.medals,4);assert.equal(d.cup,8);
   assert.equal(d.model,3);assert.equal(d.finishTime,8000);
   assert.equal(g.Trip.legacy.sponsor(),0);
@@ -259,7 +259,7 @@ test('champions can preview Proto or track their sponsor without retiring',()=>{
 test('a cleared champion sponsor offers optional rally practice without spending a bolt',()=>{
   const g=game({data:{season:4,cup:8,model:4,won:true,finishes:[2],bolts:9}});
   g.placeButtons();
-  click(g,'Jobs and earnings','Browse rally courses');
+  click(g,'Open quests','Browse rally courses');
   g.button('Free practice');
   assert.equal(g.Trip.data.bolts,9);
   assert.equal(g.Trip.data.season,4);
@@ -268,7 +268,7 @@ test('a cleared champion sponsor offers optional rally practice without spending
 
 test('keyboard champion choices land on the preview and the tracked stage',()=>{
   const g=game({data:{season:3,cup:8,model:3,won:true,stageProgress:[4]}});
-  g.window.bindHUDKeys();g.placeButtons();click(g,'Jobs and earnings');
+  g.window.bindHUDKeys();g.placeButtons();click(g,'Open quests');
   g.window.emit('keydown',{key:'Tab'});
   function follow(label,next){
     const b=g.button(label);
@@ -278,7 +278,7 @@ test('keyboard champion choices land on the preview and the tracked stage',()=>{
   follow('Preview Proto','Locked Proto');
   follow('Review New Game+','Cancel New Game+');
   follow('Cancel New Game+','Locked Proto');
-  click(g,'Career journey');
+  click(g,'Quests');
   follow('Track sponsor stage','Track pace setter');
   assert(g.Trip.stages.ready(0));
   assert.equal(g.Trip.data.stage,2);
@@ -290,7 +290,7 @@ test('collect all matches individual rewards, keeps selection and persists once'
   const a=game({data}),b=game({data}),t=a.Trip,u=b.Trip;
   const inspect=g=>{const d=g.Trip.data;return JSON.stringify([d.jobs,d.progress,d.stageProgress,d.finishes,d.stage,d.run,d.left,d.bolts,d.wallet,d.earned,d.tourCR,d.crate,d.haul,g.Service.state.kits])};
   const before=a.saved().revision;
-  a.placeButtons();click(a,'Jobs and earnings','Jobs list','Collect all');
+  a.placeButtons();click(a,'Open quests','Tasks','Collect all');
   for(let i=0;i<3;i++)assert(u.claim(i));
   for(const i of [0,1]){u.stages.choose(i);assert(u.stages.claim())}
   u.stages.choose(2);assert(u.collect());
@@ -356,7 +356,7 @@ test('champions collect banked stages and see optional sponsor progress before r
   const t=g.Trip,hud=()=>t.career.hud();
   assert.equal(hud().label,'claim stage');
   g.placeButtons();
-  click(g,'Jobs and earnings','Track sponsor stage','Career journey');
+  click(g,'Open quests','Track sponsor stage','Quests');
   assert.equal(hud().label,'claim stage');
   const claim=g.button('Claim stage');
   claim.click();claim.click();
@@ -383,7 +383,7 @@ test('an optional sponsor leaves passive progress and the next season intact',()
   const t=g.Trip;
   assert.equal(t.career.hud().label,'sponsor 0/2');
   assert(!t.career.hud().ready);
-  g.placeButtons();click(g,'Jobs and earnings','Keep driving');
+  g.placeButtons();click(g,'Open quests','Keep driving');
   assert.equal(t.data.stage,1);
   assert.equal(t.data.stageProgress[1],2);
   assert(t.prestige());
@@ -414,7 +414,7 @@ test('a full World Tour rewards earnings once, including credits already spent',
 
 test('a champion may resume passive distance after a sponsor without losing tracked work',()=>{
   const g=game({data:{season:3,cup:8,won:true,stage:2,finishes:[9,0,2],stageProgress:[2,0,1]}});
-  g.placeButtons();click(g,'Jobs and earnings','Track Long Road');
+  g.placeButtons();click(g,'Open quests','Track Long Road');
   assert.equal(g.Trip.data.stage,0);
   const t=g.reload().Trip;
   assert.equal(t.data.stage,0);
@@ -438,11 +438,11 @@ test('failed World Tour retirement keeps the optional bonus and banked stages',(
 
 test('the road names the champion action and a banked stage takes priority over NG+',()=>{
   const g=game({data:{season:3,cup:8,won:true,model:3,finishes:[9,0,2],stage:0}});
-  const road=()=>{g.placeButtons();return g.button('Jobs and earnings')['aria-label']};
-  assert.match(road(),/Journey.*NG\+.*medals/);
+  const road=()=>{g.placeButtons();return g.button('Open quests')['aria-label']};
+  assert.match(road(),/Quest.*NG\+.*medals/);
   g.Trip.data.stageProgress[0]=g.Trip.stages.target(0);
-  assert.match(road(),/Journey.*claim stage/);
-  click(g,'Jobs and earnings');
+  assert.match(road(),/Quest.*claim stage/);
+  click(g,'Open quests');
   g.button('Claim stage');
   assert.equal(g.Trip.data.season,3)
 });
@@ -485,7 +485,7 @@ test('a cleared sponsor points to the next medal without switching stages or pay
   for(const clears of [2,5,8,9]){
     const g=game({data:{season:3,cup:8,won:true,earned:4e14,tourCR:3e12,finishes:[clears-2,0,2],stage:0}});
     const t=g.Trip,award=t.legacy.award();
-    g.placeButtons();click(g,'Jobs and earnings');
+    g.placeButtons();click(g,'Open quests');
     const hint=g.button('Preview Proto')['aria-description'];
     assert.match(hint,clears===9?/22t CR for \+1 NG\+ medal/:/1 stage for \+1 NG\+ medal/);
     assert.equal(t.data.stage,0);
@@ -529,7 +529,7 @@ test('tuning preview warns before permanent capped spending and retains the bene
     shop:[1,1,3,0],level:[50,50,6,12,12,12,12,12,12,8],builds:[[5,4,4,3,4,3,3,1,1,1,1,1]]}});
   const t=g.Trip;
   assert.equal(t.legacy.effect(1),'24h 100% cap');
-  g.placeButtons();click(g,'Jobs and earnings','New Game+','Legacy tuning','Select endurance','Upgrade endurance');
+  g.placeButtons();click(g,'Open quests','New Game+','Legacy tuning','Select endurance','Upgrade endurance');
   assert.match(g.button('Confirm endurance')['aria-description'],/2 medals.*24h 100% cap.*NG\+/);
   click(g,'Cancel tuning');
   assert.equal(t.data.medals,11);
@@ -547,7 +547,7 @@ test('tuning preview shows only remaining room and disables unaffordable or fini
   const t=g.Trip;
   assert.equal(t.cap(),23);
   assert.equal(t.legacy.effect(1),'+1h');
-  g.placeButtons();click(g,'Jobs and earnings','New Game+','Legacy tuning','Select power');
+  g.placeButtons();click(g,'Open quests','New Game+','Legacy tuning','Select power');
   assert.equal(String(g.button('Upgrade power')['aria-disabled']),'true');
   click(g,'Select endurance');
   assert.equal(String(g.button('Upgrade endurance')['aria-disabled']),'true');
@@ -561,7 +561,7 @@ test('champion forecast separates the permanent drive factor from the current ca
       medals:3,perks:[5,4,2],finishes:[9,0,2],wallet:3.7e14}});
     const t=g.Trip;
     near(t.legacy.bonus(),2.45*(model?1:1.15));
-    g.placeButtons();click(g,'Jobs and earnings','New Game+');
+    g.placeButtons();click(g,'Open quests','New Game+');
     const quote=g.button('Review New Game+')['aria-description'];
     assert.match(quote,/2\.45.*2\.53/);
     assert.match(quote,/3.*11.*14 medals/);
@@ -578,9 +578,9 @@ test('champion forecast separates the permanent drive factor from the current ca
   }
 });
 
-for(const stages of [false,true])test('a repeated stage claim stays on '+(stages?'Stages':'Journey')+' until deliberate driving',()=>{
+for(const stages of [false,true])test('a repeated stage claim stays on '+(stages?'Stages':'Career')+' until deliberate driving',()=>{
   const g=game({data:{season:4,cup:8,won:true,finishes:[9,0,2],stageProgress:[8],bolts:10}});
-  g.placeButtons();click(g,'Jobs and earnings');
+  g.placeButtons();click(g,'Open quests');
   if(stages)click(g,'Rally stages');
   const drive=stages?'Drive stage':'Keep driving';
   const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,timeStamp,clientX:254,clientY:530});
@@ -596,7 +596,7 @@ for(const stages of [false,true])test('a repeated stage claim stays on '+(stages
 test('a rejected stage claim stays available on Stages and retries once',()=>{
   const g=game({data:{season:4,cup:8,won:true,finishes:[9,0,2],stageProgress:[8],bolts:10}});
   const storage=g.window.localStorage,write=storage.setItem;
-  g.placeButtons();click(g,'Jobs and earnings','Rally stages');
+  g.placeButtons();click(g,'Open quests','Rally stages');
   storage.setItem=()=>{throw Error('quota')};
   click(g,'Claim stage');
   assert.equal(g.Trip.data.bolts,10);
@@ -612,7 +612,7 @@ test('ordinary Journey claim cannot spend newly earned bolts on the replacement 
   const g=game({width:568,height:320,unlocked:true,data:{cup:1,km:80,wallet:50000,earned:50000,
     level:[1,1,1],trips:1,cards:[1,1],stageProgress:[4],skillTip:true,bolts:0}});
   const t=g.Trip;
-  g.placeButtons();click(g,'Jobs and earnings');
+  g.placeButtons();click(g,'Open quests');
   const tap=timeStamp=>g.button(t.career.goal().action).emit('click',{detail:1,clientX:480,clientY:284,timeStamp});
   assert.equal(t.career.goal().id,'stage');
   tap(1000);
@@ -636,7 +636,7 @@ test('capped champions preview the nearest route star without rerouting, paying 
       cup:8,visits,finishes:[9,0,2],perks:[20,8,10],pin:0}});
     const t=g.Trip,d=t.data,before=t.mastery();
     g.placeButtons();
-    click(g,'Jobs and earnings','Preview pine forest');
+    click(g,'Open quests','Preview pine forest');
     assert.equal(d.pin,0);
     assert.equal(d.wallet,35000);
     assert.equal(d.season,3);

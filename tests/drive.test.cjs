@@ -167,7 +167,7 @@ test('camera tour yields to manual zoom, then rejoins after a 14s idle window', 
   assert.equal(look.zoom, 1);
   nextCamera(4, true);
   assert.equal(drive.cam, 4);
-  assert.equal(look.reader, false);
+  assert.equal('reader' in look,false);
   assert.equal(zoomCamera(-20), .7);
   assert.equal(game({unlocked:true, reducedMotion: true}).tourShot(60), null);
 });

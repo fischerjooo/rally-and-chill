@@ -10,7 +10,7 @@ The animated welcome plays once over the live drive. **Show me** steps through t
 
 Start at **86 km/h**. Your first engine raises cruise speed to **92 km/h**. Engine levels 4, 8, 12 and every sixth level after that add 1 km/h. Odd levels of rally tyres and the aero wing each add another 1 km/h. A fully upgraded car cruises at **113 km/h** on the standard setting. Timed races keep their own physics.
 
-The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy it on the road. At 1 km, tap **Claim bolt** beside Garage to collect your credits and first bolt. Your cyan bolt count stays beside CR even at zero. Cargo still on the crew truck is separate. Spend bolts on Cup entry, crew upgrades or paid Rally runs. The branching icon shows unspent skill points once Skills opens. Look for kits in Pit or Car, and current-season Cups in Journey.
+The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy it on the road. At 1 km, tap **Claim bolt** beside Garage to collect your credits and first bolt. Your cyan bolt count stays beside CR even at zero. Cargo still on the crew truck is separate. Spend bolts on Cup entry, crew upgrades or paid Rally runs. The branching icon shows unspent skill points once Skills opens. Look for kits in Pit or Car, and current-season Cups in Quests.
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
@@ -19,7 +19,7 @@ The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy i
 
 New features appear with a matching symbol and a short tip. At 1 km with the engine fitted, tap **CR → path** to revisit tips and see the next requirement. Use the arrows to browse milestones. Looking ahead never spends credits.
 
-These distances measure exploration. It waits for the engine, the first job and the first two plates. Wallet income and actual mileage continue while you are away. A full reset brings back the same quiet start.
+These distances measure exploration. It waits for the engine, the first task and the first two plates. Wallet income and actual mileage continue while you are away. A full reset brings back the same quiet start.
 
 Tap the **small car on the dashboard** to inspect a repair. Green means healthy. Yellow and red show increasing wear. Ignored repairs gradually reduce passive income by up to 40% across all five parts.
 
@@ -62,15 +62,15 @@ In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the 
 
 Tap the navigator’s bend call while the arrow is visible for extra CR and a short burst when the burst is ready and no road event is running. A late tap during the remaining call window still pays the ordinary reward and charges Boost. You can also leave the car cruising.
 
-After the first kilometre, tap the **objective beside your balance** to open Journey. The stripe tracks the current goal. A green action is ready. The wallet still opens Journey too.
+After the first kilometre, tap the **objective beside your balance** to open Quests. The stripe tracks the current goal. A green action is ready. The wallet still opens Quests too.
 
 In **Map**, look for the camera on a route missing from your current FM collection. A photo there advances the next Cup’s print requirement. Previewing leaves Auto tour running. Pin the route to stay, wait for the view to settle and tap the camera. While saving, the road can also point out a nearby route or station star. Time on that road or station builds up across visits. Each star adds 2.5 percentage points to the journal multiplier. The preview quotes the resulting base CR/s at your current setup. There is no second claim.
 
-Tap your balance to open **Journey**. Follow the checked milestones across the landscape to your next Cup. Recon cargo stays pending until you collect it. When several rewards are ready later in the career, **Collect all** shows the payout separately from the bolts you already hold. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
+**Quests** guide you to the next Cup. **Tasks** repeat for CR and bolts. **Milestones** shows the Cups you have won and the requirements for the next one. Recon cargo stays pending until you collect it. When several rewards are ready later in the career, **Collect all** shows the payout separately from the bolts you already hold. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
 
 **Drive** after a build to see how cruise income changed. For the next kilometre the meter counts credits earned from driving, including Boost. You already own those credits. Stopping the test or reloading costs nothing.
 
-Once stages unlock, **Collect all** banks ready jobs, stages and crew cargo together. Each individual claim remains available on its own screen.
+Once stages unlock, **Collect all** banks ready tasks, stages and crew cargo together. Each individual claim remains available on its own screen.
 
 ## Reading the garage
 
@@ -87,17 +87,17 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 | High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km. The purple **Skill** star shows unspent points earned from CR ranks, every three jobs, every five prints and every five trips. Scenic route stars increase income separately. Each point stays spent until you ascend or start a new game. Team builds at 38 km are for car parts. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km. The purple **Skill** star shows unspent points earned from CR ranks, every three tasks, every five prints and every five trips. Scenic route stars increase income separately. Each point stays spent until you ascend or start a new game. Team builds at 38 km are for car parts. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Career → Milestones** for exact requirements.
 
 ## Ascension and resets
 
 Tap **Set (or the title) → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. If a permanent song is affordable, tap the car banner to review it before your wallet resets. Reviewing spends nothing. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
 
-- **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
+- **New season** starts your wallet, parts, skills, bolts, wear, tasks, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
-- After fully tuning your car and completing the sponsor goal as champion, **Journey → Route star** previews the unlocked route closest to another star. Pin it to change roads. Each star adds 2.5 percentage points to your journal bonus and survives ascension. On the road, a gold star shows how much base CR per second that star adds with your current setup. The permanent bonus scales with your car. Ready stage rewards come first.
-- **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to jobs, stages, crew and Rally CR while equipped.
-- **World Tour earnings** give one extra medal at ascension if you complete all eight cups and earn 250 billion CR that season. Credits you spend still count. The two sponsor medals are separate. After clearing the sponsor, choose **Long Road** from Journey to earn stage progress while away. Switching keeps your partial work.
+- After fully tuning your car and completing the sponsor goal as champion, **Quests → Route star** previews the unlocked route closest to another star. Pin it to change roads. Each star adds 2.5 percentage points to your journal bonus and survives ascension. On the road, a gold star shows how much base CR per second that star adds with your current setup. The permanent bonus scales with your car. Ready stage rewards come first.
+- **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to tasks, stages, crew and Rally CR while equipped.
+- **World Tour earnings** give one extra medal at ascension if you complete all eight cups and earn 250 billion CR that season. Credits you spend still count. The two sponsor medals are separate. After clearing the sponsor, choose **Long Road** from Quests to earn stage progress while away. Switching keeps your partial work.
 - **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
 
 ## Controls
