@@ -265,9 +265,10 @@ function createCareer(d,saveChange){
     if(view!==undefined)return item('print'+view,'Club postcards',1,2,'prints',
       'Photo  •  '+drive.places[view],drive.auto?'Wait for tour or pin route':'Pin route or resume tour',
       'view route',visit=>visit(4,view),'Club photo');
-    if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
+    const clubPrints=i===1&&!d.season&&t.gallery()>=target[1][2];
+    if(!clubPrints&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
-    if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
+    if(i===1&&(!clubPrints||d.trips)&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
@@ -282,11 +283,11 @@ function createCareer(d,saveChange){
     const claim=j=>item('job'+j,t.tasks[j]+' job',d.progress[j],t.goal(j),j?'':'km',
       '+1 bolt and '+t.fmt(t.reward(j))+' CR',teaser,'claim job',()=>t.claim(j),'claim job');
     if(!has('cups')||i===1&&!has('crew')){
-      const [key,need,name]=trail();
+      const [key,need,name]=clubPrints?['crew',gates.crew,'crew']:trail();
       const calls=key==='boost'&&d.level[1];
       const title=calls?'bend calls':name;
-      return item('discover','next  •  '+title,d.explored,need,'km',
-        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',calls?'Tap car to get there faster':i?'Crew brings back bolts':'Save your bolt for Rookie',drive.pause?'View road':'Keep driving',(_,__,go)=>go(),(calls?'calls':name)+'  '+need+' km')
+      return item(clubPrints?'discoverCrew':'discover',clubPrints?'Club  •  unlock crew':'next  •  '+title,d.explored,need,'km',
+        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',clubPrints?'Club needs one crew trip':calls?'Tap car to get there faster':i?'Crew brings back bolts':'Save your bolt for Rookie',drive.pause?'View road':'Keep driving',(_,__,go)=>go(),(calls?'calls':name)+'  '+need+' km')
     }
     if(d.bolts<fee){
       const job=[0,1,2].find(t.claimable);

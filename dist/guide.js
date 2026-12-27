@@ -53,7 +53,7 @@ const Guide=(()=>{
     if(id.startsWith('part'))return Trip.actions[+id.slice(4)]||'garage';
     if(id==='discover')return C.trail()?.[3]||'map';
     return ({fuel:'fuel',tune:'settings',finish:'star',plus:'star',cup:'flag',garage0:'engine',garage2:'camera',
-      skill:'skills',collect:'nut',send:'crew',stage:'peak',bolts:'nut',trips:'crew',build:'garage',save:'coin',drive:'map'})[id]||'flag'
+      skill:'skills',discoverCrew:'crew',collect:'nut',send:'crew',stage:'peak',bolts:'nut',trips:'crew',build:'garage',save:'coin',drive:'map'})[id]||'flag'
   }
   const announce=text=>{$('coach').textContent=text};
   let fresh=false,card,age=0,last=0;

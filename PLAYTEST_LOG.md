@@ -2366,3 +2366,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S119 fresh independent holistic assessment of fun, pacing and hierarchy. Target the most significant verified player issue.
 
 **Checkpoint** 118 passes and 184 improvements including inherited work pending independent review, green validation and public replay.
+
+### S119 · From two postcards to Club
+
+- **Problem** High guidance priority. Both fresh saves showed “Club prints 2/2” alongside “dash cam”. Club still needed 1 trip, 20 km total, 3 bolts and 20,000 CR. Automation was optional and spending on it would delay the fee.
+- **185** After both unique prints in the first Club run, Journey points to Crew at 9 km with remaining distance, the crew icon and the reason for the trip. FM still opens at 7 km. Dispatch remains deliberate. Defer the optional skill suggestion until a trip is complete and keep dash cam available in Garage. No prices, payouts, unlocks or save fields changed.
+- **Replay** Fresh browser runs at 320×568 touch/reduced motion and 1280×720 mouse, using accelerated driving intervals. Compared the original prompt with the replacement, caught and corrected an FM icon mismatch, then followed Keep driving → Send recon. Verified active dispatch and reloaded with two prints and no dash cam. Veteran pin and touring saves persisted. Both starting print orders, 9 km unlock and unspent skill points at 12 km covered by regression tests. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S120 follow the first Recon return and verify that its pending bolts, the remaining fee and optional spending make sense together.
+
+**Checkpoint** 119 passes and 185 improvements including inherited work pending review, green validation and public replay.
