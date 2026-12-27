@@ -88,7 +88,14 @@ function glyph(id,c){
     case 'play':for(let i=0;i<=5;i++)box(3+i,1+i,2,12-i*2);break;
     case 'close':line(2,2,10,10,2);line(10,2,2,10,2);break;
     case 'check':line(1,6,5,10,2);line(5,10,11,2,2);break;
-    case 'skills':case 'stars':
+    case 'skills':
+      // Four-point amethyst, distinct from the gold route star.
+      for(let y=0;y<13;y++){
+        const half=[0,0,1,1,2,4,6][6-Math.abs(y-6)];
+        box(6-half,y,1+half*2,1)
+      }
+      box(5,5,3,3,'#fff8ff');box(11,0,1,3);box(10,1,3,1);break;
+    case 'stars':
       line(2,10,7,6);line(7,6,7,2);line(7,6,11,11);box(5,0,4,4);box(0,9,4,4);box(10,9,4,4);box(6,5,3,3);break;
     case 'jobs':
       box(2,2,10,12);cut(3,3,8,10);box(5,0,4,4);
@@ -421,7 +428,7 @@ function placeButtons(){
 }
 // Only owned or previously spent bolts reveal the counter. Cargo is pending.
 function boltBalance(d){return d.bolts||d.seenBolts||d.cup||d.season||d.shop.some(Boolean)}
-let totals,flash=0;
+let totals,flash=0,skillBalance,skillFlash=0;
 function money(r,y,maxW,mini=false,heading){
   const d=Trip.data,kits=Service.state.kits,small=mini||maxW<202;
   const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
@@ -429,9 +436,13 @@ function money(r,y,maxW,mini=false,heading){
   const h=small?15:19,n=Trip.fmt(d.bolts),boltW=bolts?min(maxW*.46,20+n.length*h*.83):0;
   const divide=r-boltW;
   const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));
-  const pts=Trip.career.has('skills')?Trip.availablePoints():0;
+  const unlocked=Trip.career.has('skills'),pts=unlocked?Trip.availablePoints():0;
+  if(pts!==skillBalance){
+    if(skillBalance!=null&&!reduce)skillFlash=performance.now()+900;
+    skillBalance=pts
+  }
   const star=Trip.notice.scenic&&performance.now()<Trip.notice.until;
-  const counts=[d.bolts,kits,d.cup,pts].join();
+  const counts=[d.bolts,kits,d.cup].join();
   if(counts!==totals){
     if(totals&&!reduce)flash=performance.now()+720;
     totals=counts
@@ -443,7 +454,7 @@ function money(r,y,maxW,mini=false,heading){
   }
   if(pulse)rect(r-maxW,y+h+1,maxW*pulse,2,cyan);
   const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
-  const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(pts?held(pts,'skill point'):'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
+  const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(unlocked?held(pts,'skill point')+' (Skill stars)':'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
   if(button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
   type(cash,divide,y,h,gold,maxW-boltW,1);
   if(bolts){
@@ -452,11 +463,12 @@ function money(r,y,maxW,mini=false,heading){
   }
   const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&d.cup;
   const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 cups':velocity;
-  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,heading?maxW*.48:!mini&&pts?maxW*.6:maxW,1);
+  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
   if(mini)return type(heading||'',r-maxW,ty,12,lavender,maxW*.48);
-  if(pts){
-    icon('skills',r-maxW,ty,12,lavender);
-    type(pts,r-maxW+16,ty,12,lavender,maxW*.38-16)
+  if(unlocked){
+    const lift=sin(Math.PI*clamp((skillFlash-performance.now())/900))*3;
+    icon('skills',r-maxW-lift,ty-lift,13+2*lift,lavender);
+    type('Skill '+pts,r-maxW+16,ty,12,pts?lavender:ash,maxW*.47-16)
   }
   if((Trip.notice.away||Trip.notice.scenic||Trip.notice.road!=null||Trip.fitted.star)&&performance.now()<Trip.notice.until)return;
   if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
@@ -592,7 +604,7 @@ function conditionButton(x,y,w,h,small,filling){
   const n=Service.pending(),loss=filling?0:Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
   statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
-  if(loss)type('-'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
+  if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
   const fuel=Trip.data.fuel/Trip.capacity;
   if(filling)return;
   if(Trip.fuelFactor()<1){

@@ -116,7 +116,7 @@ const Book=(()=>{
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
@@ -301,7 +301,7 @@ const Book=(()=>{
       const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       const count=i===1?free:0,raise=i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
-      pic(names[i],center-side/2-(count?8:0),ty+max(4,(th-37)/2)+raise,side,raise?gold:ink);
+      pic(names[i],center-side/2-(count?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
       if(count){
         text(T.fmt(count),center+4,ty+8,12,i===1?lavender:cyan,tw/2-6);
         if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points')
@@ -516,10 +516,18 @@ const Book=(()=>{
       if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
-      const depth=skillRows(),strip=26;
+      const depth=skillRows(),strip=mh>180?46:26;
       if(skill>=depth*3)skill=0;
-      text(points+(points===1?' point':' points'),X,top+6,13,green,mw*.34);
+      pic('skills',X,top+4,16,lavender);
+      text('Skill '+points,X+20,top+6,13,lavender,mw*.34-20);
       text('Fixed until ascension',X+mw,top+6,13,white,mw*.63,1);
+      if(strip>26){
+        const rank=T.rank(),milestones=T.skillTotal()-rank;
+        const total=rank+milestones,spent=total-extra-points;
+        const source=extra||spent?total+' earned  •  '+spent+' spent'+(extra?'  •  '+extra+' Veteran':''):
+          rank+' from CR'+(milestones?'  •  '+milestones+' from jobs, trips and prints':' ranks');
+        text(source,X,top+26,12,mute,mw)
+      }
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
@@ -533,6 +541,10 @@ const Book=(()=>{
         const y=v+b/2+(b>62?11:0);
         if(b>62)pic(locked?'lock':['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i],
           u+a/2-9,y-34,18,locked?edge:tint);
+        if(draw&&b>=69&&skillPulse?.i===i){
+          const phase=clamp((now-skillPulse.at)/540);
+          if(phase<1)pic('skills',u+a/2-8,v+4+phase*max(0,b*.22-18),16,lavender)
+        }
         text(T.skills[i],u+a/2,y-10,min(13.5,b*.34),locked?mute:tree[i]?tint:white,a-9,.5);
         if(i>=3)box(u+a*.5-1,v-gap,2,gap,locked?edge:tint);
         const n=T.caps[i],bw=min(14,(a-27)/n);
@@ -540,7 +552,7 @@ const Book=(()=>{
           const left=u+a/2+(bw+3)*(l-n/2);
           box(left,y+8,bw,3,l<tree[i]?tint:edge);
           if(draw&&skillPulse?.i===i&&skillPulse.rank===l){
-            const fade=1-(now-skillPulse.at)/300;
+            const fade=1-(now-skillPulse.at)/540;
             if(fade<=0)skillPulse=null;
             else{
               ui.save();ui.globalAlpha*=fade;
@@ -564,7 +576,7 @@ const Book=(()=>{
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
-      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque  •  1 pt':points?'Spend 1 point':'No points',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
+      action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);
@@ -604,7 +616,7 @@ const Book=(()=>{
           const cx=X+mw*(i?.75:.25),ink=i?cyan:gold,size=min(26,height*.2);
           pic(i?'nut':'coin',cx-size/2,top+height*.29,size,ink);
           text(i?T.fmt(d.crate)+' bolts':T.fmt(d.haul)+' CR',cx,top+height*.58-7,18,ink,mw*.48,.5);
-          text(i?shop?'Crew upgrades':'Cup entry':'Car upgrades',cx,top+height*.83-6,12,light,mw*.47,.5)
+          text(i?'Cup entry':'Car upgrades',cx,top+height*.83-6,12,light,mw*.47,.5)
         }
       }else if(browse)for(let i=0;i<4;i++){
         const R=rows(i,2,2,0,height),[u,v,a,b]=R,price=T.shopCost(i);
@@ -977,7 +989,7 @@ const Book=(()=>{
     if(draw){
       const gapTop=portrait?y-(T.notice.plate?42:36):hh-50;
       if(T.notice.away&&performance.now()<T.notice.until)return;
-      if(!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
+      if(!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }
   function mount(){drag=null;lastKey=signature();compose(false)}

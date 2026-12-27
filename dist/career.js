@@ -254,6 +254,11 @@ function createCareer(d,saveChange){
     const item=(id,title,have,need,unit,hint,next,action,run,label=title)=>
       ({id,title,have,need,unit,hint,next,action,run,label});
     if(i===8&&done())return item('finish','World champion',8,8,'cups','Gold trim unlocked','Keep driving or race another year','view finish',(_,open)=>open(7),'champion');
+    if(stages()&&(!t.eligible()||t.canPrestige())){
+      const r=rewards();
+      if(r.total>1)return item('bank','rewards ready',d.bolts,target[3][2],'bolts held',r.list,
+        '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
+    }
     if(t.canPrestige()&&(!d.early||i===8)){
       const n=chapter(),gift=gifts[n],car=t.legacy.models[n+1];
       return item('plus','season clear',i,i>t.requiredCups()?8:t.requiredCups(),'cups',gift?'next car  •  '+car:'New Game+',
@@ -265,11 +270,6 @@ function createCareer(d,saveChange){
       i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for +25% CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
-    if(stages()){
-      const r=rewards();
-      if(r.total>1)return item('bank','rewards ready',d.bolts,fee,'bolts held',r.list,
-        '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
-    }
     if(!d.level[0]&&!i)return item('garage0','fit the engine',d.wallet,12,'CR','engine  •  +0.65 base CR/s',
       d.season?'rebuild for the next cup':'next  •  drive 1 km for a bolt','open garage',visit=>visit(0,0),'fit engine');
     if(!d.season&&!i&&!d.jobs[0])return item('job0','first kilometre',d.progress[0],1,'km','distance job  •  +1 bolt',

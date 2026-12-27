@@ -2,11 +2,11 @@
 // The roadbook opens at the next decision. Its canvas and accessible buttons
 // share rectangles. A reset always needs a separate, explicit review.
 const League=(()=>{
-  let fitted,stageReceipt,page=6,perk=0,quote=null,entered=0,stepIndex=0;
+  let banked,fitted,stageReceipt,page=6,perk=0,quote=null,entered=0,stepIndex=0;
   const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?','path'];
   function open(index=6){
     // Keep the offer stable through redraws, auto-purchases and rotation.
-    fitted=stageReceipt=null;
+    banked=fitted=stageReceipt=null;
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
     if(index===12)stepIndex=Guide.pathStart();
@@ -22,13 +22,14 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
-  function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model){
+  function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
     if(!draw)return;
     const t=reduce?0:performance.now()/1000;
-    panorama(drive.scene,x,y,w,h,sin(t*.18));
+    if(scenic)routeCard(drive.scene,x,y,w,h);
+    else panorama(drive.scene,x,y,w,h,sin(t*.18));
     const shade=ui.createLinearGradient(x,y,x+w,y);
     shade.addColorStop(0,'#120d25');shade.addColorStop(.58,'#120d25ba');shade.addColorStop(1,'#120d2511');
     box(x,y,w,h,shade);
@@ -71,7 +72,7 @@ const League=(()=>{
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
     const review=page===5||page>=9;
     const strip=min(44,max(34,mh*.16)),offset=review?0:strip+gap;
-    const slot=(i,n,columns=1)=>rows(i,n,columns,offset,mh-offset);
+    const slot=(i,n,columns=1)=>rows(i,n,columns,page===6?0:offset,mh-offset);
     const rewards=C.rewards();
     const lights=[rewards.jobs,rewards.kits,T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
@@ -100,11 +101,11 @@ const League=(()=>{
     const visible=[6,0,1,2,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
     const tw=(mw+3)/visible.length;
     if(!review)for(const [j,i] of visible.entries()){
-      const target=[X+tw*j,top,tw-3,strip],active=i===(page>=6?6:min(page,3));
+      const target=[X+tw*j,page===6?top+mh-strip:top,tw-3,strip],active=i===(page>=6?6:min(page,3));
       press('league'+i,['jobs','stages','cups','NG+'][i]||'tour',()=>open(i),
-        target,active?gold:white,active,nav[i]||'Career journey');
-      if(!active&&lights[i])box(target[0]+target[2]-7,top+2,4,4,accents[i]);
-      if(!active&&i===3)box(target[0],top+strip-2,target[2]*clamp(d.cup/T.requiredCups()),2,lavender)
+        target,active?gold:white,active&&page!==6,nav[i]||'Career journey');
+      if(!active&&lights[i])box(target[0]+target[2]-7,target[1]+2,4,4,accents[i]);
+      if(!active&&i===3)box(target[0],target[1]+strip-2,target[2]*clamp(d.cup/T.requiredCups()),2,lavender)
     }
     const elapsed=reduce?2:max(0,(performance.now()-entered)/1000);
     // Primary actions live on the right. Reviews move the irreversible
@@ -180,36 +181,87 @@ const League=(()=>{
       // Keep the destination in view while the next action changes.
       const g=C.goal(),[x,y,w,h]=slot(0,1),high=floor(h*.45);
       const next=g.id==='plus',cup=T.series[d.cup],target=T.targets();
-      const title=next?L.models[d.season+1]||'New Game+':cup?cup+' cup':'champion';
-      const fee=next?'next season':cup&&C.has('cups')?T.fmt(target[4][2])+' CR + '+target[3][2]+(d.cup?' bolts':' bolt'):C.chapters[C.chapter()];
-      tile([x,y,w,high],'path','Progression path',()=>open(12),false,cyan);
-      poster(x,y,w,high,tools,title,fee,next?min(4,d.season+1):d.model);
+      const bank=g.id==='bank';
+      const fee=target[3][2],held=d.bolts;
+      const received=banked&&banked.cup===d.cup&&!bank;
+      const early=!d.season&&d.cup<2;
+      const ribbon=early&&h>=145?38:0;
+      const path=[x,y,w,high+ribbon];
+      tile(path,'path','Progression path',()=>open(12),false,cyan);
+      const title=cup?cup+' cup':C.done()?'champion':'All cups won';
+      const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
+      poster(x,y,w,high,tools,title,cup?price:C.chapters[C.chapter()],d.model,true);
       text('path >',x+w-8,y+high-14,11,white,w*.28,1);
-      const base=y+high,space=h-high,frac=g.need?clamp(g.have/g.need):1;
+      if(ribbon){
+        // The steps describe progress, not a second set of navigation.
+        const steps=d.cup?[
+          ['camera','Prints',T.gallery()>=2],['crew','Trip',d.trips>0],
+          ['nut','Bolts',held>=fee],['coin','CR',d.wallet>=target[4][2]]
+        ]:[
+          ['engine','Engine',!!d.level[0]],['nut','Bolt',held>0],
+          ['map',target[0][2]+' km',d.km>=target[0][2]],['coin','Entry',d.wallet>=target[4][2]]
+        ];
+        const active=steps.findIndex(s=>!s[2]),unit=w/steps.length,cy=y+high+10;
+        box(x,y+high,w,ribbon,'#171325');
+        for(const [i,[symbol,label,done]] of steps.entries()){
+          const cx=x+unit*(i+.5),tint=done?green:i===active?gold:muted;
+          if(i)box(cx-unit+12,cy-1,unit-24,2,done&&steps[i-1][2]?green:'#534859');
+          const size=i===active&&!reduce&&elapsed<3?16+2*sin(6*elapsed):15;
+          pic(done?'check':symbol,cx-size/2,cy-size/2,size,tint);
+          text(label,cx,cy+10,11,tint,unit-4,.5)
+        }
+        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',steps.map(([,title,done])=>title+(done?' complete':' ahead')).join('. '))
+      }
+      const base=y+high+ribbon,space=h-high-ribbon;
       box(x,base,w,space,low);
-      const size=min(19,space*.25);
+      const size=min(18,space*.26);
+      if(bank||received){
+        const amounts=bank?'+'+T.fmt(T.quoteAll())+' CR   +'+T.fmt(rewards.bolts)+' bolts'+(rewards.kits?'   +'+rewards.kits+(rewards.kits===1?' kit':' kits'):''):banked.amounts;
+        const left=max(0,fee-held-(bank?rewards.bolts:0));
+        const line=bank?rewards.list:'Added to your balance';
+        const outcome=!cup?'All cups won':left?(bank?'After collection  •  ':'')+left+' more bolts for '+cup:'Bolt fee covered'+(bank?' after collection':'');
+        const lift=bank&&!reduce&&elapsed<3?sin(elapsed*6)*2:0;
+        pic(bank?'jobs':'check',x+10,base+space*.14+lift,size,green);
+        text(line,x+size+17,base+space*.13,13,white,w-size-26);
+        text(amounts,x+10,base+space*.52,size,green,w-20);
+        if(cup)bar(x+10,y+h-6,w-20,held/fee,cyan);
+        desc(T.fmt(held)+(cup?' / '+fee:'')+' bolts held',outcome,'',cyan);
+        if(bank){
+          action('all','Collect all',()=>{
+            if(T.collectAll())banked={amounts:T.notice.text,cup:d.cup}
+          },true,null,'Collect all');
+          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
+        }else action('goal','View '+title,()=>open(2),true,['drive','drive',go,cyan,false,'Back to road'],'View cup requirements');
+        return
+      }
+      if(next){
+        const car=L.models[d.season+1]||'NG+';
+        const gapToCup=missing(target);
+        const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(Math.ceil(target[gapToCup][2]-target[gapToCup][1]))+' more '+target[gapToCup][0];
+        text('Keep racing',x+10,base+space*.13,size,green,w-20);
+        text(need,x+10,base+space*.54,13,white,w-20);
+        desc(car+'  •  +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
+        pair('continue',cup?'View '+cup:'View cups','View cup requirements',()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
+        return
+      }
+      const frac=g.need?clamp(g.have/g.need):1;
       pic(Guide.symbol(g.id),x+10,base+space*.12,size,cyan);
       text(g.id==='cup'?'Entry ready':g.title,x+size+18,base+space*.12,size,white,w-size-26);
       const value=g.unit==='km'?floor(min(g.have,g.need)*10)/10:g.unit==='L'?T.litres(g.have):T.fmt(min(g.have,g.need));
-      text(next?'+'+medals(L.award()):g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
-      bar(x+10,y+h-7,w-20,next?1:frac,green);
+      text(g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
+      bar(x+10,y+h-7,w-20,frac,green);
       const build=g.id==='skill'&&C.pack();
-      const claims=next&&C.stages()&&rewards.total>1;
+
       if(build){
-        desc(build.price+' CR  •  +'+Math.round((build.ratio-1)*100)+'% income','Or use 1 point for Torque','',cyan);
+        desc(build.price+' CR  •  +'+Math.round((build.ratio-1)*100)+'% income','Or 1 Skill star for Torque','',cyan);
         action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
         return
       }
       const side=C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
-        claims?['all','bank all',()=>T.collectAll(),green,false,'Collect all']:
         g.id.startsWith('discover')||g.id==='drive'?null:['drive','drive',go,cyan,false,'Back to road'];
-      if(g.id==='bank'){
-        let cr=d.haul;
-        for(let i=0;i<3;i++)if(T.claimable(i))cr+=T.reward(i);
-        S.names.forEach((_,i)=>{if(S.ready(i))cr+=S.reward(i)});
-        g.next='+'+T.fmt(cr)+' CR '+g.next
-      }
-      desc(next?T.credits()+' CR resets on NG+':g.id==='cup'?'Pay entry fee for +25% CR':g.hint,receipt?T.notice.text:g.next,'',cyan);
+      const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
+      const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
+      desc(g.id==='cup'?'Pay entry fee for +25% CR':g.hint,tip,'',cyan);
       action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
@@ -493,5 +545,5 @@ const League=(()=>{
       },leave,'Erase all progression','Cancel erase')
     }
   }
-  return {draw,open,signature,title:()=>titles[page]};
+  return {draw,open,signature,received:()=>page===6&&banked?.amounts===Trip.notice.text,title:()=>titles[page]};
 })();

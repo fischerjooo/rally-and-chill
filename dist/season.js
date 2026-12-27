@@ -62,7 +62,7 @@ function createSeason(d) {
   const target = i => Math.ceil(goal(i));
   const ready = (i=d.stage) => Trip.career.stages()&&d.stageProgress[i]>=target(i);
   const multiplier = () => d.season>=3?2:1;
-  const reward = i => multiplier()*Math.ceil(Trip.baseRate()*[55,30,85,65][i]*Trip.payout());
+  const reward = (i,rate=Trip.baseRate()) => multiplier()*Math.ceil(rate*[55,30,85,65][i]*Trip.payout());
   const bolts = () => [3,2,5,4].map(n=>n*multiplier());
   function choose(i) {
     if (!Trip.career.stages()||!Number.isInteger(i)||!names[i]) return false;
