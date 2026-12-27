@@ -25,7 +25,7 @@ const RallyApp = (() => {
   const touches=new Set();
   function input(event){
     if(event.type==='pointerup'||event.type==='pointercancel')touches.delete(event.pointerId);
-    if(panel.contains(event.target))return;
+    if(event.composedPath().includes(panel))return;
     if(event.type==='pointerdown')touches.add(event.pointerId);
 
     quiet=performance.now()+550

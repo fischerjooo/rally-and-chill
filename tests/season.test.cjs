@@ -640,8 +640,8 @@ test('capped champions preview the nearest route star without rerouting, paying 
     assert.equal(d.pin,0);
     assert.equal(d.wallet,35000);
     assert.equal(d.season,3);
-    assert.match(g.button('Pin pine forest')['aria-description'],/Star in 00:09/);
-    click(g,'Pin pine forest');
+    assert.match(g.button('Drive here — pine forest')['aria-description'],/Star in 00:09/);
+    click(g,'Drive here — pine forest');
     assert.equal(d.pin,1);
     g.play(16);
     assert.equal(t.mastery(),before+1);

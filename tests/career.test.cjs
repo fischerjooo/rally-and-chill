@@ -424,7 +424,7 @@ test('Club previews a missing second view without taking over the tour',()=>{
     assert(g.drive.auto);
     assert.equal(t.gallery(),1);
     assert.equal(d.wallet,350);
-    g.button(road?'Pin pine forest':'Stay here — Pin sunset valley').click();
+    g.button(road?'Drive here — pine forest':'Stay here — sunset valley').click();
     g.play(6);
     assert(t.snap());
     assert.equal(t.gallery(),2);

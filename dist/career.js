@@ -298,7 +298,7 @@ function createCareer(d,saveChange){
         'show camera',(_,__,go)=>{go();t.aimCamera(true)},'first photo');
     const view=clubView();
     if(view!==undefined&&view!==d.pin)return item('print'+view,'Club postcards',1,2,'prints',
-      'Photo  •  '+drive.places[view],drive.auto?'Wait for tour or pin route':'Pin route or resume tour',
+      'Photo  •  '+drive.places[view],drive.auto?'Auto tour or drive there':'Drive there or resume auto tour',
       'view route',visit=>visit(4,view),'Club photo');
     const clubPrints=i===1&&!d.season&&t.gallery()>=target[1][2];
     // Honour a deliberate route choice before offering automatic photography.
@@ -384,7 +384,7 @@ function createCareer(d,saveChange){
         if(scene(road)&&left<=wait&&left<=60){
           const place=drive.places[road];
           return item('scenic',place,Math.floor(seconds),Math.round(seconds+left),'s',
-            routeTask(road).detail+'  •  route star','Tour or pin while saving for '+t.series[i],
+            routeTask(road).detail+'  •  route star','Drive while saving for '+t.series[i],
             'view route',visit=>visit(4,road),place)
         }
       }
