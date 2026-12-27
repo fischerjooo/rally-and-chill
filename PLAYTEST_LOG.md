@@ -2188,3 +2188,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S102 assess the ten-tile Garage, navigation and tradeoffs between buying and saving for the next cup. Restore compressed headroom before adding complexity. Input timing, FM repeat uncertainty and late accumulation remain open.
 
 **Checkpoint** 101 passes and 162 improvements including inherited work pending independent review, green validation and public replay.
+
+### S102 · Picking the next Garage upgrade
+
+- **Problem and impact** High information load on a veteran save. Independent critique and paired captures showed eight competing levels, two unlock symbols, full condition and an unexplained running clock. It was hard to distinguish the current purchase from a future speed gain or tell whether tapping kits spent them.
+- **163** All ten parts stay directly selectable with names, relative progress and corner marks. Exact levels remain in selected details and accessible descriptions. Healthy Pit stops stay quiet. Warnings keep the action and earnings loss separate, including at 320px. The tradeoff is selecting a part to compare exact levels. Early two-part comparisons remain.
+- **164** Separate immediate income from a future speed milestone and distinguish earning missing kits from using available kits. Prices, rewards, skills and saves unchanged.
+- **Replay** Fresh first engine on 320 and 1280. Advanced disposable career on 320×568 and 568×320 touch and 1280×720 mouse. Compared Rack and Motor, bought engine 22 to 23, reloaded and opened Pit with empty fuel. Fixed a crowded warning after inspecting the first revision. Local artifacts pre102 and final102. Added control, description and kit transaction regressions. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S103 recover compressed headroom. Check asset transfer and offline integrity before accepting any build change. Revisit late wealth, FM timing and the unresolved 430 ms input sample.
+
+**Checkpoint** 102 passes and 164 improvements including inherited work pending independent review, green validation and public replay.

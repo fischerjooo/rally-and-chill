@@ -332,16 +332,16 @@ const Book=(()=>{
       if(pit){
         const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
         const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(64,strip*1.95);
-        const alert=lowFuel?'fuel':openJobs?openJobs+' due':timeText(Service.wait());
+        const alert=lowFuel?'Refuel':openJobs?openJobs+' due':'';
         tile([X,top,mw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
         if(draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
-        const health=Math.round(Service.condition()*100)+'%';
-        text(health,X+carW+13,top+strip*.5-6,13,hue,44);
-        if(wear)text('-'+wear+'% CR',X+carW+65,top+strip*.5-6,12,pink,mw-carW-170);
-        pic('garage',X+mw-92,top+strip*.5-8,16,hue);
-        text(alert,X+mw-9,top+strip*.5-6,13,hue,62,1);
+        const loss=wear?'-'+wear+'% CR':'';
+        if(!draw)buttons.at(-1).setAttribute('aria-description',Math.round(Service.condition()*100)+'% condition. '+alert+' '+loss);
+        text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,mw*.29);
+        if(wear)text(loss,X+mw*.47,top+strip*.5-6,12,pink,mw*.22);
+        text(alert||'>',X+mw-9,top+strip*.5-6,13,hue,mw*.19,1)
       }
-      // Compact names leave room for the part level on a five-wide grid.
+      // Show relative progress here and exact levels in the selected detail.
       const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
       const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
@@ -351,9 +351,8 @@ const Book=(()=>{
         const c=done?gold:selected?green:lev?light:mute;
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
-        const named=b>=74&&a>=54;
-        const side=min(34,a*.51,b*(named?.34:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.28:.36);
-        const info=v+b*(named?.81:.74)-6;
+        const named=b>=52&&a>=48;
+        const side=min(34,a*.51,b*(named?.38:.52))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.34:.5);
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
         if(!draw){
           const b=buttons.at(-1);
@@ -368,10 +367,9 @@ const Book=(()=>{
           continue
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
-        if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.58-6,12,selected?white:light,a-8,.5);
-        if(done)pic('check',cx-7,info-1,14,green);
-        else if(lev)text('L'+lev,cx,info,12,c,a-5,.5);
-        else pic(T.can(i)?'plus':'coin',cx-6,info,12,T.can(i)?green:mute)
+        if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.73-6,12,selected?white:light,a-8,.5);
+        if(done||!lev)pic(done?'check':T.can(i)?'plus':'coin',u+a-14,v+4,10,done||T.can(i)?green:mute);
+        else bar(u+5,v+b-7,a-10,lev/T.limit[i],selected?green:mute)
       }
       const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
       const step=maxed?l:1,gain=income(j);
@@ -400,10 +398,10 @@ const Book=(()=>{
       const evolved=fresh&&l>1&&T.grades(j).includes(l);
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
-      const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
+      const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
       const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
-      if(!calls&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
+      if(!calls&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
       if(show){
@@ -411,7 +409,8 @@ const Book=(()=>{
         const on=hit('repair',title,[x,auxY,w,bh],()=>active?Service.fit(j):Pit.open(pick>=0?pick:Service.state.selected));
         const ink=active||on?dark:gold;
         box(x,auxY,w,bh,on?white:active?gold:'#3b324e');
-        text('kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+' kits instead of CR':owned+' of '+kit+' kits • earn more in Pit');
+        text(active?'Use kits':'Earn kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
         text(T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }
       const start=flat?0:altW+kitW;
