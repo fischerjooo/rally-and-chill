@@ -2231,3 +2231,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S106 revisit the 430 ms burst outlier, separating input queueing, action time and the next rendered response. Endgame wealth remains open.
 
 **Checkpoint** 105 passes and 167 improvements including inherited work pending independent review, green validation and public replay.
+
+### S106 · Saving kit purchases
+
+- **High impact, reproduced on disposable saves** Garage spent all 52 kits and showed engine L23 fitted after a quota failure. CR purchases already rolled back. No actual player loss reported.
+- **168** Share the save and refit step for credits and kits. Rejecting a write restores kits and repair assignment alongside level, paint, auto target and the previous upgrade preview. Fit the model and announce only after acceptance. No pricing or save format change.
+- **169** First retry capture showed compact Garage hid the error. Surface it temporarily in the existing preview row and in the paid Pit repair detail. Keep retry controls accessible. A passive print replaced one desktop success notice, so competing notices remain open.
+- **Verification** Failed engine and livery tests before fix. 67 focused checks passed after. Fresh engine and reload, advanced 320×568 touch and 1280×720 mouse. Before and after Garage, then a staged completed repair in Pit. Both revised surfaces retained 52 kits and L22 during failed writes. Retry reached L23 with zero kits after reload. Captures pre106 and final106. Human comprehension unverified.
+- **Timing follow-up** Eight local Chromium burst taps, exterior and cockpit, 320 and 1280 with reduced motion on and off. Release to dispatch 136–351 ms, dispatch to HUD drawing 1–2 ms. No physical presentation timing or explanation of the earlier 430 ms sample. No timing changes.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S107 reproduce passive rewards obscuring purchase or save feedback. Preserve passive earnings and avoid piling up notices. Revisit long-term goals.
+
+**Checkpoint** 106 passes and 169 improvements including inherited work pending independent review, green validation and public replay.

@@ -828,7 +828,8 @@ const Pit=(()=>{
       const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':''):
         !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
         keyboard&&a?'space + arrows':reward;
-      type(msg,X,v,sz,r.paid&&fitted?green:cyan,w)
+      if(r.paid&&T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
+      else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;
     if(testing){

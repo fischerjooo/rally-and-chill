@@ -394,7 +394,9 @@ const Book=(()=>{
       const line=iy+space*.66-6;
       const calls=pair&&j===1&&!maxed;
       const benefit=(pair||maxed)&&j===0?T.cruiseSpeed()+' km/h':effect;
-      text(calls?'bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
+      const failed=(flat||portrait&&y<270)&&T.notice.failed&&now<T.notice.until;
+      if(failed)text(T.notice.text,ix,line,13,pink,iw);
+      else text(calls?'bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
       const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
@@ -404,8 +406,8 @@ const Book=(()=>{
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
       const hint=calls?(C.has('boost')?'with boost':'at 2.6 km'):maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
-      if(!calls&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
-      text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
+      if(!failed&&!calls&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
+      if(!failed)text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       if(alt)press(alt[0],alt[1],alt[2],[ix,auxY,altW-4,bh],alt[3],!!alt[4],alt[5]);
       if(show){
         const x=ix+altW,w=kitW-4,title=active?'Fit '+T.upgrades[j]+' with kits':'Open repair bay';

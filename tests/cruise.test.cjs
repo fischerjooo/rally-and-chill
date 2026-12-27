@@ -342,3 +342,34 @@ test('Garage separates earning kits from using them and shows the exact balance'
   assert.equal(g.Trip.data.wallet,37700000);
   assert.equal(g.Trip.data.level[0],23);
 });
+
+for(const part of [0,9])test('failed kit fit restores the part, paint, repair and kits before retry '+part,()=>{
+  const g=game({unlocked:true,data:{earned:1e9,wallet:12345,km:80,level:[22,11,3,1,1,1,1,1],cup:3}});
+  const {Trip:t,Service:s}=g,store=g.window.localStorage,write=store.setItem;
+  const price=s.cost(part),r=s.record();
+  s.state.kits=price;
+  r.paid=true;r.installed=3;
+  const before={...t.fitted},level=t.data.level[part],paint=t.data.paint;
+  assert(t.save());
+  const saved=g.saved();
+  store.setItem=()=>{throw Error('quota')};
+  assert(!s.fit(part));
+  assert(t.notice.failed);
+  assert.deepEqual(g.saved(),saved);
+  assert.equal(t.data.level[part],level);
+  assert.equal(t.data.paint,paint);
+  assert.equal(r.installed,3);
+  assert.equal(s.state.kits,price);
+  assert.deepEqual({...t.fitted},before);
+  assert.match(t.notice.text,/try again/);
+  store.setItem=write;
+  assert(s.fit(part));
+  assert(!t.notice.failed);
+  assert(!s.fit(part));
+  assert.equal(r.installed,part);
+  const replay=g.reload();
+  assert.equal(replay.Trip.data.level[part],level+1);
+  assert.equal(replay.Trip.data.wallet,12345);
+  assert.equal(replay.Service.state.kits,0);
+  if(part===9)assert.equal(replay.Trip.data.paint,1);
+});
