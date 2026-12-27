@@ -11,6 +11,9 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>{
 });
 html = html.replace(/'([a-z]+\.webp)'/g,(_,file)=>"'data:image/webp;base64,"+
   fs.readFileSync('_site/'+file).toString('base64')+"'");
+html = html.replace("'engine.png'","'data:image/png;base64,"+
+  fs.readFileSync('_site/engine.png').toString('base64')+"'");
+assert(html.includes('data:image/png;base64,')&&!html.includes('engine.png'));
 assert(!/<(?:link |script src=)|\.webp/.test(html),'External dependency in standalone game');
 assert.equal((html.match(/data:image\/webp/g)||[]).length,3);
 new vm.Script([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n'));
