@@ -461,3 +461,36 @@ test('Club tour stays automatic and requires a real shot for the second print',(
     assert.equal(t.career.clubView(),undefined);
   }
 });
+
+test('Club fee tracks only banked bolts through both Recon claim orders',()=>{
+  for(const jobFirst of [true,false]){
+    const g=game({data:{cup:1,km:10,explored:10,earned:1350,wallet:350,level:[2],jobs:[1],progress:[5],cards:[1,1]}});
+    const t=g.Trip,d=t.data,goal=t.career.goal;
+    assert(t.send(0));
+    assert.equal(goal().have,0);
+    assert.equal(goal().need,3);
+    assert.match(goal().next,/2 bolts pending/);
+    if(jobFirst){
+      goal().run();
+      assert.equal(goal().have,1);
+      assert.equal(goal().id,'trips');
+      assert(!t.notice.reward.tip);
+    }
+    g.play(122);
+    assert.equal(goal().id,'collect');
+    assert.equal(goal().have,jobFirst?1:0);
+    assert.equal(d.crate,2);
+    assert.equal(d.bolts,goal().have);
+    goal().run();
+    assert(!t.collect());
+    if(!jobFirst){
+      assert.equal(goal().have,2);
+      assert.equal(goal().action,'claim job');
+      goal().run()
+    }
+    assert.equal(d.bolts,3);
+    assert.match(t.notice.reward.tip,/3 of 3 bolts/);
+    assert(!t.eligible());
+    assert.equal(g.reload().Trip.data.bolts,3)
+  }
+});

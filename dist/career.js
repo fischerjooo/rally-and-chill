@@ -268,6 +268,16 @@ function createCareer(d,saveChange){
     const clubPrints=i===1&&!d.season&&t.gallery()>=target[1][2];
     if(!clubPrints&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
+    // Only banked bolts fill the fee meter. Recon can still be recalled.
+    if(clubPrints&&d.bolts<fee&&(d.crate||d.run===0||d.trips)){
+      const fund=(id,hint,next,action,run)=>item(id,'Club entry fee',d.bolts,fee,'bolts held',hint,next,action,run,action);
+      if(d.crate)return fund('collect','Ready  +'+t.fmt(d.crate)+' bolts','+'+t.fmt(d.haul)+' CR in the crate','collect crate',()=>t.collect());
+      const pending=d.run===0?'Recon  •  '+t.bolts[0]+' bolts pending':'';
+      const j=[0,1,2].find(t.claimable);
+      if(j!==undefined&&(!pending||d.bolts+t.bolts[0]<fee))
+        return fund('job'+j,'Job  +1 bolt +'+t.fmt(t.reward(j))+' CR',pending||'Claim to bank the bolt','claim job',()=>t.claim(j));
+      if(pending)return fund('trips',pending,'Returns in '+Math.ceil(d.left)+'s','view crew',visit=>visit(3))
+    }
     if(i===1&&(!clubPrints||d.trips)&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))

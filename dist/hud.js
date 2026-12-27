@@ -489,9 +489,10 @@ function toast(now,x,y,w){
     type('Cup bonus  +'+25*cup+'% CR',x+6,top+26,12,green,width-27,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
-    const width=min(284,w),left=x-width/2,top=y+rise-8;
+    const club=menu==='book'&&Trip.data.cup===1&&reward.tip&&y>mt+36;
+    const width=min(284,w),left=x-width/2,top=y+rise-8-(club?19:0);
     const earned=reduce?1:1-(1-clamp((now-reward.at)/320))**3;
-    const tip=reward.tip&&menu==='home'&&top+51<hh-mb-100;
+    const tip=club||reward.tip&&menu==='home'&&top+51<hh-mb-100;
     const h=tip?51:32;
     rect(left,top,width,h,'#140f20f7');
     rect(left,top,3,h,gold);
