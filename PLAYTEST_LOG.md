@@ -2295,3 +2295,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S112 review the first decision after L2, especially hiring versus continuing to upgrade, and check the compact opening credit repetitions.
 
 **Checkpoint** 111 passes and 176 improvements including inherited work pending independent review, green validation and public replay.
+
+### S112 · Engine or Navigator
+
+- **Problem** Independent opening review found the first hire looked strictly worse on income. At 2 km, Engine L3 offered +0.65 CR/s for 28 CR against +0.46 for 32 CR. Only selecting Navigator revealed the gate, without the reward. Medium risk of missing an active driving choice.
+- **177** Align both names with their icons. Compare the next speed level with the bend call gate above price and income. When selected, Navigator explains tapping calls for CR and charge. Mirror the reward in the accessible description. No extra panel, default change, pricing or reward edits.
+- **Replay** Paired 320×568 reduced-motion touch and 1280×720 mouse Chromium runs with a disposable L2 career. Selection stayed free, deliberate hire persisted on reload. Rejected an asymmetric draft that emphasized Navigator. The comparison is visible one interaction earlier. Player enjoyment and comprehension remain unmeasured.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S113 follow the first real bend prompt from hire through payout and full charge. Check for competing actions or missing feedback.
+
+**Checkpoint** 112 passes and 177 improvements including inherited work pending independent review, green validation and public replay.

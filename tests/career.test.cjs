@@ -281,6 +281,7 @@ test('first Garage choice compares unboosted income and previews the navigator w
   const nose=g.camera(),info=name=>g.button(name)['aria-description'];
   assert.match(info('engine'),/16 credits.*credits per second/);
   assert.match(info('navigator'),/32 credits.*credits per second.*bend calls/i);
+  assert.match(info('navigator'),/2\.6 km.*credits and charge/i);
   const quote=info('navigator');
   g.Trip.data.boost=5;g.placeButtons();
   assert.equal(info('navigator'),quote);
