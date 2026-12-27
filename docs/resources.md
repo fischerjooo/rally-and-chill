@@ -75,3 +75,6 @@ A pending stage takes priority. After the sponsor, Journey shows the tracked sta
 
 ### S97 · Spending medals
 Journey → NG+ → Tune shows the available medal balance. Select a permanent upgrade to review its cost, then confirm or cancel. Power shows the relative gain in driving income at the current level. Pit crew shows how much shorter future trips become. The current countdown stays intact. Endurance shows the extra offline hours and percentage points of income available under the current caps. At 24 hours and 100%, another level can still help after ascension resets seasonal upgrades. Keeping the medals is always an option.
+
+### S100 · When a cup is locked
+Cups charge CR and bolts. Distance, unique prints and completed trips are milestones you keep. Follow the highlighted action to address the current shortfall. View cargo opens a delivery for review. View jobs and View crew leave claims and dispatch to you. Find print previews an unearned road and station combination, preferring the current station. Choose Drive for print to pin it, then take a postcard or wait for your dash cam. Another shot of the same combination can improve its star rating but cannot add another unique print.

@@ -11,9 +11,14 @@ const League=(()=>{
     if(index===12)stepIndex=Guide.pathStart();
     if(index!==11&&index!==4)perk=0
   }
+  // Rebuild the real controls as a passive milestone clears, even if
+  // a second requirement still prevents promotion.
+  function missing(targets){
+    return [3,4,0,1,2].find(i=>targets[i][1]<targets[i][2])
+  }
   function signature(){
     const C=Trip.career;
-    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===6&&C.goal().id,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),page===6&&C.goal().id,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Four miniature travel posters. The horizon becomes a gold podium at
   // the finish. Keep live text on the dark side of the hills.
@@ -333,16 +338,34 @@ const League=(()=>{
       }
       const ready=lights[2],fee=targets[3][2],price=targets[4][2];
       const pay='Pay '+T.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts');
-      const hint=()=>d.bolts<fee?'Jobs: earn '+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
+      const hint=()=>d.bolts<fee?(d.crate?'Cargo • need ':'Jobs: earn ')+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
         d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
         d.km<targets[0][2]?'Drive '+targets[0][2]+' km total':
-        T.gallery()<targets[1][2]?'Take new photos':d.trips<targets[2][2]?'Finish Crew trips':'Keep km, prints and trips';
+        T.gallery()<targets[1][2]?'new photos • vary road or FM':d.trips<targets[2][2]?'Finish Crew trips':'Keep km, prints and trips';
       desc(T.series[d.cup]+' cup  •  +25% CR',pay,d.km<targets[0][2]&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
-      action('cup',ready?'buy cup':'locked',()=>advance(T.promote),ready,
-        T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup');
+      if(ready){
+        action('cup','buy cup',()=>advance(T.promote),true,
+          T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
+      }else{
+        const need=missing(targets);
+        let step=['Keep driving',go,'Back to road'];
+        if(need===3)step=d.crate&&C.tab(3)?['View cargo',()=>visit(3),'View crew cargo']:['View jobs',()=>open(0),'View bolt jobs'];
+        if(need===2&&C.tab(3))step=['View crew',()=>visit(3),'View crew trips'];
+        if(need===1&&C.tab(6)){
+          const current=d.station*10;
+          const pair=d.cards.findIndex((_,i)=>{
+            const id=(i+current)%d.cards.length;
+            return !d.cards[id]&&C.scene(id%10)&&(C.tab(4)||id%10===drive.scene)&&
+              (floor(id/10)===d.station||C.tab(4)&&C.tab(5)&&C.station(floor(id/10)))
+          });
+          if(pair>=0)step=['Find print',()=>visit(6,(pair+current)%d.cards.length),'Find missing print']
+        }
+        action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2])
+      }
       if(!tools.draw){
-        const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. +25% CR.');
+        const b=buttons.at(ready?-1:-2),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. +25% CR.');
         b.setAttribute('aria-disabled',!ready);
+        if(!ready)buttons.at(-1).setAttribute('aria-description',hint());
         describe();
         b.addEventListener('focus',describe)
       }

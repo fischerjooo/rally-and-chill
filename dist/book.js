@@ -78,14 +78,17 @@ const Book=(()=>{
     const infoW=flat?w-mainW-13:w,infoH=flat?h:detail;
     return {first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
-  function open(i=0,review=false){
+  function open(i=0,review=false,print=-1){
     // Full erase has its own confirmation even before Journey is available.
     if(!review&&!C.tab(i))return;
     League.open(review?9:6);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=owned=true;band=null}
-    if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
+    if(i===6){
+      page=print<0?d.station:floor(print/10);
+      card=print>=0?print%10:C.scene(T.visible())?T.visible():0
+    }
     collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
   function cycle(dir){
@@ -498,7 +501,7 @@ const Book=(()=>{
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
-        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i);if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
+        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i,false,i===6?j:-1);if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
       const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
       const trips=d.trips;
@@ -818,7 +821,7 @@ const Book=(()=>{
           if(draw)landscape(card,X+(a-size)/2,y+h/2,size)
         }
         const px=X+a+11,space=mw-a-12;
-        text(T.gallery()+' prints',px,y+h*.18,14,white,space);
+        text(T.gallery()+(T.gallery()===1?' print':' prints'),px,y+h*.18,14,white,space);
         text(T.stars()+(T.stars()===1?' star':' stars'),px,y+h*.57,13,gold,space)
       }
       const rank=d.cards[id],missing=rank&&!d.prints[id];

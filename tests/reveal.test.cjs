@@ -760,3 +760,60 @@ test('a second recall confirmation tap cannot dispatch Recon',()=>{
   tap('Dispatch recon',1600);
   assert.equal(g.Trip.data.run,0)
 });
+
+test('locked Sport previews an unearned print without spending or changing the drive',()=>{
+  const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:226,km:80,trips:102,cards:[1],station:0}});
+  const t=g.Trip,d=t.data,book=roadbook(g.window);
+  book.open(2);g.button('Rally cups').click();
+  const state=()=>[d.pin,d.station,g.drive.scene,g.drive.auto,d.wallet,d.bolts,d.cup,t.gallery()];
+  const before=state();
+  g.button('Find missing print').click();
+  assert.deepEqual(state(),before);
+  const print=g.button('Drive for print');
+  assert.match(print['aria-description'],/Pin .* with /);
+  print.click();
+  assert.ok(d.pin>=0&&!d.cards[d.station*10+d.pin]);
+  assert.equal(d.station,0);
+  assert.equal(d.cup,3);
+});
+
+test('locked cup paths open Jobs and Crew without claiming, spending or dispatching',()=>{
+  for(const bolts of [1,10]){
+    const g=game({unlocked:true,data:{full:true,cup:1,earned:2e6,wallet:25000,bolts,km:300,cards:[1,1]}});
+    const d=g.Trip.data;
+    roadbook(g.window).open(2);g.button('Rally cups').click();
+    g.button(bolts===1?'View bolt jobs':'View crew trips').click();
+    if(bolts===10)g.button('Send recon');
+    assert.deepEqual([d.cup,d.bolts,d.wallet,d.run],[1,bolts,25000,-1]);
+  }
+});
+
+test('a rapid second cup tap cannot pin a print or pay another fee',()=>{
+  const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:226,km:80,trips:102,cards:[1]}});
+  const d=g.Trip.data;
+  const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:205,clientY:530,timeStamp});
+  roadbook(g.window).open(2);g.button('Rally cups').click();
+  tap('Find missing print',1000);tap('Drive for print',1100);
+  assert.equal(d.pin,-1);
+  tap('Drive for print',1600);
+  assert.ok(d.pin>=0);
+  d.cards.fill(1);
+  roadbook(g.window).open(2);g.button('Rally cups').click();
+  tap('Buy cup',3000);tap('Buy cup',3100);
+  assert.equal(d.cup,4);
+  assert.equal(d.bolts,217);
+});
+
+test('a passive print refreshes the cup suggestion and an unopened delivery stays banked',()=>{
+  const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:0,km:80,trips:102,cards:[1],crate:10,haul:300}});
+  const d=g.Trip.data,book=roadbook(g.window);
+  const cups=()=>{book.open(2);g.button('Rally cups').click()};
+  cups();g.button('View crew cargo').click();
+  g.button('Collect trip');
+  assert.equal(d.crate,10);
+  d.bolts=12;cups();
+  d.cards[1]=1;book.draw();
+  g.button('Find missing print').click();
+  g.button('Drive for print').click();
+  assert.equal(d.pin,2);
+});
