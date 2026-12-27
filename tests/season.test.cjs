@@ -511,3 +511,46 @@ test('a failed extended payout keeps the complete career and allows one retry',(
   assert(!t.prestige());
   assert.equal(g.reload().Trip.data.medals,12)
 });
+
+test('tuning preview quotes relative drive and future trip changes without touching active work',()=>{
+  const g=game({data:{season:4,perks:[18,0,9],medals:20,run:2,left:500}});
+  const t=g.Trip,before=t.rate(),seconds=t.journeyTime(2);
+  assert.equal(t.legacy.effect(0),'Drive +3.41%');
+  assert.equal(t.legacy.effect(2),'Next trips -6.25%');
+  assert.ok(t.legacy.train(0)&&t.legacy.train(2));
+  near(t.rate()/before,4.55/4.4);
+  near(t.journeyTime(2)/seconds,.9375);
+  assert.equal(t.data.left,500);
+  assert.equal(t.legacy.effect(2),'Max level');
+});
+
+test('tuning preview warns before permanent capped spending and retains the benefit after ascension',()=>{
+  const g=game({data:{season:4,full:true,earned:4e14,cup:8,won:true,medals:11,perks:[5,5,4],
+    shop:[1,1,3,0],level:[50,50,6,12,12,12,12,12,12,8],builds:[[5,4,4,3,4,3,3,1,1,1,1,1]]}});
+  const t=g.Trip;
+  assert.equal(t.legacy.effect(1),'24h 100% cap');
+  g.placeButtons();click(g,'Jobs and earnings','New Game+','Legacy tuning','Select endurance','Upgrade endurance');
+  assert.match(g.button('Confirm endurance')['aria-description'],/2 medals.*24h 100% cap.*NG\+/);
+  click(g,'Cancel tuning');
+  assert.equal(t.data.medals,11);
+  click(g,'Upgrade endurance','Confirm endurance');
+  assert.equal(g.saved().medals,9);
+  assert.equal(t.cap(),24);
+  assert.equal(t.awayRate(),1);
+  assert.ok(t.prestige());
+  assert.equal(t.cap(),14);
+  near(t.awayRate(),.59);
+});
+
+test('tuning preview shows only remaining room and disables unaffordable or finished purchases',()=>{
+  const g=game({data:{season:4,full:true,perks:[20,3,3],level:[50,50,6,12,12,12,12,12],model:2}});
+  const t=g.Trip;
+  assert.equal(t.cap(),23);
+  assert.equal(t.legacy.effect(1),'+1h');
+  g.placeButtons();click(g,'Jobs and earnings','New Game+','Legacy tuning','Select power');
+  assert.equal(String(g.button('Upgrade power')['aria-disabled']),'true');
+  click(g,'Select endurance');
+  assert.equal(String(g.button('Upgrade endurance')['aria-disabled']),'true');
+  t.data.model=0;t.data.shop[2]=6;
+  assert.equal(t.legacy.effect(1),'+1h +2 pt');
+});

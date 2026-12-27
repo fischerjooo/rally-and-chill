@@ -2126,3 +2126,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** S97 examine the spend side of retirement. Simulate reinvestment and compare actual tuning gains with advertised percentages and caps. Verify the handoff after ascension and preserve the right to keep driving.
 
 **Checkpoint** 96 passes and 152 improvements including inherited work pending independent review, green validation and public replay.
+
+### S97 · What does another medal buy?
+
+- **Problem / impact** High for returning champions. The same irreversible Endurance offer promised +1h and +4% even at 24h and 100%. Power advertised +15% at level 18 when drive income rose 3.41%. Pit crew advertised 4% when level 9 → 10 shortened future trips by 6.25%. A running trip kept its remaining time.
+- **153** Calculate marginal benefits from the current build. Show the remaining offline gain, including partial percentage points, or explain that a capped level helps after NG+. Keep the choice to invest or save. No changes to prices, balances, skill allocations, caps or save format.
+- **154** Connect the NG+ medal balance to a review action with cost, permanent consequence and benefit in the controls' accessible descriptions. Indicate unavailable and completed purchases. Cancel returns to the selected option. Confirmation remains the only spend.
+- **Playtest** Disposable season-four career, 11 medals, tuning 5/5/4. Compared Chromium touch at 320×568 and 568×320 and mouse at 1280×720. Reviewed all three, canceled, then bought Power and checked level 6 and nine medals on reload. At 320 the first revision ran level 5 into 24h. Added a column gap. The new offer shows +6.12% drive, capped away earnings and 4.76% shorter next trips. Separate first Engine and reload sessions. 36 season tests including capped purchase through ascension, partial cap and active timer.
+- **Simulation** Standard 10s–30d economy output matched S95 byte for byte. Separate season-three retirements with nine vs eleven medals bought six levels in one specialty either way. Two medals remained in the latter. Spending one on Endurance beside Power 6 raised the simulated 24-hour return wallet from 15,909 to 19,918 CR. Pit crew beside Endurance 6 cut the next long trip from 3,600 to 3,456 seconds. These are examples, not forecasts for all builds.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** Wallet still grows beyond the final goal. Human understanding of the new comparisons remains unverified. S98 inspect the driving view with fresh and veteran builds in both renderers. Compare visible acceleration, steering feedback and road readability before proposing changes.
+
+**Checkpoint** 97 passes and 154 improvements including inherited work pending independent review, green validation and public replay.
