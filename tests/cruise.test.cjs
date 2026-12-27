@@ -278,3 +278,33 @@ test('partial Logistics gains stop at 100% and failed investments retain bolts',
   assert.equal(t.data.shop[0],0);
   assert.equal(g.reload().Trip.data.shop[2],1);
 });
+
+test('first bolt leads to an optional engine review without spending the saved bolt',()=>{
+  const g=game({width:320,height:568,data:{km:1,explored:1,earned:60,wallet:48,level:[1],progress:[1]}});
+  const d=g.Trip.data;
+  g.placeButtons();
+  const small=g.button('Garage').padBox.w;
+  const tap=(label,timeStamp)=>g.button(label).emit('click',{detail:1,clientX:100,clientY:530,timeStamp});
+  tap('Claim bolt',1000);
+  const garage=g.button('Garage');
+  assert.ok(garage.padBox.w>small);
+  assert.match(garage['aria-description'],/16 credits.*0.65/);
+  tap('Garage',1100);
+  g.button('Garage');
+  tap('Garage',1600);
+  tap('Buy engine',1700);
+  assert.deepEqual([d.level[0],d.wallet,d.bolts],[1,93,1]);
+  tap('Buy engine',2200);
+  g.button('Back to drive').click();
+  assert.deepEqual([d.level[0],d.wallet,d.bolts],[2,77,1]);
+  assert.match(g.Trip.notice.text,/engine L2.*2\.3 CR\/s/);
+  assert.equal(g.button('Garage').padBox.w,small);
+});
+
+test('the engine review leaves space for cockpit controls and stays out of older careers',()=>{
+  for(const data of [{km:2,explored:2},{cup:1},{season:1},{full:true},{wallet:0}]){
+    const g=game({width:320,height:568,data:{earned:80,wallet:68,level:[1],jobs:[1],km:1.1,explored:1.1,...data}});
+    g.placeButtons();
+    assert.ok(g.button('Garage').padBox.w<=54);
+  }
+});

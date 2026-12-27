@@ -2177,3 +2177,14 @@ This review does not advance the numbered playthrough or improvement count.
 **Checkpoint** 100 passes and 160 improvements including inherited work pending independent review, green validation and public replay.
 
 **S100 release correction** PR #181 passed review and Validate 52063706703. Main 367690c failed 52064664036 at the second desktop promotion. The scripted back-to-back clicks could fall inside the intentional 480 ms repeat guard. Pages skipped release and v1.13.167 remained public. Wait for that guard to expire before deliberate consecutive purchases with a bounded timeout. Keep every purchase assertion and also require a 100 ms repeat to preserve balances and a 500 ms follow-up to buy exactly once. No gameplay change or additional pass counted.
+
+### S101 · The first affordable upgrade after a job
+
+- **Problem / impact** Medium. After the first kilometre the independent S100 playtest had roughly 99 CR and a small wrench. Waiting for cockpit access was clear. The 16 CR upgrade from 1.65 to 2.30 CR/s was easy to miss and the receipt called the engine an intake.
+- **161** Temporarily expand the existing Garage target with the actual engine price and rate gain. Only after the first distance job with a single affordable level-one engine, before cockpit access. Keep Garage shortcuts and the drive goal. Review costs nothing. A repeat at the old claim or review position cannot cause a purchase.
+- **162** The early manual level-two receipt now names the engine and shows actual income. At +0.65 CR/s the 16 CR cost pays back in about 25 seconds at an unchanged rate. No bonus, new prompt, new currency or forced investment.
+- **Evidence** Paired Chromium 320×568, 568×320 and 1280×720 from a controlled 1.05 km save. Claimed, waited, reviewed, bought, returned and reloaded. Garage expanded from 46 to 214 CSS pixels wide on touch and from 54 to 214 on desktop. The wrench returned after purchase. One bolt persisted and the engine reached level two. 23 focused tests, including rapid repeats, insufficient funds and older careers. Human response unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S102 assess the ten-tile Garage, navigation and tradeoffs between buying and saving for the next cup. Restore compressed headroom before adding complexity. Input timing, FM repeat uncertainty and late accumulation remain open.
+
+**Checkpoint** 101 passes and 162 improvements including inherited work pending independent review, green validation and public replay.
