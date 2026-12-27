@@ -2138,3 +2138,15 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Wallet still grows beyond the final goal. Human understanding of the new comparisons remains unverified. S98 inspect the driving view with fresh and veteran builds in both renderers. Compare visible acceleration, steering feedback and road readability before proposing changes.
 
 **Checkpoint** 97 passes and 154 improvements including inherited work pending independent review, green validation and public replay.
+
+### S98 · Steering through the road challenges
+
+- **Problem / impact** High during manual challenges. Dust said drag farther when input was already in the target lane. Lifting inside it still said hold while progress drained. Heat requested release even after release. An independent simulation reproduced the mismatch.
+- **155** The steering strip now marks the driver's requested position above the white car pin. Direction follows that request, including reversed cameras. Release, re-engage and coast cues also update accessible descriptions. Progress still needs the actual car and appropriate input.
+- **156** Broadened the existing road chevron strokes along the road from roughly 0.19 to 0.34 world units. This preserves gate width and makes the thin broken tips more visible through dust without extra geometry, motion or HUD panels. Steering physics, payout rules, acceleration and saves unchanged.
+- **Playtest** Fresh start and controlled advanced cockpit Dust event, 320×568 touch and 1280×720 mouse, Chromium WebGL and forced fallback. Compared paired captures. In all four revised runs, aiming at ~2.46 gave hold before progress began. Touch cancellation or mouse release inside gave press. Separate tests cover both Gravel phases, Heat, reversed input, keyboard and scoring. The thinner distant chevrons can still break up.
+- **Performance** Matched seeded 390×844 Chromium cockpit, two 30s profiles per build, uncapped wall-clock draw intervals. Steady median/p95 31.5/63.7 → 29.8/53.8 ms, gaps over 100 ms 9 → 4, minimum/end scale 0.71/0.71 both. Fixed transition 37.4/67.6 → 33.9/66.4 ms, gaps 5 → 8, scale 0.65/0.65 → 0.71/0.71. Separate ten Garage/back touch events to animation frame median/p95 240/383 → 153/323 ms. These traces measure general load and menu input. Run variance and increased transition stalls preclude a speed claim.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S99 measure tap-to-burst response and visible acceleration across camera views, including reduced motion. Retain the open 25T endgame issue and unverified human comprehension.
+
+**Checkpoint** 98 passes and 156 improvements including inherited work pending independent review, green validation and public replay.

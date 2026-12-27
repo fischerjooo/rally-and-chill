@@ -712,9 +712,9 @@ function racingLine(event,mesh){
   for(let z=mod(m,3.8)-26.6;z<26.6;z+=3.8){
     const opacity=event.lineFade*smooth((26.6-Math.abs(z))/16.8);
     const color=inside?[.73,1,.59,.79*opacity]:[.34,.97,.89,.58*opacity];
-    const a=point(0,z),b=point(0,z+.19);
+    const a=point(0,z),b=point(0,z+.34);
     for(let side of [-half,half]){
-      mesh.quad(a,point(side,z+.53),point(side,z+.71),b,color,null,1,8)
+      mesh.quad(a,point(side,z+.53),point(side,z+.87),b,color,null,1,8)
     }
   }
 }

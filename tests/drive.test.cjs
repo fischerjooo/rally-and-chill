@@ -588,3 +588,35 @@ test('terrain behind the eye is skipped only when the full view faces forward',(
   assert.equal(limit(camera(Math.PI*.8,.7),frame),Infinity);
   assert.equal(limit(camera(Math.PI),{cs:0,sn:1}),Infinity)
 });
+
+test('line guidance follows intended steering while scoring still needs the car and the right input',()=>{
+  const g=game({unlocked:true}),s=g.steer;
+  const cue=(kind,phase=0)=>vm.runInContext('lineCue(Service.gate({kind:"'+kind+'",phase:'+phase+'}),'+(kind==='heat'&&phase===1)+',steer.sign)',g.window);
+  Object.assign(s,{held:true,target:2.45,x:.21});
+  assert.equal(cue('dust'),'hold');
+  assert.equal(cue('gravel'),'hold');
+  assert.equal(cue('gravel',1),'< drag');
+  s.sign=-1;
+  assert.equal(cue('gravel',1),'drag >');
+  s.x=2.45;
+  assert.equal(cue('heat',1),'release');
+  s.held=false;s.target=0;
+  assert.equal(cue('heat',1),'coasting');
+  assert.equal(cue('dust'),'press');
+  s.keys=1;s.target=.7;
+  assert.equal(cue('rain'),'hold');
+  assert.equal(cue('gravel',1),'hold');
+  s.target=0;s.x=.7;
+  assert.equal(cue('rain'),'< drag');
+});
+
+test('aiming ahead does not advance a gate until arrival and release still loses progress',()=>{
+  const g=game({unlocked:true}),s=g.steer;
+  const e=g.Service.state.event={kind:'dust',job:-1,won:false,left:20,duration:20,phase:0,hold:0};
+  Object.assign(s,{held:true,target:2.45,x:.21});
+  g.Service.tick(.1);near(e.hold,0);
+  s.x=2.45;g.Service.tick(.5);assert.ok(e.hold>0);
+  const earned=e.hold;
+  s.held=false;g.Service.tick(.1);
+  assert.ok(e.hold<earned&&!e.won);
+});
