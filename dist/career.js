@@ -89,8 +89,21 @@ function createCareer(d){
   const timeForPart=['garage','camera','photo','radio','pit','pace','rally','stages'];
   const part=i=>!!Trip.upgrades[i]&&(d.level[i]>0||d.earned>=Trip.at[i]&&
     (i<8?has(timeForPart[i]):complete()||club()&&reached(i===8?49:70)));
+  const sceneKm=[0,6,10,15,26,20,36,47,65,86];
   const scene=i=>i===0||!!drive.places[i]&&d.earned>=Trip.routeAt[i]&&
-    (complete()||has('map')&&reached([0,6,10,15,26,20,36,47,65,86][i])||i===d.savedRoute);
+    (complete()||has('map')&&reached(sceneKm[i])||i===d.savedRoute);
+  function nextSceneHint(){
+    if(!has('map'))return '';
+    const i=route.find(n=>!scene(n));
+    if(i===undefined)return '';
+    const lead=drive.places[i]+': ';
+    if(!complete()&&!reached(sceneKm[i])&&i!==d.savedRoute){
+      if(!club()&&sceneKm[i]>gates.rally)return lead+'buy Club cup';
+      const km=sceneKm[i]-d.explored;
+      return lead+'drive '+(km<1?Math.ceil(km*1000)+' m':Math.ceil(km*10)/10+' km')
+    }
+    return lead+'earn '+Trip.fmt(Math.ceil(Trip.routeAt[i]-d.earned))+' CR'
+  }
   const station=i=>i===0||!!Trip.stations[i]&&Trip.musicAt[i]<=d.earned&&
     (complete()||has('radio')&&reached([0,7,12,19,23,33,42,52,63,78,7,10,17,25,38,58][i])||i===d.savedFM);
   function tab(i){
@@ -315,5 +328,5 @@ function createCareer(d){
     }
     return {id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
-  return {explore,gates,has,part,scene,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

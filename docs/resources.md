@@ -54,3 +54,6 @@ The wallet is separate from skill progress. A third job claim, fifth Crew trip o
 
 ### S87 · Trip / Cups
 Distance, distinct prints and completed Crew trips qualify a driver for entry and stay after purchase. Only the displayed CR and bolts are spent. Keep these costs together even when locked. Surface the bolt shortage and Jobs first, then the remaining income needed. The receipt and plate confirm the purchase.
+
+### S89 · Map
+The green flag marks the active destination. Selecting scenery previews it for free. Staying or pinning holds a destination until automatic touring resumes. Earn stars over 1, 5 and 20 cumulative minutes of visible driving on that road. Each star contributes 0.025 to the shared journal multiplier and remains useful on other roads. Journey distance, Cup ownership and lifetime earnings can unlock new scenery. A hint to earn CR never deducts them.

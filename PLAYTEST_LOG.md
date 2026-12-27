@@ -2043,3 +2043,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S89 Map. Separate visited scenery, current route, locked conditions and deliberate travel. Continue FM, Pics, Settings, HUD and modals.
 
 **Checkpoint** 88 passes and 135 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S89 · Map, travel and the next star
+- **Problem / high** The current and selected routes looked alike. An apparent status reset automatic touring, an active pin could be pinned again, and 4/5 min obscured the last second before a reward.
+- **Changes** A flag marks the active destination separately from preview selection. Stay here, Pin and Resume auto tour replace redundant actions. Route feedback leaves active rewards on screen. Show time to the next star and explain its shared benefit. After a star, preview one discovery condition on the current route using existing eligibility rules. No new costs or rewards.
+- **Playtest** Compared 320×568, 568×320, 350×759 DPR 2.7 and 1280×720. Previewing Red Canyon at 299 seconds left the drive unchanged and showed 00:01 remaining. Pinning survived reload, reached two stars and offered Resume auto tour. Resuming persisted. At 6.1 km with one star, Red Canyon showed 3.9 km remaining. Fresh 320 and 1280 drives fitted engine L1 and reloaded.
+- **Verification** New regression tests first failed on missing active semantics and discovery hint. All 28 reveal tests passed after correcting a 640×360 overlap. Independent focus testing held selection across automatic travel and an unlock. Matched visible and accessible action names. Physical voice control and human comprehension remain untested.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward.
+- **Remaining / next** Extra height on fully unlocked phones trades some scenery for larger route controls. FM next. Assess listening versus ownership, purchase clarity and which information matters while driving. Then Pics, Settings, HUD and modals.
+
+**Checkpoint** 89 passes and 137 improvements including original series pending independent review, PR, main and Pages replay.

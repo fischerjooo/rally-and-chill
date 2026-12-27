@@ -517,3 +517,43 @@ test('cup entry separates retained milestones from the exact fee',()=>{
   button('Buy cup').click();
   assert.deepEqual(state(),[2,5000,0,300,2,4]);
 });
+
+test('Map separates preview, active scenery, pin and automatic touring',()=>{
+  const {Trip:t,window:w,button,drive}=game({unlocked:true,data:{earned:2e6,visits:[73,0,299]}});
+  const book=roadbook(w);
+  book.open(4);
+  assert.equal(button('sunset valley')['aria-current'],'location');
+  assert.match(button('Stay here — Pin sunset valley')['aria-description'],/Auto tour/);
+  button('red canyon').click();
+  assert.equal(t.data.pin,-1);
+  assert.equal(drive.scene,0);
+  assert.equal(String(button('red canyon')['aria-pressed']),'true');
+  assert.equal(button('sunset valley')['aria-current'],'location');
+  assert.match(button('Pin red canyon')['aria-description'],/00:01/);
+  button('Pin red canyon').click();
+  assert.equal(t.data.pin,2);
+  assert.equal(drive.auto,false);
+  book.open(4);
+  assert.equal(button('red canyon')['aria-current'],'location');
+  assert.throws(()=>button('Pin red canyon'));
+  button('Resume auto tour').click();
+  assert.equal(t.data.pin,-1);
+  assert.equal(drive.auto,true);
+  assert.equal(t.data.visits[2],299);
+});
+
+test('the next scenery hint respects discovery limits and lifetime earnings',()=>{
+  const {Trip:t}=game({data:{earned:2000,explored:6,km:50,cup:1,level:[1],jobs:[1],full:false}});
+  const c=t.career;
+  assert.equal(c.nextSceneHint(),'red canyon: drive 4 km');
+  c.explore(20);
+  assert.equal(c.nextSceneHint(),'violet tunnel: earn 500 CR');
+  t.data.earned=4600;
+  assert.equal(c.nextSceneHint(),'night city: buy Club cup');
+  t.data.cup=2;
+  assert.equal(c.nextSceneHint(),'night city: drive 6 km');
+  t.data.full=true;
+  assert.equal(c.nextSceneHint(),'coral coast: earn 9700 CR');
+  t.data.earned=2e6;
+  assert.equal(c.nextSceneHint(),'');
+});
