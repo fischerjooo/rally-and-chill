@@ -730,3 +730,23 @@ test('resuming mid-blend retains the current mix and repeats do not skip stops',
   g.play(360,10);
   near(d.weights.reduce((a,b)=>a+b),1);
 });
+
+test('forest transitions retain solid silhouettes alongside fading trees',()=>{
+  const g=game({unlocked:true});
+  const counts=vm.runInContext(`w=>{
+    m=123;drive.weights.fill(0);drive.weights[1]=w;drive.weights[2]=1-w;
+    const B=new Mesh();
+    roadCourse(B,new Mesh(),new Mesh(),courseCamera(lens(0,0,true)));
+    let solid=0,fading=0;
+    for(let i=0;i<B.length;i+=10)if(B.vertices[i+9]===10){
+      const a=B.vertices[i+8];
+      if(a===1)solid++;else if(a>0&&a<1)fading++
+    }
+    return [solid,fading]
+  }`,g.window);
+  const [whole,partial]=counts(.5);
+  assert(whole>0&&partial>0);
+  assert.deepEqual(counts(.5),counts(.5));
+  assert.equal(counts(1)[1],0);
+  assert.equal(counts(0)[1],0);
+});
