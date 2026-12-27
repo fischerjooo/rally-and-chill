@@ -19,6 +19,17 @@ function createSeason(d) {
   const targets=[250e9,2.5e12,25e12];
   const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
   const nextTour=()=>targets[tourBonus()];
+  // The first Diamond leg has five equal steps of income growth.
+  // Keep Diamond eligibility and the three original save units unchanged.
+  const stops=[2e9,12e9,45e9,120e9,targets[0]];
+  const step=()=>d.season>=3&&d.cup===8?stops.findLastIndex(n=>d.tourCR>=n)+1:0;
+  const tier=()=>tourBonus()||step()/5;
+  const nextTier=()=>tier()<1?(step()+1)/5:tier()+1;
+  const nextStop=()=>stops[step()]??nextTour();
+  const fraction=()=>{
+    const i=step(),start=stops[i-1]||0;
+    return i===5?1:(d.tourCR-start)/(stops[i]-start)
+  };
   const prizes=()=>[['Cups',1+d.cup-requiredCups()],['Stages',extra()],['Sponsor',sponsor()],['Earnings',tourBonus()],['Legend',d.cup===8?2:0]].filter(row=>row[1]>0);
   const award = () => canPrestige() ? prizes().reduce((sum,row)=>sum+row[1],0) : 0;
   // Retired plates sponsor the next car. Flat base pay stops growing at
@@ -27,10 +38,11 @@ function createSeason(d) {
   // Only the best tier of a run counts. First-time growth telescopes:
   // earning the three records separately gives the same record bonus as
   // reaching the last one directly. Neither advances the car unlock index.
-  const depth=tier=>[0,1,3,9][tier];
-  const growth=tier=>d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest));
+  const depth=tier=>tier<1?tier:[0,1,3,9][tier];
+  const fifths=n=>Math.round(n*5)/5;
+  const growth=tier=>fifths(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
   const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
-  const forecast=(tier=tourBonus())=>careerFactor(d.season+1,d.perks[0],growth(tier));
+  const forecast=(level=tier())=>careerFactor(d.season+1,d.perks[0],growth(level));
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function effect(i) {
@@ -108,8 +120,8 @@ function createSeason(d) {
     d.pastCR=num(s.pastCR);
     d.model=int(s.model,unlocked());
     // Read the stored balance, never reconstruct it from seasons or past spending.
-    d.tourBest=d.season?int(s.tourBest,3):0;
-    d.tourGrowth=d.season?int(s.tourGrowth,Number.MAX_SAFE_INTEGER):0;
+    d.tourBest=d.season?(s.tourBest<1?fifths(num(s.tourBest,1)):int(s.tourBest,3)):0;
+    d.tourGrowth=d.season?fifths(num(s.tourGrowth,Number.MAX_SAFE_INTEGER)):0;
     d.medals=d.season?int(s.medals,Number.MAX_SAFE_INTEGER):0;
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
     d.trophies=int(s.trophies,d.season*8);
@@ -126,7 +138,7 @@ function createSeason(d) {
     const season=d.season+1;
     return {
       format:2,revision:s.revision,time:s.time,season,newRun:true,
-      model:Math.min(models.length-1,season),tourBest:Math.max(d.tourBest,tourBonus()),tourGrowth:growth(tourBonus()),medals:d.medals+award(),perks:d.perks,
+      model:Math.min(models.length-1,season),tourBest:Math.max(d.tourBest,tier()),tourGrowth:growth(tier()),medals:d.medals+award(),perks:d.perks,
       trophies:d.trophies+d.cup,elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,pastCR:d.pastCR+d.earned,
       records:d.records,rallyWins:d.rallyWins,stars:d.stars,recordsBought:s.recordsBought,prints:s.prints,
@@ -137,7 +149,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

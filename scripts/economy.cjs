@@ -26,13 +26,13 @@ function measure(tab) {
 }
 
 function simulate(profile,policy='stay') {
-  const target={replay:0,first:1,second:2,medals:3,stay:Infinity}[policy];
+  const target={replay:0,short:.2,first:1,second:2,medals:3,stay:Infinity}[policy];
   const active = profile==='active', idle = profile==='unattended';
   const player = {active,pit:null,nextPit:15,nextPhoto:15};
   const every = active?4*H:12*H;
   let tab = game(), elapsed = 0, screen = 0, firstFinish = null;
   let lastPurchase = 0, openingMaxGap = 0;
-  const snapshots = {}, actions = {}, first = {}, ascensions = [], purchases = [];
+  const stops = [], snapshots = {}, actions = {}, first = {}, ascensions = [], purchases = [];
   function play(seconds) {
     for(let i=1;i<=seconds;i++) {
       tab.play(1,1);
@@ -41,7 +41,10 @@ function simulate(profile,policy='stay') {
                                : i%(active?3:6)===0)) {
         const d = tab.Trip.data;
         // Only change decisions after the World Tour title. Never auto-reset the game.
-        const retire=d.won&&d.cup===8&&tab.Trip.legacy.tourBonus()>=(policy==='record'?(d.tourBest?0:2):target);
+        if(d.season===3&&d.cup===8){
+          while(stops.length<tab.Trip.legacy.step())stops.push(elapsed)
+        }
+        const retire=d.won&&d.cup===8&&tab.Trip.legacy.tier()>=(policy==='record'?(d.tourBest?0:2):target);
         player.ascend = elapsed>H && (d.season<3||retire);
         const action = decide(tab, player, elapsed);
         if(action) {
@@ -89,7 +92,7 @@ function simulate(profile,policy='stay') {
     }
   }
   assert.equal(Object.keys(snapshots).length,checkpoints.length);
-  return {snapshots,actions,first,ascensions,firstFinish,screen,purchases,openingMaxGap};
+  return {stops,snapshots,actions,first,ascensions,firstFinish,screen,purchases,openingMaxGap};
 }
 
 // Separate one-hour sensitivity test. Accept a proposed team order at
@@ -115,7 +118,7 @@ function suggestedOrders() {
 if(process.argv[2]==='--compare'){
   const {execFileSync}=require('node:child_process');
   for(const profile of ['active','occasional']){
-    for(const policy of ['replay','first','second','medals','record','stay']){
+    for(const policy of ['replay','short','first','second','medals','record','stay']){
       execFileSync(process.execPath,[__filename,'--scenario',profile,policy],{stdio:'inherit'})
     }
   }
@@ -128,7 +131,7 @@ if(process.argv[2]==='--scenario'){
     const {resets,career,medals,perks,earned}=run.snapshots[days*D];
     return {resets,career,medals,perks,earned}
   };
-  console.log(JSON.stringify({profile,policy,firstFinish:run.firstFinish,firstRetirement:run.ascensions[3],week:report(7),month:report(30)}))
+  console.log(JSON.stringify({profile,policy,firstFinish:run.firstFinish,stops:run.stops,firstRetirement:run.ascensions[3],week:report(7),month:report(30)}))
   process.exit(0)
 }
 if(process.argv.includes('--seasons')){
