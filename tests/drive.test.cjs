@@ -620,3 +620,20 @@ test('aiming ahead does not advance a gate until arrival and release still loses
   s.held=false;g.Service.tick(.1);
   assert.ok(e.hold<earned&&!e.won);
 });
+
+test('a free burst acknowledges once immediately and keeps its cooldown separate from full charge',()=>{
+  const g=game({unlocked:true});
+  g.Trip.data.charge=100;
+  const run=code=>vm.runInContext(code,g.window);
+  run('loaded=true;window.frames99=0;renderHUD=(now,force)=>{if(force)frames99++};quickBurst();quickBurst()');
+  assert.equal(g.window.frames99,1);
+  assert.equal(run('burstLabel()'),'Burst');
+  g.play(2.5);
+  assert.equal(run('burstLabel()'),'Tap in 2s');
+  g.play(.6);
+  assert.equal(run('burstLabel()'),'Tap in 1s');
+  g.play(1);
+  assert.equal(run('burstLabel()'),'');
+  near(g.Trip.data.charge,100);
+  assert.equal(g.Trip.data.boost,0);
+});
