@@ -380,6 +380,7 @@ async function desktop(browser, site) {
   await click('Review New Game+')
   await click('Start New Game+')
   await page.waitForFunction(() => Trip.data.model===1 && Trip.data.cup===0 && menu==='home')
+  assert(await page.evaluate(()=>Trip.data.newRun&&!Trip.career.has("crew")&&!Trip.gallery()&&!Trip.data.tree.some(Boolean)))
   await capture(page, site, 'Career', 'club', 'Season 2 · Club')
   await click(/^Quest • .+/)
   await click('New Game+')
@@ -406,6 +407,9 @@ async function desktop(browser, site) {
   await page.evaluate(()=>{
     const d=Trip.data
     d.cup=7; d.km=721; d.trips=35; d.bolts=75; d.cards.fill(1,0,45)
+    // A fresh ascension no longer inherits exploration. Credit the seeded distance too.
+    Trip.career.explore(d.km)
+    if(!Trip.career.has("cups"))throw Error("Missing World Tour exploration")
     d.elapsed=44*3600; d.tourTime=8567
     Trip.credit(1600000000,true)
     Trip.save()
