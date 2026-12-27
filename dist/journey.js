@@ -154,6 +154,7 @@ const Trip=(()=>{
   }
   function showReward(cr,bolts,tip=''){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
+    if(data.cup===1&&!data.season&&data.bolts>=3&&data.bolts-bolts<3)tip='Club  •  3 of 3 bolts';
     notice.reward={cr,bolts,tip,at:performance.now()};
     document.getElementById('receipt').textContent=notice.text+(tip?'. '+tip:'')
   }

@@ -2376,3 +2376,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S120 follow the first Recon return and verify that its pending bolts, the remaining fee and optional spending make sense together.
 
 **Checkpoint** 119 passes and 185 improvements including inherited work pending review, green validation and public replay.
+
+### S120 · Club bolt fee
+
+- **Problem** High guidance priority. Both baseline journeys recommended more jobs after banking a bolt, then switched to a first skill while the two-bolt crate waited. No connection between the rewards and Club’s fee.
+- **186** Journey tracks only held bolts against the fee. Show the job and pending Recon separately, then the return countdown or the ready crate. Prioritize collecting it over optional skill advice while short. Confirm coverage on the transaction receipt, separate from the skill card. No collection, currency, price or save changes.
+- **Replay** Compared 320×568 reduced-motion touch and 1280×720 mouse browser journeys with accelerated intervals. The bar stayed at one through return, then the save held three after collection and reload. Veteran pin and tour saves persisted. Removed an ambiguous count beside skill points after inspecting captures. Final wording uses “3 of 3” to describe fee coverage even for larger payouts. Regression checks cover both claim orders, duplicate collection, reload and insufficient CR. Short landscape lacks room for a full toast. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S121 review the transition from banked bolts to funding the Club CR fee. Compare upgrade advice with actual time to entry.
+
+**Checkpoint** 120 passes and 186 improvements including inherited work pending review, green validation and public replay.
