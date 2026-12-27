@@ -430,12 +430,13 @@ function money(r,y,maxW,mini=false,heading){
   const divide=r-boltW;
   const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));
   const pts=Trip.career.has('skills')?Trip.availablePoints():0;
+  const star=Trip.notice.scenic&&performance.now()<Trip.notice.until;
   const counts=[d.bolts,kits,d.cup,pts].join();
   if(counts!==totals){
     if(totals&&!reduce)flash=performance.now()+720;
     totals=counts
   }
-  const pulse=reduce?0:sin(Math.PI*clamp((flash-performance.now())/720));
+  const pulse=reduce?0:sin(Math.PI*clamp((max(flash,Trip.notice.scenic||0)-performance.now())/720));
   if(!mini){
     rect(r-maxW-5,y-5,maxW+10,h+26,'#100c22df');
     rect(r-maxW-5,y-5,3,h+26,gold)
@@ -451,13 +452,13 @@ function money(r,y,maxW,mini=false,heading){
   }
   const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&d.cup;
   const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 cups':velocity;
-  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:green,heading?maxW*.48:!mini&&pts?maxW*.6:maxW,1);
+  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,heading?maxW*.48:!mini&&pts?maxW*.6:maxW,1);
   if(mini)return type(heading||'',r-maxW,ty,12,lavender,maxW*.48);
   if(pts){
     icon('skills',r-maxW,ty,12,lavender);
     type(pts,r-maxW+16,ty,12,lavender,maxW*.38-16)
   }
-  if(Trip.notice.away&&performance.now()<Trip.notice.until)return;
+  if((Trip.notice.away||Trip.notice.scenic||Trip.fitted.star)&&performance.now()<Trip.notice.until)return;
   if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),line=goal.label+' >';
   rect(r-maxW-5,ty+16,maxW+10,23,'#100c22df');
@@ -532,8 +533,14 @@ function toast(now,x,y,w){
     icon('nut',x+6,top+7,18,cyan);
     type('+'+Trip.fmt(reward.bolts)+(reward.bolts===1?' bolt':' bolts'),x+30,top+9,14,cyan,width/2-36)
   }else{
+    if(Trip.notice.scenic&&!str.includes('\n'))str=str.replace('  +','\n+');
     const [line,hint]=str.split('\n');
+    if(hint)y=min(y,hh-mb-46);
     rect(x-b/2,y-9,b,hint?51:32,'#140f20e6');
+    if(Trip.notice.scenic){
+      icon('star',x-b/2+5,y-1,16,gold);
+      x+=10;b-=20
+    }
     type(line,x,y,13,Trip.notice.color,b-15,.5);
     if(hint)type(hint,x,y+20,12,green,b-15,.5)
   }

@@ -35,10 +35,16 @@ function compact(source,file){
   if (source.includes('`') && (file!=='motor.js' ||
       source.replace(/const (VERTEX|FRAGMENT)=`[^`$]*`/g,'').includes('`'))) return source;
   const clean=source.replace(/^ *\/\/ .*$/gm,'').replace(/^ +/gm,'').replace(/\n+/g,'\n');
-  // Keep GLSL and the service worker inventory on their own lines. Preserve
+  // Preserve the worker inventory and GLSL directives. Keep JavaScript
   // comments and boundaries where automatic semicolon insertion might split statements.
-  if(clean.includes('`')||file==='sw.js')return clean;
+  if(file==='sw.js')return clean;
+  if(clean.includes('`'))return clean.replace(/`[^`]*`/g,shader=>
+    /#|\/[*/]/.test(shader)?shader:
+      shader.replace(/\s*([;,(){}=])\s*/g,'$1'));
   return clean.split('\n').map((line,i,lines)=>{
+    // Only trim around separators on literal-free lines. Keep operators,
+    // ASI boundaries, regexps, comments and player-facing spacing intact.
+    if(!/['"/]/.test(line))line=line.replace(/ (=>|=) /g,'$1').replace(/ *([,;(){}\[\]:?]) */g,'$1');
     const next=lines[i+1];
     const join=next && !line.includes('//')&&!line.includes('/*') &&
       (/[;,{(]$/.test(line)||/^[})\]]/.test(next));

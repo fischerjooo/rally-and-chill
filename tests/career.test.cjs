@@ -585,3 +585,54 @@ test('legacy bolt history distinguishes spent balances from pending cargo',()=>{
   assert(!t.data.seenBolts);
   assert.equal(t.data.bolts,0)
 });
+
+test('a bend receipt delays the road test without paying twice or replaying a stale finish',()=>{
+  for(const delay of [0,2,7]){
+    const g=game({data:{full:true,earned:3000,level:[2,1],km:25}}),t=g.Trip,d=t.data;
+    t.fitted.test={km:.999,cr:45};
+    if(delay){
+      d.charge=0;t.pace.window=1;assert(t.follow())
+    }
+    const wallet=d.wallet;
+    t.tick(.05,.002);
+    const expected='1 km  •  earned '+t.fmt(45+d.wallet-wallet)+' CR';
+    assert.equal(t.fitted.test,null);
+    if(delay)assert.match(t.notice.text,/charge/);
+    g.wait(delay);t.tick(0,0);
+    near(d.wallet,wallet+.05*t.rate());
+    assert.equal(t.notice.text===expected,delay<6);
+    const until=t.notice.until;
+    g.wait(4);t.tick(0,0);
+    assert.equal(t.notice.until,until)
+  }
+});
+
+test('route income excludes a simultaneous FM star and Boost and shares the test receipt',()=>{
+  const g=game({data:{full:true,earned:3000,km:25,level:[2,1]}}),t=g.Trip,d=t.data;
+  const i=t.visible();
+  d.visits[i]=d.air[d.station]=59.99;d.boost=9;
+  const before=t.baseRate();
+  t.fitted.test={km:.999,cr:45};
+  t.tick(.05,.002);
+  const delta=t.dec((t.baseRate()-before)/2);
+  assert(t.notice.text.includes('star  +'+delta+' base CR/s\n1 km'));
+  assert(t.notice.scenic);
+  assert.equal(g.window.document.getElementById('receipt').textContent,t.notice.text);
+  t.show('new action');
+  assert(!t.notice.scenic)
+});
+
+test('repeated bend calls cannot prolong or resurrect a pending road result',()=>{
+  const g=game({data:{full:true,earned:3000,km:25,level:[2,1]}}),t=g.Trip,d=t.data;
+  t.fitted.test={km:1,cr:123};
+  for(let i=0;i<7;i++){
+    if(i===4)d.visits[t.visible()]=59.99;
+    d.charge=0;t.pace.window=1;assert(t.follow());
+    t.tick(.05,.002);
+    assert.match(t.notice.text,/charge/);
+    g.wait(1)
+  }
+  g.wait(1);t.tick(0,0);
+  assert(!t.fitted.finish&&!t.fitted.star);
+  assert.match(t.notice.text,/charge/)
+});
