@@ -260,3 +260,21 @@ test('first hire connects the real call gate to the speed control without paying
   assert(t.follow());assert(t.data.wallet>wallet);
   assert(!t.follow());
 });
+
+test('a rapid repeat on a filling bend cannot spend the new Boost',()=>{
+  const g=game({unlocked:true,data:{charge:94,level:[1,1]}});
+  const t=g.Trip;
+  g.placeButtons();
+  const tap=timeStamp=>g.button('Boost').emit('click',{detail:1,clientX:285,clientY:530,timeStamp});
+  t.pace.turn=1;t.pace.window=4;
+  tap(1000);
+  assert.equal(t.data.charge,100);
+  const paid=t.data.wallet;
+  tap(1229);
+  assert.equal(t.data.charge,100);
+  assert.equal(t.data.boost,0);
+  assert.equal(t.data.wallet,paid);
+  tap(1600);
+  assert.equal(t.data.charge,0);
+  assert(t.data.boost>0);
+});
