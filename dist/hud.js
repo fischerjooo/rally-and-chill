@@ -615,6 +615,14 @@ function eventControl(e){
   for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,end);
   clearEventControl=end
 }
+// Advise the input now. The white pin and earned progress follow the car.
+function lineCue([lo,hi],coast,sign){
+  const manual=steer.held||steer.keys;
+  if(coast)return manual?'release':'coasting';
+  const aim=manual?steer.target:steer.x;
+  if(aim>=lo&&aim<=hi)return manual?'hold':'press';
+  return (aim-lo)*sign>0?'< drag':'drag >'
+}
 function roadPrompt(e){
   const S=Service,coast=e.kind==='heat'&&e.phase;
   const target=S.gate(e),left=e.won?1-(e.wonAt-e.left)/3.6:e.left/e.duration,accent=e.won?green:e.kind==='heat'||e.kind==='sprint'?gold:cyan;
@@ -622,8 +630,7 @@ function roadPrompt(e){
   const title=S.names[e.kind];
   const inside=target&&steer.x>=target[0]&&steer.x<=target[1];
   const sign=steer.held||steer.keys?steer.sign:cos(look.yaw)<0?-1:1;
-  const leftward=target&&(steer.x-target[0])*sign>0;
-  const word=coast?'release':target?inside?'hold':leftward?'< drag':'drag >':'photo';
+  const word=target?lineCue(target,coast,sign):'photo';
   const {W,X,Y}=roadBox();
   const sprint=!e.won&&e.kind==='sprint';
   const h=sprint?roadHeight():!e.won&&target?53:35;
@@ -650,12 +657,12 @@ function roadPrompt(e){
   }
   else{
     type(title,X+36,Y+10,13,white,W*.48);
-    type(word,X+W-11,Y+10,13,inside&&!coast?green:accent,W*.32,1);
+    type(word,X+W-11,Y+10,13,inside&&word==='hold'?green:accent,W*.32,1);
     if(target){
       const control=buttons.find(b=>b.padBox.id==='road');
       if(control&&control.cue!==word){
         control.cue=word;
-        control.setAttribute('aria-description',coast?'Release steering':inside?'Hold position':leftward?'Drag left':'Drag right')
+        control.setAttribute('aria-description',{release:'Release steering',coasting:'Coasting to center',hold:'Hold position',press:'Press and hold in green','< drag':'Drag left','drag >':'Drag right'}[word])
       }
       const width=W-32;
       const pos=x=>X+16+width*(sign>0?(x+.69)/3.9:(3.21-x)/3.9);
@@ -663,6 +670,10 @@ function roadPrompt(e){
       rect(X+16,Y+34,width,5,'#5d506f');
       rect(min(a,b),Y+32,w,9,'#409880');rect(min(a,b),Y+32,w*clamp(e.hold),9,green);
       rect(min(a,b),Y+31,2,11,green);rect(max(a,b)-2,Y+31,2,11,green);
+      if(steer.held||steer.keys){
+        const aim=pos(steer.target),c=word==='hold'?green:gold;
+        rect(aim-5,Y+24,10,2,c);rect(aim-2,Y+26,4,2,c)
+      }
       const px=pos(steer.x);rect(px-3,Y+29,6,15,'#0e0a17');rect(px-2,Y+30,4,13,white)
     }
   }
