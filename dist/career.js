@@ -182,23 +182,32 @@ function createCareer(d,saveChange){
     return best
   }
   const buildKey=()=>[d.season,d.level.join(),d.station,d.tree[4]].join('/');
+  // First Club stop: a short, ordinary-price tune-up. Full team builds
+  // still unlock at 38 km. Avoid recommending a slower path to entry.
+  const starter=()=>d.level[0]<4&&d.cup===1&&!d.season&&d.trips&&d.bolts>=3&&Trip.gallery()>=2&&!has('builds');
   function pack(){
-    if(!has('builds'))return null;
+    const early=starter();
+    if(!early&&!has('builds'))return null;
     const l=d.level.slice(),levels=l.map(()=>0),limit=Math.min(999999999,d.wallet*.25);
     let price=0,count=0;
-    while(count<8){
+    while(count<(early?4:8)){
       const i=best(l,limit-price);
       if(i<0)break;
       price+=Trip.cost(i,l[i]++);
       levels[i]++;count++
     }
     if(count<2)return null;
-    return {levels,count,price,ratio:Trip.motor(l)/Trip.motor(d.level),key:buildKey()}
+    const ratio=Trip.motor(l)/Trip.motor(d.level);
+    if(early){
+      const gap=Trip.targets()[4][2]-d.wallet;
+      if(gap<=60*Trip.rate()/(d.boost>0?Trip.surge():1)||price>=gap*(ratio-1))return null
+    }
+    return {levels,count,price,ratio,key:buildKey()}
   }
   function validPack(quote){
     // Production can continue behind the preview. New income should not
     // change the price. A mechanic altering the car invalidates the order.
-    if(!has('builds')||!quote||!Array.isArray(quote.levels)||quote.key!==buildKey()||quote.price>d.wallet||
+    if(!has('builds')&&(!starter()||quote?.count>4)||!quote||!Array.isArray(quote.levels)||quote.key!==buildKey()||quote.price>d.wallet||
       quote.levels.length!==d.level.length||quote.count<2||quote.count>8)return false;
     let price=0,count=0;
     for(const [i,n] of quote.levels.entries()){
@@ -232,6 +241,13 @@ function createCareer(d,saveChange){
     if(d.cup===1&&!d.season&&has('map')&&!has('crew')&&Trip.gallery()===1)
       return route.find(i=>scene(i)&&!d.cards[d.station*10+i])
   }
+  function rewards(){
+    const jobs=[0,1,2].filter(Trip.claimable).length,s=Trip.stages;
+    const kits=s.names.filter((_,j)=>s.ready(j)).length;
+    const list=[jobs&&jobs+(jobs===1?' job':' jobs'),kits&&kits+(kits===1?' stage':' stages'),d.crate&&'crew'].filter(Boolean).join('  •  ');
+    const bolts=d.crate+jobs+s.bolts.reduce((sum,b,j)=>sum+(s.ready(j)?b:0),0);
+    return {jobs,kits,list,bolts,total:jobs+kits+Number(!!d.crate)}
+  }
   function goal(){
     const t=Trip, i=d.cup, target=t.targets();
     const item=(id,title,have,need,unit,hint,next,action,run,label=title)=>
@@ -248,6 +264,11 @@ function createCareer(d,saveChange){
       i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for +25% CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
+    if(stages()){
+      const r=rewards();
+      if(r.total>1)return item('bank','rewards ready',d.bolts,fee,'bolts held',r.list,
+        '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
+    }
     if(!d.level[0]&&!i)return item('garage0','fit the engine',d.wallet,12,'CR','engine  •  +0.65 base CR/s',
       d.season?'rebuild for the next cup':'next  •  drive 1 km for a bolt','open garage',visit=>visit(0,0),'fit engine');
     if(!d.season&&!i&&!d.jobs[0])return item('job0','first kilometre',d.progress[0],1,'km','distance job  •  +1 bolt',
@@ -331,7 +352,7 @@ function createCareer(d,saveChange){
     const saving=wait<=60;
     const quote=(!saving||d.wallet>=price*4/3&&d.km<km)&&pack();
     if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
-        'up to 25% of your wallet','review build',(_,open)=>open(8),'team build');
+        quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build');
     if(d.wallet<price){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
@@ -362,7 +383,7 @@ function createCareer(d,saveChange){
       const n=tracked?Math.floor(d.stageProgress[i]):d.finishes[i],total=tracked?s.target(i):2;
       return {id:'stage',label:(tracked?['km','shots','wins','repairs'][i]:'sponsor')+' '+n+'/'+total,ratio:n/total,ready:false}
     }
-    return {id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
+    return {id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

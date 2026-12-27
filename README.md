@@ -52,6 +52,14 @@ Each course awards three stars. Finish, beat the target time and hit both precis
 
 In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the top of the windscreen to look around while touring. Release to look forward. During Rally, the whole road is for steering. The mirrors show a simplified view behind you.
 
+## From a bend to a better car
+
+Tap the navigator’s bend call while the arrow is visible for extra CR and a short burst when the burst is ready and no road event is running. A late tap during the remaining call window still pays the ordinary reward and charges Boost. You can also leave the car cruising.
+
+Tap your balance to open **Journey**. The landscape shows your destination. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
+
+Once stages unlock, **Collect all** banks ready jobs, stages and crew cargo together. Each individual claim remains available on its own screen.
+
 ## Reading the garage
 
 Select a part to inspect it on the moving car. The six bars show its grade, from **white → green → yellow → purple → orange → red**. The level beside the arrow marks the next visible change. The number under the part name shows what one more level buys. A small gold square means you can afford a level. The condition car still uses red for damage.

@@ -466,12 +466,16 @@ const Trip=(()=>{
   }
   function follow(){
     if(!career.has('boost')||drive.pause||!(pace.turn||pace.window)||data.charge>=100)return false;
+    // A live turn rewards a clean exit. A late tap retains the full call
+    // payout. Never steer or finish an event on behalf of the player.
+    const exit=pace.turn&&driving()&&!drive.burstCooldown&&!Service.event();
     pace.turn=0;pace.window=0;
-    const gift=Math.ceil(rate()*(4+.4*data.level[1]));
+    const gift=Math.ceil(rate()*((exit?8:4)+.4*data.level[1]));
     const gain=Math.min(100-data.charge,18);
     data.charge+=gain;
     credit(gift,true);
-    show('+'+fmt(gift)+' CR  '+(gain<.01?'full charge':'+'+dec(gain)+'% charge'),'#ffda89',1.7);
+    if(exit)quickBurst();
+    show((exit?'Burst  +':'+')+fmt(gift)+' CR  '+(gain<.01?'full charge':'+'+dec(gain)+'% charge'),'#ffda89',1.7);
     document.getElementById('receipt').textContent=notice.text;
     save();return true
   }
