@@ -62,6 +62,10 @@ In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the 
 
 Tap the navigator’s bend call while the arrow is visible for extra CR and a short burst when the burst is ready and no road event is running. A late tap during the remaining call window still pays the ordinary reward and charges Boost. You can also leave the car cruising.
 
+After the first kilometre, tap the **objective beside your balance** to open Journey. The stripe tracks the current goal. A green action is ready. The wallet still opens Journey too.
+
+In **Map**, look for the camera on a route missing from your current FM collection. A photo there advances the next Cup’s print requirement. Previewing leaves Auto tour running. Pin the route to stay, wait for the view to settle and tap the camera. While saving, the road can also point out a nearby route or station star. Time on that road or station builds up across visits. Each star adds 2.5 percentage points to the journal multiplier. The preview quotes the resulting base CR/s at your current setup. There is no second claim.
+
 Tap your balance to open **Journey**. Follow the checked milestones across the landscape to your next Cup. Recon cargo stays pending until you collect it. When several rewards are ready later in the career, **Collect all** shows the payout separately from the bolts you already hold. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
 
 **Drive** after a build to see how cruise income changed. For the next kilometre the meter counts credits earned from driving, including Boost. You already own those credits. Stopping the test or reloading costs nothing.
@@ -87,7 +91,7 @@ Every shortcut reduces the season’s distance goals by 20%. Each cup improves i
 
 ## Ascension and resets
 
-Tap the **title → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. If a permanent song is affordable, tap the car banner to review it before your wallet resets. Reviewing spends nothing. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
+Tap **Set (or the title) → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. If a permanent song is affordable, tap the car banner to review it before your wallet resets. Reviewing spends nothing. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
 
 - **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.

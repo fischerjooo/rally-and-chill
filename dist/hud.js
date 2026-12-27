@@ -320,7 +320,7 @@ function homeBoxes(){
   // drive tab order, touch hit tests, hover feedback and the pixel artwork.
   const small=hw<600,sz=small?46:54;
   const left=margin-8,y=hh-mb-sz+4,right=hw-margin;
-  const title=min(small?hw*.426:242,hh<440?154:242);
+  const title=min(small?hw*.426:242,hh<440?154:242,hw*.49-margin-24);
   const speed=small?min(88,hw*.227):145;
   const space=right-speed-left;
   const C=Trip.career,early=!C.has('jobs'),first=!Trip.data.level[0]&&early;
@@ -332,7 +332,7 @@ function homeBoxes(){
   const rest=space-(C.has('rally')?flag:0)-(C.has('pit')?pit:0);
   const col=min(sz,rest/max(1,count- +C.has('rally')- +C.has('pit'))),seat=max(32/k,col);
   const slot=col-(seat-col)/4;
-  const cashX=max(hw*.502,right-260);
+  const cashX=max(margin+39,right-578);
   const items=[];
   let x=left;
   function add(label,id,w,action){
@@ -359,8 +359,8 @@ function homeBoxes(){
     if(drive.pause)setPause(false);
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
-  items.push(['Drive settings',margin-5,mt-6,min(title+24,cashX-margin+5),max(44,title*.18+20),()=>Book.open(7),'title']);
-  if(!early)items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,hw<452?66:76,()=>Book.open(2),'cash']);
+  items.push(['Drive settings',margin-5,mt-6,early?title+24:hw>=910?266:44,early||hw>=910?max(44,title*.18+20):54,()=>Book.open(7),'title']);
+  if(!early)items.push(['Jobs and earnings',cashX,mt-6,right-cashX+6,56,()=>Book.open(2),'cash']);
   const {fill,cargo}=returnActions()||{};
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
@@ -371,7 +371,7 @@ function homeBoxes(){
   return items
 }
 const controlKey=boxes=>boxes.map(b=>b[6]==='garage'&&b[3]>54?'garage.wide':b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
-let roadKeys='',newBadge=null;
+let roadKeys='',newBadge=null,questKey,questAt;
 function nameJourney(b,goal){
   const name='Journey • '+(Trip.fitted.test?'Road test':goal.label);
   if(b&&b.getAttribute?.('aria-label')!==name)b.setAttribute('aria-label',name)
@@ -455,7 +455,7 @@ function money(r,y,maxW,mini=false,heading){
   if(pulse)rect(r-maxW,y+h+1,maxW*pulse,2,cyan);
   const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
   const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(unlocked?held(pts,'skill point')+' (Skill stars)':'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
-  if(button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
+  if(mini&&button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
   type(cash,divide,y,h,gold,maxW-boltW,1);
   if(bolts){
     icon('nut',divide+4,y,h,cyan);
@@ -470,20 +470,30 @@ function money(r,y,maxW,mini=false,heading){
     icon('skills',r-maxW-lift,ty-lift,13+2*lift,lavender);
     type('Skill '+pts,r-maxW+16,ty,12,pts?lavender:ash,maxW*.47-16)
   }
-  if((Trip.notice.away||Trip.notice.scenic||Trip.notice.road!=null||Trip.fitted.star)&&performance.now()<Trip.notice.until)return;
-  if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
-  const goal=Trip.career.hud(),line=goal.label+' >';
-  rect(r-maxW-5,ty+16,maxW+10,23,'#100c22df');
-  nameJourney(buttons.find(b=>b.padBox.id==='cash'),goal);
-  const tint=hot==='cash'?white:goal.ready?green:gold;
-  const width=min(maxW-21,line.length*11.7),left=r-width-21;
-  const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
-  icon(Guide.symbol(goal.id),left-beat/2,ty+15-beat/2,15+beat,tint);
-  type(line,r,ty+15,14,tint,width,1);
-  if(goal.ratio<1){
-    rect(left,ty+34,width+21,3,'#544960');
-    rect(left,ty+34,(width+21)*clamp(goal.ratio),3,tint)
+  if(hidden||screenMode||!button)return;
+  const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
+  const [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View Journey'];
+  const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
+  nameJourney(button,goal);
+  const spoken=summary+'. '+title+'. '+prize+'. Open Journey';
+  if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
+  rect(x,top,w,48,'#100c22ec');
+  const accent=w>190?40:0;
+  const key=goal.id+goal.ready;
+  if(questKey!==key){questKey=key;questAt=performance.now()}
+  const age=performance.now()-questAt;
+  const size=w<155?13:17,beat=goal.ready&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
+  if(accent){
+    rect(x+3,top+3,36,38,'#302039');
+    icon(Guide.symbol(goal.id),x+9-beat/2,top+10-beat/2,24+beat,tint)
   }
+  if(!accent)icon(Guide.symbol(goal.id),x+4-beat/2,top+6-beat/2,size+beat,tint);
+  const lead=accent?46:size+8;
+  type(title+' >',x+lead,top+7,accent?16:14,tint,w-lead-4);
+  type(prize,x+accent+5,top+26,13,white,w-accent-10);
+  rect(x,top+45,w,3,'#544960');
+  rect(x,top+45,w*clamp(goal.ratio),3,tint)
+
 }
 function toast(now,x,y,w){
   if(now>=Trip.notice.until)return Guide.popup(now);
@@ -528,7 +538,7 @@ function toast(now,x,y,w){
     rect(left,top,width,47,'#150f23f7');
     for(let i=0;i<8;i++)rect(left+4+(i%2)*5,top+3+i*5,5,5,i<4?gold:white);
     type(str,x+6,top+6,14,gold,width-27,.5);
-    type('Cup bonus  +'+25*cup+'% CR',x+6,top+26,12,green,width-27,.5)
+    type('Income '+Trip.career.cupGain(cup-1)+' • total +'+25*cup+'% base',x+6,top+26,12,green,width-27,.5)
   }else if(reward&&w>=210){
     const rise=reduce?0:8*(1-clamp((now-reward.at)/250))**3;
     const club=menu==='book'&&Trip.data.cup===1&&reward.tip&&y>mt+36;
@@ -825,7 +835,7 @@ function home(now){
     strip.addColorStop(0,'#100d1c00');strip.addColorStop(.64,'#100d1c9e');strip.addColorStop(1,'#100d1cd9');
     rect(0,hh-mb-76,hw,mb+76,strip)
   }
-  shadow();money(hw-margin,mt+4,min(280,hw*.46-margin*.35));
+  shadow();money(hw-margin,mt+4,min(235,hw*.425-margin*.35));
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now,boxes);
   const current=controlKey(boxes);
@@ -834,22 +844,28 @@ function home(now){
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
   }
-  const sw=box('title')[3]-18;
-  ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
-  const versionY=mt+sw*.181-1;
-  type('v'+RELEASE,margin+2,versionY,small?10:12,lavender,Trip.stored?sw:sw*.48);
-  if(!Trip.stored){
-    type('save off',margin+sw,versionY,small?10:12,pink,sw*.48,1)
-  }else if(GamepadInput.active){
-    const offset=(small?65:86)+max(0,RELEASE.length-5)*(small?8:10);
-    type('R3 help',margin+offset,versionY,small?10:12,cyan,sw-offset)
-  }else if(Trip.career.tab(5)&&Radio.playing&&sw>200){
-    const dx=16+10*(RELEASE.length+1);
-    type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
+  if(box('cash')&&hw<910){
+    rect(margin-5,mt-1,41,48,'#100c22e8');
+    icon('settings',margin+4,mt+4,23,hot==='title'?white:lavender);
+    type(!Trip.stored?'NO SAVE':GamepadInput.active?'R3':'Set',margin+15,mt+31,11,Trip.stored?lavender:pink,40,.5)
+  }else{
+    const sw=box('title')[3]-18;
+    ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
+    const versionY=mt+sw*.181-1;
+    type('v'+RELEASE,margin+2,versionY,small?10:12,lavender,Trip.stored?sw:sw*.48);
+    if(!Trip.stored){
+      type('save off',margin+sw,versionY,small?10:12,pink,sw*.48,1)
+    }else if(GamepadInput.active){
+      const offset=(small?65:86)+max(0,RELEASE.length-5)*(small?8:10);
+      type('R3 help',margin+offset,versionY,small?10:12,cyan,sw-offset)
+    }else if(Trip.career.tab(5)&&Radio.playing&&sw>200){
+      const dx=16+10*(RELEASE.length+1);
+      type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
+    }
+    // A persistent mark makes the title's settings shortcut discoverable.
+    if(sw+margin+19<(box('cash')?.[1]??hw*.502))icon('settings',margin+sw+3,mt+4,14,hot==='title'?white:lavender);
+    else if(!GamepadInput.active&&Trip.stored)icon('settings',margin+sw-16,versionY-1,12,lavender);
   }
-  // A persistent mark makes the title's settings shortcut discoverable.
-  if(sw+margin+19<(box('cash')?.[1]??hw*.502))icon('settings',margin+sw+3,mt+4,14,hot==='title'?white:lavender);
-  else if(!GamepadInput.active&&Trip.stored)icon('settings',margin+sw-16,versionY-1,12,lavender);
   const r=hw-margin;
   const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
   const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};

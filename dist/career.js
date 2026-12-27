@@ -122,10 +122,11 @@ function createCareer(d,saveChange){
     return roads.find(([key])=>!has(key))
   }
 
+  const cupGain=(i=d.cup)=>'+'+Trip.dec(100/(4+i))+'%';
   const prize=()=>d.cup===8&&d.won?'world champion  •  gold trim':
     d.cup===1&&!d.season?'rookie  •  postcards':
     d.cup===2&&!d.season?(has('rally')?'club  •  Rally':'club  •  Rally at 20 km'):
-    Trip.canPrestige()?'ascension ready  •  tap CR':Trip.series[d.cup-1]+' cup  +25% CR';
+    Trip.canPrestige()?'ascension ready  •  tap CR':Trip.series[d.cup-1]+' cup  '+cupGain(d.cup-1)+' CR';
 
   // An optional specialist challenge shortens the course. Mileage itself
   // always means real distance. A failed challenge never takes distance away.
@@ -242,6 +243,18 @@ function createCareer(d,saveChange){
     if(d.cup===1&&!d.season&&has('map')&&!has('crew')&&Trip.gallery()===1)
       return route.find(i=>scene(i)&&!d.cards[d.station*10+i])
   }
+  // A preview never changes the station or route. Only count a photo the
+  // driver can actually take on the current station toward the next Cup.
+  function photoTarget(i){
+    return d.cup<8&&has('photo')&&scene(i)&&!d.cards[d.station*10+i]&&Trip.gallery()<Trip.targets()[1][2]
+  }
+  function routeTask(i){
+    if(photoTarget(i))return {icon:'camera',label:seriesName()+' photo',detail:Trip.gallery()+'/'+Trip.targets()[1][2]+' prints'};
+    const left=remaining(d.visits[i]);
+    if(Number.isFinite(left))return {icon:'star',label:Math.ceil(left)+'s here',detail:'+'+Trip.dec(Trip.starGain())+' base CR/s'};
+    return {icon:'check',label:'Mastered',detail:'3/3 stars'}
+  }
+  const seriesName=()=>Trip.series[d.cup]||'World';
   function rewards(){
     const jobs=[0,1,2].filter(Trip.claimable).length,s=Trip.stages;
     const kits=s.names.filter((_,j)=>s.ready(j)).length;
@@ -267,7 +280,7 @@ function createCareer(d,saveChange){
     const cup=t.series[i]+' cup',price=target[4][2],fee=target[3][2];
     const teaser=i===0&&!d.season?'Rookie opens postcards':
       i===1&&!d.season?'Rally  •  Club + 20 km':
-      i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for +25% CR';
+      i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for '+cupGain()+' CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
     if(!d.level[0]&&!i)return item('garage0','fit the engine',d.wallet,12,'CR','engine  •  +0.65 base CR/s',
@@ -284,10 +297,17 @@ function createCareer(d,saveChange){
         'Free photo  •  tap camera',drive.pause?'Resume to take a photo':'Aim for green to earn more CR',
         'show camera',(_,__,go)=>{go();t.aimCamera(true)},'first photo');
     const view=clubView();
-    if(view!==undefined)return item('print'+view,'Club postcards',1,2,'prints',
+    if(view!==undefined&&view!==d.pin)return item('print'+view,'Club postcards',1,2,'prints',
       'Photo  •  '+drive.places[view],drive.auto?'Wait for tour or pin route':'Pin route or resume tour',
       'view route',visit=>visit(4,view),'Club photo');
     const clubPrints=i===1&&!d.season&&t.gallery()>=target[1][2];
+    // Honour a deliberate route choice before offering automatic photography.
+    if(i&&d.pin>=0&&photoTarget(d.pin)){
+      const road=d.pin;
+      return item('print'+(d.station*10+road),seriesName()+' postcard',t.gallery(),target[1][2],'prints',
+        drive.places[road]+'  +  '+t.stations[d.station],'Take a new photo for '+cup,
+        'show camera',(_,__,go)=>{go();t.aimCamera()},'Photo '+drive.places[road])
+    }
     if(!clubPrints&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     // Only banked bolts fill the fee meter. Recon can still be recalled.
@@ -357,6 +377,29 @@ function createCareer(d,saveChange){
     if(d.wallet<price){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
+      // Use an otherwise passive funding interval for a finite driving goal.
+      // The existing route star pays once, even across a reload or Auto tour.
+      if(i>=2&&!saving&&has('map')){
+        const road=d.pin>=0?d.pin:t.visible(),seconds=d.visits[road],left=remaining(seconds);
+        if(scene(road)&&left<=wait&&left<=60){
+          const place=drive.places[road];
+          return item('scenic',place,Math.floor(seconds),Math.round(seconds+left),'s',
+            routeTask(road).detail+'  •  route star','Tour or pin while saving for '+t.series[i],
+            'view route',visit=>visit(4,road),place)
+        }
+      }
+      if(i>=2&&!saving&&has('radio')){
+        const air=d.air[d.station],toStar=remaining(air);
+        if(toStar<=60)return item('air',t.stations[d.station],Math.floor(air),Math.round(air+toStar),'s',
+          '+'+t.dec(t.starGain())+' base CR/s  •  FM star','Drive tuned in  •  music optional',
+          'keep driving',(_,__,go)=>go(),'FM')
+      }
+      if(i>=2&&!saving&&has('pit')&&Service.pending()){
+        const j=Service.recommend();
+        if(j>=0&&!Service.state.records[j].bench)return item('service',Service.jobs[j].name,
+          1,1,'repair ready','Earn a kit for parts + a bolt','Restore income or keep cruising',
+          'open pit',()=>Pit.open(j),'Repair')
+      }
       const part=saving?-1:best(d.level,d.wallet);
       if(part>=0&&t.cost(part)<wait*t.gain(part)/boost)return item('part'+part,cup+' fund',d.wallet,price,'CR',
         t.upgrades[part]+'  •  '+t.fmt(t.cost(part))+' CR','raise your income or save up','view '+t.upgrades[part],visit=>visit(0,part),t.series[i]+' fund');
@@ -384,22 +427,51 @@ function createCareer(d,saveChange){
     }
     return best
   }
+  function objective(g){
+    const t=Trip,id=g.id,fmt=t.fmt,cup=seriesName();
+    const progress=fmt(Math.min(g.have,g.need))+'/'+fmt(g.need);
+    if(id==='service')return ['Repair','Kit + bolt'];
+    if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
+    if(id==='scenic')return [g.label.split(' ')[0]+' '+(g.need-g.have)+'s',g.hint.split('  •')[0]];
+    if(id.startsWith('print')){
+      const road=Number(id.slice(5))%10;
+      return [cup+' '+progress,g.action==='view route'?'Photo • '+drive.places[road].split(' ')[0]:
+        g.action==='drive new pair'?'New FM photo':t.visible()===drive.scene?'Tap camera':'Wait for view']
+    }
+    if(id.startsWith('job'))return [g.label,'+1 bolt • +'+fmt(t.reward(+id.slice(3)))+' CR'];
+    if(id.startsWith('discover'))return [g.label,Math.ceil(Math.max(0,g.need-g.have)*1000)+' m to unlock'];
+    if(id.startsWith('part'))return [g.action,id==='part7'?'+1h away':'Raise CR/s • '+cup];
+    if(id==='bank'){
+      const r=rewards();
+      return ['Collect '+r.total,'+'+fmt(r.bolts)+' bolts • '+cup]
+    }
+    if(id==='trips'&&d.run>=0)return ['Crew • '+Math.ceil(d.left)+'s','+'+t.bolts[d.run]+' bolts pending'];
+    return ({
+      cup:[g.label,cupGain()+' income'],garage2:['Dash cam','Auto photos'],garage0:['Fit engine','+0.65 base CR/s'],
+      fuel:['Refuel free','Restore CR/s'],skill:['Torque','1 Skill star • +16%'],stage:['Claim stage','Kit + bolts'],
+      collect:['Collect cargo','+'+fmt(d.crate)+' bolts'],send:['Send Recon','+2 bolts • '+cup],
+      bolts:[progress+' bolts',cup+' • view jobs'],save:[cup+' fund',progress+' CR'],
+      build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair • cut 20%':'Cup • '+cupGain()+' CR'],
+      plus:[cup+' • next','Race or ascend']
+    })[id]||[g.label,g.hint]
+  }
   function hud(){
     // The championship is permanent. Only a banked reward should pulse.
     const test=Trip.fitted.test;
-    if(test)return {id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
+    if(test)return {quest:['Test '+Math.floor(test.km*1000)+'/1000m','+'+Trip.fmt(test.cr)+' CR earned'],id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
     const g=goal(),s=Trip.stages,l=Trip.legacy;
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
       if(l.sponsor()){
         const j=nextStar();
-        return {id:'plus',label:j<0?'NG+ '+l.award()+' medals':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:1,ready:false}
+        const task=j>=0&&routeTask(j);
+        return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' medals':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
       const i=l.featured(),tracked=i===d.stage;
       const n=tracked?Math.floor(d.stageProgress[i]):d.finishes[i],total=tracked?s.target(i):2;
       return {id:'stage',label:(tracked?['km','shots','wins','repairs'][i]:'sponsor')+' '+n+'/'+total,ratio:n/total,ready:false}
     }
-    return {id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
+    return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

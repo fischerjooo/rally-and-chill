@@ -686,3 +686,52 @@ test('a song unlocked just after a job waits for the bolt receipt',()=>{
   assert.match(t.notice.text,/new song/);
   assert.equal(t.data.bolts,1)
 });
+
+test('route preview follows a deliberate pin through a real photograph, not a second Map prompt',()=>{
+  const g=game({data:{cup:1,km:6.2,explored:6.2,earned:1350,wallet:350,level:[2],jobs:[1],cards:[1]}});
+  const t=g.Trip,c=t.career;
+  assert.equal(c.routeTask(1).icon,'camera');
+  assert.equal(c.goal().action,'view route');
+  assert(t.pin(1));g.play(6);
+  assert.equal(c.goal().action,'show camera');
+  assert.equal(c.hud().quest[1],'Tap camera');
+  assert.equal(t.gallery(),1);assert(t.snap());
+  assert.equal(c.routeTask(1).icon,'star');
+  assert.equal(c.goal().id,'discoverCrew');
+  assert.equal(g.reload().Trip.gallery(),2)
+});
+
+test('passive funding follows route and station stars without a second claim',()=>{
+  const g=game({data:{full:true,level:[2,1,1],pin:1,earned:23000,wallet:1,km:20,cup:2,
+    trips:1,bolts:6,cards:[1,1,1,1],jobs:[2,1,1],visits:[0,59],air:[57]}});
+  const t=g.Trip,c=t.career,d=t.data;
+  const rate=t.baseRate(),gain=t.starGain();
+  assert.equal(c.goal().id,'scenic');assert.equal(c.goal().need,60);
+  t.tick(1,0);
+  near(t.baseRate(),rate+gain);assert.equal(t.mastery(),1);
+  assert.equal(c.goal().id,'air');
+  t.tick(2,0);near(t.baseRate(),rate+gain*2);
+  assert.equal(t.mastery(),2);assert.equal(d.bolts,6);
+  assert(t.save());assert.equal(g.reload().Trip.mastery(),2)
+});
+
+test('entry preview quotes the marginal improvement at all eight Cup prices',()=>{
+  for(let cup=0;cup<8;cup++){
+    const t=game({data:{full:true,cup,earned:1e12,wallet:1e10,km:5000,trips:100,bolts:100,cards:Array(160).fill(1)}}).Trip;
+    const before=t.baseRate(),quote=parseFloat(t.career.cupGain());
+    assert(t.promote());assert(Math.abs((t.baseRate()/before-1)*100-quote)<.006)
+  }
+});
+
+test('the objective draws beside the wallet across compact and wide HUD layouts during notices',()=>{
+  for(const width of [320,360,375,390,412,430,568,768,1024,1280,1366,1440,1920]){
+    const g=game({width,height:width===568?320:720,data:{level:[2],km:6.2,explored:6.2,cup:1,jobs:[1],earned:1350,wallet:350,cards:[1]}});
+    g.placeButtons();
+    g.Trip.show('A receipt');
+    g.window.Pixel.draw=()=>{};
+    require('node:vm').runInContext("icon=()=>{};money(hw-margin,mt+4,min(235,hw*.425-margin*.35))",g.window);
+    const b=g.button('Jobs and earnings');
+    assert.match(b['aria-description'],/club 1\/2.*Photo.*pine/i);
+    assert.match(b['aria-description'],/350 CR/);
+  }
+});

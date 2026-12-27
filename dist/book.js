@@ -689,9 +689,9 @@ const Book=(()=>{
         refresh()
       };
       const cols=flat&&count>8?3:count<2?1:2,nrows=Math.ceil(count/cols);
-      const club=C.clubView(),seconds=d.visits[road],grade=T.grade(seconds);
+      const mission=C.routeTask(road),club=C.clubView(),seconds=d.visits[road],grade=T.grade(seconds);
       const benefit=()=>'+'+T.dec(T.starGain())+' base CR/s';
-      const hint=(spoken=false)=>road===C.clubView()?'Take Club photo 2 here':T.grade(d.visits[road])<3?
+      const hint=(spoken=false)=>road===C.clubView()?'Take Club photo 2 here':C.photoTarget(road)?mission.label+'  •  '+mission.detail:T.grade(d.visits[road])<3?
         (spoken?progress()+' driving here':'Drive '+timeText(Math.ceil(C.remaining(d.visits[road])))+' here')+'  •  '+benefit():'All 3 stars earned';
       for(let n=0;n<count;n++){
         const i=scenes[n],current=drive.scene===i,selected=road===i;
@@ -702,7 +702,7 @@ const Book=(()=>{
         if(!draw){
           const button=buttons.at(-1);
           button.setAttribute('aria-pressed',selected);
-          describeRoute(button,()=>T.grade(d.visits[i])+' of 3 stars. '+(i===C.clubView()?'Club photo 2. ':'')+progress(d.visits[i]));
+          describeRoute(button,()=>T.grade(d.visits[i])+' of 3 stars. '+C.routeTask(i).label+'. '+C.routeTask(i).detail+'. '+(i===C.clubView()?'Club photo 2. ':'')+progress(d.visits[i]));
           if(current)button.setAttribute('aria-current','location');
           continue
         }
@@ -712,8 +712,15 @@ const Book=(()=>{
         routeCard(i,u+inset,v+inset,width-2*inset,b-2*inset);
         box(u+inset,v+b-caption-inset,width-2*inset,caption,selected?'#10182fe8':'#120e22db');
         text(drive.places[i],u+width/2,v+b-inset-caption/2-6,width<120?11:13,selected?color:white,width-10,.5);
-        if(current||i===club){
+        if(current||C.photoTarget(i)){
           box(u+4,v+4,19,17,dark);pic(current?'flag':'camera',u+6,v+5,14,current?green:gold)
+        }
+        if(b>=66){
+          const task=C.routeTask(i),photo=task.icon==='camera';
+          const line=photo?task.label:task.label==='Mastered'?'3/3 complete':task.label+' • +CR/s';
+          const tint=photo?gold:stars===3?green:cyan;
+          box(u+inset,v+b-caption-19,width-inset*2,18,'#100d1deb');
+          text(line,u+width/2,v+b-caption-16,11,tint,width-10,.5)
         }
         if(stars){
           box(u+width-5-stars*13,v+4,stars*13+1,15,dark);
@@ -723,16 +730,16 @@ const Book=(()=>{
       const tour='Auto tour  •  '+drive.places[nextRoad()];
       const line=here?drive.auto?'Touring':'Pinned':'Preview';
       const extra=road===club?(here&&!drive.auto?'Back to drive for the camera':'Pin for the camera cue'):
-        !drive.auto?tour:grade===3?C.nextSceneHint()||'Stars kept on every drive':
+        C.photoTarget(road)?'New print  •  '+T.stations[d.station]:!drive.auto?tour:grade===3?C.nextSceneHint()||'Stars kept on every drive':
         here?'Stay to earn the next star':'Pin to stay on this road';
       desc(line+'  •  '+name,hint(),extra,here?green:color);
-      if(grade<3&&road!==club){
+      if(grade<3&&!C.photoTarget(road)){
         const from=[0,60,300][grade];
         bar(ix,by-5,iw,(seconds-from)/(seconds-from+C.remaining(seconds)),gold)
       }
       const setRoute=i=>{
         if(!T.pin(i))return;
-        const photo=i===C.clubView();
+        const photo=i>=0&&C.photoTarget(i);
         if(photo)T.aimCamera();
         const status=i<0?tour:'Pinned '+name+'\n'+(photo?'Watch for the camera cue':hint());
         if(T.notice.road!=null||performance.now()>=T.notice.until){

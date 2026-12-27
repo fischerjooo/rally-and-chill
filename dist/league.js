@@ -22,7 +22,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -162,7 +162,7 @@ const League=(()=>{
       if(receipt)showStage();
       else if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ medal':''),
         '+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
-      else if(star>=0)desc(drive.places[star],'Next star  •  +2.5% journal','',cyan);
+      else if(star>=0)desc(drive.places[star]+'  •  '+C.routeTask(star).label,C.routeTask(star).detail+'  •  +2.5% journal','',cyan);
       else if(!track&&more){
         const i=d.stage;
         desc(S.names[i]+'  '+floor(d.stageProgress[i])+'/'+S.target(i)+(i?'':' km'),stageHint(),'',gold)
@@ -261,7 +261,7 @@ const League=(()=>{
         g.id.startsWith('discover')||g.id==='drive'?null:['drive','drive',go,cyan,false,'Back to road'];
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
       const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
-      desc(g.id==='cup'?'Pay entry fee for +25% CR':g.hint,tip,'',cyan);
+      desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
       action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
@@ -401,7 +401,7 @@ const League=(()=>{
         d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
         d.km<targets[0][2]?'Drive '+targets[0][2]+' km total':
         T.gallery()<targets[1][2]?'new photos • vary road or FM':d.trips<targets[2][2]?'Finish Crew trips':'Keep km, prints and trips';
-      desc(T.series[d.cup]+' cup  •  +25% CR',pay,d.km<targets[0][2]&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
+      desc(T.series[d.cup]+' cup  •  '+C.cupGain()+' CR',pay,d.km<targets[0][2]&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
       if(ready){
         action('cup','buy cup',()=>advance(T.promote),true,
           T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
@@ -422,7 +422,7 @@ const League=(()=>{
         action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2])
       }
       if(!tools.draw){
-        const b=buttons.at(ready?-1:-2),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. +25% CR.');
+        const b=buttons.at(ready?-1:-2),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
         b.setAttribute('aria-disabled',!ready);
         if(!ready)buttons.at(-1).setAttribute('aria-description',hint());
         describe();
