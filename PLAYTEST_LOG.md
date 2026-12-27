@@ -2346,3 +2346,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S117 inspect visual continuity during the tunnel exit and dense forest blends in both renderers, especially near the horizon and car silhouette.
 
 **Checkpoint** 116 passes and 182 improvements including inherited work pending independent review, green validation and public replay.
+
+### S117 · Forest silhouettes
+
+- **Problem** Medium. The entire stand became a dotted veil at once on the Pine Forest to Red Canyon blend, especially against a bright horizon. Inspected five fixed frames each on this and Violet Tunnel to Night City, 320×568 reduced motion and 1280×720, cockpit and exterior, WebGL and fallback. No change to tunnel geometry warranted by these samples.
+- **183** Stagger the existing coverage fade by stable plant seed in both renderers. Same route times, camera, assets and settled vegetation. Individual trees fade over a shorter interval. At a fixed midpoint (m=123) partially covered vegetation vertices fell from 19,257 to 6,813 with 7,065 solid. Both endpoints retained their counts. Some fine dithering remains.
+- **Replay** Fresh accelerated Rookie through Club photos and advanced tour resume with reload on both sizes. Matched 30 s cockpit runs starting at 0.8 scale and 123 m through the forest exit. Wall-clock draw interval median / p95 ms before → after, minimum / end scale unchanged. Mobile WebGL 16.7/24.3 → 16.7/22.0 and fallback 16.7/21.3 → 16.7/20.3 at .8/1. Desktop WebGL 36.2/73.4 → 34.7/65.2 at .65/.65 and fallback 19.5/26.8 → 19.3/26.2 at .8/.94. Single paired samples, no general speed claim. Mobile WebGL had a 146 ms outlier after versus 67 ms max before. Desktop WebGL still had a 222 ms gap. Software Chromium only.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S118 review light sources and streetlamp support visibility at the tunnel mouth against Night City. Compare with full-city lighting before committing any change.
+
+**Checkpoint** 117 passes and 183 improvements including inherited work pending independent review, green validation and public replay.

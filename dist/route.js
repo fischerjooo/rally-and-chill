@@ -595,6 +595,9 @@ function roadCourse(B,T,L,cam){
   // frustum. The cached mesh never changes size with distance, angle or time.
   const left=-cam.cx/cam.focal,right=(cam.W-cam.cx)/cam.focal;
   function grove(id,x,y,z,height,seed,coverage){
+    // Phase each plant by its stable roadside seed. The canopy should
+    // keep solid silhouettes instead of dissolving as one dotted sheet.
+    if(coverage>0&&coverage<1)coverage=smooth((coverage-.7*rand(seed+3701))/.3);
     if(coverage<=.001)return;
     const [px,py,pz]=at(x,y,z),along=sn*px+cs*pz;
     const dx=cs*px-sn*pz-cam.x,dz=cp*along-sp*py-cam.z,dy=cp*py+sp*along-cam.eye;
