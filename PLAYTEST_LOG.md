@@ -2316,3 +2316,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S114 review the first Cup transition and the choice between scenic discovery and additional upgrades.
 
 **Checkpoint** 113 passes and 179 improvements including inherited work pending independent review, green validation and public replay.
+
+### S114 · Rookie to first postcard
+
+- **Problem** High impact on discovery. Journey promised postcards for 1,000 CR and one bolt, then immediately sent drivers to buy a 65 CR dash cam. A player with the exact fee had a free camera and no clear route to use it.
+- **180** Lead first-season Rookie drivers without prints or automation back to the live camera. Show the green timing opportunity and reuse the existing camera brackets without pinning a road, changing the dial, buying equipment or awarding anything. Hold competing guidance during the 12 s highlight. The player still takes the shot. Show automation as the next option even if they skip the shot.
+- **Replay** Fresh 320×568 reduced touch and 1280×720 mouse Chromium. Real engine, job, Cup and camera actions with accelerated driving intervals of 32, 89 and 540 s. Compared dash-cam-first screens with the free action, uncluttered road and actual print receipt. Reload preserved one Cup, one print and no purchased camera on both. Advanced cockpit and exterior taps retained full charge. Controlled exact-fee checks at 4 and 7 km. First draft stalled the three-day suggested-action simulation for players skipping the photo. Revised optional handoff passes the unchanged test.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S115 review first Map discovery, automatic touring versus pinning, and how a second unique view advances Club.
+
+**Checkpoint** 114 passes and 180 improvements including inherited work pending independent review, green validation and public replay.
