@@ -93,7 +93,7 @@ function build(out = '_site', env = process.env) {
   fs.writeFileSync(path.join(out,'engine.png'),engine.png);
   change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");
   change('sw.js',"'horizons.webp'","'horizons.webp', 'engine.png'");
-  for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
+  for (const file of ['sw.js','radio.js','pwa.js']) {
     const target=path.join(out,file);
     fs.writeFileSync(target,compact(fs.readFileSync(target,'utf8'),file));
   }
@@ -106,7 +106,14 @@ function build(out = '_site', env = process.env) {
     const code="'use strict';\n"+files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
     change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
-    fs.writeFileSync(path.join(out,name),code);
+    // Keep shared globals and property names, including save keys. No
+    // expression rewrites. Single-quoted asset paths feed offline.cjs.
+    const result=require('uglify-js').minify(code,{
+      module:false,compress:false,mangle:{toplevel:false},
+      output:{quote_style:1,comments:'some'}
+    });
+    if(result.error)throw result.error;
+    fs.writeFileSync(path.join(out,name),result.code);
     for(const f of files)fs.unlinkSync(path.join(out,f))
   }
   bundle('touring.js',

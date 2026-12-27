@@ -16,6 +16,7 @@
     "verify": "npm run check && npm test && npm run build && npm run budget && npm run playtest && npm run playtest:rally && npm run e2e"
   },
   "devDependencies": {
-    "playwright": "1.56.1"
+    "playwright": "1.56.1",
+    "uglify-js": "3.19.3"
   }
 }

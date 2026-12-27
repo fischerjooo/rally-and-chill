@@ -9,7 +9,7 @@ const {game,near}=require('./fixtures/game.cjs');
 const roadbook=window=>vm.runInContext(`
   ui.createLinearGradient=()=>({addColorStop(){}});
   ui.save=ui.restore=()=>{};
-  canvas=()=>({getContext:()=>({fillRect(){},clearRect(){}})});
+  canvas=()=>({getContext:()=>({fillRect(){},clearRect(){},createLinearGradient:ui.createLinearGradient,beginPath(){},arc(){},fill(){}})});
   Book
 `,window);
 
@@ -913,4 +913,40 @@ test('Club compares an affordable engine with Torque and protects the last minut
   g.button('Car: view engine').click();
   assert.equal(t.spare(),points);
   assert.equal(d.wallet,20000)
+});
+
+test('Map quotes only the next star, preserves preview and names the actual tour destination',()=>{
+  for(const [width,height] of [[320,568],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{earned:3e6,pin:0,visits:[1200,299],level:[3,2]}});
+    const {Trip:t,window:w,button,drive}=g,book=roadbook(w);
+    t.data.boost=9;
+    const rate=t.baseRate(),delta=t.starGain();
+    book.open(4);button('pine forest').click();
+    assert.equal(t.data.pin,0);
+    assert(button('Pin pine forest')['aria-description'].includes('+'+t.dec(delta)+' base CR/s'));
+    button('red canyon').click();
+    assert.match(button('Auto tour')['aria-description'],/pine forest/);
+    button('Back to drive').click();
+    assert.equal(t.data.pin,0);
+    book.open(4);button('pine forest').click();button('Pin pine forest').click();
+    assert.equal(t.notice.road,1);
+    assert(t.notice.text.includes('+'+t.dec(delta)+' base CR/s'));
+    t.data.visits[1]=300;
+    near(t.baseRate()-rate,delta);
+    t.show('new receipt');assert.equal(t.notice.road,null);
+    book.open(4);button('red canyon').click();button('Auto tour').click();
+    assert.equal(t.data.pin,-1);assert.equal(drive.scene,2)
+  }
+});
+
+test('Map focus reports a star earned since opening without replacing the tile',()=>{
+  const {Trip:t,window:w,button}=game({unlocked:true,data:{earned:2e6,visits:[59]}});
+  const book=roadbook(w);
+  book.open(4);
+  const active=button('sunset valley');
+  assert.match(active['aria-description'],/0 of 3 stars/);
+  t.data.visits[0]=60;
+  active.focus();
+  assert.match(active['aria-description'],/1 of 3 stars.*04:00/);
+  assert.equal(active,button('sunset valley'))
 });

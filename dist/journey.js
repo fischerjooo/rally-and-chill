@@ -143,7 +143,7 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -165,10 +165,11 @@ const Trip=(()=>{
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*torque(s[0]);
     return car*radio
   }
-  function baseRate(fm,points=mastery()){
-    const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*points;
+  function baseRate(fm,journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery()){
     return motor(data.level,fm)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranPercent()/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
+  // Quote the same per-star increment for a preview and a completed drive.
+  const starGain=()=>baseRate(undefined,.025);
   // A cup lasts for the season. A promotion fits a new race plate and
   // leaves the crew, car, radio and album intact.
   const series=['rookie','club','touring','sport','pro','expert','elite','legend'];
@@ -591,7 +592,7 @@ const Trip=(()=>{
     // Compare the same setup without the route gain. Exclude Boost, fuel
     // and wear, and hold simultaneous station progress constant.
     if(starsWon&&driving()&&!rally){
-      fitted.star=drive.places[road]+' star  +'+dec(baseRate()-baseRate(undefined,mastery()-starsWon))+' base CR/s';
+      fitted.star=drive.places[road]+' star  +'+dec(starsWon*starGain())+' base CR/s';
       if(!fitted.finish)fitted.until=now+6000
     }
     const over=Math.min(dt,data.boost);
@@ -874,5 +875,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,torque,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,starGain,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

@@ -20,6 +20,8 @@ npm run verify
 python3 -m http.server 8001 --bind 127.0.0.1 --directory _site
 ```
 
+Run the locked install above before building. UglifyJS only runs during packaging. It shortens local names in the two classic-script bundles while keeping global bindings, save properties and the standalone edition’s asset paths intact. The browser tests exercise the packed files.
+
 For a local PR build, run `PR_NUMBER=42 npm run build` and then `npm run e2e`. Rebuild without the variable to return to main. The build replaces `_site/`.
 
 | Check | Coverage |
