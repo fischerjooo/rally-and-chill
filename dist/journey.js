@@ -519,9 +519,9 @@ const Trip=(()=>{
     data.cards[id]=Math.max(data.cards[id],sharp?2:1);data.progress[1]++;
     if(fresh||best||!data.prints[id])pending={id};
     if(!automatic)data.shot=5;else data.auto=0;
-    // A background shot must not take away the return report's actions.
-    const quiet=automatic&&reporting();
-    const unlock=credit(amount,!!quiet);
+    // Credit the print immediately without interrupting a live receipt or queuing a popup.
+    const quiet=automatic&&performance.now()<notice.until;
+    const unlock=credit(amount,quiet);
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';

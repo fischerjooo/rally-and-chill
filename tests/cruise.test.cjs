@@ -373,3 +373,35 @@ for(const part of [0,9])test('failed kit fit restores the part, paint, repair an
   assert.equal(replay.Service.state.kits,0);
   if(part===9)assert.equal(replay.Trip.data.paint,1);
 });
+
+for(const action of ['fit','failed fit','cup'])test('automatic print pays without replacing '+action+' feedback',()=>{
+  const g=game({unlocked:true,data:{earned:1e9,wallet:37700000,km:80,bolts:1,level:[22,11,1]}});
+  const {Trip:t}=g,n=t.notice,store=g.window.localStorage,write=store.setItem;
+  if(action==='failed fit')store.setItem=()=>{throw Error('quota')};
+  if(action==='cup')assert(t.promote());
+  else assert.equal(t.buy(0),action==='fit');
+  const before={...n},wallet=t.data.wallet,job=t.data.progress[1];
+  g.wait(.5);
+  assert(t.snap(true));
+  assert.deepEqual({...n},before);
+  assert.equal(t.gallery(),1);
+  assert.equal(t.data.progress[1],job+1);
+  assert(t.data.wallet>wallet);
+  assert(!t.snap(true));
+  store.setItem=write;
+  t.photograph();
+  assert(t.save());
+  const restored=g.reload().Trip;
+  assert.equal(restored.gallery(),1);
+  assert.equal(restored.data.wallet,t.data.wallet);
+});
+
+test('automatic prints resume at expiry and deliberate photos still respond immediately',()=>{
+  for(const auto of [true,false]){
+    const g=game({unlocked:true,data:{earned:1e9,level:[1,1,1]}}),t=g.Trip;
+    t.show('receipt',undefined,2);
+    g.wait(auto?2:.1);
+    assert(t.snap(auto));
+    assert.match(t.notice.text,/CR/);
+  }
+});

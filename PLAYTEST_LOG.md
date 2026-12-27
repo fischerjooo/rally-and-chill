@@ -2243,3 +2243,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S107 reproduce passive rewards obscuring purchase or save feedback. Preserve passive earnings and avoid piling up notices. Revisit long-term goals.
 
 **Checkpoint** 106 passes and 169 improvements including inherited work pending independent review, green validation and public replay.
+
+### S107 · Receipt priority during automatic photos
+
+- **Medium impact** A controlled automatic shot just after buying engine L23 replaced the confirmation with new print +719 CR. Desktop showed the wrong payoff. Compact Garage independently retained its inline level, but the shared notice changed on both.
+- **170** Keep the current notice and its deadline while crediting and saving the automatic print immediately. Skip overlapping automatic photo and related threshold popups without queuing duplicates. Manual shots stay responsive. An overlapping automatic discovery is visible in the album and balance but has no separate announcement.
+- **Evidence** On 320×568 reduced motion touch and 1280×720 mouse before and after, the same purchase gained one print and 719 CR. Revised receipt deadline changed by 0 ms and the engine and print survived reload. Fresh first-engine purchases also persisted. Three regressions failed before the fix. All 31 focused checks passed including a failed fit, Cup, photo job progress, expiry and manual action. No physical device or human comprehension verification.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S108 audit an actual return after championship and the handoff from optional tour goals to continued driving. Revisit surplus balances and preserve player choice. Earlier 430 ms sample unresolved.
+
+**Checkpoint** 107 passes and 170 improvements including inherited work pending independent review, green validation and public replay.
