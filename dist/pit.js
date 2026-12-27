@@ -154,7 +154,7 @@ const Pit=(()=>{
   const turning=a=>['tap','star','turn','twist'].includes(a.mode);
   const fromTray=a=>a.mode==='fit'||a.mode==='pour';
   const actions={
-    pull:'pull up',push:'push down',fit:'drag spare to slot',
+    pull:'drag up',push:'drag down',fit:'drag spare to slot',
     open:'slide clips apart',close:'slide clips inward',tap:'turn wrench left',
     star:'turn right • star order',turn:'turn cap left',twist:'turn cap right',pour:'drag bottle • hold'
   };
@@ -794,7 +794,7 @@ const Pit=(()=>{
     if(draw){
       if(slot)tray(L,now);
       const fs=compact?min(15,h*.174):min(21,bh*.05);
-      const title=r.paid?r.perfect?'perfect':'repaired':testing?'test run':job.name;
+      const title=r.paid?r.perfect?'perfect • wear fixed':'wear fixed':testing?'test run':job.name;
       type(title,X,sy+2,fs,r.paid?green:live?gold:white,w*.74);
       const many=a&&a.points.length>1;
       const amount=many?S.count()+'/'+a.points.length:Math.round(S.health(j)*100)+'%';
@@ -813,7 +813,12 @@ const Pit=(()=>{
         bad?warning:testing?'release in green':
         drag?.index>=0?((a.mode==='pour'||a.mode==='seal')&&fill(now)<1?'hold steady':'release'):
         a.mode==='pump'&&drag?.primed?'push down':a.part==='lead'||r.bench?a.title:actions[a.mode];
-      type(sub,X,sy+(compact?h*.41:bh*.143),compact?min(15,h*.164):min(18,bh*.042),bad?pink:drag?.index>=0?green:white,w);
+      const guide=compact&&a&&!slot&&!r.bench&&a.mode==='pull'&&a.part==='plug'&&!drag&&!keyboard&&!GamepadInput.active;
+      const cue=guide?'Drag the plug up':sub;
+      const loss=S.loss(),cause=live&&loss?'Wear  -'+loss+'% CR':'';
+      const space=guide?min(w*.25,h*.9):0;
+      if(guide)demo(L,a,now,X+w-space/2,sy+h*.64,min(56,space));
+      type(cue,X,sy+(compact?h*.41:bh*.143),compact?min(15,h*.164):min(18,bh*.042),bad?pink:drag?.index>=0?green:white,w-space);
       if(!slot&&!compact){
         const size=min(78,bh*.22),mid=sy+bh*.428;
         if(a)demo(L,a,now,X+w/2,mid,size);
@@ -821,11 +826,11 @@ const Pit=(()=>{
       }
       const v=sy+(compact?h*.72:bh*.68),sz=compact?min(13,h*.145):min(16,bh*.04);
       const reward='+'+(r.bench?'2 kits':'1 kit');
-      const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':''):
+      const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':can?'  •  fit a part':'  •  save for parts'):
         !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
-        keyboard&&a?'space + arrows':reward;
+        keyboard&&a?'space + arrows':(cause?cause+'  •  ':'')+reward+' for parts';
       if(r.paid&&T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
-      else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w)
+      else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w-space)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;
     if(testing){

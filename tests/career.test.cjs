@@ -636,3 +636,53 @@ test('repeated bend calls cannot prolong or resurrect a pending road result',()=
   assert(!t.fitted.finish&&!t.fitted.star);
   assert.match(t.notice.text,/charge/)
 });
+
+test('veteran Journey separates pending rewards and Cup shortfall from a reset preview',()=>{
+  for(const width of [320,568,1280]){
+    const g=game({width,height:width===568?320:720,data:{full:true,cup:6,earned:5e7,km:900,
+      wallet:37700000,bolts:2,crate:22,haul:360000,trips:102,level:[22,11],jobs:[40,20,11],progress:[999,999]}});
+    const t=g.Trip,d=t.data,cr=t.quoteAll();
+    assert.equal(t.career.hud().label,'collect 3');
+    g.placeButtons();g.button('Jobs and earnings').click();
+    const claim=g.button('Collect all');
+    assert.match(claim['aria-description'],/24 bolts.*2 bolts held.*10 more bolts/);
+    assert.equal(d.bolts,2);assert.equal(d.crate,22);
+    claim.click();claim.click();
+    assert.equal(d.wallet,37700000+cr);assert.equal(d.bolts,26);
+    assert.equal(d.cup,6);assert.equal(d.season,0);
+    g.button('View cup requirements');
+    assert.equal(g.reload().Trip.data.bolts,26)
+  }
+});
+
+test('the collection quote includes veteran income changes between jobs, stages and Crew',()=>{
+  for(const earned of [500,100000,5e7,1e12]){
+    const g=game({data:{full:true,earned,wallet:250,cup:4,km:300,level:[9,3],
+      jobs:[36,35,48],progress:[99,99,99],stageProgress:[30,30,30,30],trips:80,haul:5000,crate:6}});
+    const t=g.Trip,quote=t.quoteAll(),before=t.data.wallet;
+    assert.equal(t.data.wallet,before);assert(t.collectAll());
+    near(t.data.wallet-before,quote);assert.equal(t.quoteAll(),0)
+  }
+});
+
+test('the first Skill star is fixed on spend, survives a zero-balance reload and clears on ascension',()=>{
+  const g=game({data:{full:true,earned:49,tourCR:49,wallet:10,km:12,cup:3}});
+  const t=g.Trip;
+  assert.equal(t.availablePoints(),0);t.credit(1);assert.equal(t.availablePoints(),1);
+  assert(t.train(0));assert.equal(t.availablePoints(),0);assert(!t.train(0));
+  const r=g.reload().Trip;
+  assert.equal(r.data.tree[0],1);assert.equal(r.availablePoints(),0);
+  assert(r.prestige());assert.equal(r.data.tree[0],0);assert.equal(r.availablePoints(),0)
+});
+
+test('a song unlocked just after a job waits for the bolt receipt',()=>{
+  const g=game({data:{level:[1],progress:[2],explored:1.99,passExplore:0,km:2}});
+  const t=g.Trip;
+  assert(t.claim(0));
+  t.data.explored=1.99;
+  t.tick(.05,.02);
+  assert.match(t.notice.text,/1 bolt/);
+  g.wait(3);t.tick(0,0);
+  assert.match(t.notice.text,/new song/);
+  assert.equal(t.data.bolts,1)
+});

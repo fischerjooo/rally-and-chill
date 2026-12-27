@@ -62,7 +62,7 @@ In the cockpit, the wheel, hands, gauges and pillars share a 3D space. Drag the 
 
 Tap the navigator’s bend call while the arrow is visible for extra CR and a short burst when the burst is ready and no road event is running. A late tap during the remaining call window still pays the ordinary reward and charges Boost. You can also leave the car cruising.
 
-Tap your balance to open **Journey**. The landscape shows your destination. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
+Tap your balance to open **Journey**. Follow the checked milestones across the landscape to your next Cup. Recon cargo stays pending until you collect it. When several rewards are ready later in the career, **Collect all** shows the payout separately from the bolts you already hold. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
 
 **Drive** after a build to see how cruise income changed. For the next kilometre the meter counts credits earned from driving, including Boost. You already own those credits. Stopping the test or reloading costs nothing.
 
@@ -83,7 +83,7 @@ The career is designed for **one to three days** with breaks. Three simulated sc
 | High Country | 5 cups | Win 2 road events | Evo GT and double stage pay |
 | World Tour | 8 cups | Win a paid Rally | Gold trim and the number 1 plate |
 
-Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km. Each point stays spent until you ascend or start a new game. Team builds at 38 km are for car parts. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
+Every shortcut reduces the season’s distance goals by 20%. Each cup improves income. Skills open at 12 km. The purple **Skill** star shows unspent points earned from CR ranks, every three jobs, every five prints and every five trips. Scenic route stars increase income separately. Each point stays spent until you ascend or start a new game. Team builds at 38 km are for car parts. Review several part upgrades at once or choose individual parts in the garage. For a quiet drive, track **Long Road**, send a recon crew and let distance accumulate offline. Open **Journey → Cups** for exact requirements.
 
 ## Ascension and resets
 
