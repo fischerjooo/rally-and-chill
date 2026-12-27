@@ -528,7 +528,8 @@ const Trip=(()=>{
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
-      show(fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
+      const club=fresh&&data.cup===1&&!data.season&&gallery()===2;
+      show(club?message+'\nClub prints 2/2':fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
     }
     if(sharp&&!automatic)career.mark(1);
     save();return true

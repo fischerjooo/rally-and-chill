@@ -228,6 +228,10 @@ function createCareer(d,saveChange){
   }
   // Recommend a single action. Readiness is evaluated again by the real
   // transaction. A request to spend CR or a bolt always shows the fee first.
+  function clubView(){
+    if(d.cup===1&&!d.season&&has('map')&&!has('crew')&&Trip.gallery()===1)
+      return route.find(i=>scene(i)&&!d.cards[d.station*10+i])
+  }
   function goal(){
     const t=Trip, i=d.cup, target=t.targets();
     const item=(id,title,have,need,unit,hint,next,action,run,label=title)=>
@@ -257,6 +261,10 @@ function createCareer(d,saveChange){
       return item('print0','first postcard',0,1,'print',
         'Free photo  •  tap camera',drive.pause?'Resume to take a photo':'Aim for green to earn more CR',
         'show camera',(_,__,go)=>{go();t.aimCamera(true)},'first photo');
+    const view=clubView();
+    if(view!==undefined)return item('print'+view,'Club postcards',1,2,'prints',
+      'Photo  •  '+drive.places[view],drive.auto?'Wait for tour or pin route':'Pin route or resume tour',
+      'view route',visit=>visit(4,view),'Club photo');
     if(!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     if(i===1&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
@@ -340,5 +348,5 @@ function createCareer(d,saveChange){
     }
     return {id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.have>=g.need}
   }
-  return {explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

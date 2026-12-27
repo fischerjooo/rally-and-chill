@@ -406,3 +406,43 @@ test('Rookie can frame a free postcard before buying automation without pinning 
     assert.equal(d.level[2],0);
   }
 });
+
+test('Club previews a missing second view without taking over the tour',()=>{
+  for(const first of [0,1]){
+    const g=game({data:{cup:1,km:6.2,explored:6.2,earned:1350,wallet:350,level:[2],jobs:[1],cards:first?[0,1]:[1]}});
+    const t=g.Trip,d=t.data,goal=t.career.goal(),road=1-first;
+    assert.equal(goal.id,'print'+road);
+    assert.equal(goal.have,1);
+    assert.equal(goal.need,2);
+    assert(goal.hint.includes(g.drive.places[road]));
+    g.placeButtons();g.button('Jobs and earnings').click();g.button(goal.action).click();
+    assert.equal(String(g.button(g.drive.places[road])['aria-pressed']),'true');
+    assert.equal(d.pin,-1);
+    assert(g.drive.auto);
+    assert.equal(t.gallery(),1);
+    assert.equal(d.wallet,350);
+    g.button(road?'Pin pine forest':'Stay here — Pin sunset valley').click();
+    g.play(6);
+    assert(t.snap());
+    assert.equal(t.gallery(),2);
+    assert.match(t.notice.text,/Club.*2\/2/);
+    assert.equal(t.career.goal().id,'garage2');
+    assert.equal(g.reload().Trip.gallery(),2);
+  }
+});
+
+test('Club tour stays automatic and requires a real shot for the second print',()=>{
+  for(const camera of [0,1]){
+    const g=game({data:{cup:1,km:6.1,explored:6.1,earned:1350,wallet:350,level:[2,0,camera],jobs:[1],cards:[1]}});
+    const t=g.Trip;
+    assert.equal(t.career.goal().id,'print1');
+    g.play(50);
+    assert.equal(g.drive.scene,1);
+    assert.equal(t.gallery(),1+camera);
+    assert(g.drive.auto);
+    assert.equal(t.data.pin,-1);
+    if(!camera)assert(t.snap());
+    assert.equal(t.gallery(),2);
+    assert.equal(t.career.clubView(),undefined);
+  }
+});

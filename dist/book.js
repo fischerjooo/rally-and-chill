@@ -509,7 +509,7 @@ const Book=(()=>{
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
-        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i,false,i===6?j:-1);if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
+        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i,false,i===6?j:-1);if(i===4&&C.scene(j))road=j;if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
       const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
       const trips=d.trips;
@@ -618,11 +618,12 @@ const Book=(()=>{
         return g===3?'Route mastered':'Drive '+timeText(Math.ceil([60,300,1200][g]-seconds))+' for next star'
       };
       const grade=T.grade(d.visits[road]);
-      const tip=()=>here&&T.grade(d.visits[road])?C.nextSceneHint():'';
+      const tip=()=>road===C.clubView()?'Photo here for Club print 2':here&&T.grade(d.visits[road])?C.nextSceneHint():'';
       desc(name,progress(),tip()||'Stars boost CR on all roads',here?green:color);
       for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<grade?gold:'#9686a9');
       const setRoute=i=>{
         if(!T.pin(i))return;
+        if(i===C.clubView())T.aimCamera();
         const status=i<0?'Auto tour resumed':'Pinned '+drive.places[i];
         if(performance.now()>=T.notice.until)T.show(status,color,1.6);
         document.getElementById('receipt').textContent=status;
