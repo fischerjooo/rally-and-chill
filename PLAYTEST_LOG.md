@@ -2253,3 +2253,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S108 audit an actual return after championship and the handoff from optional tour goals to continued driving. Revisit surplus balances and preserve player choice. Earlier 430 ms sample unresolved.
 
 **Checkpoint** 107 passes and 170 improvements including inherited work pending independent review, green validation and public replay.
+
+### S108 · Champion retirement preview
+
+- **High impact on an irreversible choice** On a season-four save with Power 5 the preview and confirmation said +78% career CR. That was the rounded cumulative season term. The permanent drive factor including tuning actually rose from 2.45× to 2.53×, before model and part effects. The tally showed the award alone.
+- **171** Calculate the permanent career factor in one place for production and preview. Display current and next factors after the unique car gifts. Keep model traits separate. The multiplier is not a prediction of post-reset CR/s.
+- **172** Confirmation shows owned medals plus award and resulting balance. Accessible review and confirmation give the projection, reset warning and current award even when a season milestone changes with the view open. No extra panel or changed payouts.
+- **Replay** Fresh first engine and reload at 320 and 1280. Compared veteran Journey and NG+ at 320×568 reduced motion touch, 568×320 and 1280×720 mouse. Tightened the equation after the first capture crowded the car. Simulated 1.1T income on a 24T season while reviewing. Projected medals rose from 13 to 14 without spending. Cancel retained season and three medals. Confirm and reload yielded season five, 14 medals, Power 5 and 2.53×. All 37 season tests passed including Works and Proto comparisons. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S109 audit post-championship guidance when all medal thresholds are met. Keep banked rewards and free driving obvious. Wealth beyond 25T and the historical input spike remain open.
+
+**Checkpoint** 108 passes and 172 improvements including inherited work pending independent review, green validation and public replay.

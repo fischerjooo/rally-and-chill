@@ -554,3 +554,26 @@ test('tuning preview shows only remaining room and disables unaffordable or fini
   t.data.model=0;t.data.shop[2]=6;
   assert.equal(t.legacy.effect(1),'+1h +2 pt');
 });
+
+test('champion forecast separates the permanent drive factor from the current car and unspent medals',()=>{
+  for(const model of [0,4]){
+    const g=game({data:{season:4,cup:8,won:true,earned:4e14,tourCR:4e14,model,
+      medals:3,perks:[5,4,2],finishes:[9,0,2],wallet:3.7e14}});
+    const t=g.Trip;
+    near(t.legacy.bonus(),2.45*(model?1:1.15));
+    g.placeButtons();click(g,'Jobs and earnings','New Game+');
+    const quote=g.button('Review New Game+')['aria-description'];
+    assert.match(quote,/2\.45.*2\.53/);
+    assert.match(quote,/3.*11.*14 medals/);
+    click(g,'Review New Game+');
+    assert.equal(g.button('Start New Game+')['aria-description'],quote);
+    click(g,'Cancel New Game+');
+    assert.equal(t.data.medals,3);
+    assert.equal(t.data.wallet,3.7e14);
+    click(g,'Review New Game+','Start New Game+');
+    const next=g.reload().Trip;
+    assert.equal(next.data.medals,14);
+    assert.equal(next.data.model,4);
+    assert.equal(next.legacy.bonus().toFixed(2),'2.53');
+  }
+});
