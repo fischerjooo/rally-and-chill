@@ -2221,3 +2221,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S105 measure FM repeat timing and compare deliberate and repeated gestures. Keep late wealth and input latency under review.
 
 **Checkpoint** 104 passes and 166 improvements including inherited work pending independent review, green validation and public replay.
+
+### S105 · Delayed repeat presses
+
+- **Problem** A new FM purchase replaces Confirm with Next in the same spot. In a 350×759 touch replay, a second press started 426 ms after purchase but clicked at 1,390 ms. The game immediately skipped record 18 to 0. Another press began at 579 ms, outside the guard. These are separate cases. The original untimed outlier remains unattributed.
+- **167** Remember a repeat at pointer down on replacement buttons until the matching click or cancellation. Preserve the 480 ms and 28 px thresholds, keyboard activation and the click-only fallback. A deliberate same-position press inside that interval is still treated as a repeat even if held.
+- **Replay** Paired mobile and 1280×720 mouse captures. With the change, mobile down/click at 462/802 and 305/1,097 ms kept 18. Desktop 177/902 ms also kept 18. Later Next reached 0 in all three. Desktop baseline held press began at 499 ms, so it was outside the window. Controlled tests cover release, later touch, mouse, keyboard and cancellation. 47 focused checks passed. Fresh first engine and reload passed on 320 and 1280. No claim of faster input, physical-device behavior or human comprehension.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S106 revisit the 430 ms burst outlier, separating input queueing, action time and the next rendered response. Endgame wealth remains open.
+
+**Checkpoint** 105 passes and 167 improvements including inherited work pending independent review, green validation and public replay.
