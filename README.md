@@ -29,7 +29,7 @@ Follow the arrows. A short swipe turns the wrench, and spares snap into place wh
 
 Open **Garage → Map** at 6 km of exploration. The green flag marks your drive. Tap a postcard to preview it. Stars on the card are already yours. The gold bar tracks the next star and the income estimate shows how much it would add at your current setup. If you still need a second Club photo, follow the camera symbol instead.
 
-**Pin** stays on that road. Wait for the camera cue before taking the Club photo. **Auto tour** continues from the current road to the next unlocked stop. Close the Map to leave your drive unchanged.
+**Drive here** changes roads. **Stay here** keeps the current scene. Wait for the camera cue before taking the Club photo. **Auto tour** continues from the current road to the next unlocked stop. Close the Map to leave your drive unchanged.
 
 ## Music on the road
 
@@ -64,7 +64,7 @@ Tap the navigator’s bend call while the arrow is visible for extra CR and a sh
 
 After the first kilometre, tap the **objective beside your balance** to open Quests. The stripe tracks the current goal. A green action is ready. The wallet still opens Quests too.
 
-In **Map**, look for the camera on a route missing from your current FM collection. A photo there advances the next Cup’s print requirement. Previewing leaves Auto tour running. Pin the route to stay, wait for the view to settle and tap the camera. While saving, the road can also point out a nearby route or station star. Time on that road or station builds up across visits. Each star adds 2.5 percentage points to the journal multiplier. The preview quotes the resulting base CR/s at your current setup. There is no second claim.
+In **Map**, look for the camera on a route missing from your current FM collection. A photo there advances the next Cup’s print requirement. Previewing leaves Auto tour running. Choose **Drive here** to stay, wait for the view to settle and tap the camera. While saving, the road can also point out a nearby route or station star. Time on that road or station builds up across visits. Each star adds 2.5 percentage points to the journal multiplier. The preview quotes the resulting base CR/s at your current setup. There is no second claim.
 
 **Quests** guide you to the next Cup. **Tasks** repeat for CR and bolts. **Milestones** shows the Cups you have won and the requirements for the next one. Recon cargo stays pending until you collect it. When several rewards are ready later in the career, **Collect all** shows the payout separately from the bolts you already hold. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
 
@@ -91,13 +91,15 @@ Every shortcut reduces the season’s distance goals by 20%. Each cup improves i
 
 ## Ascension and resets
 
-Tap **Set (or the title) → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. If a permanent song is affordable, tap the car banner to review it before your wallet resets. Reviewing spends nothing. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
+Open **Set → Ascension** or **Career → NG+** after Club. Your first reset requires three Cups. **Ascend** opens a preview. Only the final confirmation starts a new run. Cancel to keep playing.
 
-- **New season** starts your wallet, parts, skills, bolts, wear, tasks, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
-- **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
-- After fully tuning your car and completing the sponsor goal as champion, **Quests → Route star** previews the unlocked route closest to another star. Pin it to change roads. Each star adds 2.5 percentage points to your journal bonus and survives ascension. On the road, a gold star shows how much base CR per second that star adds with your current setup. The permanent bonus scales with your car. Ready stage rewards come first.
+- **Diamonds** replace medals one for one. Existing balances and permanent purchases stay intact. Earn one for meeting the Cup target, one per extra Cup, one per three stages (up to three), two for a full series and two for the featured sponsor challenge when available. The preview shows the total and contributions.
+- **Tune** spends Diamonds on permanent power, away time or crew speed. Review the next effect and price before confirming. Cars unlock through ascensions. Tuning has level caps and unspent Diamonds stay in your wallet.
+- **Fresh run** clears current CR, bolts, Skill stars and choices, parts, fuel use, kits, repairs, XP, tasks, stages, crew, Cups, distance, ordinary unlocks, route and FM mastery, and print credit. Use Quests to reopen the features. The permanent camera and automatic Recon start when you reach their gates.
+- **Keep** your cars, tuning, special rewards, purchased songs, photos and historical achievements. Rally records and course rewards return when Rally reopens. Retired Cups add 4 base CR/s each for the first 12. New runs travel twice as far offline as the first run.
+- After fully tuning your car and completing the sponsor goal as champion, **Quests → Route star** previews the unlocked route closest to another star. Choose **Drive here** to switch roads. Each star adds 2.5 percentage points to your journal bonus for this run. On the road, a gold star shows how much base CR per second that star adds with your current setup. The permanent bonus scales with your car. Ready stage rewards come first.
 - **World champion** unlocks the gold trim and number 1 plate. Keep driving or take a fourth ascension for Proto. Its 25% bonus applies to tasks, stages, crew and Rally CR while equipped.
-- **World Tour earnings** give one extra medal at ascension if you complete all eight cups and earn 250 billion CR that season. Credits you spend still count. The two sponsor medals are separate. After clearing the sponsor, choose **Long Road** from Quests to earn stage progress while away. Switching keeps your partial work.
+- **World Tour earnings** add one Diamond at each of 250 billion, 2.5 trillion and 25 trillion CR after all eight Cups. Spent CR counts toward these thresholds.
 - **Full reset** is separate. Choose **title → Reset save → Review reset → Erase all** to start from Works with no progress. This also removes the album, all cars earned through NG+, tuning, championship, records and Rally stars from this install. Sound, camera tour and pause preferences stay. Drive pace returns to Relax. You cannot undo the erase.
 
 ## Controls

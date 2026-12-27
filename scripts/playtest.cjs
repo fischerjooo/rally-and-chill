@@ -226,13 +226,14 @@ function career({hours,duration,interval,active=false,passive=false}, resets=3) 
           assert(!t.canPrestige(),'Repeated retirement');
           assert(d.level.every(x=>x===0) && d.tree.every(x=>x===0) && d.wallet===0);
           assert.equal(d.trips+d.crate+d.cup+d.bolts,0,'Season resources carried over');
-          assert.equal(t.autoPeriod(),28,'Missing career camera');
+          assert.equal(t.autoPeriod(),0,'Career camera unlocked before postcards');assert.equal(t.gallery(),0);assert(!t.career.has('crew'));
           const progress = snapshot(tab);
           tab = tab.reload();
           assert.deepEqual(snapshot(tab),progress,'Career changed on restart');
           seasons.push({at:clock(elapsed),screen:clock(screen),...progress});
         }
         if (action === 'cup') {
+          if(d.newRun&&d.cup===2)assert.equal(t.autoPeriod(),d.level[2]?28-4*d.level[2]:28,'Missing career camera after postcards');
           cups.push({at:clock(elapsed),season:d.season+1,cup:d.cup,km:+d.km.toFixed(1),prints:t.gallery()});
           if (passive && d.season>=2 && d.cup>=2) {
             assert.equal(d.run,-1);

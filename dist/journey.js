@@ -128,7 +128,7 @@ const Trip=(()=>{
   const duration=()=>15+3*data.tree[3];
   const surge=()=>2+.12*data.level[6]+(data.model===3?.8:0);
   const recharge=()=>100/(48-5*data.tree[6]);
-  const period=()=>data.level[2]?28-4*data.level[2]:data.season?28:0;
+  const period=()=>data.level[2]?28-4*data.level[2]:data.season&&(!data.newRun||career.has('photo'))?28:0;
   const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
   const payout=()=>(1+.14*data.level[8]+.2*data.shop[3])*(data.model===4?1.25:1);
   const journeyTime=(i,crew=data.perks[2])=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*crew);
@@ -156,7 +156,7 @@ const Trip=(()=>{
   }
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.diamonds=false;notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -168,7 +168,7 @@ const Trip=(()=>{
   }
   function showReward(cr,bolts,tip=''){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
-    if(data.cup===1&&!data.season&&data.bolts>=3&&data.bolts-bolts<3)tip='Club  •  3 of 3 bolts';
+    if(data.cup===1&&career.guided()&&data.bolts>=3&&data.bolts-bolts<3)tip='Club  •  3 of 3 bolts';
     notice.reward={cr,bolts,tip,at:performance.now()};
     document.getElementById('receipt').textContent=notice.text+(tip?'. '+tip:'')
   }
@@ -177,7 +177,7 @@ const Trip=(()=>{
     const s=data.tree;
     const radio=1+l[5]*(.09+.01*tierFM)+.075*s[4]*(1+tierFM/5);
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*torque(s[0]);
-    return car*radio
+    return (car+(data.newRun?legacy.support()*torque(s[0]):0))*radio
   }
   function baseRate(fm,journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery(),veteranBonus=veteranPercent()){
     return motor(data.level,fm)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranBonus/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
@@ -362,7 +362,7 @@ const Trip=(()=>{
     const amount=reward(i);
     if(!batch){
       if(!bankReward(()=>claim(i,true)))return false;
-      const first=!i&&data.jobs[0]===1&&!data.cup&&!data.season;
+      const first=!i&&data.jobs[0]===1&&!data.cup&&career.guided();
       showReward(amount,1,first?'Save this bolt for Rookie cup':'');return true
     }
     data.progress[i]=0;data.jobs[i]++;data.bolts++;
@@ -372,12 +372,15 @@ const Trip=(()=>{
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
     data.run=i;data.left=journeyTime(i);save();return true
   }
-  function dispatch(dt,fm){
+  function dispatch(dt,fm,km=0){
     if(!dt)return;
     // The Alpine crew surveys independently of the player's chosen trip.
     if(data.season>=2){
+      // Only time past the Crew gate earns automatic trips on a new run.
+      const eligible=!data.newRun||career.has('crew')?dt:
+        km&&data.cup?dt*Math.max(0,1-(career.gates.crew-data.explored)/km):0;
       const seconds=journeyTime(0);
-      data.scout+=dt;
+      data.scout+=eligible;
       if(data.scout>=seconds){
         const n=Math.floor(data.scout/seconds);
         data.scout-=n*seconds;
@@ -543,7 +546,8 @@ const Trip=(()=>{
     const combo=automatic?1:1+.16*Math.max(0,data.streak-1);
     const amount=Math.max(1,Math.round(rate()*photoFactor()*combo*(automatic?sharp?3:2:sharp?(best?12:6):fresh?4:3)));
     data.cards[id]=Math.max(data.cards[id],sharp?2:1);data.progress[1]++;
-    if(fresh||best||!data.prints[id])pending={id};
+    // A new stamp is not permission for the dash cam to replace a saved photo.
+    if(!data.prints[id]||!automatic&&(fresh||best))pending={id};
     if(!automatic)data.shot=5;else data.auto=0;
     // Credit the print immediately without interrupting a live receipt or queuing a popup.
     const quiet=automatic&&performance.now()<notice.until;
@@ -551,7 +555,7 @@ const Trip=(()=>{
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
-      const club=fresh&&data.cup===1&&!data.season&&gallery()===2;
+      const club=fresh&&data.cup===1&&career.guided()&&gallery()===2;
       show(club?message+'\nClub prints 2/2':fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
     }
     if(sharp&&!automatic)career.mark(1);
@@ -727,8 +731,11 @@ const Trip=(()=>{
     if(!canPrestige()||document.hidden||!loadedAt)return false;
     const medals=legacy.award();
     const next=season.restart(snapshot(Date.now()));
-    if(!adopt(next)){show('save failed  •  season kept','#ffb18e');return false}
-    show(legacy.models[data.model]+'  •  +'+medals+(medals===1?' medal':' medals'),'#ffda89',4);
+    if(!adopt(next,true)){show('save failed  •  season kept','#ffb18e');return false}
+    const message=legacy.models[data.model]+'  •  +'+medals+(medals===1?' Diamond':' Diamonds');
+    show(message,'#75edff',4);
+    notice.diamonds=true;
+    $('receipt').textContent=message+'. Balance '+data.medals+' Diamonds.'
     return true
   }
   function settle(now){
@@ -745,11 +752,11 @@ const Trip=(()=>{
       // A returning driver from before wear was introduced keeps all
       // earnings from that absence. Begin the new schedule on return.
       const preWear=typeof Service!=='undefined'&&state.repairs?.format!==2;
-      const km=preWear?0:active*cruiseSpeed()/10800;
+      const km=preWear?0:active*cruiseSpeed()/(data.newRun?5400:10800);
       // Snapshot eligible FM tiers before away credits unlock any new stations.
       const fm=data.tree[7]?Math.max(...dial.filter(career.station).map(i=>radioTier[i])):radioTier[data.station];
       const income=preWear?baseRate(fm)*awayRate()*(active+boosted*(surge()-1)):driveIncome(active,boosted,true,Number.isFinite(state.fuel)&&career.has('pit')?km:0,fm);
-      credit(income,true);dispatch(active,fm);
+      credit(income,true);dispatch(active,fm,km);
       if(preWear)Service.accrueKits(active);
       // Distance is awarded after payout so an absence cannot retroactively
       // raise its own CR multiplier. Pre-wear saves start at the next drive.

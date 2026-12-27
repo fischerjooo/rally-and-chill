@@ -68,6 +68,11 @@ function glyph(id,c){
     case 'garage':case 'mechanic':
       line(1,10,8,3,3);box(0,10,4,3);box(1,9,3,5);box(2,11,1,1,inky);
       box(7,1,3,7);box(8,0,3,2);box(7,5,6,2);box(11,3,3,3);box(6,3,2,4);box(9,5,2,1,'#fff9e3');break;
+    case 'diamond':
+      box(3,1,8,2);box(1,3,12,2);
+      for(let i=0;i<6;i++)box(1+i,5+i,12-2*i,1,'#5789e5');
+      line(6,2,4,4,1,'#fff');line(4,5,6,10,1,c);line(9,5,7,10,1,c);
+      break;
     case 'coin':
       ring(6,6,6,7,'#ad6139');ring(7,7,6,2,'#bf7949');ring(6,6,6,1,c);
       box(4,4,2,5,c);box(5,3,4,1);box(5,9,4,1);box(8,4);box(8,8);line(2,2,4,1,1,'#fffada');break;
@@ -308,11 +313,11 @@ function returnActions(){
 }
 function firstPayout(){
   const d=Trip.data;
-  return !d.jobs[0]&&!d.season&&!d.cup&&!d.full&&!Trip.career.has('camera')&&Trip.claimable(0)
+  return !d.jobs[0]&&Trip.career.guided()&&!d.cup&&!d.full&&!Trip.career.has('camera')&&Trip.claimable(0)
 }
 function earlyEngine(){
   const d=Trip.data;
-  return d.level[0]===1&&d.jobs[0]===1&&!d.cup&&!d.season&&!d.full&&
+  return d.level[0]===1&&d.jobs[0]===1&&!d.cup&&Trip.career.guided()&&!d.full&&
     !Trip.career.has('camera')&&!d.level.some((n,i)=>i&&n)&&Trip.can(0)
 }
 function homeBoxes(){
@@ -359,8 +364,8 @@ function homeBoxes(){
     if(drive.pause)setPause(false);
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
-  items.push(['Drive settings',margin-5,mt-6,early?title+24:hw>=910?266:44,early||hw>=910?max(44,title*.18+20):54,()=>Book.open(7),'title']);
-  if(!early)items.push(['Open quests',cashX,mt-6,right-cashX+6,56,()=>Book.open(2),'cash']);
+  items.push(['Drive settings',margin-5,mt-6,early&&!Trip.data.season?title+24:hw>=910?266:44,early&&!Trip.data.season||hw>=910?max(44,title*.18+20):54,()=>Book.open(7),'title']);
+  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6,56,()=>Book.open(2),'cash']);
   const {fill,cargo}=returnActions()||{};
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
@@ -401,7 +406,7 @@ function placeButtons(){
       if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',Trip.notice.away.pending+' ready to collect')
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='garage'&&earlyEngine())buttons.at(-1).setAttribute('aria-description','Review engine. '+Trip.cost(0)+' credits. +'+Trip.dec(Trip.gain(0))+' credits per second.');
-      if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
+      if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +'+Trip.dec(Trip.gain(0))+' credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
     });
     const e=Service.event();
@@ -534,6 +539,11 @@ function toast(now,x,y,w){
       }else line(43,'Crew',pending,'nut',green)
     }else type(gains,x,top+23,14,gold,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
+  }else if(Trip.notice.diamonds){
+    const size=reduce?20:20+6*sin(Math.PI*clamp((Trip.notice.until-now-3200)/800));
+    rect(x-w/2,y-7,w,37,'#14132bef');
+    icon('diamond',x-w/2+18-size/2,y+11-size/2,size,cyan);
+    type(str,x-w/2+35,y+4,14,cyan,w-42)
   }else if(Trip.notice.plate&&w>=210&&y>=20){
     const cup=Trip.notice.plate,width=min(310,w),left=x-width/2,top=y-18;
     rect(left,top,width,47,'#150f23f7');
@@ -896,7 +906,7 @@ function home(now){
       rect(x,cy-22,w,44,hover?white:green);
       icon(job?'nut':'garage',x+7,cy-11,22,'#142124');
       type(job?'Claim bolt':'Fit engine  12 CR',x+36,cy-16,14,'#142124',w-43);
-      type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':'+0.65 CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
+      type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':'+'+Trip.dec(Trip.gain(0))+' CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
       shadow();continue
     }
     if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
