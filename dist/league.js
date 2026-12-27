@@ -228,8 +228,8 @@ const League=(()=>{
         box(pos-1,y+h-12,3,8,white);
         box(pos-3,y+h-10,7,4,green)
       }
-      desc(g.hint,g.next,'',cyan);
-      action('goal',g.action,()=>advance(()=>g.run(visit,open,go)),true,
+      desc(g.hint,receipt?T.notice.text:g.next,'',cyan);
+      action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,
         C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         ['path','path '+Guide.path.filter(([key])=>Guide.complete(key)).length+'/'+Guide.path.length,()=>open(12),cyan,false,'Progression path'])
     }else if(page===12){

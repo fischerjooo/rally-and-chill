@@ -607,3 +607,23 @@ test('a rejected stage claim stays available on Stages and retries once',()=>{
   assert.equal(g.reload().Trip.data.bolts,16);
   g.button('Drive stage');
 });
+
+test('ordinary Journey claim cannot spend newly earned bolts on the replacement Club cup',()=>{
+  const g=game({width:568,height:320,unlocked:true,data:{cup:1,km:80,wallet:50000,earned:50000,
+    level:[1,1,1],trips:1,cards:[1,1],stageProgress:[4],skillTip:true,bolts:0}});
+  const t=g.Trip;
+  g.placeButtons();click(g,'Jobs and earnings');
+  const tap=timeStamp=>g.button(t.career.goal().action).emit('click',{detail:1,clientX:480,clientY:284,timeStamp});
+  assert.equal(t.career.goal().id,'stage');
+  tap(1000);
+  assert.equal(t.career.goal().id,'cup');
+  const wallet=t.data.wallet;
+  tap(1100);
+  assert.equal(t.data.cup,1);
+  assert.equal(t.data.bolts,3);
+  assert.equal(t.data.wallet,wallet);
+  tap(1600);
+  assert.equal(t.data.cup,2);
+  assert.equal(t.data.wallet,wallet-20000);
+  assert.equal(g.reload().Trip.data.bolts,0);
+});
