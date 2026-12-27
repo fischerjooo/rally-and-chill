@@ -2305,3 +2305,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S113 follow the first real bend prompt from hire through payout and full charge. Check for competing actions or missing feedback.
 
 **Checkpoint** 112 passes and 177 improvements including inherited work pending independent review, green validation and public replay.
+
+### S113 · First bend after hiring
+
+- **Problem** Medium impact. On 320×568 the first live +18% call coincided with a Boost lesson directing attention to the car, away from the speed control. The hire led to a generic Boost goal. Desktop also showed the delay. A 2 km fixture with manual Garage navigation reached the call 18.5 s and 16.8 s after returning on mobile and desktop respectively.
+- **178** Use the existing goal for the 2.6 km call gate after hiring, with the optional car burst explained in Journey. At unlock explain how calls earn CR and charge. Without Navigator explain full charge. No added toast, shortcut, forced purchase, altered curve or early payout.
+- **Replay** 320×568 reduced touch and 1280×720 mouse. Returned at 2.11 and 2.32 km after hiring, natural calls after 18.8 and 14.2 s at 2.60 and 2.68 km. Both paid 13 CR and 18% once. Different starting positions preclude a speed comparison. Matched 30 Hz simulation from 1.8 km found 36 s passive and 31.6 s with existing bursts every 4.1 s to the same 2.73 km curve. From 2 km, 26 vs 22.9 s. Unattended driving unchanged. Regressions cover no early claim, no early charge and repeat protection.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **179** Independent review reproduced a second same-position tap spending a newly filled Boost after 229 ms. Guard the pointer transition from a live call with the existing 480 ms, 28 px repeat filter. A later deliberate tap remains available. Keyboard inputs remain separate.
+- **Next** S114 review the first Cup transition and the choice between scenic discovery and additional upgrades.
+
+**Checkpoint** 113 passes and 179 improvements including inherited work pending independent review, green validation and public replay.
