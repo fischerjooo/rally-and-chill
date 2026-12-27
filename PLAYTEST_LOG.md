@@ -2326,3 +2326,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S115 review first Map discovery, automatic touring versus pinning, and how a second unique view advances Club.
 
 **Checkpoint** 114 passes and 180 improvements including inherited work pending independent review, green validation and public replay.
+
+### S115 · A second view for Club
+
+- **Problem** First Routes unlock still pointed to a dash cam. Pine Forest only explained stars. The next photo paid CR without explaining it completed the Club print requirement. High impact on connecting discovery to progression.
+- **181** Between Routes and Crew, guide a first-season Rookie with one print to a missing view on the current station. Journey shows 1/2 and previews the actual destination. The driver can keep touring or deliberately pin. Pinning cues the existing camera. A fresh second print adds Club progress to the same receipt when available. No new panel, spend, compulsory stop or automatic claim.
+- **Playtest** Fresh browser runs at 320×568 reduced-motion touch and 1280×720 mouse, real input with accelerated road time through Rookie and 80 s toward Routes. Paired previews and receipts. Opening the preview kept auto tour and one print. Manual Pine Forest shot after pin persisted as two on reload with no dash cam purchased. Veteran cockpit and exterior repeat input retained full charge. Both first-view orders and automatic touring covered by tests. At 50 simulated seconds the dash cam had two prints, manual play still needed the shot. Existing three-day goal-following simulation passed.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S116 evaluate what happens after a route is pinned, including discovering how to resume a relaxing tour, and inspect late auto-tour view variety.
+
+**Checkpoint** 115 passes and 181 improvements including inherited work pending independent review, green validation and public replay.
