@@ -292,10 +292,11 @@ const League=(()=>{
         text(T.upgrades[i],x+size+20,y+h/2-7,14,white,w*.55);
         text('L'+d.level[i]+' > '+(d.level[i]+levels),x+w-11,y+h/2-7,14,tint,w*.31,1)
       });
-      desc('+'+Math.round((offer.ratio-1)*100)+'% drive CR',
-        offer.count+' upgrades  •  '+offer.price+' CR','',green);
+      const failed=layout.flat&&T.notice.failed&&performance.now()<T.notice.until;
+      desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
+        offer.count+' upgrades  •  '+offer.price+' CR','',failed?pink:green);
       press('fitPack','fit build',()=>{
-        if(offer===quote){C.fitPack(offer);open(6)}
+        if(offer===quote&&(C.fitPack(offer)||!T.notice.failed))open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build')
     }else if(page===0){

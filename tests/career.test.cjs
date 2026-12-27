@@ -357,3 +357,28 @@ test('a second tab cannot award itself the plate already bought elsewhere',()=>{
   assert.deepEqual([cup,wallet,bolts],[0,1000,1]);
   assert.equal(second.reload().Trip.data.cup,1);
 });
+
+test('a failed team build keeps the exact offer, wallet and car until one successful retry',()=>{
+  const g=game({unlocked:true,data:{earned:24000,wallet:4500.5,cup:1,bolts:7,trips:1,cards:[1,1],level:[2,1,1],builds:[[1]]}});
+  const {Trip:t}=g,d=t.data,store=g.window.localStorage,write=store.setItem;
+  const quote=t.career.pack(),levels=d.level.slice(),fitted={...t.fitted};
+  g.placeButtons();
+  for(const label of ['Jobs and earnings','review build'])g.button(label).click();
+  const before=g.saved();
+  store.setItem=()=>{throw Error('quota')};
+  g.button('Fit team build').click();
+  assert.equal(d.wallet,4500.5);
+  assert.deepEqual(d.level,levels);
+  assert.deepEqual({...t.fitted},fitted);
+  assert.deepEqual(g.saved(),before);
+  assert.match(t.notice.text,/try again/);
+  store.setItem=write;
+  t.credit(50000);
+  g.button('Fit team build').click();
+  assert.equal(d.wallet,54500.5-quote.price);
+  assert(!t.career.fitPack(quote));
+  const saved=g.reload().Trip.data;
+  assert.equal(saved.wallet,d.wallet);
+  assert.deepEqual([...saved.level],[...levels].map((n,i)=>n+quote.levels[i]));
+  assert.equal(saved.bolts,7);
+});

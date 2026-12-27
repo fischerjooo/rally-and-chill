@@ -1,7 +1,7 @@
 'use strict';
 // Career progress is derived from the same transactions as the garage.
 // Prompts can be skipped. Opening a page never consumes or awards anything.
-function createCareer(d){
+function createCareer(d,saveChange){
   const chapters=['ignition','club tour','high country','world tour'];
   const gifts=['auto dash cam','auto recon','double stage pay','Proto (+25% pay)'];
   const chapter=()=>Math.min(d.season,3),done=()=>d.won;
@@ -195,7 +195,7 @@ function createCareer(d){
     if(count<2)return null;
     return {levels,count,price,ratio:Trip.motor(l)/Trip.motor(d.level),key:buildKey()}
   }
-  function applyPack(quote){
+  function validPack(quote){
     // Production can continue behind the preview. New income should not
     // change the price. A mechanic altering the car invalidates the order.
     if(!has('builds')||!quote||!Array.isArray(quote.levels)||quote.key!==buildKey()||quote.price>d.wallet||
@@ -207,18 +207,24 @@ function createCareer(d){
       for(let j=0;j<n;j++)price+=Trip.cost(i,d.level[i]+j);
       count+=n
     }
-    if(price!==quote.price||count!==quote.count)return false;
-    d.wallet-=price;
-    quote.levels.forEach((n,i)=>{for(let j=0;j<n;j++)Trip.install(i,true)});
-    fitCar(!!quote.levels[0]);
-    Trip.show('team build  •  +'+count+' levels');
-    Trip.save();
-    return true
+    return price===quote.price&&count===quote.count
   }
   function fitPack(quote){
-    if(applyPack(quote))return true;
-    Trip.show('car changed  •  review again','#ffda89');
-    return false
+    if(!validPack(quote)){
+      Trip.show('car changed  •  review again','#ffda89');
+      return false
+    }
+    const {wallet,target}=d,levels=d.level.slice(),previous={...Trip.fitted};
+    d.wallet-=quote.price;
+    quote.levels.forEach((n,i)=>{for(let j=0;j<n;j++)Trip.install(i,true)});
+    if(!saveChange()){
+      d.wallet=wallet;d.target=target;
+      Object.assign(d.level,levels);Object.assign(Trip.fitted,previous);
+      return false
+    }
+    fitCar(!!quote.levels[0]);
+    Trip.show('team build  •  +'+quote.count+' levels');
+    return true
   }
   // Recommend a single action. Readiness is evaluated again by the real
   // transaction. A request to spend CR or a bolt always shows the fee first.
