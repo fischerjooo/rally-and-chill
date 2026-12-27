@@ -108,6 +108,8 @@ function game(options = {}) {
     }
   }
   function button(label) {
+    // The road control now speaks the exact current goal.
+    if(label==='Jobs and earnings')label='Journey • '+api.Trip.career.hud().label;
     const control = elements.controls.children.find(b => b['aria-label'] === label);
     assert.ok(control, 'Missing button: ' + label);
     return control;

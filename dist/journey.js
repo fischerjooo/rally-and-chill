@@ -152,10 +152,10 @@ const Trip=(()=>{
     if(reporting())notice.away.after=args;
     else show(...args)
   }
-  function showReward(cr,bolts){
+  function showReward(cr,bolts,tip=''){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
-    notice.reward={cr,bolts,at:performance.now()};
-    document.getElementById('receipt').textContent=notice.text
+    notice.reward={cr,bolts,tip,at:performance.now()};
+    document.getElementById('receipt').textContent=notice.text+(tip?'. '+tip:'')
   }
   function motor(l,tierFM=radioTier[data.station]){
     const s=data.tree;
@@ -331,7 +331,8 @@ const Trip=(()=>{
     const amount=reward(i);
     if(!batch){
       if(!bankReward(()=>claim(i,true)))return false;
-      showReward(amount,1);return true
+      const first=!i&&data.jobs[0]===1&&!data.cup&&!data.season;
+      showReward(amount,1,first?'Save this bolt for Rookie cup':'');return true
     }
     data.progress[i]=0;data.jobs[i]++;data.bolts++;
     credit(amount,true);return true

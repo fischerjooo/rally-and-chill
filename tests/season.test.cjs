@@ -435,3 +435,14 @@ test('failed World Tour retirement keeps the optional bonus and banked stages',(
   assert(t.stages.ready(0));
   assert.deepEqual(g.saved(),save);
 });
+
+test('the road names the champion action and a banked stage takes priority over NG+',()=>{
+  const g=game({data:{season:3,cup:8,won:true,model:3,finishes:[9,0,2],stage:0}});
+  const road=()=>{g.placeButtons();return g.button('Jobs and earnings')['aria-label']};
+  assert.match(road(),/Journey.*NG\+.*medals/);
+  g.Trip.data.stageProgress[0]=g.Trip.stages.target(0);
+  assert.match(road(),/Journey.*claim stage/);
+  click(g,'Jobs and earnings');
+  g.button('Claim stage');
+  assert.equal(g.Trip.data.season,3)
+});

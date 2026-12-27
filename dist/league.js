@@ -138,19 +138,19 @@ const League=(()=>{
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
       poster(x,y,w,h-row-gap,4,tools,'champion','8/8  •  +'+medals(L.award()));
-      press('again',proto?'Proto NG+':'NG+ >',()=>open(3),[x,y+h-row,half,row],lavender,false,proto?'Preview Proto':'View seasons');
+      press('again',proto?'View Proto':'View NG+',()=>open(3),[x,y+h-row,half,row],lavender,pending<0&&!track,proto?'Preview Proto':'View seasons');
       const resume=!track&&d.stage!==0;
       press('sponsor',track?'track sponsor':resume?'long road':'rally >',()=>{
         if(!track&&!resume)return RallyUI.open();
         if(S.choose(resume?0:featured))open(1)
       },
-        [x+half+gap,y+h-row,half,row],cyan,false,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
+        [x+half+gap,y+h-row,half,row],cyan,pending<0&&track,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
       if(pending>=0)desc(S.names[pending]+' clear','+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
       else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
       press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
       press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
       if(pending>=0)press('claimStage','claim',()=>S.claim(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
-      else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
+      else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,false,'Keep driving')
     }else if(page===6){
       const g=C.goal(),n=C.chapter(),cups=d.early||d.cup>T.requiredCups()?8:T.requiredCups();
       const [x,y,w,h]=slot(0,1),height=floor(h*.51);

@@ -220,6 +220,8 @@ test('first distance payout replaces the meter once and keeps Jobs accessible',(
   store.setItem=write;
   claim.click();claim.click();
   assert.equal(t.data.wallet,before+payout);
+  assert.match(g.window.document.getElementById('receipt').textContent,/Rookie/);
+  assert.match(g.button('Jobs and earnings')['aria-label'],/Journey.*cockpit/i);
   assert.equal(t.data.bolts,1);
   assert.equal(g.reload().Trip.data.jobs[0],1);
   assert(!controls(g).includes('Claim bolt'));
