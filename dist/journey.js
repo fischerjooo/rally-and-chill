@@ -260,7 +260,8 @@ const Trip=(()=>{
     if(!save()){
       data.recordsBought.pop();data.wallet=before;show('purchase could not be saved');return false
     }
-    show('owned  •  '+Radio.tracks[i].title);
+    show('-'+fmt(price)+' CR  •  '+Radio.tracks[i].title+' added');
+    document.getElementById('receipt').textContent=notice.text;
     return true
   }
   function buy(i,automatic=false){

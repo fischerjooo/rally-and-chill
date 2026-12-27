@@ -31,6 +31,8 @@ const Book=(()=>{
   const stations=()=>T.dial.filter(i=>C.station(i));
   const perPage=6;
   const trackIds=Radio.tracks.map((_,i)=>i);
+  const records=trackIds.filter(i=>T.songPrice(i)),recordPage=4;
+  const freeSongs=trackIds.filter(i=>!T.songPrice(i)).sort((a,b)=>T.songKm[a]-T.songKm[b]);
   let collection;
   function library(){
     // Exploration gates are whole kilometres. Purchases mutate the array
@@ -51,7 +53,7 @@ const Book=(()=>{
     tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const percent=n=>Math.round(n*1000)/10+'%';
-  let skillPulse=null,investment=0;
+  let skillPulse=null,investment=0,recordReceipt=null;
   function changeSkill(i){
     if(T.train(i)&&!reduce)skillPulse={i,rank:d.tree[i]-1,at:performance.now()}
   }
@@ -69,7 +71,7 @@ const Book=(()=>{
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
-    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===4?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
+    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab===4||tab===5?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
     const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9;
@@ -82,7 +84,7 @@ const Book=(()=>{
     League.open(review?9:6);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
-    if(i===5){songs=true;owned=false;band=null}
+    if(i===5){songs=owned=true;band=null}
     if(i===6){page=d.station;card=C.scene(T.visible())?T.visible():0}
     collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
@@ -136,7 +138,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   function compose(draw){
@@ -190,7 +192,7 @@ const Book=(()=>{
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
     const carAction=Math.ceil(44/min(1,k));
-    const bh=tab===0||tab===3||tab===4?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===0||tab===3||tab===4||tab===5?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -213,7 +215,7 @@ const Book=(()=>{
       })
     }
     function mastery(name,seconds,c){
-      const g=T.grade(seconds),time=g===3?'mastered':floor(seconds/60)+'/'+[1,5,20][g]+' min';
+      const g=T.grade(seconds),time=g===3?'mastered':'Star in '+timeText(Math.ceil([60,300,1200][g]-seconds));
       desc(name,time+(g?'  +'+T.dec(g*2.5)+'% CR':''),'',c);
       for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<g?gold:'#9686a9')
     }
@@ -232,7 +234,7 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const title=tab===2?League.title():tab===4?drive.auto?'Auto tour':'Pinned':tab===7?'settings':titles[tab];
+      const title=tab===2?League.title():tab===4?drive.auto?'Auto tour':'Pinned':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
       const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
       money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
@@ -496,7 +498,7 @@ const Book=(()=>{
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
-        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i);if(i===5&&j)band=floor(j/perPage)}})
+        visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i);if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
       const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
       const height=mh-(shop?carAction+gap:0);
@@ -613,17 +615,18 @@ const Book=(()=>{
     }else if(tab===5){
       const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=songs?null:stations();
       // Follow the playing track unless the listener is browsing a different page.
-      const list=songs?(owned?library().ids:trackIds):dial;
-      const count=list.length,pages=Math.ceil(count/perPage);
+      const shop=songs&&!owned,limit=shop?recordPage:perPage;
+      const list=shop?records:songs?library().ids:dial;
+      const count=list.length,pages=Math.ceil(count/limit);
       const current=list.indexOf(songs?Radio.index:d.station);
-      const sheet=min(pages-1,band??floor(max(0,current)/perPage));
-      const start=sheet*perPage,total=min(perPage,count-start);
+      const sheet=min(pages-1,band??floor(max(0,current)/limit));
+      const start=sheet*limit,total=min(limit,count-start);
       const rh=min(43,mh*.22),shift=pages>1?min(151,mw*.46):0,third=(mw-shift)/3;
-      const mode=!songs?2:owned?1:0;
+      const mode=!songs?2:owned?0:1;
       for(let j=0;j<3;j++){
-        press('mode'+j,['all','mine','FM'][j],()=>{
-          songs=j!==2;owned=j===1;band=null
-        },[X+j*third,top,third-gap,rh],color,mode===j,['Songs','Owned songs','FM dial'][j]);
+        press('mode'+j,['Play','Get','FM'][j],()=>{
+          songs=j!==2;owned=j===0;band=null
+        },[X+j*third,top,third-gap,rh],color,mode===j,['Play songs','Get songs','FM dial'][j]);
         if(!draw)buttons.at(-1).setAttribute('aria-pressed',mode===j)
       }
       if(pages>1){
@@ -656,19 +659,17 @@ const Book=(()=>{
         if(n===total-1&&total%2)R[2]=mw;
         const [u,v,a,b]=R;
         const name=songs?tracks[i].title:T.stations[i],accent=selected?green:color;
-        if(songs&&!owned&&!T.ownsSong(i)){
-          const price=T.songPrice(i),key='record'+i,asking=confirm===key;
-          const hint=price?(asking?'Confirm ':'Buy ')+T.fmt(price)+' CR':'Explore '+T.songKm[i]+' km';
-          const tint=price?gold:mute;
-          tile(R,'confirmSong'+i,name+' • '+hint,()=>{
-            if(!price){confirm='';T.show(hint);return}
-            if(!asking&&d.wallet>=price){confirm=key;return}
-            confirm='';
-            if(T.buySong(i))listen(()=>Radio.choose(i))
-          },asking,tint);
+        if(shop){
+          const price=T.songPrice(i),have=T.ownsSong(i),cost=T.fmt(price)+' CR';
+          const tint=have?green:d.wallet>=price?gold:mute;
+          tile(R,'confirmSong'+i,have?'Play '+name:name+' • Buy '+cost,()=>{
+            if(have){confirm='';owned=true;listen(()=>Radio.choose(i))}
+            else{confirm=i;band=sheet}
+          },confirm===i,tint);
+          if(!draw&&!have)buttons.at(-1).setAttribute('aria-description','Review price. No charge until confirmed.');
           const font=min(13,b*.35);
           text(name,u+7,v+b*.25-font/2,font,light,a-14);
-          text(hint,u+7,v+b*.75-font/2,font,tint,a-14);
+          text(have?'Owned':cost,u+7,v+b*.75-font/2,font,tint,a-14);
           continue
         }
         tile(R,(songs?'song':'pick')+i,songs?'Play '+name:name,
@@ -684,13 +685,44 @@ const Book=(()=>{
           selected?green:white,a-size-21))
       }
 
-      if(!songs){
+      if(shop){
+        const i=confirm,price=T.songPrice(i);
+        if(price){
+          const title=tracks[i].title,ok=d.wallet>=price,cost=T.fmt(price)+' CR';
+          const detail=()=>!T.stored&&performance.now()<T.notice.until&&/save/.test(T.notice.text)?T.notice.text:
+            d.wallet>=price?'Keep through ascension':'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR';
+          desc(title,detail());
+          action('payRecord','Confirm '+cost,()=>{
+            if(!ok)return;
+            if(T.buySong(i)){
+              owned=true;recordReceipt={i,until:T.notice.until,cost};
+              listen(()=>Radio.choose(i))
+            }else confirm=i
+          },ok,['cancel','Cancel',()=>{},light,false,'Cancel purchase'],title+' • Confirm '+cost);
+          if(!draw){
+            const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',detail());
+            b.setAttribute('aria-disabled',!ok);describe();b.addEventListener('focus',describe)
+          }
+        }else{
+          const next=freeSongs.find(i=>!T.ownsSong(i));
+          if(next===undefined){
+            const full=records.every(T.ownsSong);
+            desc(full?'Collection complete':'Permanent records',full?'Choose a song to play':'Select to review the price','Keep through ascension',color,iy+ih)
+          }else{
+            const km=T.songKm[next],club=km>20&&d.cup<2&&!d.season;
+            const hint=club?'Buy Club cup to explore past 20 km':'Explore '+km+' km to unlock';
+            desc('Free: '+tracks[next].title,hint);
+            action('free',club?'View Club cup':'Drive for free song',()=>{if(club){open(2);League.open(2)}else go()},true,null,club?'View Club cup':'Drive for free song');
+            if(!draw)buttons.at(-1).setAttribute('aria-description',tracks[next].title+'. '+hint)
+          }
+        }
+      }else if(!songs){
         mastery(T.stations[d.station]+'  '+T.frequencies[d.station],d.air[d.station],green);
         const feature=tracks[Radio.featured(d.station)];
         const over=hit('listen','Play featured song',[ix,by,iw,bh],()=>listen(()=>T.tune(d.station)));
         box(ix,by,iw,bh,over?white:color);
         pic('play',ix+12,by+bh/2-8,16,dark);
-        text(feature.title,ix+iw/2+9,by+bh/2-7,14,dark,iw-54,.5)
+        text('Featured: '+feature.title,ix+iw/2+9,by+bh/2-7,14,dark,iw-54,.5)
       }else{
         const song=tracks[Radio.index],progress=()=>Radio.duration?clamp(Radio.position/Radio.duration):0;
         const unit=iw*.31,side=(iw-unit-gap*3)/3;
@@ -700,7 +732,8 @@ const Book=(()=>{
         disc(ix,mid,badgeSize);
         const left=ix+badgeSize+9;
         text(song.title,left,mid-7,15,on?green:mute,iw-badgeSize-(stacked?9:88));
-        const label=Radio.unavailable?'offline':Radio.loading?'loading':'loop '+Radio.lap+'/'+song.plays;
+        const debit=flat&&recordReceipt?.i===Radio.index&&recordReceipt.until===T.notice.until&&now<recordReceipt.until;
+        const label=debit?'-'+recordReceipt.cost:Radio.unavailable?'offline':Radio.loading?'loading':'loop '+Radio.lap+'/'+song.plays;
         text(label,stacked?left:ix+iw,stacked?mid+17:mid-6,12,Radio.loading||Radio.unavailable?gold:color,72,stacked?0:1);
         function range(id,title,x,y,width,height,read,write,step,tint){
           if(!draw)slider(id,title,x,y-height/2,width,height,read,write,step);
