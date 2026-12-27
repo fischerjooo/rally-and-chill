@@ -2,10 +2,11 @@
 // The roadbook opens at the next decision. Its canvas and accessible buttons
 // share rectangles. A reset always needs a separate, explicit review.
 const League=(()=>{
-  let page=6,perk=0,quote=null,entered=0,stepIndex=0;
+  let stageReceipt,page=6,perk=0,quote=null,entered=0,stepIndex=0;
   const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?','path'];
   function open(index=6){
     // Keep the offer stable through redraws, auto-purchases and rotation.
+    stageReceipt=null;
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
     if(index===12)stepIndex=Guide.pathStart();
@@ -140,6 +141,13 @@ const League=(()=>{
       press(other,side,back,[ix,by,iw*.48,bh],c,false,name);
       press(id,label,fn,[ix+iw*.5,by,iw*.5,bh],gold,true,title)
     }
+    function claimStage(i){
+      const paid=S.claim(i);
+      stageReceipt={paid,until:T.notice.until}
+    }
+    // Short landscape has no toast area. Reuse its detail rows.
+    const receipt=layout.flat&&stageReceipt?.until===T.notice.until&&performance.now()<T.notice.until;
+    const showStage=()=>desc(stageReceipt.paid?'Stage collected':'Stage kept',T.notice.text,'',stageReceipt.paid?green:pink);
     function advance(fn){
       const won=C.done();
       fn();
@@ -168,7 +176,8 @@ const League=(()=>{
       },
         [x+half+gap,y+h-row,half,row],cyan,pending<0&&track,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
       const more=L.extra()<3;
-      if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ medal':''),
+      if(receipt)showStage();
+      else if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ medal':''),
         '+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
       else if(!track&&more){
         const i=d.stage;
@@ -182,7 +191,7 @@ const League=(()=>{
       }
       press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
       press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
-      if(pending>=0)press('claimStage','claim',()=>S.claim(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
+      if(pending>=0)press('claimStage','claim',()=>claimStage(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
       else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,false,'Keep driving')
     }else if(page===6){
       const g=C.goal(),n=C.chapter(),cups=d.early||d.cup>T.requiredCups()?8:T.requiredCups();
@@ -219,8 +228,8 @@ const League=(()=>{
         box(pos-1,y+h-12,3,8,white);
         box(pos-3,y+h-10,7,4,green)
       }
-      desc(g.hint,g.next,'',cyan);
-      action('goal',g.action,()=>advance(()=>g.run(visit,open,go)),true,
+      desc(g.hint,receipt?T.notice.text:g.next,'',cyan);
+      action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,
         C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         ['path','path '+Guide.path.filter(([key])=>Guide.complete(key)).length+'/'+Guide.path.length,()=>open(12),cyan,false,'Progression path'])
     }else if(page===12){
@@ -331,10 +340,12 @@ const League=(()=>{
         progress(R,(i===featured?'+ ':'')+S.names[i],d.stageProgress[i],S.target(i),['map','camera','flag','garage'][i],i===d.stage?cyan:muted)
       }
       const i=d.stage;
-      desc(S.tasks[i]+'  •  '+d.finishes[i]+' clear',
+      if(receipt)showStage();
+      else desc(S.tasks[i]+'  •  '+d.finishes[i]+' clear',
         '+'+T.fmt(S.reward(i))+' CR  +'+S.bolts[i]+' bolts  +1 kit',
         i===featured&&!L.sponsor()?sponsor:L.extra()===3?'NG+ bonus  +3 medals':stageHint(),cyan);
-      action('claimStage',S.ready()?'claim stage':'tracking  •  '+S.names[i],()=>{if(!S.claim())go()},true,null,S.ready()?'Claim stage':'Drive stage')
+      if(S.ready())action('claimStage','claim stage',()=>claimStage(i),true,null,'Claim stage');
+      else action('driveStage','tracking  •  '+S.names[i],go,true,null,'Drive stage')
     }else if(page===2){
       const done=d.cup>=T.series.length,targets=T.targets(),goals=targets.slice(0,3).filter(t=>t[2]);
       goals.forEach(([label,have,need],i)=>{
