@@ -790,6 +790,12 @@ function home(now){
     icon(icons[key],xx,top,size,hover?white:colors[key]);
     if(key==='garage'&&(Trip.ready()||Trip.career.tab(1)&&Trip.availablePoints()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
     if(key==='shot'){
+      const aim=Trip.notice.camera;
+      if(aim&&now<aim.until&&aim.id===10*d.station+drive.scene&&drive.weights[drive.scene]>=.8&&d.shot<=.01){
+        const edge=reduce?0:1+sin(now*.006);
+        rect(cx-14-edge,top-4-edge,28+2*edge,2,green);
+        rect(cx-14-edge,top+size+10+edge,28+2*edge,2,green)
+      }
       const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
       rect(left,ty,width,3,'#635976');
       if(d.shot>.01)rect(left,ty,width*(1-d.shot/5),3,lavender);

@@ -60,3 +60,6 @@ The green flag marks the active destination. Selecting scenery previews it for f
 
 ### S90 · Play, Get and FM
 Play lists owned songs. Get shows the nearest free exploration unlock and two stable pages of permanent records. Only affordable prices are gold. Select a record to review, then use the separate confirmation to spend. The player receives the song and a debit receipt. FM selects a station for driving and new photo pairings. Playing a record alone leaves the station and income unchanged.
+
+### S91 · Pics
+Each unlocked road and FM station pair has one album slot. A missing print is a chance to improve income. A star records a precise shot. These are permanent collection markers within the run, never a price. A saved picture is separate, so an earned stamp can still lack a preview. Selecting a tile previews it for free. Drive targets the pair without restarting the song. Wait for the camera cue and shoot on green for a star. The shutter pays credits directly, with no second claim.

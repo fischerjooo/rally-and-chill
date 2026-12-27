@@ -67,7 +67,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('pair'),[]);
   play(129,1);
   book.draw();
-  button('Drive pair');
+  button('Drive for print');
   left();button('Next song');button('FM dial');
   button('FM dial').click();
   assert(list('pick').length>0&&list('pick').length<t.stations.length);
@@ -621,4 +621,47 @@ test('a repeated purchase tap cannot skip the new song, but later intent works',
   assert.equal(t.data.wallet,50);
   tap('Next song',1550);
   assert.equal(r.index,0);
+});
+
+test('Pics can drive the selected road between Map and FM unlocks',()=>{
+  const {Trip:t,window:w,button,drive}=game({data:{passExplore:0,explored:6.1,full:false,cup:1,earned:1600,level:[1],jobs:[1]}});
+  roadbook(w).open(6);
+  assert(!t.career.tab(5));
+  assert.throws(()=>button('Next station'));
+  button('pine forest').click();
+  assert.equal(drive.scene,0);
+  button('Drive for print').click();
+  assert.equal(drive.scene,1);
+  assert.equal(t.data.pin,1);
+  assert.equal(t.data.station,0);
+  assert.equal(t.gallery(),0);
+});
+
+test('Pics respects earned stamps without images, preserves playback and waits for a shot',()=>{
+  const g=game({unlocked:true,data:{earned:2e6,cards:[2,1],level:[1]}});
+  const {Trip:t,Radio:r,window:w,button}=g;
+  const book=roadbook(w);
+  w.Pixel.draw=()=>{};
+  r.choose(3);
+  book.open(6);
+  assert.match(button('sunset valley')['aria-description'],/Star.*no photo/);
+  button('pine forest').click();
+  button('Drive for star');
+  button('Next station').click();
+  button('red canyon').click();
+  assert.equal(t.data.station,0);
+  button('Drive for print').click();
+  assert.equal(t.data.station,10);
+  assert.equal(r.index,3);
+  assert.equal(t.gallery(),2);
+  t.notice.camera.until=0;
+  assert(!t.snap());
+  g.play(5,30);
+  assert(t.snap());
+  assert.equal(t.gallery(),3);
+  assert(t.data.cards[102]);
+  const reload=g.reload();
+  assert.equal(reload.Trip.data.station,10);
+  assert.equal(reload.Trip.data.pin,2);
+  assert.equal(reload.Trip.gallery(),3);
 });

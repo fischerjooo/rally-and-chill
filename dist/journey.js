@@ -458,11 +458,22 @@ const Trip=(()=>{
     if(!automatic)Radio.choose(Radio.featured(i));
     save();return true
   }
-  function pin(i){
+  function pin(i,station=null){
     if(!career.tab(4)||i!==-1&&!career.scene(i))return false;
+    if(station!==null&&(!career.tab(5)||!career.station(station)))return false;
     drive.auto=i===-1;data.pin=i;
     if(i===-1)drive.age=0;else if(i!==drive.scene)transition(i,4);
+    // A postcard pairing changes the dial without restarting the song.
+    if(station!==null)return tune(station,true);
     save();return true
+  }
+  function frameShot(road,station){
+    if(!career.has('photo')||!career.tab(5)&&station!==data.station)return false;
+    if(career.tab(4)){
+      if(!pin(road,career.tab(5)?station:null))return false
+    }else if(road!==drive.scene||station!==data.station)return false;
+    notice.camera={id:station*10+road,until:performance.now()+12000};
+    return true
   }
   const sweep=()=>.5-.5*Math.cos(drive.time*1.52);
   const band=()=>.18+.035*data.tree[1];
@@ -470,7 +481,11 @@ const Trip=(()=>{
   function snap(automatic=false){
     if(!career.has('photo')||drive.pause||pending||(!automatic&&data.shot>.01))return false;
     const scene=visible(),id=data.station*10+scene;
-    if(drive.weights[scene]<.8||!career.scene(scene)){if(!automatic)show('wait for the view','#efcc99',1.2);return false}
+    // The old road can still fill the frame just after an album shortcut.
+    const aim=notice.camera;
+    const changing=aim&&aim.id===data.station*10+drive.scene&&scene!==drive.scene;
+    if(changing||drive.weights[scene]<.8||!career.scene(scene)){if(!automatic)show('wait for the view','#efcc99',1.2);return false}
+    if(notice.camera?.id===id)notice.camera=null;
     const sharp=automatic?!!data.tree[10]:perfect();
     const fresh=!data.cards[id],best=sharp&&data.cards[id]<2;
     if(!automatic){
@@ -488,7 +503,7 @@ const Trip=(()=>{
     const unlock=credit(amount,!!quiet);
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
-      const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new ':'')+'+'+fmt(amount)+' CR';
+      const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
       show(fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
     }
     if(sharp&&!automatic)career.mark(1);
@@ -769,7 +784,7 @@ const Trip=(()=>{
     drive.speed=cruiseSpeed();
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
     Guide.restore(state);
-    boostBonus=null;notice.launch=0;notice.bonus=undefined;
+    notice.camera=null;boostBonus=null;notice.launch=0;notice.bonus=undefined;
     if(!candidate)settle(now)
   }
   function leave(){
@@ -793,7 +808,7 @@ const Trip=(()=>{
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
-    tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
+    tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
