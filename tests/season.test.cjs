@@ -453,6 +453,8 @@ test('extended World Tour rewards spent season CR without charging or retiring e
     const t=g.Trip;
     assert.equal(t.legacy.tourBonus(),i);
     assert.equal(t.legacy.nextTour(),limit);
+    assert.equal(t.data.tourGrowth,0);
+    const forecast=t.legacy.forecast(i+1);
     t.credit(1,true);
     assert.equal(t.legacy.award(),9+i);
     assert.equal(t.data.wallet,1);
@@ -462,6 +464,10 @@ test('extended World Tour rewards spent season CR without charging or retiring e
     assert.equal(r.data.medals,3);
     assert(r.prestige());
     assert.equal(r.data.medals,12+i);
+    assert.equal(r.data.season,4);
+    assert.equal(r.data.tourBest,i+1);
+    assert.equal(r.data.tourGrowth,[5,15,45][i]);
+    near(r.legacy.bonus(),forecast);
     assert(!r.prestige());
     assert.equal(r.legacy.tourBonus(),0)
   }
@@ -506,6 +512,8 @@ test('a failed extended payout keeps the complete career and allows one retry',(
   assert.deepEqual(g.saved(),saved);
   assert.equal(t.legacy.award(),11);
   assert.equal(t.data.wallet,7);
+  assert.equal(t.data.tourGrowth,0);
+  assert.equal(t.data.tourBest,0);
   storage.setItem=write;
   assert(t.prestige());
   assert(!t.prestige());
@@ -563,7 +571,7 @@ test('champion forecast separates the permanent drive factor from the current ca
     near(t.legacy.bonus(),2.45*(model?1:1.15));
     g.placeButtons();click(g,'Open quests','New Game+');
     const quote=g.button('Review New Game+')['aria-description'];
-    assert.match(quote,/2\.45.*2\.53/);
+    assert.match(quote,/2\.45.*4\.22/);
     assert.match(quote,/3.*11.*14 Diamonds/);
     click(g,'Review New Game+');
     assert.equal(g.button('Start New Game+')['aria-description'],quote);
@@ -574,7 +582,7 @@ test('champion forecast separates the permanent drive factor from the current ca
     const next=g.reload().Trip;
     assert.equal(next.data.medals,14);
     assert.equal(next.data.model,4);
-    assert.equal(next.legacy.bonus().toFixed(2),'2.53');
+    assert.equal(next.legacy.bonus().toFixed(2),'4.22');
   }
 });
 
@@ -765,4 +773,34 @@ test('the first engine quotes the actual change after a career restart',()=>{
   const button=g.button('Buy engine');
   assert(button['aria-description'].includes('+'+t.dec(gain)+' credits per second'));
   button.click();near(t.rate()-before,gain);
+});
+
+test('champion records bank once, repeat runs keep growing without skipping seasons',()=>{
+  for(const [best,cr,gain] of [[1,25e12,41],[3,25e12,9],[3,250e9,1],[2,0,0]]){
+    const g=game({data:{season:6,cup:8,won:true,earned:25e12,tourCR:cr,tourGrowth:50,tourBest:best,medals:400,perks:[20,8,10]}});
+    const t=g.Trip,quote=t.legacy.forecast();
+    assert(t.prestige());
+    const next=g.reload().Trip;
+    assert.equal(next.data.tourGrowth,50+gain);
+    assert.equal(next.data.tourBest,cr===25e12?3:best);
+    assert.equal(next.data.season,7);
+    near(next.legacy.bonus(),quote);
+    near(quote,4+.35*Math.sqrt(57+gain))
+  }
+});
+
+test('the champion quest compares the next income record before and after earning it',()=>{
+  const g=game({data:{season:3,cup:8,won:true,earned:205e9,tourCR:205e9,finishes:[9,0,2]}});
+  const t=g.Trip;
+  assert.match(t.career.hud().quest[1],/2\.05× after reset/);
+  g.placeButtons();click(g,'Open quests');
+  const preview=()=>g.button('Preview Proto')['aria-description'];
+  assert.match(preview(),/1\.70×.*45b CR.*2\.05×/);
+  t.credit(45e9,true);
+  g.placeButtons();
+  assert.match(preview(),/2\.05×.*2\.53×.*First-time bonus/);
+  assert.equal(t.data.tourGrowth,0);
+  click(g,'Keep driving');
+  assert.match(t.career.hud().quest[1],/2\.53× after reset/);
+  assert.equal(t.data.season,3)
 });
