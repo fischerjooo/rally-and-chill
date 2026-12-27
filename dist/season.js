@@ -24,7 +24,13 @@ function createSeason(d) {
   // Retired plates sponsor the next car. Flat base pay stops growing at
   // the first twelve trophies (3 + 4 + 5), before World Tour.
   const support=(cups=d.trophies)=>4*Math.min(12,cups);
-  const careerFactor = (season,power=d.perks[0]) => 1+.35*Math.sqrt(season)+.15*power;
+  // Only the best tier of a run counts. First-time growth telescopes:
+  // earning the three records separately gives the same record bonus as
+  // reaching the last one directly. Neither advances the car unlock index.
+  const depth=tier=>[0,1,3,9][tier];
+  const growth=tier=>d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest));
+  const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
+  const forecast=(tier=tourBonus())=>careerFactor(d.season+1,d.perks[0],growth(tier));
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function effect(i) {
@@ -102,6 +108,8 @@ function createSeason(d) {
     d.pastCR=num(s.pastCR);
     d.model=int(s.model,unlocked());
     // Read the stored balance, never reconstruct it from seasons or past spending.
+    d.tourBest=d.season?int(s.tourBest,3):0;
+    d.tourGrowth=d.season?int(s.tourGrowth,Number.MAX_SAFE_INTEGER):0;
     d.medals=d.season?int(s.medals,Number.MAX_SAFE_INTEGER):0;
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
     d.trophies=int(s.trophies,d.season*8);
@@ -118,7 +126,7 @@ function createSeason(d) {
     const season=d.season+1;
     return {
       format:2,revision:s.revision,time:s.time,season,newRun:true,
-      model:Math.min(models.length-1,season),medals:d.medals+award(),perks:d.perks,
+      model:Math.min(models.length-1,season),tourBest:Math.max(d.tourBest,tourBonus()),tourGrowth:growth(tourBonus()),medals:d.medals+award(),perks:d.perks,
       trophies:d.trophies+d.cup,elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,pastCR:d.pastCR+d.earned,
       records:d.records,rallyWins:d.rallyWins,stars:d.stars,recordsBought:s.recordsBought,prints:s.prints,
@@ -129,7 +137,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

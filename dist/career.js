@@ -468,7 +468,8 @@ function createCareer(d,saveChange){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
       if(l.sponsor()){
         const j=nextStar();
-        const task=j>=0&&routeTask(j);
+        const task=j>=0&&routeTask(j),target=l.nextTour();
+        if(!task&&target)return {quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.tourBonus()+1).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:d.tourCR/target,ready:false};
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
       const i=l.featured(),tracked=i===d.stage;

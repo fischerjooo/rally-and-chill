@@ -20,12 +20,13 @@ function measure(tab) {
     // benefits do not count as zero-return investment opportunities.
     return gain>0 ? [{name,cost:t.cost(i),gain:round(gain),seconds:round(t.cost(i)/gain)}] : [];
   }).sort((a,b) => a.seconds-b.seconds);
-  return {...snapshot(tab), cruiseRate:round(cruiseRate), awayPercent:Math.round(t.awayRate()*100),
+  return {...snapshot(tab), career:round(t.legacy.careerFactor(d.season)),cruiseRate:round(cruiseRate), awayPercent:Math.round(t.awayRate()*100),
     capHours:t.cap(), goal:t.career.goal().id, nextDirectROI:parts[0]??null,
     fitLevels:d.level.reduce((a,b)=>a+b,0), finished:t.career.done()};
 }
 
 function simulate(profile,policy='stay') {
+  const target={replay:0,first:1,second:2,medals:3,stay:Infinity}[policy];
   const active = profile==='active', idle = profile==='unattended';
   const player = {active,pit:null,nextPit:15,nextPhoto:15};
   const every = active?4*H:12*H;
@@ -40,7 +41,7 @@ function simulate(profile,policy='stay') {
                                : i%(active?3:6)===0)) {
         const d = tab.Trip.data;
         // Only change decisions after the World Tour title. Never auto-reset the game.
-        const retire=d.won&&d.cup===8&&(policy==='replay'||policy==='medals'&&!tab.Trip.legacy.nextTour());
+        const retire=d.won&&d.cup===8&&tab.Trip.legacy.tourBonus()>=(policy==='record'?(d.tourBest?0:2):target);
         player.ascend = elapsed>H && (d.season<3||retire);
         const action = decide(tab, player, elapsed);
         if(action) {
@@ -109,6 +110,27 @@ function suggestedOrders() {
   return {packs,levels,...measure(tab)};
 }
 
+// Each scenario builds hundreds of disposable VM contexts. Release them
+// between strategies even on hosts with a small default Node heap.
+if(process.argv[2]==='--compare'){
+  const {execFileSync}=require('node:child_process');
+  for(const profile of ['active','occasional']){
+    for(const policy of ['replay','first','second','medals','record','stay']){
+      execFileSync(process.execPath,[__filename,'--scenario',profile,policy],{stdio:'inherit'})
+    }
+  }
+  process.exit(0)
+}
+if(process.argv[2]==='--scenario'){
+  const [profile,policy]=process.argv.slice(3);
+  const run=simulate(profile,policy);
+  const report=days=>{
+    const {resets,career,medals,perks,earned}=run.snapshots[days*D];
+    return {resets,career,medals,perks,earned}
+  };
+  console.log(JSON.stringify({profile,policy,firstFinish:run.firstFinish,firstRetirement:run.ascensions[3],week:report(7),month:report(30)}))
+  process.exit(0)
+}
 if(process.argv.includes('--seasons')){
   for(const policy of ['stay','replay','medals']){
     const r=simulate('active',policy);

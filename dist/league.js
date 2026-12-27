@@ -22,7 +22,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,Trip.legacy.tourBonus(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -91,7 +91,7 @@ const League=(()=>{
       box(x,y+h-3,w,3,'#446b98')
     }
     function forecast(){
-      const now=L.careerFactor(d.season).toFixed(2),next=L.careerFactor(d.season+1).toFixed(2);
+      const now=L.careerFactor(d.season).toFixed(2),next=L.forecast().toFixed(2);
       return 'Career CR  '+(now===next?'':now+'× > ')+next+'×'
     }
     const benefits=()=> '+'+L.support(d.trophies+d.cup)+' base CR/s  •  2x away km';
@@ -103,6 +103,29 @@ const League=(()=>{
     }
     const tourHint=()=>L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextTour()-d.tourCR))+' CR for +1 NG+ Diamond':
       'Season CR  +'+medals(L.tourBonus())+' included';
+    function stretch(x,y,w,h){
+      if(featured<0)return poster(x,y,w,h,tools,'champion','8/8  •  +'+medals(L.award()));
+      night(x,y,w,h);
+      const goal=L.nextTour(),tier=L.tourBonus(),mid=x+w/2;
+      const font=min(13,h*.16),span=w*.46;
+      const record=tier>d.tourBest?'First-time bonus':goal&&tier===d.tourBest?'Next: first-time bonus':goal?'Away CR counts':'All goals met';
+      text('Champion  •  '+record,mid,y+h*.04,font,gold,w-10,.5);
+      if(!goal){
+        const size=min(44,h*.48);
+        pic('diamond',x+w*.06,y+h*.35,size,cyan);
+        text('+'+medals(L.award()),mid,y+h*.32,min(20,h*.23),cyan,w*.55,.5);
+        text(forecast(),mid,y+h*.67,font,white,w*.69,.5);
+        return
+      }
+      box(mid,y+h*.26,1,h*.65,'#575187');
+      for(let i=0;i<2;i++){
+        const u=x+w*(.25+.5*i),col=i?gold:cyan;
+        text(i?'Ascend later':'Ascend now',u,y+h*.26,font,white,span,.5);
+        text(L.forecast(tier+i).toFixed(2)+'× CR',u,y+h*.47,min(20,h*.21),col,span,.5);
+        text(i?T.fmt(Math.ceil(goal-d.tourCR))+' CR to go':'+'+medals(L.award()),u,y+h*.73,font,col,span,.5)
+      }
+      bar(x,y+h-3,w,d.tourCR/goal,gold)
+    }
     const stageHint=()=>{
       const n=3-S.count()%3;
       return n+(n===1?' stage':' stages')+' for +1 NG+ Diamond'
@@ -173,14 +196,16 @@ const League=(()=>{
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
-      poster(x,y,w,h-row-gap,tools,'champion','8/8  •  +'+medals(L.award()));
+      stretch(x,y,w,h-row-gap);
       const resume=!track&&d.stage!==0,star=pending<0&&!track?C.nextStar():-1;
-      press('again',proto?'View Proto':'View NG+',()=>open(3),[x,y+h-row,half,row],lavender,pending<0&&!track&&star<0,proto?'Preview Proto':'View seasons');
+      press('again',proto?'View Proto':'Ascend >',()=>open(3),[x,y+h-row,half,row],cyan,false,proto?'Preview Proto':'View seasons');
+      const side=[x+half+gap,y+h-row,half,row],end=[ix+2*(cell+gap),by,cell,bh];
+      if(pending<0)press('cruise','drive on',go,side,gold,!track&&star<0,'Keep driving');
       press('sponsor',star>=0?'route star':track?'track sponsor':resume?'long road':'rally >',()=>{
         if(star>=0)return visit(4,star);
         if(!track&&!resume)return RallyUI.open();
         if(S.choose(resume?0:featured))open(1)
-      },[x+half+gap,y+h-row,half,row],cyan,pending<0&&(track||star>=0),
+      },pending<0?end:side,cyan,pending<0&&(track||star>=0),
         star>=0?'Preview '+drive.places[star]:track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
       const more=L.extra()<3;
       if(receipt)showStage();
@@ -190,17 +215,17 @@ const League=(()=>{
       else if(!track&&more){
         const i=d.stage;
         desc(S.names[i]+'  '+floor(d.stageProgress[i])+'/'+S.target(i)+(i?'':' km'),stageHint(),'',gold)
-      }else desc(track?'Sponsor':L.nextTour()?'Season earnings':forecast(),
+      }else desc(track?'Sponsor':L.nextTour()?'Away CR counts too':'Earnings complete',
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
       if(!tools.draw&&pending<0){
-        const preview=buttons.at(-2),describe=()=>preview.setAttribute('aria-description',
-          medals(L.award())+' on ascension. '+(track?sponsor:more?stageHint():tourHint()));
+        const preview=buttons.at(-3),describe=()=>preview.setAttribute('aria-description',
+          medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.tourBonus()+1).toFixed(2)+'× career CR. ':'')+(L.tourBonus()>d.tourBest?'First-time bonus included. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
       press('path','unlocks',()=>open(12),[ix,by,cell,bh],cyan,false,'Unlock guide');
       press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
       if(pending>=0)press('claimStage','claim',()=>claimStage(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
-      else press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,false,'Keep driving')
+
     }else if(page===6){
       // Keep the destination in view while the next action changes.
       const g=C.goal(),[x,y,w,h]=slot(0,1),high=floor(h*.45);
@@ -302,9 +327,9 @@ const League=(()=>{
       press('later','>',()=>{stepIndex=mod(stepIndex+1,N)},[ix+iw-side,by,side,bh],cyan,false,'Next milestone')
     }else if(page===7){
       const [x,y,w,h]=slot(0,1),height=floor(h*.66);
-      poster(x,y,w,height,tools,'champion','4 / 4  •  LEGEND');
+      stretch(x,y,w,height);
       box(x,y+height,w,h-height,low);
-      text('drive time',x+12,y+height+h*.17-7,14,white,w*.49);
+      text('Champion time',x+12,y+height+h*.17-7,14,white,w*.49);
       text(timeText(d.finishTime),x+w-12,y+height+h*.17-8,16,gold,w*.4,1);
       const optional=featured>=0&&!L.sponsor()&&C.stages();
       desc('Gold trim  •  #1',optional?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):'NG+  •  '+(d.season===3?L.models[4]:'more tuning'),'',gold);
@@ -460,7 +485,7 @@ const League=(()=>{
         pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
         text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
-      desc(ready?benefits():gift?'NG+  •  '+gift:forecast(),
+      desc(ready?forecast():gift?'NG+  •  '+gift:forecast(),
         L.models[d.model]+'  •  '+L.traits[d.model],ready?(song>=0?'Keep a song  '+T.songPrice(song)+' CR':T.credits()+' CR resets'):'',lavender);
       const tune=C.has('tune');
       pair('review',ready?'ascend':'milestones',ready?'Review New Game+':'View milestone details',()=>open(ready?5:2),
@@ -511,7 +536,7 @@ const League=(()=>{
       pic('diamond',x+6,y+(height-size)/2-bob,size,cyan);
       const left=x+size+12,span=w*.68-size-13;
       text('+'+medals(L.award()),left,y+height*.24,min(20,height*.28),cyan,span);
-      text(d.medals+' held > '+(d.medals+L.award()),left,y+height*.61,min(13,height*.23),white,span);
+      text(d.medals+' > '+(d.medals+L.award())+' • '+L.forecast().toFixed(2)+'× CR',left,y+height*.61,min(13,height*.23),white,span);
       badge(box,x+w*.84,y+height*.35,max(1,min(4,floor(min(w*.3/36,height*.6/17)))),model,elapsed);
       text(L.models[model],x+w*.84,y+height*.68,11,paint[model],w*.3,.5);
       const song=record();
