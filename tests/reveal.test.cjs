@@ -802,6 +802,9 @@ test('a rapid second cup tap cannot pin a print or pay another fee',()=>{
   tap('Buy cup',3000);tap('Buy cup',3100);
   assert.equal(d.cup,4);
   assert.equal(d.bolts,217);
+  tap('Buy cup',3500);
+  assert.equal(d.cup,5);
+  assert.equal(d.bolts,201);
 });
 
 test('a passive print refreshes the cup suggestion and an unopened delivery stays banked',()=>{
