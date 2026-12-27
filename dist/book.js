@@ -1,26 +1,18 @@
 'use strict';
 // The garage is a live overlay. Its canvas ink and real accessible buttons
 // are generated from the same rectangles, including in short landscape mode.
+function panorama(i,x,y,w,h,drift=0){
+  if(i===5)i=4;
+  const park=i>=6,a=park?768:i?1252:1536,b=i?310:768;
+  const sw=min(a,b*w/h),sh=sw*h/w;
+  ui.drawImage(skyAtlas,(park?1264:0)+(a-sw)*(.5+.32*drift),(i?772+318*(i-(park?6:1)):0)+(b-sh)*.5,sw,sh,x,y,w,h)
+}
 const Book=(()=>{
   let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Journey','crew','routes','radio','album','Drive settings'];
   const shortTabs=['Car','Skill','Trip','Crew','Map','FM','Pics','Set'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
-  // Roadbook stamps in drive.places order. Sky, silhouette, light and midtone.
-  const stamps=[
-    '......../...**.../..****../+.****.+/++.**.++/#++..++#/##++++##/###**###',
-    '....#.../.+..#.../.+.###../+++.#..+/++.###.+/.+#####./####+###/########',
-    '.....**./.++..**./#++...++/###...+#/###..###/##+..###/#+..++##/###++###',
-    '.....**./..#..**./#.#...../#.#.#.../#####.../..#...++/++#.++++/########',
-    '....*.../..#....*/..#..++./+.#..++#/++##.++#/#+*###+#/####*###/########',
-    '++++++++/++####++/+######+/#**##**#/#*####*#/###**###/##*##*##/#*####*#',
-    '.....**./..##.**./##.##.../.#.#..++/...#..../++#++**+/###...../####++++',
-    '.....*../...*..../..***.../.**#*.*./.#++#**+/##+++#++/###++##+/####+###',
-    '..***.../.**+**../**+****./.**#**../..##..*./..#...++/++#..+++/########',
-    '++#++#++/+..++..+/.*....*./+......+/#+....+#/##+..+##/+++**+++/#......#'
-  ].map(pattern=>pattern.split('/'));
-  const sunsets=['#e8998b','#79cd9e','#f79a6a','#f7c581','#9c9aec','#ce89f3','#6bd7e0','#aec6ff','#f2aace','#59e2b9'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#2c253d',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
   const T=Trip,d=T.data,C=T.career;
@@ -53,7 +45,7 @@ const Book=(()=>{
     tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const percent=n=>Math.round(n*1000)/10+'%';
-  let skillPulse=null,investment=0,recordReceipt=null;
+  let seenFocus,attention=0,skillPulse=null,investment=0,recordReceipt=null;
   function changeSkill(i){
     if(T.train(i)&&!reduce)skillPulse={i,rank:d.tree[i]-1,at:performance.now()}
   }
@@ -142,7 +134,7 @@ const Book=(()=>{
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
       (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
-      d.tree.join(),tab===1?T.spare():T.spare()>0,drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
+      d.tree.join(),T.availablePoints(),drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   let pitButton, pitStatus;
   function compose(draw){
@@ -205,18 +197,7 @@ const Book=(()=>{
       if(extra)text(extra,ix,iy+p+extent*.68,extent>76?13:11.8,mute,iw)
     }
     function landscape(i,x,cy,size){
-      const q=size/8,y=cy-size/2;
-      box(x,y,size,size,sunsets[i]);
-      const ink=['#251f39','#fff1c1','#60405a'];
-      stamps[i].forEach((row,j)=>{
-        for(let u=0;u<8;u++){
-          const index='#*+'.indexOf(row[u]);
-          if(index>=0){
-            const l=Math.round(x+u*q),t=Math.round(y+j*q);
-            box(l,t,Math.round(x+(u+1)*q)-l+.35,Math.round(y+(j+1)*q)-t+.35,ink[index])
-          }
-        }
-      })
+      if(draw)panorama(i,x,cy-size/2,size,size)
     }
     function mastery(name,seconds,c){
       const g=T.grade(seconds),time=g===3?'mastered':'Star in '+timeText(Math.ceil([60,300,1200][g]-seconds));
@@ -246,6 +227,11 @@ const Book=(()=>{
     }
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
+    const free=T.availablePoints(),due=T.career.rewards().total;
+    const focus=due?(due===1&&d.crate?3:2):free?1:-1;
+    const cue=focus+':'+(due||free);
+    if(cue!==seenFocus){seenFocus=cue;attention=performance.now()+3800}
+    if(tab===focus)attention=0;
     if(nav)for(const [index,i] of available.entries()){
       const utility=i>=5,tw=utility?44:w/primary,th=utility?head:nav;
       const tx=utility?x+W-47-44*(available.length-index):X+tw*index,ty=utility?y:y+head;
@@ -255,11 +241,13 @@ const Book=(()=>{
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
       const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
-      pic(names[i],center-side/2,ty+max(4,(th-37)/2),side,ink);
-      const caption=tw>=70?titles[i]:shortTabs[i];
-      text(caption,center,ty+th-16,tw<=44?11:12,ink,tw-6,.5);
-      if((!i&&T.ready())||(i===1&&T.availablePoints()>0)||(i===2&&([0,1,2].some(T.claimable)||T.eligible()||T.canPrestige()||T.stages.ready()))||(i===3&&d.crate))
-        box(tx+tw-8,ty+3,4,4,gold)
+      const count=i===1?free:0,raise=i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
+      pic(names[i],center-side/2-(count?8:0),ty+max(4,(th-37)/2)+raise,side,raise?gold:ink);
+      if(count){
+        text(T.fmt(count),center+4,ty+8,12,i===1?lavender:cyan,tw/2-6);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points')
+      }
+      text(tw>=70?titles[i]:shortTabs[i],center,ty+th-16,tw<=44?11:12,ink,tw-6,.5)
     }
     const now=performance.now(),tint=i=>T.tints[T.tierFor(i)];
     const pulse=i=>reduce||T.fitted.i!==i?0:sin(Math.PI*clamp((now-T.fitted.at)/460));

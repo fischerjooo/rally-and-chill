@@ -50,7 +50,7 @@ const Rally=(()=>{
     const d=Trip.data,entry=paid?fee(i):0;
     if(d.bolts<entry)return false;
     if(entry){
-      d.bolts-=entry;
+      d.seenBolts=true;d.bolts-=entry;
       if(!Trip.save()){d.bolts+=entry;return false}
     }
     receipt=null;

@@ -1,4 +1,4 @@
-/* Rally chassis details. All geometry is in metres, with positive Z aft. */
+// Rally chassis details. All geometry is in metres, with positive Z aft.
 (() => {
   'use strict';
   const pi = Math.PI, tau = pi * 2, sin = Math.sin, cos = Math.cos;

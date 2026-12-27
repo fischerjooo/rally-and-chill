@@ -542,3 +542,46 @@ test('Journey combines pending jobs, crew and stages with one save and no duplic
   assert(!t.collectAll());
   assert.equal(g.reload().Trip.data.bolts,d.bolts);
 });
+
+test('a road test meters real drive CR, ignores cargo and never issues a second payout',()=>{
+  const data={cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2]};
+  for(const width of [320,568,1280]){
+    const g=game({width,height:width===568?320:720,data}),t=g.Trip,d=t.data;
+    g.placeButtons();
+    d.boost=10;
+    const start=t.dec(t.rate()/t.surge());
+    for(const name of ['Jobs and earnings','Review tune-up','Fit team build'])g.button(name).click();
+    const receipt=start+' > '+t.dec(t.rate()/t.surge())+' CR/s';
+    assert.equal(t.notice.text,receipt);
+    g.button('Test drive • '+receipt).click();
+    const wallet=d.wallet;
+    g.play(1);
+    const meter=t.fitted.test;
+    near(meter.cr,d.wallet-wallet);
+    t.credit(300,true);
+    near(meter.cr,d.wallet-wallet-300);
+    assert.match(t.career.hud().label,/earned/);
+    assert(!g.reload().Trip.fitted.test);
+    g.setPause(true);
+    const km=meter.km;
+    g.play(10);assert.equal(meter.km,km);
+    g.setPause(false);
+    for(let n=0;n<1200&&t.fitted.test;n++)g.play(.05);
+    assert.equal(t.fitted.test,null);
+    assert(meter.km>=1);
+    near(d.wallet,wallet+300+meter.cr)
+  }
+});
+
+test('legacy bolt history distinguishes spent balances from pending cargo',()=>{
+  for(const data of [{jobs:[1]},{records:[33000]},{seenBolts:true}]){
+    const g=game({data}),t=g.Trip;
+    assert.equal(t.data.bolts,0);
+    assert(t.data.seenBolts);
+    assert(t.save());
+    assert(g.reload().Trip.data.seenBolts)
+  }
+  const t=game({data:{crate:2,trips:1}}).Trip;
+  assert(!t.data.seenBolts);
+  assert.equal(t.data.bolts,0)
+});

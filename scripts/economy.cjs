@@ -25,7 +25,7 @@ function measure(tab) {
     fitLevels:d.level.reduce((a,b)=>a+b,0), finished:t.career.done()};
 }
 
-function simulate(profile) {
+function simulate(profile,policy='stay') {
   const active = profile==='active', idle = profile==='unattended';
   const player = {active,pit:null,nextPit:15,nextPhoto:15};
   const every = active?4*H:12*H;
@@ -39,7 +39,9 @@ function simulate(profile) {
       if(!idle && (elapsed<=H ? elapsed%3===0 && (active||elapsed%300>=255)
                                : i%(active?3:6)===0)) {
         const d = tab.Trip.data;
-        player.ascend = elapsed>H && d.season<3;
+        // Only change decisions after the World Tour title. Never auto-reset the game.
+        const retire=d.won&&d.cup===8&&(policy==='replay'||policy==='medals'&&!tab.Trip.legacy.nextTour());
+        player.ascend = elapsed>H && (d.season<3||retire);
         const action = decide(tab, player, elapsed);
         if(action) {
           actions[action] = (actions[action]||0)+1;
@@ -107,5 +109,12 @@ function suggestedOrders() {
   return {packs,levels,...measure(tab)};
 }
 
+if(process.argv.includes('--seasons')){
+  for(const policy of ['stay','replay','medals']){
+    const r=simulate('active',policy);
+    console.log(JSON.stringify({policy,first:r.firstFinish,retirements:r.ascensions.length,week:r.snapshots[7*D],month:r.snapshots[30*D]}))
+  }
+  process.exit(0)
+}
 const runs=Object.fromEntries(['active','occasional','unattended'].map(p=>[p,simulate(p)]));
 console.log(JSON.stringify({checkpoints,runs,orders:suggestedOrders()},null,2));

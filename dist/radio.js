@@ -173,7 +173,8 @@
         }catch{localOnly=true}
         if(pending!==job)return;
         if(bytes){
-          try{await decode(job,t,bytes);return}catch{} // Corrupt or incomplete.
+          // Corrupt or incomplete.
+          try{await decode(job,t,bytes);return}catch{}
           if(pending!==job)return
         }
       }

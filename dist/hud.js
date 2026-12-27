@@ -108,7 +108,8 @@ function glyph(id,c){
       for(let i=0;i<6;i++){box(6-floor(i*.68),i,4,1);box(8-floor(i*.69),7+i,3,1)}
       box(2,5,10,2);box(3,13);break;
     case 'nut':
-      box(3,1,8,12);box(1,3,12,8);box(2,2,10,10);cut(5,5,4,4);break;
+      box(2,1,10,4);box(4,0,6,2);box(5,5,4,8);
+      for(let j=6;j<13;j+=3)box(4,j,6,1);break;
     case 'timer':case 'sleep':
       ring(7,7,6,2);box(6,3,2,5);box(7,7,3,1);break;
     case 'beam':
@@ -365,7 +366,7 @@ function homeBoxes(){
 const controlKey=boxes=>boxes.map(b=>b[6]==='garage'&&b[3]>54?'garage.wide':b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null;
 function nameJourney(b,goal){
-  const name='Journey • '+goal.label;
+  const name='Journey • '+(Trip.fitted.test?'Road test':goal.label);
   if(b&&b.getAttribute?.('aria-label')!==name)b.setAttribute('aria-label',name)
 }
 function placeButtons(){
@@ -418,29 +419,55 @@ function placeButtons(){
     target?.focus({preventScroll:true})
   }
 }
+let totals,flash=0;
 function money(r,y,maxW,mini=false,heading){
-  const d=Trip.data,small=mini||maxW<202;
-  const h=small?16:20;
+  const d=Trip.data,kits=Service.state.kits,small=mini||maxW<202;
   const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
-  const unit=small?16:21;
-  const wa=min(maxW*.49,cash.length*h*.83),wb=min(maxW-wa-unit-14,velocity.length*(small?9:11.2));
-  const x=r-wb-wa-unit-14;
-  icon('coin',x,y,unit,gold);type(cash,x+unit+5,y,h,gold,wa);
-  type(velocity,r,y+h-(small?11:13),small?11:13,drive.pause?ash:green,wb,1);
-  if(!mini&&Trip.notice.away&&performance.now()<Trip.notice.until)return;
-  const ty=y+h+7;
-  if(mini)return type(heading||'EARNED '+Trip.fmt(d.earned),r,ty,12,lavender,maxW,1);
+  const bolts=d.bolts||d.seenBolts||d.cup||d.season||d.shop.some(Boolean);
+  const h=small?15:19,n=Trip.fmt(d.bolts),boltW=bolts?min(maxW*.46,20+n.length*h*.83):0;
+  const divide=r-boltW;
+  const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));
+  const pts=Trip.career.has('skills')?Trip.availablePoints():0;
+  const counts=[d.bolts,kits,d.cup,pts].join();
+  if(counts!==totals){
+    if(totals&&!reduce)flash=performance.now()+720;
+    totals=counts
+  }
+  const pulse=reduce?0:sin(Math.PI*clamp((flash-performance.now())/720));
+  if(!mini){
+    rect(r-maxW-5,y-5,maxW+10,h+26,'#100c22df');
+    rect(r-maxW-5,y-5,3,h+26,gold)
+  }
+  if(pulse)rect(r-maxW,y+h+1,maxW*pulse,2,cyan);
+  const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
+  const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(pts?held(pts,'skill point'):'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
+  if(button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
+  type(cash,divide,y,h,gold,maxW-boltW,1);
+  if(bolts){
+    icon('nut',divide+4,y,h,cyan);
+    type(n,r,y,h,cyan,boltW-h-6,1)
+  }
+  const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&d.cup;
+  const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 cups':velocity;
+  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:green,heading?maxW*.48:!mini&&pts?maxW*.6:maxW,1);
+  if(mini)return type(heading||'',r-maxW,ty,12,lavender,maxW*.48);
+  if(pts){
+    icon('skills',r-maxW,ty,12,lavender);
+    type(pts,r-maxW+16,ty,12,lavender,maxW*.38-16)
+  }
+  if(Trip.notice.away&&performance.now()<Trip.notice.until)return;
   if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),line=goal.label+' >';
+  rect(r-maxW-5,ty+16,maxW+10,23,'#100c22df');
   nameJourney(buttons.find(b=>b.padBox.id==='cash'),goal);
   const tint=hot==='cash'?white:goal.ready?green:gold;
   const width=min(maxW-21,line.length*11.7),left=r-width-21;
   const beat=goal.ready&&!reduce?max(0,sin(performance.now()*.005))**6*3:0;
-  icon(Guide.symbol(goal.id),left-beat/2,ty-beat/2,15+beat,tint);
-  type(line,r,ty,14,tint,width,1);
+  icon(Guide.symbol(goal.id),left-beat/2,ty+15-beat/2,15+beat,tint);
+  type(line,r,ty+15,14,tint,width,1);
   if(goal.ratio<1){
-    rect(left,ty+19,width+21,3,'#544960');
-    rect(left,ty+19,(width+21)*clamp(goal.ratio),3,tint)
+    rect(left,ty+34,width+21,3,'#544960');
+    rect(left,ty+34,(width+21)*clamp(goal.ratio),3,tint)
   }
 }
 function toast(now,x,y,w){

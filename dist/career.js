@@ -223,6 +223,7 @@ function createCareer(d,saveChange){
       Trip.show('car changed  •  review again','#ffda89');
       return false
     }
+    const cruise=()=>Trip.dec(Trip.rate()/(d.boost>0?Trip.surge():1)),before=cruise();
     const {wallet,target}=d,levels=d.level.slice(),previous={...Trip.fitted};
     d.wallet-=quote.price;
     quote.levels.forEach((n,i)=>{for(let j=0;j<n;j++)Trip.install(i,true)});
@@ -232,7 +233,7 @@ function createCareer(d,saveChange){
       return false
     }
     fitCar(!!quote.levels[0]);
-    Trip.show('team build  •  +'+quote.count+' levels');
+    Trip.show(before+' > '+cruise()+' CR/s');
     return true
   }
   // Recommend a single action. Readiness is evaluated again by the real
@@ -375,6 +376,8 @@ function createCareer(d,saveChange){
   }
   function hud(){
     // The championship is permanent. Only a banked reward should pulse.
+    const test=Trip.fitted.test;
+    if(test)return {id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
     const g=goal(),s=Trip.stages,l=Trip.legacy;
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
