@@ -835,9 +835,9 @@ const Book=(()=>{
           text(label,x+a/2,y+b/2-15,11,light,a-10,.5);
           text(value,x+a/2,y+b/2+1,13,cyan,a-10,.5)
         };
-        control(2,'director','Toggle camera tour',()=>{setDirector(!on);T.save()},'Auto camera',on?'On':'Off');
+        control(2,'director','Auto camera',()=>{setDirector(!on);T.save()},'Auto camera',on?'On':'Off');
         if(!draw)buttons.at(-1).setAttribute('aria-pressed',String(on));
-        control(3,'setting1','camera '+cam,changeCamera,'Change view',cam+' >')
+        control(3,'setting1','Change view '+cam,changeCamera,'Change view',cam+' >')
       }
       const app=appAction(),update=app==='update',asc=C.has('ascend');
       const dy=min(50,asc?(ih-6)/2:ih),sy=iy+ih/2+(asc?3:-dy/2);
@@ -849,7 +849,8 @@ const Book=(()=>{
       text('Review reset >',ix+(iw+split)/2,sy+dy/2-6,13,warning?white:pink,iw-split-14,.5)
     }
     if(draw){
-      const gapTop=portrait?y-(T.notice.away?92:T.notice.plate?42:36):hh-50;
+      const gapTop=portrait?y-(T.notice.plate?42:36):hh-50;
+      if(T.notice.away&&performance.now()<T.notice.until)return;
       if(!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }

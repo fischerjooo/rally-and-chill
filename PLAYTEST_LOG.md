@@ -2083,3 +2083,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** The pointer guard is local to the tap position and lasts 480 ms. S93 inspect competing road HUD guidance with earned resources and overlapping prompts, then modals and the whole player journey.
 
 **Checkpoint** 92 passes and 144 improvements including inherited work pending independent review, PR, main and public verification.
+
+## S93 · Return income and live cargo
+
+- **Problem and impact** High. The receipt mixed wallet, lifetime earnings, banked drive rewards and a stale cargo snapshot. In independent 568×320 testing, 4 bolts and 120 CR remained visible after the actual claim grew to 6 bolts and 169 CR. The first arriving trip could have no shortcut. A healthy fuel line displaced Crew at 875×320. A return receipt also competed with the pause warning.
+- **Changes** (145) Separate historical Added gains from live Crew ready amounts. Reserve room beside Fill when a trip is due and include current cargo in the accessible description. (146) Keep the wallet and rate, drop lifetime earnings and the duplicate Pit warning while filling is offered, prioritize actionable cargo over healthy tank details and keep the return receipt on the road. Match camera control names to their visible labels.
+- **Verification** Original regression returned an empty string instead of 2 bolts and 49 CR. 83 focused checks now pass including existing and first cargo, stable Fill, one collection, reload and 44 CSS px cargo height at 875×320, 960×360 and 1024×375. Paired Chromium saved careers on 320, 568 and 1280 widths, one simulated hour away, Fill then Crew then Collect and reload. In a separate live countdown on 568, 22 CR already added stayed fixed while 2 bolts and 317 CR arrived and paid once. No reward formulas, save fields or permanent allocations changed.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** A returning player who leaves immediately can still review cargo in Crew. S94 inspect modal priorities, cancellations and focus during overlapping prompts, then fresh-to-advanced journeys.
+
+**Checkpoint** 93 passes and 146 improvements including inherited work pending independent review and release checks.

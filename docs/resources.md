@@ -63,3 +63,6 @@ Play lists owned songs. Get shows the nearest free exploration unlock and two st
 
 ### S91 · Pics
 Each unlocked road and FM station pair has one album slot. A missing print is a chance to improve income. A star records a precise shot. These are permanent collection markers within the run, never a price. A saved picture is separate, so an earned stamp can still lack a preview. Selecting a tile previews it for free. Drive targets the pair without restarting the song. Wait for the camera cue and shoot on green for a star. The shutter pays credits directly, with no second claim.
+
+### S93 · Returning to the road
+Added is the historical drive payout, already credited. Crew ready is the total available to review in Crew, including trips completed since the report opened. Entering Crew does not dispatch or pay. Collect trip moves that cargo into spendable balances once. Refuelling is free and leaves cargo intact.

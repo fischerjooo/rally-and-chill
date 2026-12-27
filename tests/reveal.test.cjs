@@ -52,7 +52,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('setting'),['drive pause']);
   play(28,1);
   book.draw();
-  button('Toggle camera tour');
+  button('Auto camera');
   left();left();button('Buy engine');
   assert.deepEqual(list('part'),['engine','navigator']);
   play(95,1);

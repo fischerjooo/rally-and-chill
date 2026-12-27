@@ -697,10 +697,12 @@ const Trip=(()=>{
           (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
         show(title+'  '+gains+(fuel?'  '+fuel:''),'#ffdf95');
         const crew=data.crate>startCrate?'New crew cargo  +'+fmt(data.crate-startCrate)+' bolts  +'+fmt(data.haul-startHaul)+' CR':'';
-        const pending=data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'';
+        const cargo=()=>data.crate?fmt(data.crate)+' bolts  '+fmt(data.haul)+' CR':'',pending=cargo();
         const low=fuelFactor()<1,ms=pending||low?10000:fuel||limited?6000:4200;
         notice.until=performance.now()+ms;
-        notice.away={title,gains,fuel,crew,pending,low,ms};
+        // The drive payout is historical. Crew trips may finish while it is visible.
+        const arriving=data.run>=0&&data.left<=ms/1000||data.season>=2&&journeyTime(0)-data.scout<=ms/1000;
+        notice.away={title,gains,fuel,crew,get pending(){return cargo()},arriving,low,ms};
         document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
