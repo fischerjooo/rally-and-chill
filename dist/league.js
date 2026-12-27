@@ -209,7 +209,7 @@ const League=(()=>{
       const size=min(19,space*.24);
       pic(Guide.symbol(g.id),x+pad,base+space*.14,size,fraction>=1?green:gold);
       text(g.title,x+pad+size+8,base+space*.14,size,white,w-pad*2-size-8);
-      const road=g.id==='discover'&&space>=76;
+      const road=g.id.startsWith('discover')&&space>=76;
       text(value,x+pad,base+space*(road?.46:.54),14,green,w*.57);
       text(score,x+w-pad,base+space*.54,12,gold,w*.3,1);
       if(road){

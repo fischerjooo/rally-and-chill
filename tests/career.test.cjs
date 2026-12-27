@@ -426,8 +426,23 @@ test('Club previews a missing second view without taking over the tour',()=>{
     assert(t.snap());
     assert.equal(t.gallery(),2);
     assert.match(t.notice.text,/Club.*2\/2/);
-    assert.equal(t.career.goal().id,'garage2');
-    assert.equal(g.reload().Trip.gallery(),2);
+    const next=g.reload().Trip;
+    assert.equal(next.gallery(),2);
+    const guide=next.career.goal();
+    assert.equal(guide.id,'discoverCrew');
+    assert.equal(require('node:vm').runInContext('Guide',g.window).symbol(guide.id),'crew');
+    assert.equal(guide.need,9);
+    assert.match(guide.next,/crew trip/);
+    assert(next.career.part(2));
+    next.data.explored=9;
+    assert.equal(next.career.goal().id,'send');
+    next.data.explored=next.data.km=12;
+    assert(next.spare()>0);
+    assert.equal(next.career.goal().id,'send');
+    next.career.goal().run();
+    assert.equal(next.data.run,0);
+    assert.equal(next.data.level[2],0);
+    assert(!next.data.skillTip);
   }
 });
 
