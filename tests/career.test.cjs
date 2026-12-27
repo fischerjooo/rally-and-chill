@@ -312,3 +312,48 @@ test('advanced Garage quotes the lasting engine gain and charges the stated pric
     assert.equal(g.reload().Trip.data.level[0],5);
   }
 });
+
+for(const final of [false,true])test('failed '+(final?'World Tour':'club')+' cup purchase can be retried exactly once',()=>{
+  const g=game({data:{season:final?3:0,cup:final?7:1,elapsed:120000,tourTime:25000,
+    full:true,km:721,trips:25,cards:Array(32).fill(1),bolts:final?62:5,wallet:final?200000500:20500.125,earned:2e9}});
+  const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+  assert(t.eligible()&&t.save());
+  const read=d=>[d.wallet,d.bolts,d.cup,d.won,d.finishTime];
+  const before=read(d),saved=g.saved();
+  store.setItem=()=>{throw Error('quota')};
+  assert.equal(t.promote(),false);
+  assert.deepEqual(read(d),before);
+  assert.deepEqual(g.saved(),saved);
+  assert(!t.notice.plate);
+  assert.match(t.notice.text,/try again/);
+  store.setItem=write;
+  assert(t.promote());
+  assert(!t.promote());
+  const paid=[final?500:500.125,2,final?8:2,final,final?145000:0];
+  assert.deepEqual(read(d),paid);
+  assert.equal(t.notice.plate,d.cup);
+  assert.deepEqual(read(g.reload().Trip.data),paid);
+});
+
+test('guest without storage can still earn a plate for this session',()=>{
+  const t=game({denied:true}).Trip;
+  Object.assign(t.data,{full:true,km:721,bolts:1,wallet:1000,earned:1000});
+  assert(t.promote());
+  assert.equal(t.data.cup,1);
+  assert.equal(t.notice.plate,1);
+});
+
+test('a second tab cannot award itself the plate already bought elsewhere',()=>{
+  const store=new Map();
+  const second=game({store,data:{full:true,km:10,wallet:1000,earned:1000,bolts:1}});
+  const first=game({store});
+  assert(first.Trip.promote());
+  const saved=first.saved();
+  assert(second.Trip.eligible());
+  assert(!second.Trip.promote());
+  assert.match(second.Trip.notice.text,/reload first/);
+  assert.deepEqual(first.saved(),saved);
+  const {cup,wallet,bolts}=second.Trip.data;
+  assert.deepEqual([cup,wallet,bolts],[0,1000,1]);
+  assert.equal(second.reload().Trip.data.cup,1);
+});
