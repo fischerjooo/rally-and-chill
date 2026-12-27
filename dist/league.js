@@ -2,11 +2,11 @@
 // The roadbook opens at the next decision. Its canvas and accessible buttons
 // share rectangles. A reset always needs a separate, explicit review.
 const League=(()=>{
-  let stageReceipt,page=6,perk=0,quote=null,entered=0,stepIndex=0;
+  let fitted,stageReceipt,page=6,perk=0,quote=null,entered=0,stepIndex=0;
   const titles=['jobs','stages','cups','ascension','tuning','ascend?','journey','finish','team build','reset','erase?','upgrade?','path'];
   function open(index=6){
     // Keep the offer stable through redraws, auto-purchases and rotation.
-    stageReceipt=null;
+    fitted=stageReceipt=null;
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
     if(index===12)stepIndex=Guide.pathStart();
@@ -17,52 +17,27 @@ const League=(()=>{
   function missing(targets){
     return [3,4,0,1,2].find(i=>targets[i][1]<targets[i][2])
   }
+  function record(){
+    return Trip.career.tab(5)?Radio.tracks.findIndex((_,i)=>Trip.songPrice(i)<=Trip.data.wallet&&!Trip.ownsSong(i)):-1
+  }
   function signature(){
     const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
-  // Four miniature travel posters. The horizon becomes a gold podium at
-  // the finish. Keep live text on the dark side of the hills.
-  function poster(x,y,w,h,n,{box,pic,text},title,caption){
-    const [sky,haze,sun,ink]=[
-      ['#573951','#cb727b','#ffdd96','#31243d'],
-      ['#61344e','#d98053','#ffe2b0','#372233'],
-      ['#354474','#94b9d1','#f5e9f8','#21274a'],
-      ['#3b356a','#65b3b0','#f5e1c4','#20233e'],
-      ['#543553','#b65c53','#ffdf88','#34213b']
-    ][n];
-    const win=n===4,m=x+w*.78,a=max(1,floor(min(h*.053,w*.013)));
-    box(x,y,w,h,sky);
-    box(x,y+h*.34,w,h*.66,haze);
-    for(let i=-6;i<7;i++){
-      const r=floor(Math.sqrt(42-i*i));
-      box(m-r*a,y+h*.38+i*a,2*r*a,a*(i<2?1.12:.72),sun)
-    }
-    const grid=k*pxRatio,edge=i=>Math.round((x+w*i/80)*grid)/grid;
-    for(let i=0;i<80;i++){
-      const dx=edge(i),width=edge(i+1)-dx;
-      const b=.26+.12*cos(i*.36)+.04*cos(i*.83);
-      box(dx,y+h*(1-b-.15),width,h*(b+.15),sky);
-      const z=clamp(b+.8-i*.016);
-      box(dx,y+h*(1-z),width,h*z,ink);
-      if(i<56)box(dx,y,width,h,ink+min(170,(56-i)*20).toString(16))
-    }
-    if(!reduce){
-      // A few stars glimmer over the far side of the pass.
-      for(let j=0;j<6;j++){
-        const s=1+2*max(0,sin(performance.now()*.003+j*13));
-        const px=x+w*(.61+.37*rand(j+6)),py=y+h*(.07+.22*rand(j));
-        box(px,py-s,1,1+s*2,sun);box(px-s,py,1+s*2,1,sun)
-      }
-    }
-    if(win){
-      for(let j=0;j<4;j++)for(let i=0;i<6;i++)if((i+j)%2===0)
-        box(m+(i-3)*a*2,y+h*.7+j*a,2*a,a,white)
-      pic('star',m-4*a,y+h*.37-4*a,a*8,ink)
-    }
-    const size=min(22,h*.23);
-    text(caption,x+13,y+h*.2,12,sun,w*.57);
-    text(title.toUpperCase(),x+13,y+h*.51,size,white,w*.56)
+  // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
+  function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model){
+    if(!draw)return;
+    const t=reduce?0:performance.now()/1000;
+    panorama(drive.scene,x,y,w,h,sin(t*.18));
+    const shade=ui.createLinearGradient(x,y,x+w,y);
+    shade.addColorStop(0,'#120d25');shade.addColorStop(.58,'#120d25ba');shade.addColorStop(1,'#120d2511');
+    box(x,y,w,h,shade);
+    box(x,y+h*.76,w,h*.24,'#140f27ab');
+    const dash=w/9;
+    for(let i=0;i<9;i++)box(x+((i+t*1.5)%9)*dash,y+h*.83,dash*.44,2,'#ffd48577');
+    badge(box,x+w*.79,y+h*.59,max(1,floor(min(w*.01,h/25))),model,t);
+    text(caption,x+10,y+h*.18,12,gold,w*.59);
+    text(title.toUpperCase(),x+10,y+h*.51,min(22,h*.24),white,w*.59)
   }
   // Pixel garage badges, drawn at integral scale. The road moves under
   // the wheels while the five rooflines stay readable at phone size.
@@ -164,11 +139,16 @@ const League=(()=>{
       text(n+' / '+(km?need:T.fmt(need)),x+w-9,y+h*.5-7,min(14,h*.5),c,w*.42,1);
       bar(x+3,y+h-3,w-6,met?1:have/need,c)
     };
-    if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
+    if(page===6&&fitted){
+      const [x,y,w,h]=slot(0,1);
+      poster(x,y,w,h,tools,'1 km test','+'+fitted.count+' levels');
+      desc(fitted.rate,fitted.nav?'Tap a bend call for CR + charge':'Cruise or tap to accelerate','',green);
+      action('drive','drive',()=>{T.fitted.test={km:0,cr:0};go()},true,null,'Test drive • '+fitted.rate)
+    }else if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
-      poster(x,y,w,h-row-gap,4,tools,'champion','8/8  •  +'+medals(L.award()));
+      poster(x,y,w,h-row-gap,tools,'champion','8/8  •  +'+medals(L.award()));
       press('again',proto?'View Proto':'View NG+',()=>open(3),[x,y+h-row,half,row],lavender,pending<0&&!track,proto?'Preview Proto':'View seasons');
       const resume=!track&&d.stage!==0;
       press('sponsor',track?'track sponsor':resume?'long road':'rally >',()=>{
@@ -183,7 +163,7 @@ const League=(()=>{
       else if(!track&&more){
         const i=d.stage;
         desc(S.names[i]+'  '+floor(d.stageProgress[i])+'/'+S.target(i)+(i?'':' km'),stageHint(),'',gold)
-      }else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',
+      }else desc(track?'Sponsor':L.nextTour()?'Season earnings':forecast(),
         track?sponsor.replace('+2 medals','+2 NG+ medals'):tourHint(),'',gold);
       if(!tools.draw&&pending<0){
         const preview=buttons.at(-2),describe=()=>preview.setAttribute('aria-description',
@@ -201,8 +181,8 @@ const League=(()=>{
       const title=next?L.models[d.season+1]||'New Game+':cup?cup+' cup':'champion';
       const fee=next?'next season':cup&&C.has('cups')?T.fmt(target[4][2])+' CR + '+target[3][2]+(d.cup?' bolts':' bolt'):C.chapters[C.chapter()];
       tile([x,y,w,high],'path','Progression path',()=>open(12),false,cyan);
-      poster(x,y,w,high,C.chapter(),tools,title,fee);
-      text('path >',x+w-8,y+high-17,12,white,w*.28,1);
+      poster(x,y,w,high,tools,title,fee,next?min(4,d.season+1):d.model);
+      text('path >',x+w-8,y+high-14,11,white,w*.28,1);
       const base=y+high,space=h-high,frac=g.need?clamp(g.have/g.need):1;
       box(x,base,w,space,low);
       const size=min(19,space*.25);
@@ -227,7 +207,7 @@ const League=(()=>{
         S.names.forEach((_,i)=>{if(S.ready(i))cr+=S.reward(i)});
         g.next='+'+T.fmt(cr)+' CR '+g.next
       }
-      desc(next?'Keep driving or ascend':g.id==='cup'?'Pay entry fee for +25% CR':g.hint,receipt?T.notice.text:g.next,'',cyan);
+      desc(next?T.credits()+' CR resets on NG+':g.id==='cup'?'Pay entry fee for +25% CR':g.hint,receipt?T.notice.text:g.next,'',cyan);
       action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
@@ -264,7 +244,7 @@ const League=(()=>{
       press('later','>',()=>{stepIndex=mod(stepIndex+1,N)},[ix+iw-side,by,side,bh],cyan,false,'Next milestone')
     }else if(page===7){
       const [x,y,w,h]=slot(0,1),height=floor(h*.66);
-      poster(x,y,w,height,4,tools,'champion','4 / 4  •  LEGEND');
+      poster(x,y,w,height,tools,'champion','4 / 4  •  LEGEND');
       box(x,y+height,w,h-height,low);
       text('drive time',x+12,y+height+h*.17-7,14,white,w*.49);
       text(timeText(d.finishTime),x+w-12,y+height+h*.17-8,16,gold,w*.4,1);
@@ -293,7 +273,12 @@ const League=(()=>{
       desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
         offer.count+' upgrades  •  '+offer.price+' CR','',failed?pink:green);
       press('fitPack','fit build',()=>{
-        if(offer===quote&&(C.fitPack(offer)||!T.notice.failed))open(6)
+        if(offer!==quote)return;
+        if(C.fitPack(offer)){
+          open(6);
+          T.notice.until=0;
+          fitted={count:offer.count,rate:T.notice.text,nav:d.level[1]&&C.has('boost')}
+        }else if(!T.notice.failed)open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build');
       if(!tools.draw)buttons.at(-1).returnTo='setup'
@@ -393,12 +378,14 @@ const League=(()=>{
       const unlocked=L.unlocked(),ready=T.canPrestige(),next=min(unlocked+1,L.models.length-1);
       const n=L.models.length,need=T.requiredCups(),head=slot(0,1);
       const [x,y,w,h]=head,rail=min(58,h*.32),high=h-rail-gap;
-      box(x,y,w,high,'#302541');
+      const gift=C.gifts[d.season],song=ready?record():-1;
+      if(song>=0)tile([x,y,w,high],'reviewSongs','Review permanent songs',()=>visit(5,song),false,green);
+      else box(x,y,w,high,'#302541');
       const target=next,accent=paint[target];
       const unit=max(1,min(4,floor(min(w*.42/36,(high-7)/17))));
       const shift=10*(1-smooth(elapsed*3));
       badge(box,x+w*.75+shift,y+high*.46,unit,target,elapsed);
-      text(unlocked<next?'next car':'season '+(d.season+2),x+10,y+high*.15,12,accent,w*.46);
+      text(song>=0?'songs >':unlocked<next?'next car':'season '+(d.season+2),x+10,y+high*.15,12,accent,w*.46);
       text(L.models[target],x+10,y+high*.45-4,min(18,high*.21),white,w*.46);
       text(ready?'ready  +'+medals(L.award()):d.cup+'/'+need+' cups',x+10,y+high*.76-4,12,ready?green:gold,w*.46);
       bar(x,y+high-3,w,d.cup/need,ready?green:lavender);
@@ -413,16 +400,11 @@ const League=(()=>{
         pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
         text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
-      const bonus=d.season>=3&&d.cup===8?tourHint():'';
-      const gift=C.gifts[d.season];
       desc(gift?'NG+  •  '+gift:forecast(),
-        L.models[d.model]+'  •  '+L.traits[d.model],bonus,lavender);
-      if(!C.has('tune')){
-        action('review',ready?'ascend':'view cups',()=>open(ready?5:2),true,null,ready?'Review New Game+':'View cup goals');
-        if(ready)describeReset('review');return
-      }
+        L.models[d.model]+'  •  '+L.traits[d.model],ready?(song>=0?'Keep a song  '+T.songPrice(song)+' CR':T.credits()+' CR resets'):'',lavender);
+      const tune=C.has('tune');
       pair('review',ready?'ascend':'view cups',ready?'Review New Game+':'View cup goals',()=>open(ready?5:2),
-        'perks','tune '+medals(d.medals),'Legacy tuning',()=>open(4),gold)
+        tune?'perks':'drive',tune?'tune '+medals(d.medals):'drive',tune?'Legacy tuning':'Back to road',tune?()=>open(4):go,gold)
       if(ready)describeReset('review')
     }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
@@ -468,15 +450,15 @@ const League=(()=>{
       badge(box,x+w*.76,y+height*.46,max(1,min(4,floor(min(w*.4/36,(height-6)/17)))),model,elapsed);
       text(L.models[model],x+10,y+height*.2,min(18,height*.28),paint[model],w*.51);
       text(medalSum(),x+10,y+height*.6,14,gold,w*.48);
-      const record=C.tab(5)?Radio.tracks.findIndex((_,i)=>T.songPrice(i)<=d.wallet&&!T.ownsSong(i)):-1;
+      const song=record();
       const groups=[
-        [green,'keep','cars, tuning, stars, album','XP, PBs, maps, FM, total CR'+(record<0?', songs':'')],
+        [green,'keep','cars, tuning, stars, album','XP, PBs, maps, FM, total CR'+(song<0?', songs':'')],
         [pink,'reset','wallet, parts, skills, cups, km','jobs, crew, shop, kits, bolts']
       ];
       groups.forEach(([c,label,a,b],i)=>{
         const [u,v,r,t]=rows(i,2,1,height+gap,h-height-gap);
-        if(!i&&record>=0){
-          tile([u,v,r,t],'reviewSongs','Review permanent songs',()=>visit(5,record),false,c,'#183539');
+        if(!i&&song>=0){
+          tile([u,v,r,t],'reviewSongs','Review permanent songs',()=>visit(5,song),false,c,'#183539');
           text(label,u+9,v+t*.30-6,12,c,51);
           text('songs >',u+9,v+t*.70-6,12,c,51)
         }else{

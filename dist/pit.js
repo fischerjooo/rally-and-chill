@@ -698,10 +698,6 @@ const Pit=(()=>{
       icon('engine',l,header-sz/2,sz,gold);
       type('pit stop',l+sz+7,header-(slim?7:10),slim?14:20,white,vx-l-sz-8);
       icon(s.sound?'sound':'quiet',vx+10,header-9,18,hot==='audio'?white:s.sound?cyan:muted);
-      if(W>=620&&s.kits>0){
-        icon('nut',vx+53,header-9,18,green);
-        type(T.fmt(s.kits)+' kits',vx+80,header-7,14,green,W-534)
-      }
       const totalW=min(246,closeX-vx-43);
       money(closeX-4,header-16,totalW,true);
       icon('close',closeX+10,header-10,20,hot==='leave'?pink:white);

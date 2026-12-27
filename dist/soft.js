@@ -1,5 +1,5 @@
-/* The renderer for devices without WebGL. It uses the same meshes, camera,
-   wheel transforms and atlas. Clip in homogeneous space before scan conversion. */
+// The renderer for devices without WebGL. It uses the same meshes, camera,
+// wheel transforms and atlas. Clip in homogeneous space before scan conversion.
 (() => {
   'use strict';
   const {min,max,ceil,abs,sin,cos,floor,sqrt,exp} = Math;

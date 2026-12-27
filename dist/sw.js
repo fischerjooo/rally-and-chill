@@ -57,7 +57,8 @@ async function track(request) {
     cache = await caches.open(musicName);
     const saved = await cache.match(url);
     if (saved) return {response:saved};
-  } catch {} // Playback still works if the browser blocks storage.
+  // Playback still works if the browser blocks storage.
+  } catch {}
   const response = await fetch(request);
   if (cache && response.status===200 && !response.redirected &&
       /^(audio\/(mpeg|mp3)|application\/octet-stream)\b/i.test(response.headers.get('content-type'))) {

@@ -557,7 +557,8 @@ const Trip=(()=>{
       const y=Math.max(108-h,Math.min(0,54-h*(cam?.focusY??.56)));
       for(const src of [sky,view])g.drawImage(src,x,y,w,h)
       data.prints[id]=paper.toDataURL('image/jpeg',.79);images.set(id,paper);save()
-    }catch{ /* The earned stamp remains available in restricted canvases. */ }
+    // The earned stamp remains available in restricted canvases.
+    }catch{}
   }
   function photo(id){
     if(images.has(id))return images.get(id);
@@ -586,6 +587,15 @@ const Trip=(()=>{
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over,false,fuelKm);
     credit(value);dispatch(dt);
+    // Display only actual foreground drive credits. No bonus or second payment.
+    const test=fitted.test;
+    if(test&&driving()&&!rally){
+      test.cr+=value;
+      if((test.km+=km)>=1){
+        if(performance.now()>=notice.until)show('1 km  •  earned '+fmt(test.cr)+' CR');
+        fitted.test=null
+      }
+    }
     const message=spendBoost(over);
     if(message)document.getElementById('receipt').textContent=message;
     // Earn four points over a full burst. Reloading cancels any unearned time.
@@ -745,7 +755,7 @@ const Trip=(()=>{
   }
   function restore(candidate){
     if(loadedAt)return;
-    fitted.i=-1;
+    fitted.i=-1;fitted.test=null;
     const now=loadedAt=Date.now();
     try{
       if(!candidate)lastWrite=window.localStorage.getItem(key);
@@ -779,6 +789,7 @@ const Trip=(()=>{
     career.explore(number(state.explored??data.km));
     data.shop=arr('shop',4,30).map(Math.floor);
     for(const k of ['bolts','trips','crate','haul'])data[k]=int(state[k]);
+    data.seenBolts=state.seenBolts===true||data.jobs.some(Boolean)||data.records.some(Boolean);
     data.run=runs[state.run]&&Number.isInteger(state.run)?state.run:-1;
     data.left=number(state.left,3600);data.dj=number(state.dj,44);data.service=0;
     data.charge=number(state.charge,100);data.boost=number(state.boost,24);

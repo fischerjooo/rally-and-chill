@@ -10,7 +10,7 @@ The animated welcome plays once over the live drive. **Show me** steps through t
 
 Start at **86 km/h**. Your first engine raises cruise speed to **92 km/h**. Engine levels 4, 8, 12 and every sixth level after that add 1 km/h. Odd levels of rally tyres and the aero wing each add another 1 km/h. A fully upgraded car cruises at **113 km/h** on the standard setting. Timed races keep their own physics.
 
-The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy it on the road. At 1 km, tap **Claim bolt** beside Garage to collect your credits and first bolt. The next goal stays under your balance.
+The little car at the bottom moves toward **12 CR**. Tap **Fit engine** to buy it on the road. At 1 km, tap **Claim bolt** beside Garage to collect your credits and first bolt. Your cyan bolt count stays beside CR even at zero. Cargo still on the crew truck is separate. Spend bolts on Cup entry, crew upgrades or paid Rally runs. The branching icon shows unspent skill points once Skills opens. Look for kits in Pit or Car, and current-season Cups in Journey.
 
 - The cockpit opens at 1.8 km. Tap bursts and charged boost follow at 2.6 km.
 - At 4 km, earn **Rookie** with 1 bolt and 1,000 CR to open postcards. Tap the camera for a screenshot or fit a dash cam for 65 CR. It collects photos on the road and stamps the album every half hour away.
@@ -58,6 +58,8 @@ Tap the navigator’s bend call while the arrow is visible for extra CR and a sh
 
 Tap your balance to open **Journey**. The landscape shows your destination. Tap it for the progression path. After two Club prints and a completed crew trip, bank three bolts. With a low-level engine and enough time left to earn back the cost, you can review a tune-up of up to four upgrade levels at normal prices. Review is free. Only **Fit build** spends CR. You can keep saving or choose Skills instead.
 
+**Drive** after a build to see how cruise income changed. For the next kilometre the meter counts credits earned from driving, including Boost. You already own those credits. Stopping the test or reloading costs nothing.
+
 Once stages unlock, **Collect all** banks ready jobs, stages and crew cargo together. Each individual claim remains available on its own screen.
 
 ## Reading the garage
@@ -79,7 +81,7 @@ Every shortcut reduces the season’s distance goals by 20%. Each cup improves i
 
 ## Ascension and resets
 
-Tap the **title → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
+Tap the **title → Ascension** or **CR → NG+** after Club. The first ascension opens at three cups. Before then, **View cups** shows your next requirements. Once ready, choose **Ascend** to see the new car, permanent reward, medals and everything that resets. If a permanent song is affordable, tap the car banner to review it before your wallet resets. Reviewing spends nothing. Choose **Cancel** to keep your season or confirm with the green **Ascend** button.
 
 - **New season** starts your wallet, parts, skills, bolts, wear, jobs, kits, cups, distance, stages, workshop and crew trips over. Keep lifetime CR, cars, routes, FM, postcards, mastery, repair experience and race progress. Tap any unlocked model to switch back.
 - **Tune** lets you spend medals on permanent income, offline time or crew speed. Check the effect and price, then confirm.
