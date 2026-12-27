@@ -750,3 +750,29 @@ test('forest transitions retain solid silhouettes alongside fading trees',()=>{
   assert.equal(counts(1)[1],0);
   assert.equal(counts(0)[1],0);
 });
+
+test('Night City lamp supports clear the tunnel mouth before their halos brighten',()=>{
+  const g=game({unlocked:true});
+  const lamps=vm.runInContext(`city=>{
+    drive.weights.fill(0);drive.weights[4]=city;drive.weights[5]=1-city;
+    drive.portal=city===1?null:[-6,146];
+    const B=new Mesh(),L=new Mesh(),poles=[],arms=[],halos=[];
+    const box=B.box,halo=L.halo;
+    B.box=function(x,y,z,w,h,d,c){
+      if(h===6.5&&w<.2)poles.push([z,this.cover]);
+      if(w===3.49&&h<.2)arms.push([z,this.cover]);
+      return box.apply(this,arguments)
+    };
+    L.halo=function(x,y,z,r,c){
+      if(r===1.31)halos.push([z,c[0]]);
+      return halo.apply(this,arguments)
+    };
+    roadCourse(B,new Mesh(),L,courseCamera(lens(0,0,true)));
+    return {poles,arms,halos}
+  }`,g.window);
+  const a=lamps(.35),b=lamps(1);
+  assert(a.poles.length>0&&a.halos.length>0);
+  assert.deepEqual(a.poles,a.arms);
+  assert(a.poles.every(([z,cover])=>z< -6&&cover===1));
+  for(const [z,r] of a.halos)near(r,b.halos.find(([v])=>v===z)[1]*.35);
+});

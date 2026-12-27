@@ -2356,3 +2356,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S118 review light sources and streetlamp support visibility at the tunnel mouth against Night City. Compare with full-city lighting before committing any change.
 
 **Checkpoint** 117 passes and 183 improvements including inherited work pending independent review, green validation and public replay.
+
+### S118 · Night City streetlights
+
+- **Problem** Moderate scenery discontinuity. At the Violet Tunnel exit, illuminated heads appeared suspended above the road. Thin dithered posts disappeared against the skyline while their halos remained visible.
+- **184** Resolve the silhouettes of existing posts and crossarms earlier outside the portal. Give them a darker, slightly wider profile. Keep the lamp housing and glow on the original fade.
+- **Replay** Compared 56 pairs of controlled frames across seven transition times, cockpit and exterior, WebGL and software fallback, 320×568 reduced motion and 1280×720. Near lamps read as connected, though distant arms can still be subpixel. At 35% city weight support coverage rose from 35% to full. Halo samples and mesh lengths matched the baseline at 10%, 35%, 70% and full city. Wider surfaces may shade more pixels. No speed gain claimed. Fresh two-print and veteran route pin/tour browser journeys with accelerated intervals persisted at both widths. Added coverage and brightness regression.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S119 fresh independent holistic assessment of fun, pacing and hierarchy. Target the most significant verified player issue.
+
+**Checkpoint** 118 passes and 184 improvements including inherited work pending independent review, green validation and public replay.
