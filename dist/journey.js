@@ -42,7 +42,7 @@ const Trip=(()=>{
   const tierFor=(i,l=data.level[i])=>Math.max(0,grades(i).findLastIndex(n=>l>=n));
   const rankTint=(n,cap)=>tints[n?Math.ceil(5*n/cap):0];
   const parts=['intake','navigator','dash cam','light pod','wheels','aerial','spoiler','roof rack','ride height','team paint'];
-  const fitted={i:-1,level:0,at:0};
+  const fitted={i:-1,level:0,at:0,speed:0};
   function nextFit(i,l=data.level[i]){
     return grades(i).find(n=>n>l)
   }
@@ -143,7 +143,7 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -276,14 +276,21 @@ const Trip=(()=>{
       if(!automatic)show(data.level[i]>=limit[i]?'fully upgraded':data.earned<at[i]?'at '+fmt(at[i])+' total CR':'need '+fmt(Math.ceil(cost(i)-data.wallet))+' CR','#ffe09e');
       return false
     }
-    const before={wallet:data.wallet,paint:data.paint,target:data.target},previous={...fitted};
-    data.wallet-=cost(i);install(i,true);
+    const wallet=data.wallet;
+    data.wallet-=cost(i);
+    if(!commitFit(i,automatic)){data.wallet=wallet;return false}
+    if(!automatic&&i===0&&data.level[0]===1)drive.pickup=.8;
+    return true
+  }
+  // The caller stages and restores its own payment. Publish the part only after saving.
+  function commitFit(i,automatic=false){
+    const before={paint:data.paint,target:data.target},previous={...fitted};
+    install(i,true);
     if(!saveChange()){
       data.level[i]--;Object.assign(data,before);Object.assign(fitted,previous);
       return false
     }
     if(typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9);
-    if(!automatic&&i===0&&data.level[0]===1)drive.pickup=.8;
     announceFit(i,automatic);return true
   }
   function announceFit(i,automatic=false){
@@ -625,6 +632,7 @@ const Trip=(()=>{
     if(guest)return true;
     const next=snapshot(Date.now());
     if(persist(next,true)){state=next;return true}
+    notice.failed=true;
     document.getElementById('receipt').textContent=notice.text;return false
   }
   function save(now=Date.now()){
@@ -823,7 +831,7 @@ const Trip=(()=>{
   }
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
-  return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,announceFit,credits:()=>fmt(data.wallet),
+  return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     journeyTime,shopCost,shopFull,goal,claimable,reward,baseRate,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}

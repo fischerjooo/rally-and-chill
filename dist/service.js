@@ -327,9 +327,11 @@ const Service=(()=>{
   const can=i=>unlocked(i)&&cost(i)<=s.kits;
   function fit(i){
     if(!can(i))return false;
-    s.kits-=cost(i);T.install(i);
-    if(record().paid)record().installed=i;
-    T.announceFit(i);T.save();return true
+    const kits=s.kits,r=record(),installed=r.installed;
+    s.kits-=cost(i);
+    if(r.paid)r.installed=i;
+    if(T.commitFit(i))return true;
+    s.kits=kits;r.installed=installed;return false
   }
   const suggested=()=>{
     const order=[job().part,0,4,3,2,8,6,9,5,7,1];
