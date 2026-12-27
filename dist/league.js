@@ -94,6 +94,12 @@ const League=(()=>{
     const lights=[[0,1,2].some(T.claimable),S.names.some((_,i)=>S.ready(i)),T.eligible(),T.canPrestige()||d.medals];
     const accents=[gold,cyan,green,lavender];
     const medals=n=>n+(n===1?' medal':' medals');
+    const tourHint=()=>L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextTour()-d.tourCR))+' CR for +1 NG+ medal':
+      'Season CR  +'+medals(L.tourBonus())+' included';
+    const stageHint=()=>{
+      const n=3-S.count()%3;
+      return n+(n===1?' stage':' stages')+' for +1 NG+ medal'
+    };
     const featured=L.featured();
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 medals':
       S.names[featured]+'  '+d.finishes[featured]+'/2 clears  •  +2 medals';
@@ -145,8 +151,19 @@ const League=(()=>{
         if(S.choose(resume?0:featured))open(1)
       },
         [x+half+gap,y+h-row,half,row],cyan,pending<0&&track,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
-      if(pending>=0)desc(S.names[pending]+' clear','+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
-      else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',track?sponsor.replace('+2 medals','+2 NG+ medals'):'Sponsor clear  •  +2 NG+ medals','',gold);
+      const more=L.extra()<3;
+      if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ medal':''),
+        '+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
+      else if(!track&&more){
+        const i=d.stage;
+        desc(S.names[i]+'  '+floor(d.stageProgress[i])+'/'+S.target(i)+(i?'':' km'),stageHint(),'',gold)
+      }else desc(proto?'Proto  •  +25% payouts':'Gold trim  •  #1',
+        track?sponsor.replace('+2 medals','+2 NG+ medals'):tourHint(),'',gold);
+      if(!tools.draw&&pending<0){
+        const preview=buttons.at(-2),describe=()=>preview.setAttribute('aria-description',
+          medals(L.award())+' on ascension. '+(track?sponsor:more?stageHint():tourHint()));
+        describe();preview.addEventListener('focus',describe)
+      }
       press('path','path',()=>open(12),[ix,by,cell,bh],cyan,false,'Progression path');
       press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
       if(pending>=0)press('claimStage','claim',()=>S.claim(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
@@ -300,7 +317,7 @@ const League=(()=>{
       const i=d.stage;
       desc(S.tasks[i]+'  •  '+d.finishes[i]+' clear',
         '+'+T.fmt(S.reward(i))+' CR  +'+S.bolts[i]+' bolts  +1 kit',
-        i===featured?sponsor:L.extra()===3?'NG+ bonus  +3 medals':(3-S.count()%3)+' more for +1 NG+ medal',cyan);
+        i===featured&&!L.sponsor()?sponsor:L.extra()===3?'NG+ bonus  +3 medals':stageHint(),cyan);
       action('claimStage',S.ready()?'claim stage':'tracking  •  '+S.names[i],()=>{if(!S.claim())go()},true,null,S.ready()?'Claim stage':'Drive stage')
     }else if(page===2){
       const done=d.cup>=T.series.length,targets=T.targets(),goals=targets.slice(0,3).filter(t=>t[2]);
@@ -353,8 +370,7 @@ const League=(()=>{
         pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
         text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
-      const bonus=d.season>=3&&d.cup===8?(L.tourBonus()?'Season CR  +1 medal included':
-        T.fmt(d.tourCR)+' / '+T.fmt(L.tourTarget)+' season CR  +1 medal'):'';
+      const bonus=d.season>=3&&d.cup===8?tourHint():'';
       const gift=C.gifts[d.season];
       desc(gift?'NG+  •  '+gift:'+'+Math.round(35*Math.sqrt(d.season+1))+'% career CR',
         L.models[d.model]+'  •  '+L.traits[d.model],bonus,lavender);

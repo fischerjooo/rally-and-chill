@@ -125,7 +125,7 @@ Away credit starts at 35% of drive production including wear. The roof rack, Res
 
 A fitted or permanent camera earns an available album stamp per 30 credited minutes away. Partial intervals carry across visits. A stamp can count toward a cup without generating a fake image, star, job or event win. Visiting the pair fills in the real photo. The player can also choose an unseen pairing from Journey. The game settles an absence once. Reloading again does not duplicate its earnings.
 
-A retirement pays one medal, one per extra cup above the minimum, one per three stage clears up to three, two for Legend and any sponsor bonus. Choose **NG+ → Tune**, select a level and confirm the medal cost to spend them. Each upgrade costs one medal per level for the first three levels, then one more per group of three levels.
+A retirement pays one medal, one per extra cup above the minimum, one per three stage clears up to three, two for Legend and any sponsor bonus. After all eight cups in World Tour or later, season earnings of 250 billion, 2.5 trillion and 25 trillion CR add one medal each. Credits already spent still count. These optional bonuses are included in the preview and paid only when you confirm ascension. Choose **NG+ → Tune**, select a level and confirm the medal cost to spend them. Each upgrade costs one medal per level for the first three levels, then one more per group of three levels.
 
 - **Power** adds 0.15 per level to the career multiplier, up to 20 levels. The multiplier begins at 1 and adds 0.35 times the square root of completed seasons.
 - **Endurance** adds an hour and four percentage points of away rate per level up to eight levels, subject to the time and income caps.
