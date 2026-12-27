@@ -72,7 +72,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('FM dial').click();
   assert(list('pick').length>0&&list('pick').length<t.stations.length);
   assert(!list('pick').includes('moon garden'),'the dial respects career unlocks');
-  left();button('sunset valley').click();button('Pin sunset valley');
+  left();button('sunset valley').click();button('Drive here — sunset valley');
   play(205,1);
   book.draw();
   left();button('Send recon');
@@ -532,19 +532,19 @@ test('Map separates preview, active scenery, pin and automatic touring',()=>{
   const book=roadbook(w);
   book.open(4);
   assert.equal(button('sunset valley')['aria-current'],'location');
-  assert.match(button('Stay here — Pin sunset valley')['aria-description'],/Auto tour/);
+  assert.match(button('Stay here — sunset valley')['aria-description'],/Auto tour/);
   button('red canyon').click();
   assert.equal(t.data.pin,-1);
   assert.equal(drive.scene,0);
   assert.equal(String(button('red canyon')['aria-pressed']),'true');
   assert.equal(button('sunset valley')['aria-current'],'location');
-  assert.match(button('Pin red canyon')['aria-description'],/00:01/);
-  button('Pin red canyon').click();
+  assert.match(button('Drive here — red canyon')['aria-description'],/00:01/);
+  button('Drive here — red canyon').click();
   assert.equal(t.data.pin,2);
   assert.equal(drive.auto,false);
   book.open(4);
   assert.equal(button('red canyon')['aria-current'],'location');
-  assert.throws(()=>button('Pin red canyon'));
+  assert.throws(()=>button('Drive here — red canyon'));
   button('Resume auto tour').click();
   assert.equal(t.data.pin,-1);
   assert.equal(drive.auto,true);
@@ -770,7 +770,7 @@ test('locked Sport previews an unearned print without spending or changing the d
   g.button('Find missing print').click();
   assert.deepEqual(state(),before);
   const print=g.button('Drive for print');
-  assert.match(print['aria-description'],/Pin .* with /);
+  assert.match(print['aria-description'],/Drive .* with /);
   print.click();
   assert.ok(d.pin>=0&&!d.cards[d.station*10+d.pin]);
   assert.equal(d.station,0);
@@ -923,18 +923,18 @@ test('Map quotes only the next star, preserves preview and names the actual tour
     const rate=t.baseRate(),delta=t.starGain();
     book.open(4);button('pine forest').click();
     assert.equal(t.data.pin,0);
-    assert(button('Pin pine forest')['aria-description'].includes('+'+t.dec(delta)+' base CR/s'));
+    assert(button('Drive here — pine forest')['aria-description'].includes('+'+t.dec(delta)+' base CR/s'));
     button('red canyon').click();
-    assert.match(button('Auto tour')['aria-description'],/pine forest/);
+    assert.match(button('Resume auto tour')['aria-description'],/pine forest/);
     button('Back to drive').click();
     assert.equal(t.data.pin,0);
-    book.open(4);button('pine forest').click();button('Pin pine forest').click();
+    book.open(4);button('pine forest').click();button('Drive here — pine forest').click();
     assert.equal(t.notice.road,1);
     assert(t.notice.text.includes('+'+t.dec(delta)+' base CR/s'));
     t.data.visits[1]=300;
     near(t.baseRate()-rate,delta);
     t.show('new receipt');assert.equal(t.notice.road,null);
-    book.open(4);button('red canyon').click();button('Auto tour').click();
+    book.open(4);button('red canyon').click();button('Resume auto tour').click();
     assert.equal(t.data.pin,-1);assert.equal(drive.scene,2)
   }
 });
@@ -954,15 +954,15 @@ test('Map focus reports a star earned since opening without replacing the tile',
 test('a second route choice updates the postcard immediately but never replaces a reward',()=>{
   const {Trip:t,window:w,button,drive}=game({width:320,height:568,unlocked:true,data:{earned:2e6,pin:0}});
   const book=roadbook(w);
-  book.open(4);button('pine forest').click();button('Pin pine forest').click();
+  book.open(4);button('pine forest').click();button('Drive here — pine forest').click();
   assert.equal(t.notice.road,1);
-  assert.match(t.notice.text,/Pinned pine forest/);
+  assert.match(t.notice.text,/Driving pine forest/);
   book.open(4);button('Resume auto tour').click();
   assert.equal(drive.scene,2);
   assert.equal(t.notice.road,2);
   assert.match(t.notice.text,/Auto tour.*red canyon/);
   t.show('earned 905 CR');
-  book.open(4);button('sunset valley').click();button('Pin sunset valley').click();
+  book.open(4);button('sunset valley').click();button('Drive here — sunset valley').click();
   assert.equal(drive.scene,0);
   assert.equal(t.notice.road,null);
   assert.equal(t.notice.text,'earned 905 CR')

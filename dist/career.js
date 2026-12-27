@@ -298,7 +298,7 @@ function createCareer(d,saveChange){
         'show camera',(_,__,go)=>{go();t.aimCamera(true)},'first photo');
     const view=clubView();
     if(view!==undefined&&view!==d.pin)return item('print'+view,'Club postcards',1,2,'prints',
-      'Photo  •  '+drive.places[view],drive.auto?'Wait for tour or pin route':'Pin route or resume tour',
+      'Photo  •  '+drive.places[view],drive.auto?'Auto tour or drive there':'Drive there or resume auto tour',
       'view route',visit=>visit(4,view),'Club photo');
     const clubPrints=i===1&&!d.season&&t.gallery()>=target[1][2];
     // Honour a deliberate route choice before offering automatic photography.
@@ -384,7 +384,7 @@ function createCareer(d,saveChange){
         if(scene(road)&&left<=wait&&left<=60){
           const place=drive.places[road];
           return item('scenic',place,Math.floor(seconds),Math.round(seconds+left),'s',
-            routeTask(road).detail+'  •  route star','Tour or pin while saving for '+t.series[i],
+            routeTask(road).detail+'  •  route star','Drive while saving for '+t.series[i],
             'view route',visit=>visit(4,road),place)
         }
       }
@@ -403,7 +403,7 @@ function createCareer(d,saveChange){
       const part=saving?-1:best(d.level,d.wallet);
       if(part>=0&&t.cost(part)<wait*t.gain(part)/boost)return item('part'+part,cup+' fund',d.wallet,price,'CR',
         t.upgrades[part]+'  •  '+t.fmt(t.cost(part))+' CR','raise your income or save up','view '+t.upgrades[part],visit=>visit(0,part),t.series[i]+' fund');
-      return item('save',cup+' fund',d.wallet,price,'CR',wait<=120?'save  •  about '+Math.ceil(wait)+'s at cruise':'save for the entry fee',teaser,'view cups',(_,open)=>open(2),t.series[i]+' fund')
+      return item('save',cup+' fund',d.wallet,price,'CR',wait<=120?'save  •  about '+Math.ceil(wait)+'s at cruise':'save for the entry fee',teaser,'milestones',(_,open)=>open(2),t.series[i]+' fund')
     }
     const n=chapter(),attempt=d.cut<count()&&(n!==0||Service.pending());
     const route=['open pit','take photos','drive events','open Rally'];
@@ -415,7 +415,7 @@ function createCareer(d,saveChange){
       go();t.show(tip)
     };
     return item('drive','drive for '+cup,d.km,km,'km',has('pit')?shortcut():'on the road',attempt?tip+' or cruise':teaser,
-      attempt?route[n]:'view cups',action,t.series[i]+' '+Math.floor(d.km)+' km')
+      attempt?route[n]:'milestones',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   const remaining=t=>([60,300,1200][Trip.grade(t)]||Infinity)-t;
   // Route stars survive ascension. Recommend a preview, never force a pin.

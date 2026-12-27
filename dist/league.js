@@ -199,6 +199,7 @@ const League=(()=>{
       const path=[x,y,w,high];
       tile(path,'path','Unlock guide',()=>open(12),false,cyan);
       const title=cup?cup+' cup':C.done()?'champion':'All cups won';
+      const details=cup?cup+' requirements':'All milestones';
       const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
       poster(x,y,w,high,tools,title,cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
       text('Unlocks >',x+w-8,y+3,11,white,w*.28,1);
@@ -221,7 +222,7 @@ const League=(()=>{
             if(T.collectAll())banked={amounts:T.notice.text,cup:d.cup}
           },true,null,'Collect all');
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
-        }else action('goal','View '+title,()=>open(2),true,['drive','drive',go,cyan,false,'Back to road'],'View cup requirements');
+        }else action('goal',details,()=>open(2),true,['drive','drive',go,cyan,false,'Back to road'],details);
         return
       }
       if(next){
@@ -231,7 +232,7 @@ const League=(()=>{
         text('Keep racing',x+10,base+space*.13,size,green,w-20);
         text(need,x+10,base+space*.54,13,white,w-20);
         desc(car+'  •  +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
-        pair('continue',cup?'View '+cup:'View cups','View cup requirements',()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
+        pair('continue',details,details,()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
         return
       }
       const frac=g.need?clamp(g.have/g.need):1;
@@ -447,7 +448,7 @@ const League=(()=>{
       desc(gift?'NG+  •  '+gift:forecast(),
         L.models[d.model]+'  •  '+L.traits[d.model],ready?(song>=0?'Keep a song  '+T.songPrice(song)+' CR':T.credits()+' CR resets'):'',lavender);
       const tune=C.has('tune');
-      pair('review',ready?'ascend':'view cups',ready?'Review New Game+':'View cup goals',()=>open(ready?5:2),
+      pair('review',ready?'ascend':'milestones',ready?'Review New Game+':'View milestone details',()=>open(ready?5:2),
         tune?'perks':'drive',tune?'tune '+medals(d.medals):'drive',tune?'Legacy tuning':'Back to road',tune?()=>open(4):go,gold)
       if(ready)describeReset('review')
     }else if(page===4||page===11){

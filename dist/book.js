@@ -278,7 +278,7 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const title=tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Pinned':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
+      const title=tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Driving':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
       const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
       money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
@@ -728,10 +728,10 @@ const Book=(()=>{
         }
       }
       const tour='Auto tour  •  '+drive.places[nextRoad()];
-      const line=here?drive.auto?'Touring':'Pinned':'Preview';
-      const extra=road===club?(here&&!drive.auto?'Back to drive for the camera':'Pin for the camera cue'):
+      const line=here?drive.auto?'Touring':'Driving':'Preview';
+      const extra=road===club?(here&&!drive.auto?'Back to drive for the camera':'Watch for the camera cue'):
         C.photoTarget(road)?'New print  •  '+T.stations[d.station]:!drive.auto?tour:grade===3?C.nextSceneHint()||'Stars kept on every drive':
-        here?'Stay to earn the next star':'Pin to stay on this road';
+        here?'Stay to earn the next star':'Drive here to earn stars';
       desc(line+'  •  '+name,hint(),extra,here?green:color);
       if(grade<3&&!C.photoTarget(road)){
         const from=[0,60,300][grade];
@@ -741,7 +741,7 @@ const Book=(()=>{
         if(!T.pin(i))return;
         const photo=i>=0&&C.photoTarget(i);
         if(photo)T.aimCamera();
-        const status=i<0?tour:'Pinned '+name+'\n'+(photo?'Watch for the camera cue':hint());
+        const status=i<0?tour:'Driving '+name+'\n'+(photo?'Watch for the camera cue':hint());
         if(T.notice.road!=null||performance.now()>=T.notice.until){
           T.show(status,color,2.5);
           T.notice.road=drive.scene
@@ -750,10 +750,10 @@ const Book=(()=>{
         go()
       };
       if(!drive.auto&&here)action('tour','Resume auto tour',()=>setRoute(-1),true,null,'Resume auto tour');
-      else action('pin',here?'Stay here':'Pin '+name,()=>setRoute(road),true,
-        drive.auto?null:['tour','Auto tour',()=>setRoute(-1),green,false,'Auto tour'],(here?'Stay here — ':'')+'Pin '+name);
+      else action('pin',here?'Stay here':'Drive here',()=>setRoute(road),true,
+        drive.auto?null:['tour','Resume auto tour',()=>setRoute(-1),green,false,'Resume auto tour'],(here?'Stay here':'Drive here')+' — '+name);
       if(!draw){
-        describeRoute(buttons.at(-1),()=>(drive.auto?'Auto tour':'Pinned')+' · '+drive.places[drive.scene]+'. '+hint(true));
+        describeRoute(buttons.at(-1),()=>(drive.auto?'Auto tour':'Driving')+' · '+drive.places[drive.scene]+'. '+hint(true));
         if(!drive.auto&&!here)buttons.at(-2).setAttribute('aria-description',tour)
       }
     }else if(tab===5){
@@ -960,7 +960,7 @@ const Book=(()=>{
         rank===2?'New shots still pay CR':rank?'Star adds a CR bonus':'New prints boost income');
       action(pair?'pair':'back',label,()=>{if(T.frameShot(card,page))go()},true);
       if(!draw)buttons.at(-1).setAttribute('aria-description',
-        (C.tab(4)?'Pin ':'Drive ')+drive.places[card]+(pair?' with '+T.stations[page]:'')+'. '+guide)
+        'Drive '+drive.places[card]+(pair?' with '+T.stations[page]:'')+'. '+guide)
     }else{
       // A deliberately short dashboard. The second group contains only
       // save and app actions, visually separated from driving controls.

@@ -202,9 +202,29 @@ test('updates are opt-in, save before activation, and reload the requesting tab 
     assert.equal(app.action(),'update');
     assert.deepEqual(calls,['check']);
     await app.apply();
-    assert.deepEqual(calls,['check','save',stored?'activate':'confirm']);
+    if(stored)await app.apply();
+    assert.deepEqual(calls,stored?['check','save','activate']:['check','save']);
+    sw.controller=reg.waiting;
     sw.dispatchEvent(new Event('controllerchange'));
     sw.dispatchEvent(new Event('controllerchange'));
     assert.equal(calls.filter(action=>action==='reload').length,stored?1:0);
   }
+});
+
+test('a superseded waiting worker cannot reload on a later controller change',async()=>{
+  const {app,reg,sw,calls}=installedApp({stored:true});
+  await Promise.resolve();
+  const worker=reg.waiting=Object.assign(new EventTarget(),{postMessage:v=>calls.push(v)});
+  await app.apply();
+  worker.state='redundant';
+  worker.dispatchEvent(new Event('statechange'));
+  sw.controller={};
+  sw.dispatchEvent(new Event('controllerchange'));
+  assert(!calls.includes('reload'));
+  reg.waiting={postMessage:v=>calls.push(v)};
+  await app.apply();
+  assert.equal(calls.filter(v=>v==='activate').length,2);
+  sw.controller={};
+  sw.dispatchEvent(new Event('controllerchange'));
+  assert(!calls.includes('reload'));
 });
