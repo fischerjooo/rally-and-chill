@@ -1,0 +1,16 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {compact}=require('../scripts/build.cjs');
+
+test('join delimited statements while keeping JavaScript line-sensitive boundaries',()=>{
+  const sample="function run(){\n  let n=1;\n  n++\n  return\n  [n,\n  2]\n}\n";
+  assert.equal(compact(sample),"function run(){let n=1;n++\nreturn\n[n,2]}\n");
+  assert.equal(compact('x() // wait;\ny()\n// end\n}\n'),'x() // wait;\ny()}\n');
+  assert.equal(compact('function f(){\nreturn /a/; // ok\n}\n'),'function f(){return /a/; // ok\n}\n');
+});
+
+test('keep multiline literals, notices and block comments intact',()=>{
+  for(const s of ["const gl=`a;\n  b;`", "/* note;\n*/\nx()", "// @license MIT\nx()", "const s='a"+String.fromCharCode(92)+"\n  b'"])
+    assert.equal(compact(s),s);
+});
