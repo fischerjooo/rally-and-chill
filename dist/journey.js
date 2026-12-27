@@ -77,7 +77,7 @@ const Trip=(()=>{
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
-  const season=createSeason(data),career=createCareer(data);
+  const season=createSeason(data),career=createCareer(data,saveChange);
   const {stages,legacy,requiredCups,canPrestige}=season;
   const units=['','k','m','b','t','q'];
   const fmt=v=>{

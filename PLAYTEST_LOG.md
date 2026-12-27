@@ -2275,3 +2275,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S110 check the team build purchase after a failed write and make any retained funds clear without adding confirmation steps. Surplus CR, earlier untimed FM case and historical input latency remain open.
 
 **Checkpoint** 109 passes and 174 improvements including inherited work pending independent review, green validation and public replay.
+
+### S110 · Team build integrity
+
+- **High impact** Simulated quota errors still deducted 723 CR, installed eight levels and returned to Journey with success. Reproduced in disposable saves. No actual loss reported.
+- **175** Validate the existing quote, apply all levels together and persist before fitting the model or announcing success. Restore exact wallet, levels, auto target and fitted preview on failure. Stay on the same review with retry guidance and the quoted price. A changed car still invalidates the quote.
+- **Evidence** Controlled runtime failed first with 3,777.5 instead of 4,500.5 CR. After correction a further 50,000 CR of income during review did not change the retry price. Reuse rejected and reload preserved the bought levels. 18 career checks passed. Compared disposable advanced purchases at 320×568 reduced motion, 568×320 touch and 1280×720 mouse. Failed saves kept engine 2, navigator 1 and tyres 0. Retry reached 6, 4 and 1 and persisted after reload. Fresh first engine and reload at both widths. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S111 assess road feel, world variety and navigation with a fresh independent critique. Surplus CR, untimed FM case and historical input latency remain open.
+
+**Checkpoint** 110 passes and 175 improvements including inherited work pending independent review, green validation and public replay.
