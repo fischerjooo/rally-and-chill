@@ -2386,3 +2386,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S121 review the transition from banked bolts to funding the Club CR fee. Compare upgrade advice with actual time to entry.
 
 **Checkpoint** 120 passes and 186 improvements including inherited work pending review, green validation and public replay.
+
+### S121 · Saving for Club or investing a point
+
+- **Problem** After banking three bolts, Journey replaced Club with a generic skill recommendation. The player could not see the remaining fee or what Torque would earn.
+- **187** Keep the 20,000 CR fund and exact whole-credit shortfall visible on the first skill invitation. Clarify that Torque uses one point and no CR. Preview current and next cruise income from the same multiplier used by the engine, excluding temporary Boost. Viewing costs nothing. The permanent spending warning remains in Skills. No change to prices, saves, economy or allocation rules.
+- **Replay** Paired 320×568 reduced-motion touch and 1280×720 mouse browser journeys with accelerated intervals through the first Recon return, preview, purchase and reload. Mobile preview 3.26 to 3.78 CR/s matched purchase. Six points became five, three bolts stayed held. Veteran tour saves persisted. Regression covers two ranks under Boost, unchanged wallet, reload and eligible Cup priority.
+- **Simulation** Two repeatable 10 Hz fixture runs per path starting with 1,650 CR, three bolts, two prints, one trip and one engine. No further input. Eligibility after 3,926 s saving or 3,512 s investing one point, 414 s earlier. This is one simulated profile, not a promised wait time.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S122 independently reassess road enjoyment, visual hierarchy and progression, especially the length of the passive Club approach.
+
+**Checkpoint** 121 passes and 187 improvements including inherited work pending review, green validation and public replay.

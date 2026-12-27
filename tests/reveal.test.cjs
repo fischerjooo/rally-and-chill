@@ -849,3 +849,32 @@ for(const input of ['touch','mouse','keyboard','cancellation'])test('delayed rel
   }
   assert.equal(r.index,0);
 });
+
+test('Club shows the actual CR gap and Torque cruise gain without spending the fee',()=>{
+  const g=game({data:{cup:1,km:24,explored:18,earned:8000,wallet:1800.5,bolts:3,trips:1,cards:[1,1],level:[2],jobs:[1]}});
+  const t=g.Trip,d=t.data,goal=t.career.goal();
+  assert.equal(goal.need,20000);
+  assert.equal(goal.have,d.wallet);
+  assert.match(goal.hint,/18200 more CR/);
+  assert.match(goal.next,/1 point, no CR/);
+  const book=roadbook(g.window),wallet=d.wallet,points=t.spare();
+  goal.run(tab=>book.open(tab));
+  assert.equal(t.spare(),points);
+  const base=t.rate();
+  d.boost=4;
+  for(let rank=0;rank<2;rank++){
+    g.placeButtons();
+    const learn=g.button('Learn torque'),preview=learn['aria-description'];
+    const from=t.dec(t.rate()/t.surge());
+    assert.match(preview,/Fixed until ascension/);
+    learn.click();
+    near(t.rate()/t.surge(),base*(1+.16*(rank+1)));
+    assert(preview.includes('Cruise '+from+' to '+t.dec(t.rate()/t.surge())+' CR/s'));
+    assert.equal(d.wallet,wallet);
+    assert.equal(d.bolts,3);
+    assert.equal(t.spare(),points-rank-1)
+  }
+  assert.equal(g.reload().Trip.data.tree[0],2);
+  d.wallet=20000;
+  assert.equal(t.career.goal().id,'cup')
+});
