@@ -113,18 +113,20 @@ void main(){
   }else if(kind>1.5 && kind<2.5){
     vec3 asphalt=texture2D(uAtlas,(vec2(1538.,2.)+(1.-abs(fract(uv*.5)*2.-1.))*508.)/2048.).rgb;
     float lit=sin(.349066*(m-p.z-1.6))*.5+.5;
-    float strip=pow(max(0.,1.-abs(uv.x-.67)*4.),2.);
+    float strip=max(0.,1.-abs(fract(uv.x*4.)-.5)*2.);
+    float sheen=strip*strip*asphalt.r*smoothstep(.6,9.,z);
     col.rgb*=asphalt*(.65+.28*smoothstep(.4,14.,z));
     float boughs=.57+.29*sin((p.z-m)*.745+.57*p.x)+.21*sin((p.z-m)*1.74+.8*p.x);
     col.rgb*=1.-.19*u4.z*smoothstep(.22,.84,boughs);
     col.rgb*=mix(vec3(1.),vec3(.51,.52,.76),night);
-    col.rgb+=vec3(.095,.059,.13)*night*lit*lit*(.3+strip);
+    col.rgb+=mix(vec3(.42,.26,.14),vec3(.09,.39,.68),night)*sheen;
+    col.rgb+=vec3(.29,.10,.26)*night*lit*lit*(.28+strip*strip);
     col.rgb+=vec3(.26,.12,.32)*tunnel*smoothstep(7.,70.,z);
     // Soft contact patch plus a longer shadow cast away from the setting sun.
     vec2 d=max(abs(p.xz-vec2(.02,-.04))-vec2(.77,1.87),vec2(0.));
     col.rgb*=.19+.81*smoothstep(.02,.65,length(d));
     col.rgb*=.7+.3*smoothstep(.0,1.28,length(d));
-    if(p.z< -2.05)col.rgb+=vec3(.33,.22,.11)*(.31+night*.61)*exp(-abs(abs(p.x)-.5)*2.1)*exp((p.z+2.05)*.61);
+    if(p.z< -2.05)col.rgb+=vec3(.42,.29,.14)*(.42+night*.61)*exp(-abs(abs(p.x)-.5)*2.1)*exp((p.z+2.05)*.42);
   }else if(kind>2.5 && kind<3.5){
     // River and sea, evaluated on the water mesh in track coordinates.
     vec2 wave=vec2(p.x*.27,(p.z-m)*.047);
@@ -156,8 +158,8 @@ void main(){
     float grain=texture2D(uAtlas,(vec2(36.,1460.)+leaf*248.)/2048.).r;
     col.rgb*=clamp(.19+grain*1.54,.48,1.56);
   }
-  float fog=(1.-exp(-.007*max(0.,z-8.)))*.80;
-  vec3 haze=mix(vec3(.56,.36,.38),vec3(.27,.20,.40),night);
+  float fog=(1.-exp(-.011*max(0.,z-8.)))*.80;
+  vec3 haze=mix(vec3(.77,.39,.34),vec3(.30,.25,.57),night);
   haze=mix(haze,vec3(.79,.41,.76),tunnel);
   if(kind<3.5||kind>4.5)col.rgb=mix(col.rgb,haze,fog);
   // Dither the last few levels of shadow like a fifteen-bit framebuffer.

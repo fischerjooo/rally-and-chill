@@ -627,3 +627,48 @@ test('ordinary Journey claim cannot spend newly earned bolts on the replacement 
   assert.equal(t.data.wallet,wallet-20000);
   assert.equal(g.reload().Trip.data.bolts,0);
 });
+
+test('capped champions preview the nearest route star without rerouting, paying or retiring',()=>{
+  const visits=Array(10).fill(1200);
+  visits[1]=1191;visits[2]=28;
+  for(const width of [320,568,1280]){
+    const g=game({width,height:width===568?320:720,data:{season:3,won:true,full:true,earned:4e14,wallet:35000,
+      cup:8,visits,finishes:[9,0,2],perks:[20,8,10],pin:0}});
+    const t=g.Trip,d=t.data,before=t.mastery();
+    g.placeButtons();
+    click(g,'Jobs and earnings','Preview pine forest');
+    assert.equal(d.pin,0);
+    assert.equal(d.wallet,35000);
+    assert.equal(d.season,3);
+    assert.match(g.button('Pin pine forest')['aria-description'],/Star in 00:09/);
+    click(g,'Pin pine forest');
+    assert.equal(d.pin,1);
+    g.play(16);
+    assert.equal(t.mastery(),before+1);
+    assert(t.save());
+    const r=g.reload();
+    assert.equal(r.Trip.grade(r.Trip.data.visits[1]),3);
+    assert(r.Trip.prestige());
+    assert.equal(r.reload().Trip.grade(r.Trip.data.visits[1]),3)
+  }
+});
+
+test('pending cargo and failed first claim do not reveal bolts, ascension retains the wallet slot, full reset hides it',()=>{
+  const g=game({data:{full:true,crate:2,trips:1,progress:[3],earned:1000,wallet:1000}});
+  const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+  const visible=()=>g.window.boltBalance(d);
+  assert(!visible());
+  store.setItem=()=>{throw Error('quota')};
+  assert(!t.claim(0));
+  assert(!visible());
+  store.setItem=write;
+  assert(t.claim(0));
+  assert(visible());
+  d.cup=3;d.bolts=0;
+  assert(t.prestige());
+  assert(visible());
+  assert.equal(d.bolts,0);
+  assert(t.reset());
+  assert(!visible());
+  assert.equal(g.reload().Trip.data.seenBolts,false)
+});

@@ -181,40 +181,25 @@ function buildAtlas(){
     ctx.fillStyle=rand(i*81+j+472)>.63?['#cf897b','#8e82aa','#b7ab8a','#8976b3'][i%4]:'#363251';
     ctx.fillRect(1782+j*8.83,1162+i*19.7,5.5,9.4)
   }
-  // A tileable aggregate sample with both fine grain and larger asphalt patches.
-  const data=ctx.createImageData(512,512);
-  const values=new Float32Array(512*512);
-  let seed=34176;
-  const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
-  for(let j=0;j<7;j++){
-    const n=512>>j,k=1<<j,strength=[18,13,9,10,9,8,7][j];
-    const grain=Float32Array.from({length:n*n},()=>r()*strength);
-    for(let y=0;y<512;y++){
-      let row=(y>>j)*n,row2=(row+n)%(n*n),v=y%k/k;
-      for(let x=0;x<512;x++){
-        let ix=x>>j,ix1=(ix+1)%n,u=x%k/k;
-        values[y*512+x]+=mix(mix(grain[row+ix],grain[row+ix1],u),mix(grain[row2+ix],grain[row2+ix1],u),v)
+  // The road, water and vegetation sample the same tileable aggregate.
+  // Start coarse and layer finer grit with wrapping canvas tiles.
+  const grain=canvas(64,64),g=grain.getContext('2d'),pixels=g.createImageData(64,64);
+  function texture(x,y,size,base){
+    ctx.fillStyle=base;ctx.fillRect(x,y,size,size);
+    for(let step=size;step>=64;step/=2){
+      for(let i=0;i<4096;i++){
+        const n=rand(i+step)*255;
+        pixels.data.set([n,n,n,255],4*i)
       }
+      g.putImageData(pixels,0,0);
+      ctx.globalAlpha=size===512?.095:.28;
+      for(let j=0;j<size;j+=step)for(let k=0;k<size;k+=step)
+        ctx.drawImage(grain,x+k,y+j,step,step)
     }
+    ctx.globalAlpha=1
   }
-  for(let i=0;i<values.length;i++){
-    let g=values[i];
-    data.data.set([78+g,66+g,65+g,255],i*4)
-  }
-  ctx.putImageData(data,1536,0);
-  // A seamless, coarse second noise octave gives earth and foliage a
-  // blocky, dappled grain that's stable as the camera moves.
-  const earth=ctx.createImageData(256,256);
-  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-    let g=124;
-    for(const period of [1,4,8,16,32,64]){
-      const ix=x/period,iy=y/period,n=256/period,fx=ix%1,fy=iy%1;
-      const sample=(i,j)=>values[((floor(ix)+i)%n)*2+((floor(iy)+j)%n)*1024];
-      g+=mix(mix(sample(0,0),sample(1,0),fx),mix(sample(0,1),sample(1,1),fx),fy)*1.62;
-    }
-    earth.data.set([g,g,g,255],(256*y+x)*4)
-  }
-  ctx.putImageData(earth,32,1456);
+  texture(1536,0,512,'#251a32');
+  texture(32,1456,256,'#777777');
   buildSkies(ctx);
   return map
 }
@@ -670,8 +655,7 @@ function paintSky(cam,now){
   if(skyStamp!==-Infinity)return;
   skyStamp=now;
   const {W,H}=cam,g=skyCtx,grad=g.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,'#0e0b15');grad.addColorStop(.24,'#211624');
-  grad.addColorStop(.43,'#503442');grad.addColorStop(.5,'#182027');grad.addColorStop(1,'#0e1114');
+  for(const [t,col] of [[0,'#0e0b15'],[.24,'#342045'],[.43,'#8c4657'],[.5,'#182027'],[1,'#0e1114']])grad.addColorStop(t,col);
   g.fillStyle=grad;g.fillRect(0,0,W,H);
   for(let i=0;i<Math.floor((1-cam.landscape)*93);i++){
     g.fillStyle='rgba(233,214,220,'+rand(i+4)*.69+')';g.fillRect(rand(i+6)*W,rand(i+7)*H*.333,1.3,1.3)

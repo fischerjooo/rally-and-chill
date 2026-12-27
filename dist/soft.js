@@ -27,7 +27,7 @@
     const clipped=Array.from({length:4},()=>new Float64Array(12));
     let m,night,tunnel,hazeR,hazeG,hazeB;
     const haze=new Float32Array(4096);
-    for(let i=0;i<haze.length;i++)haze[i]=(1-exp(-.007*max(0,i/12-8)))*.8;
+    for(let i=0;i<haze.length;i++)haze[i]=(1-exp(-.011*max(0,i/12-8)))*.8;
     function project(v){
       let q=1/v[2];v[0]*=q;v[1]*=q;v[2]=q;
       for(let i=3;i<12;i++)v[i]*=q;
@@ -107,10 +107,12 @@
             const pz=(a[11]+(b[11]-a[11])*s+(c[11]-a[11])*t)*z;
             const fade=.65+.28*smooth(.4,14,z);
             r*=tex[src]*fade;g*=tex[src+1]*fade;bv*=tex[src+2]*fade;
+            const band=1-abs(u*4-floor(u*4)-.5)*2,sheen=band*band*tex[src]*smooth(.6,9,z);
+            r+=(.42-.33*night)*sheen;g+=(.26+.13*night)*sheen;bv+=(.14+.54*night)*sheen;
             if(night>0){
-              const lit=sin(.349066*(m-pz-1.6))*.5+.5,band=max(0,1-abs(u-.67)*4);
-              const f=night*lit*lit*(.3+band*band),h=tunnel*smooth(7,70,z);
-              r+=24*f+66*h;g+=15*f+31*h;bv+=33*f+82*h;
+              const lit=sin(.349066*(m-pz-1.6))*.5+.5;
+              const f=night*lit*lit*(.28+band*band),h=tunnel*smooth(7,70,z);
+              r+=74*f+66*h;g+=26*f+31*h;bv+=66*f+82*h;
             }
             if(abs(px)<2.1&&abs(pz)<3.2){
               const x0=max(0,abs(px-.02)-.77),z0=max(0,abs(pz+.04)-1.87),d=sqrt(x0*x0+z0*z0);
@@ -118,8 +120,8 @@
               r*=shade;g*=shade;bv*=shade;
             }
             if(pz< -2.05&&pz> -12){
-              const f=(.31+night*.61)*exp(-abs(abs(px)-.5)*2.1+(pz+2.05)*.61);
-              r+=84*f;g+=56*f;bv+=28*f;
+              const f=(.42+night*.61)*exp(-abs(abs(px)-.5)*2.1+(pz+2.05)*.42);
+              r+=107*f;g+=74*f;bv+=36*f;
             }
           }else if(kind===5||kind===10){
             const f=81.6+2.61*tex[src];r*=f;g*=f;bv*=f;
@@ -246,9 +248,9 @@
         frame=screen.createImageData(w,h);pixel=frame.data;depth=new Float32Array(w*h);
       }
       m=uni[3][3];night=uni[4][0];tunnel=uni[4][1];
-      hazeR=255*((.56-.29*night)*(1-tunnel)+.79*tunnel);
-      hazeG=255*((.36-.16*night)*(1-tunnel)+.41*tunnel);
-      hazeB=255*((.38+.02*night)*(1-tunnel)+.76*tunnel);
+      hazeR=255*((.77-.47*night)*(1-tunnel)+.79*tunnel);
+      hazeG=255*((.39-.14*night)*(1-tunnel)+.41*tunnel);
+      hazeB=255*((.34+.23*night)*(1-tunnel)+.76*tunnel);
       pixel.fill(0);depth.fill(0);
       issue(uni,opaque,0);issue(uni,glass,1);issue(uni,lights,2);
       screen.putImageData(frame,0,0);

@@ -374,6 +374,16 @@ function createCareer(d,saveChange){
     return item('drive','drive for '+cup,d.km,km,'km',has('pit')?shortcut():'on the road',attempt?tip+' or cruise':teaser,
       attempt?route[n]:'view cups',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
+  const remaining=t=>([60,300,1200][Trip.grade(t)]||Infinity)-t;
+  // Route stars survive ascension. Recommend a preview, never force a pin.
+  function nextStar(){
+    let best=-1,wait=Infinity;
+    if(d.perks.every((n,j)=>n===Trip.legacy.limits[j]))for(const j of route){
+      const t=remaining(d.visits[j]);
+      if(t<wait&&scene(j)){best=j;wait=t}
+    }
+    return best
+  }
   function hud(){
     // The championship is permanent. Only a banked reward should pulse.
     const test=Trip.fitted.test;
@@ -381,12 +391,15 @@ function createCareer(d,saveChange){
     const g=goal(),s=Trip.stages,l=Trip.legacy;
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
-      if(l.sponsor())return {id:'plus',label:'NG+ '+l.award()+' medals',ratio:1,ready:false};
+      if(l.sponsor()){
+        const j=nextStar();
+        return {id:'plus',label:j<0?'NG+ '+l.award()+' medals':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:1,ready:false}
+      }
       const i=l.featured(),tracked=i===d.stage;
       const n=tracked?Math.floor(d.stageProgress[i]):d.finishes[i],total=tracked?s.target(i):2;
       return {id:'stage',label:(tracked?['km','shots','wins','repairs'][i]:'sponsor')+' '+n+'/'+total,ratio:n/total,ready:false}
     }
     return {id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

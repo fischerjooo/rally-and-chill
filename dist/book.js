@@ -199,9 +199,10 @@ const Book=(()=>{
     function landscape(i,x,cy,size){
       if(draw)panorama(i,x,cy-size/2,size,size)
     }
-    function mastery(name,seconds,c){
-      const g=T.grade(seconds),time=g===3?'mastered':'Star in '+timeText(Math.ceil([60,300,1200][g]-seconds));
-      desc(name,time+(g?'  +'+T.dec(g*2.5)+'% CR':''),'',c);
+    const progress=(seconds=d.visits[road])=>T.grade(seconds)===3?'mastered':'Star in '+timeText(Math.ceil(C.remaining(seconds)));
+    function mastery(name,seconds,c,tip=''){
+      const g=T.grade(seconds);
+      desc(name,progress(seconds)+(g?'  +'+T.dec(g*2.5)+'% journal':''),tip,c);
       for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<g?gold:'#9686a9')
     }
     const action=(id,label,fn,on=true,other=null,title=label)=>{
@@ -619,14 +620,8 @@ const Book=(()=>{
           if(current)b.setAttribute('aria-current','location')
         }
       }
-      const progress=()=>{
-        const seconds=d.visits[road],g=T.grade(seconds);
-        return g===3?'Route mastered':'Drive '+timeText(Math.ceil([60,300,1200][g]-seconds))+' for next star'
-      };
-      const grade=T.grade(d.visits[road]);
       const tip=()=>road===C.clubView()?'Photo here for Club print 2':here&&!drive.auto?'Tour next  •  '+drive.places[nextRoad()]:here&&T.grade(d.visits[road])?C.nextSceneHint():'';
-      desc(name,progress(),tip()||'Stars boost CR on all roads',here?green:color);
-      for(let i=0;i<3;i++)pic('star',ix+iw-54+i*18,iy+4,15,i<grade?gold:'#9686a9');
+      mastery(name,d.visits[road],here?green:color,tip()||'Stars boost CR on all roads');
       const setRoute=i=>{
         if(!T.pin(i))return;
         if(i===C.clubView())T.aimCamera();

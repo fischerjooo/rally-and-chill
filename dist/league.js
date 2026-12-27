@@ -22,7 +22,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='skill'&&!!C.pack(),id==='plus'&&C.rewards().total>1,page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model){
@@ -149,17 +149,19 @@ const League=(()=>{
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
       poster(x,y,w,h-row-gap,tools,'champion','8/8  •  +'+medals(L.award()));
-      press('again',proto?'View Proto':'View NG+',()=>open(3),[x,y+h-row,half,row],lavender,pending<0&&!track,proto?'Preview Proto':'View seasons');
-      const resume=!track&&d.stage!==0;
-      press('sponsor',track?'track sponsor':resume?'long road':'rally >',()=>{
+      const resume=!track&&d.stage!==0,star=pending<0&&!track?C.nextStar():-1;
+      press('again',proto?'View Proto':'View NG+',()=>open(3),[x,y+h-row,half,row],lavender,pending<0&&!track&&star<0,proto?'Preview Proto':'View seasons');
+      press('sponsor',star>=0?'route star':track?'track sponsor':resume?'long road':'rally >',()=>{
+        if(star>=0)return visit(4,star);
         if(!track&&!resume)return RallyUI.open();
         if(S.choose(resume?0:featured))open(1)
-      },
-        [x+half+gap,y+h-row,half,row],cyan,pending<0&&track,track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
+      },[x+half+gap,y+h-row,half,row],cyan,pending<0&&(track||star>=0),
+        star>=0?'Preview '+drive.places[star]:track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
       const more=L.extra()<3;
       if(receipt)showStage();
       else if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ medal':''),
         '+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
+      else if(star>=0)desc(drive.places[star],'Next star  •  +2.5% journal','',cyan);
       else if(!track&&more){
         const i=d.stage;
         desc(S.names[i]+'  '+floor(d.stageProgress[i])+'/'+S.target(i)+(i?'':' km'),stageHint(),'',gold)

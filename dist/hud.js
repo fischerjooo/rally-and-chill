@@ -419,11 +419,13 @@ function placeButtons(){
     target?.focus({preventScroll:true})
   }
 }
+// Only owned or previously spent bolts reveal the counter. Cargo is pending.
+function boltBalance(d){return d.bolts||d.seenBolts||d.cup||d.season||d.shop.some(Boolean)}
 let totals,flash=0;
 function money(r,y,maxW,mini=false,heading){
   const d=Trip.data,kits=Service.state.kits,small=mini||maxW<202;
   const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
-  const bolts=d.bolts||d.seenBolts||d.cup||d.season||d.shop.some(Boolean);
+  const bolts=boltBalance(d);
   const h=small?15:19,n=Trip.fmt(d.bolts),boltW=bolts?min(maxW*.46,20+n.length*h*.83):0;
   const divide=r-boltW;
   const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));

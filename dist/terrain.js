@@ -226,14 +226,14 @@ function landmark(name){
     mesh.tri([0,.66,-2.68],[0,6.66,0],[.57,.58,-.16],'#ffd28d');
     mesh.tri([0,.42,2.98],[0,5.75,.15],[.3,.44,.2],'#e86f53');
     mesh.tri([0,5.75,.15],[0,.42,2.98],[0,4,.4],'#ffeeaa')
-  }else if(name==='lodge'){
+  }else if(name==='lodge'||name==='inn'){
     box(0,.1,0,5.41,3,7.37,'#704437');
     box(0,2.22,0,5.53,2.66,7.45,'#774135');
     for(const s of [-1,1]){
       const e=[0,5.47,s*4.32],l=[-3.47,3.29,s*4.32],r=[3.47,3.29,s*4.32];
       mesh.tri(l,r,e,'#663842');
       const ridge=[0,5.6,s*4.52],overhang=[3.47*s,3.36,s*4.52];
-      mesh.quad(ridge,overhang,[3.47*s,3.36,-s*4.52],[0,5.6,-s*4.52],s>0?'#d8d7e6':'#b4bccf');
+      mesh.quad(ridge,overhang,[3.47*s,3.36,-s*4.52],[0,5.6,-s*4.52],name==='inn'?'#633645':s>0?'#d8d7e6':'#b4bccf');
       box(s*3.47,3.25,0,.17,.22,9,'#74453d');
       box(s*2.72,1.14,0,.16,.17,7.54,'#54383e');
       for(const z of [-2.32,0,2.32]){
@@ -303,7 +303,7 @@ function landmark(name){
 }
 
 function parkRoad(B,cam,frame,scene){
-  const {coast,frost,cherry,aurora,runEvery,at,grove,glow,bank,dunes,ridge,inVault}=scene;
+  const {pines,coast,frost,cherry,aurora,runEvery,at,grove,glow,bank,dunes,ridge,inVault}=scene;
   const {cs,sn}=frame;
   const right=cam.uni[0],forward=cam.uni[2],fov=max(cam.cx,cam.W-cam.cx)/cam.focal;
   const place=(name,x,y,z,scale,coverage,rad)=>{
@@ -326,6 +326,10 @@ function parkRoad(B,cam,frame,scene){
     B.cover=1
   };
   const snow=frost+aurora;
+  if(pines>.001){
+    runEvery(159,52,z=>place('inn',-10,-.65,z,.93,pines,9));
+    runEvery(20,4,z=>place('lantern',-5.3,-.12,z,1.24,pines,3))
+  }
   if(coast>.001){
     runEvery(117,55,(z,i)=>place('light',-38-9*rand(i+847),0,z,1,coast,20));
     runEvery(30.42,19.92,(z,i)=>place('yacht',-55-24*rand(i),-.13+.066*sin(t*1.4+i),z,.44+rand(i+13)*.47,coast,9));
@@ -439,7 +443,7 @@ const Valley=(()=>{
     // old conifers. The lower clouds extend behind the new mountain peaks.
     g.globalCompositeOperation='destination-in';
     const veil=g.createLinearGradient(0,0,0,156);
-    veil.addColorStop(0,'#0000');veil.addColorStop(.8,'#ffff');veil.addColorStop(1,'#ffff');
+    veil.addColorStop(0,'#0000');veil.addColorStop(.8,'#fff');
     g.fillStyle=veil;g.fillRect(0,0,1536,768);
     g.globalCompositeOperation='source-over';
     const g1=g.createLinearGradient(0,0,0,432);
@@ -447,11 +451,15 @@ const Valley=(()=>{
     g.fillStyle=g1;g.fillRect(0,0,1536,768);
     g.globalCompositeOperation='destination-in';
     let grad=g.createLinearGradient(0,0,1536,0);
-    for(const [x,c] of [[0,1],[468,1],[514,0],[852,0],[922,1],[1536,1]])grad.addColorStop(x/1536,'rgba(255,255,255,'+c+')');
+    for(const [x,c] of [[468,1],[514,0],[852,0],[922,1]])grad.addColorStop(x/1536,c?'#fff':'#fff0');
     g.fillStyle=grad;g.fillRect(0,0,1536,768);
     ctx.drawImage(haze,0,0);
+    // Scatter the low sun through the cloud layer behind the moving ridges.
+    grad=ctx.createRadialGradient(772,220,34,772,220,315);
+    grad.addColorStop(0,'#ffb44398');grad.addColorStop(1,'#ff423000');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,1536,460);
     grad=ctx.createLinearGradient(0,292,0,468);
-    for(const [t,col] of [[0,'#7b415600'],[.1,'#7b415600'],[.18,'#8b5158'],[.63,'#7d4942'],[1,'#203735']])grad.addColorStop(t,col);
+    for(const [t,col] of [[.1,'#7b415600'],[.18,'#8b5158'],[.63,'#7d4942'],[1,'#203735']])grad.addColorStop(t,col);
     ctx.fillStyle=grad;ctx.fillRect(0,292,1536,476)
   }
 

@@ -102,8 +102,7 @@ function roadCourse(B,T,L,cam){
     for(let i=from;i<=to;i++)cb(m+i*step+off,i)
   }
   function box(x,y,z,w,h,d,c){
-    if(race)B.box(...at(x,y,z),w,h,d,c);
-    else B.box(x+centre(z),hill(z)+y,z,w,h,d,c)
+    B.box(...at(x,y,z),w,h,d,c)
   }
   function glow(x,y,z,r,c){
     const gain=B.cover*smooth((131-Math.abs(z))/44),v=tone(c);
@@ -126,9 +125,9 @@ function roadCourse(B,T,L,cam){
   };
   const verge=palette(tint(tint('#343221','#795037',dry),'#262136',night),'#997154','#bacedb','#755054','#7295b9');
   const shoulder=palette(tint('#493a38','#262032',night),'#73574c','#7787a7','#654050','#435278');
-  const whiteLine=palette(tint('#9a776b','#796f95',night),'#d49573','#dfdeeb','#bd888a','#a7d7e9');
-  const centreLine=palette(tint('#b07e3b','#b68a58',night),'#e4b058','#ff9e44','#ed7751','#55d5d4');
-  const asphalt=palette('#ffffff','#ffeedb',[1.04,1.17,1.46,1],'#ffe7f9',[.91,1.22,1.47,1]);
+  const whiteLine=palette(tint('#f4c09a','#85daf3',night),'#d49573','#dfdeeb','#bd888a','#a7d7e9');
+  const centreLine=palette(tint('#eaa54e','#ec7776',night),'#e4b058','#ff9e44','#ed7751','#55d5d4');
+  const asphalt=palette(tint('#f0e1e2','#f9b379',dry),'#ffeedb',[1.04,1.17,1.46,1],'#ffe7f9',[.91,1.22,1.47,1]);
   // Keep the touring lanes clear. Windblown grit and snow collect near
   // the verges, following the same world-space grid through every blend.
   const weather=!race&&(dry+frost+aurora);
@@ -224,8 +223,8 @@ function roadCourse(B,T,L,cam){
     else if(!race)sheet(a,b,leftEdge-.22,0,rightEdge+.2,0,asphalt,2,7.56);
     else ruts(a,b,road,h);
     if(paved(road)){
-      sheet(a,b,leftEdge,.009,leftEdge+.087,.009,whiteLine);
-      sheet(a,b,rightEdge,.009,rightEdge-.105,.009,whiteLine)
+      sheet(a,b,leftEdge,.009,leftEdge+.12,.009,whiteLine);
+      sheet(a,b,rightEdge,.009,rightEdge-.12,.009,whiteLine)
     }
     for(let dir of [-1,1]){
       const e=dir<0?leftEdge:rightEdge;
@@ -353,7 +352,7 @@ function roadCourse(B,T,L,cam){
     if(z>limit)return;
     if(race&&(!paved(courseAt(z))||damage.some(h=>Math.abs(z-m+h.d+1.1)<(h.type==='dip'?6.1:2.8))))return;
     const len=2.15;
-    for(let j=0;j<2;j++)sheet(z+j*len/2,z+(j+1)*len/2,lane-.048,.014,lane+.048,.014,centreLine)
+    for(let j=0;j<2;j++)sheet(z+j*len/2,z+(j+1)*len/2,lane-.061,.014,lane+.061,.014,centreLine)
   });
   runEvery(3.77,1.2,(z,i)=>{
     if(z>limit)return;
@@ -672,7 +671,7 @@ function roadCourse(B,T,L,cam){
     const r=rand(i*21+138),q=rand(i+24);
     grove(q>.63?1:0,11.8+.75*r,ridge(z)-.35,z,5.7+4*r,i+932,woods);
     if(q>.26)grove(r>.4?1:0,16.3,-.24,z+3.1,7.4+q*7.4,i+472,pines);
-    grove(r>.84?1:0,-11-q*6,-1.03,z-1.6,6+r*8.6,i+552,pines);
+    grove(r>.84?1:0,-16-q*6,-1.03,z-1.6,7+r*10,i+552,pines);
     if(r>.18)grove(q>.5?0:1,-21-r*5,-1.2,z+2,8+q*9,155+i,pines);
     if(q>.24)grove(7,-9-q*3,-.67,z+2,.45+.86*r,i+67,dry);
     if(r>.64)grove(6,-18-r*4,-1,z-1.6,.88+q*1.23,i+806,sand);
@@ -691,8 +690,8 @@ function roadCourse(B,T,L,cam){
     if(r>.77)grove(3,-34.2,dunes(z+2)-.58,z+2,3.8+r*2,i+407,sand);
     grove(3,14+r*2,.31,z+3,5.2+5.4*r,i+21,sand);
   });
-  if(coast+frost+cherry+aurora>.001){
-    parkRoad(B,cam,frame,{coast,frost,cherry,aurora,runEvery,at,grove,glow,bank,dunes,ridge,inVault});
+  if(pines+coast+frost+cherry+aurora>.001){
+    parkRoad(B,cam,frame,{pines,coast,frost,cherry,aurora,runEvery,at,grove,glow,bank,dunes,ridge,inVault});
   }
   // Rock strata and city blocks are extruded solids. Their far faces and ledges
   // become visible on the reverse tracking shot or with the orbit camera.
@@ -762,9 +761,9 @@ function roadCourse(B,T,L,cam){
         box(x,(h-1.3)*.5,z,.18,h+1.3,.18,'#151327');
         box(x-1.7*dir,h,z,3.49,.15,.16,'#151327');
         B.cover=city;
-        const col=i%2?'#ffcd93':'#81dcec';
+        const col=i%2?'#ff9271':'#72e9ff';
         box(x-3.23*dir,h-.065,z,.57,.066,.247,col);
-        glow(x-3.23*dir,h-.145,z,1.31,col)
+        glow(x-3.23*dir,h-.145,z,2.48,col)
       }
     })
   }
