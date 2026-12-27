@@ -950,3 +950,20 @@ test('Map focus reports a star earned since opening without replacing the tile',
   assert.match(active['aria-description'],/1 of 3 stars.*04:00/);
   assert.equal(active,button('sunset valley'))
 });
+
+test('a second route choice updates the postcard immediately but never replaces a reward',()=>{
+  const {Trip:t,window:w,button,drive}=game({width:320,height:568,unlocked:true,data:{earned:2e6,pin:0}});
+  const book=roadbook(w);
+  book.open(4);button('pine forest').click();button('Pin pine forest').click();
+  assert.equal(t.notice.road,1);
+  assert.match(t.notice.text,/Pinned pine forest/);
+  book.open(4);button('Resume auto tour').click();
+  assert.equal(drive.scene,2);
+  assert.equal(t.notice.road,2);
+  assert.match(t.notice.text,/Auto tour.*red canyon/);
+  t.show('earned 905 CR');
+  book.open(4);button('sunset valley').click();button('Pin sunset valley').click();
+  assert.equal(drive.scene,0);
+  assert.equal(t.notice.road,null);
+  assert.equal(t.notice.text,'earned 905 CR')
+});

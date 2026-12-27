@@ -723,7 +723,7 @@ const Book=(()=>{
         const photo=i===C.clubView();
         if(photo)T.aimCamera();
         const status=i<0?tour:'Pinned '+name+'\n'+(photo?'Watch for the camera cue':hint());
-        if(performance.now()>=T.notice.until){
+        if(T.notice.road!=null||performance.now()>=T.notice.until){
           T.show(status,color,2.5);
           T.notice.road=drive.scene
         }
