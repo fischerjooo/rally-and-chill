@@ -239,3 +239,24 @@ test('a missed sprint reserves guidance until expiry and grants nothing',()=>{
   assert(a.guide.teaching);
   assert.equal(a.Trip.data.bolts,0)
 });
+
+test('first hire connects the real call gate to the speed control without paying for waiting',()=>{
+  const g=game({data:{km:2,explored:2,earned:160,wallet:140,level:[2],jobs:[1]}});
+  const t=g.Trip,hints=vm.runInContext('Guide.hints',g.window);
+  assert.match(hints.boost,/100%/);
+  assert.match(t.career.hud().label,/boost/);
+  assert(t.buy(1));
+  assert.match(t.career.hud().label,/calls.*2\.6 km/);
+  assert.match(t.career.goal().next,/Tap car/);
+  assert.match(hints.boost,/calls.*CR.*charge/);
+  assert(!t.follow());
+  g.play(10);
+  assert.equal(t.data.charge,0);
+  assert.equal(t.pace.window,0);
+  for(let i=0;i<300&&!t.pace.window;i++)g.play(.1);
+  assert(t.pace.window>0);
+  assert(!t.career.hud().label.includes('calls'));
+  const wallet=t.data.wallet;
+  assert(t.follow());assert(t.data.wallet>wallet);
+  assert(!t.follow());
+});

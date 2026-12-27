@@ -270,9 +270,11 @@ function createCareer(d,saveChange){
     const claim=j=>item('job'+j,t.tasks[j]+' job',d.progress[j],t.goal(j),j?'':'km',
       '+1 bolt and '+t.fmt(t.reward(j))+' CR',teaser,'claim job',()=>t.claim(j),'claim job');
     if(!has('cups')||i===1&&!has('crew')){
-      const [,need,name]=trail();
-      return item('discover','next  •  '+name,d.explored,need,'km',
-        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',i?'Crew brings back bolts':'Save your bolt for Rookie',drive.pause?'View road':'Keep driving',(_,__,go)=>go(),name+'  '+need+' km')
+      const [key,need,name]=trail();
+      const calls=key==='boost'&&d.level[1];
+      const title=calls?'bend calls':name;
+      return item('discover','next  •  '+title,d.explored,need,'km',
+        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',calls?'Tap car to get there faster':i?'Crew brings back bolts':'Save your bolt for Rookie',drive.pause?'View road':'Keep driving',(_,__,go)=>go(),(calls?'calls':name)+'  '+need+' km')
     }
     if(d.bolts<fee){
       const job=[0,1,2].find(t.claimable);
