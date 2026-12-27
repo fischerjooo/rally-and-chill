@@ -2053,3 +2053,13 @@ This review does not advance the numbered playthrough or improvement count.
 - **Remaining / next** Extra height on fully unlocked phones trades some scenery for larger route controls. FM next. Assess listening versus ownership, purchase clarity and which information matters while driving. Then Pics, Settings, HUD and modals.
 
 **Checkpoint** 89 passes and 137 improvements including original series pending independent review, PR, main and Pages replay.
+
+### S90 · Listening, exploration and permanent records
+- **Problem / high** An early player saw locked titles beside playable songs and six equally bright Buy prompts with only 30 CR. Three page changes were needed to reach a price. The same tile accepted purchase and confirmation.
+- **Changes** Open on Play with owned tracks only. Get shows one free goal, or the Club gate, and four fixed prices per page. A separate review shows the shortfall or permanent ownership, cancel and explicit confirmation. On success show the debit and return to the player. FM distinguishes the featured track and next star. No track, unlock, price or save changes.
+- **Playtest** Compared early and advanced careers at 320×568 and 1280×720, plus advanced 568×320 and 350×759 DPR 2.7. Five early playable songs, one next free title at 10 km and muted unaffordable prices. Keep It Up reached in one Get tap, two taps on the tile spent nothing. A 100 CR confirmation persisted through reload. Fresh drives fitted L1 on desktop and compact mobile.
+- **Verification** Independent critique reproduced a second tap skipping the purchase. Applied the existing 480 ms same-position guard. The regression failed before the fix, then passed with later deliberate skip. One untimed 350px replay under load skipped after the fix. A separate instrumented replay at 246 ms stayed on track 18 and allowed a later skip. The cause of the untimed outlier is unverified. All 61 targeted checks passed, including failed-write retry, retained record after ascension, eligibility changes and original track IDs.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Remaining / next** Get prioritizes the next free song over the full list of future unlocks. S91 Pics should clarify the route and station pairing, first prints, better shots and rewards. Then Settings, HUD and modals.
+
+**Checkpoint** 90 passes and 139 improvements including original series pending independent review, PR, main and Pages replay.

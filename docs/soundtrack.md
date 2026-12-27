@@ -6,9 +6,9 @@ A single pass through the original ten edited loops takes **30 min 11.6 s**, ret
 
 ## How the player works
 
-Velocity Drift starts unlocked. The next 17 recordings unlock through exploration. Songs shows the distance required for each. The final eight cost 100 to 75,000 CR each. Select a price and confirm to buy and play. Purchases persist by filename across seasons. Existing saves use their exploration progress, with the featured track of a saved FM station preserved. If the saved song is locked, playback returns to Velocity Drift. Automatic playback, skipping and offline recovery use only owned songs.
+Velocity Drift starts unlocked. The next 17 recordings unlock through exploration. **Play** opens with playable tracks. **Get** shows the next free unlock alongside optional permanent records. The final eight cost 100 to 75,000 CR each. Select a price and confirm to buy and play. Purchases persist by filename across seasons. Existing saves use their exploration progress, with the featured track of a saved FM station preserved. If the saved song is locked, playback returns to Velocity Drift. Automatic playback, skipping and offline recovery use only owned songs.
 
-Music starts with the drive. The Songs and FM controls appear at 7 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
+Music starts with the drive. The Play, Get and FM controls appear at 7 km of exploration. The 16 FM presets still count toward route pairings. Tuning a preset starts its featured song. Picking a song directly leaves the preset unchanged. Auto DJ can cycle through earned presets every 44 seconds without cutting a song short.
 
 The playlist contains 26 MP3s. Each plays twice, with a third pass for recordings shorter than 170 seconds. A Web Audio source loops on the decoded sample clock. During the final 12 seconds the player prepares one successor. It fades across the last 0.9 seconds when ready. If a seek leaves too little time, the current song keeps looping until the next is ready. Skipping cancels a stale request. Seeking within the current recording reuses its buffer.
 

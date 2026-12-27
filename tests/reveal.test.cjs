@@ -116,7 +116,7 @@ test('all owned songs are playable, separately from postcard stations',()=>{
   tap('pine echo');
   assert.equal(Trip.data.station,1);
   assert.equal(Radio.index,Radio.featured(1));
-  tap('Songs','Mute music');
+  tap('Play songs','Mute music');
   assert(!Radio.playing);
   tap(songs[0]);
   assert(Radio.playing);
@@ -199,7 +199,8 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     const book=roadbook(window);
     placeButtons();button('Garage').click();
     for(const name of ['garage','skills','crew','routes','radio','Next page',
-      'FM dial','Next page','Next page','Songs','album','Drive settings']){
+      'Get songs','Keep It Up • Buy 100 CR','Cancel purchase','Next page',
+      'FM dial','Next page','Next page','Play songs','album','Drive settings']){
       button(name).click();
       const ink=[];
       window.Pixel.draw=(_,text,x,y,advance,h)=>{
@@ -245,12 +246,19 @@ test('a record needs confirmation and is charged only once across reloads',()=>{
   const {Trip:t,Radio:r,button,placeButtons}=tab;
   const tap=name=>button(name).click();
   placeButtons();tap('Radio stations');
-  for(let i=0;i<3;i++)tap('Next page');
+  tap('Get songs');
+  tap('Keep It Up • Buy 100 CR');
+  tap('Keep It Up • Buy 100 CR');
+  assert.equal(t.data.wallet,150);
+  tap('Cancel purchase');
+  assert.equal(t.data.wallet,150);
   tap('Keep It Up • Buy 100 CR');
   assert.equal(t.data.wallet,150);
   tap('Keep It Up • Confirm 100 CR');
   assert.equal(t.data.wallet,50);
   assert.equal(r.index,18);
+  button('Play Keep It Up');
+  assert.match(t.notice.text,/100 CR/);
   assert(!t.buySong(18));
   assert(!t.buySong(19));
   const saved=tab.reload();
@@ -279,12 +287,13 @@ test('owned songs keep original IDs, hide locks and allow returning to the catal
   t.data.explored=7;
   placeButtons();
   button('Radio stations').click();
+  button('Get songs').click();
   button('Next page').click();
-  button('Owned songs').click();
+  button('Play songs').click();
   button('Play Apex Shift').click();
   assert.equal(r.index,8);
   button('FM dial').click();
-  button('Songs').click();
+  button('Get songs').click();
   button('Next page');
 });
 
@@ -296,7 +305,7 @@ test('owned view refreshes on distance gates and equal-size collection changes',
   t.data.recordsBought=[r.tracks[18].file];
   placeButtons();
   button('Radio stations').click();
-  button('Owned songs').click();
+  button('Play songs').click();
   button('Play '+r.tracks[18].title);
   t.data.recordsBought[0]=r.tracks[19].file;
   book.draw();
@@ -556,4 +565,60 @@ test('the next scenery hint respects discovery limits and lifetime earnings',()=
   assert.equal(c.nextSceneHint(),'coral coast: earn 9700 CR');
   t.data.earned=2e6;
   assert.equal(c.nextSceneHint(),'');
+});
+
+test('Get separates free exploration from purchases and keeps review stable across unlocks',()=>{
+  const {Trip:t,window:w,button}=game({data:{cup:1,explored:7,earned:1500,wallet:30}});
+  const book=roadbook(w);w.Pixel.draw=()=>{};
+  book.open(5);
+  button('Play Apex Shift');
+  assert.throws(()=>button('Keep It Up • Buy 100 CR'));
+  button('Get songs').click();
+  assert.match(button('Drive for free song')['aria-description'],/10 km/);
+  button('Keep It Up • Buy 100 CR').click();
+  const buy=()=>button('Keep It Up • Confirm 100 CR');
+  assert.equal(String(buy()['aria-disabled']),'true');
+  assert.match(buy()['aria-description'],/Earn 70 more CR/);
+  t.data.explored=10;
+  t.data.wallet=100;book.draw();
+  assert.equal(String(buy()['aria-disabled']),'false');
+  assert.match(buy()['aria-description'],/Keep through ascension/);
+  button('Next page').click();
+  assert.throws(buy);
+  assert.equal(t.data.wallet,100);
+  assert.equal(t.ownsSong(18),false);
+  t.data.explored=20;book.draw();
+  button('Get songs').click();
+  assert.match(button('View Club cup')['aria-description'],/Club cup/);
+});
+
+test('a failed record save keeps the review and permits one deliberate retry',()=>{
+  const {Trip:t,window:w,Radio:r,button}=game({unlocked:true,data:{wallet:150,earned:150}});
+  roadbook(w).open(5);
+  button('Get songs').click();
+  button('Keep It Up • Buy 100 CR').click();
+  const storage=w.localStorage,write=storage.setItem;
+  storage.setItem=()=>{throw Error('full')};
+  button('Keep It Up • Confirm 100 CR').click();
+  assert.equal(t.data.wallet,150);
+  assert(!t.ownsSong(18));
+  assert.equal(r.index,0);
+  storage.setItem=write;
+  button('Keep It Up • Confirm 100 CR').click();
+  assert.equal(t.data.wallet,50);
+  assert(t.ownsSong(18));
+});
+
+test('a repeated purchase tap cannot skip the new song, but later intent works',()=>{
+  const {Trip:t,Radio:r,window:w,button}=game({width:320,height:568,unlocked:true,data:{wallet:150,earned:150}});
+  roadbook(w).open(5);
+  button('Get songs').click();
+  button('Keep It Up • Buy 100 CR').click();
+  const tap=(name,timeStamp)=>button(name).emit('click',{detail:1,clientX:205,clientY:530,timeStamp});
+  tap('Keep It Up • Confirm 100 CR',1000);
+  tap('Next song',1100);
+  assert.equal(r.index,18);
+  assert.equal(t.data.wallet,50);
+  tap('Next song',1550);
+  assert.equal(r.index,0);
 });
