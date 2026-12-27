@@ -753,11 +753,15 @@ function roadCourse(B,T,L,cam){
   if(city>.001){
     runEvery(18,1.6,(z,i)=>{
       if(inVault(z))return;
-      const h=5.2;
+      // The portal already hides the row inside the tunnel. Resolve the
+      // silhouette outside it before the city halo reaches full strength.
+      const h=5.2,support=city+tunnel*smooth(city/.3);
       for(let dir of [-1,1]){
-        let x=dir*9.98;
-        box(x,(h-1.3)*.5,z,.117,h+1.3,.117,'#211d31');
-        box(x-1.7*dir,h,z,3.49,.082,.107,'#2f2637');
+        const x=dir*9.98;
+        B.cover=support;
+        box(x,(h-1.3)*.5,z,.18,h+1.3,.18,'#151327');
+        box(x-1.7*dir,h,z,3.49,.15,.16,'#151327');
+        B.cover=city;
         const col=i%2?'#ffcd93':'#81dcec';
         box(x-3.23*dir,h-.065,z,.57,.066,.247,col);
         glow(x-3.23*dir,h-.145,z,1.31,col)
