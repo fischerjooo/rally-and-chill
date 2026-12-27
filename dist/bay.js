@@ -2,6 +2,8 @@
 // Pixel plates for the pit. Each part is a separate, reusable piece. All
 // seats and cutouts use the same 360 x 236 coordinate system as the controls.
 const Bay=(()=>{
+  const pulleys=[[296,184,20],[60,189,15],[100,183,18],[144,193,12]];
+  // Begin engine painters
   const cache=new Map();
   const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
   let raster,stride,originX,originY;
@@ -313,33 +315,19 @@ const Bay=(()=>{
     }
     button(0,0,6,p);bolt(0,0)
   }
-  function layer(g,name,w,h,draw,x,y,a=0,b=0){
-    let c=cache.get(name);
-    if(!c){
-      c=typeof document==='undefined'?new g.canvas.constructor(w,h):document.createElement('canvas');
-      c.width=w;c.height=h;
-      const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);
-      raster=new Uint32Array(img.data.buffer,img.data.byteOffset,w*h);
-      stride=w;originX=a;originY=b;draw();raster=null;
-      ctx.putImageData(img,0,0);cache.set(name,c)
-    }
-    g.drawImage(c,x-a,y-b)
+  // Define each sprite once. Development draws on demand. The release
+  // build runs these same painters once and replaces this marked section.
+  const sprites=new Map();
+  function add(name,w,h,draw,a=0,b=0){sprites.set(name,{w,h,draw,a,b})}
+  for(const name of Object.keys(pieces))for(const clean of [0,1])
+    add(name+clean,66,66,()=>pieces[name](!!clean),33,33);
+  liveries.forEach((_,i)=>add('plate'+i,360,236,()=>shell(i)));
+  for(const [,,r] of pulleys)for(let spin=0;spin<8;spin++){
+    const size=r+5;
+    add('wheel'+r+':'+spin,size*2,size*2,()=>pulley(spin*Math.PI*2/(r===20?56:48)*(r%3===0?1:-1),r,r===20),size,size)
   }
-  function part(g,which,clean=true){
-    if(!Object.prototype.hasOwnProperty.call(pieces,which))return;
-    layer(g,which+(clean?1:0),66,66,()=>pieces[which](clean),0,0,33,33)
-  }
-  function paint(g,s={}){
-    g.save();g.imageSmoothingEnabled=false;
-    const id=Number.isInteger(s.paint)&&liveries[s.paint]?s.paint:0;
-    layer(g,'plate'+id,360,236,()=>shell(id),0,0);
-    const spin=s.running?Math.floor((s.time||0)*22)%8:0;
-    for(const [x,y,r] of [[296,184,20],[60,189,15],[100,183,18],[144,193,12]]){
-      const size=r+5;
-      layer(g,'wheel'+r+':'+spin,size*2,size*2,()=>pulley(spin*Math.PI*2/(r===20?56:48)*(r%3===0?1:-1),r,r===20),x,y,size,size)
-    }
-    const fill=Math.round(Math.max(0,Math.min(1,s.fluid??.2))*20);
-    layer(g,'cool'+fill,48,25,()=>{
+  for(let fill=0;fill<=20;fill++){
+    add('cool'+fill,48,25,()=>{
       if(fill){
         R(1,21-fill,42,fill,0x166679);R(2,21-fill,39,fill,0x19aec0);
         R(4,21-fill,35,Math.ceil(fill*.7),0x38ddde);
@@ -347,7 +335,42 @@ const Bay=(()=>{
       }
       R(4,1,2,18,0x70adb1);R(7,1,1,11,0x537884);
       for(let i=0;i<5;i++)R(34,2+i*4,i%2?4:7,1,porcelain[4])
-    },180,180);
+    });
+  }
+  for(let i=0;i<2;i++)for(const on of [0,1]){
+    add('lead'+i+on,82,55,()=>clamps(i,on),-22,-64);
+    add('clip'+i+on,82,32,()=>clip(i,on),-258,-110)
+  }
+  function pixels({w,h,draw,a,b},img){
+    raster=new Uint32Array(img.data.buffer,img.data.byteOffset,w*h);
+    stride=w;originX=a;originY=b;draw();raster=null
+  }
+  function layer(g,name,x,y){
+    const sprite=sprites.get(name);
+    if(!sprite)return;
+    const {w,h,a,b}=sprite;
+    let c=cache.get(name);
+    if(!c){
+      c=typeof document==='undefined'?new g.canvas.constructor(w,h):document.createElement('canvas');
+      c.width=w;c.height=h;
+      const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);
+      pixels(sprite,img);
+      ctx.putImageData(img,0,0);cache.set(name,c)
+    }
+    g.drawImage(c,x-a,y-b)
+  }
+  // End engine painters
+  function part(g,which,clean=true){
+    if(['plug','cap','battery','filter'].includes(which))layer(g,which+(clean?1:0),0,0)
+  }
+  function paint(g,s={}){
+    g.save();g.imageSmoothingEnabled=false;
+    const id=Number.isInteger(s.paint)&&s.paint>=0&&s.paint<5?s.paint:0;
+    layer(g,'plate'+id,0,0);
+    const spin=s.running?Math.floor(Math.max(0,s.time||0)*22)%8:0;
+    for(const [x,y,r] of pulleys)layer(g,'wheel'+r+':'+spin,x,y);
+    const fill=Math.round(Math.max(0,Math.min(1,s.fluid??.2))*20);
+    layer(g,'cool'+fill,180,180);
     const put=(name,x,y,state)=>{
       if(state===1)return;
       g.save();g.translate(x,y);part(g,name,state===2);g.restore()
@@ -361,8 +384,8 @@ const Bay=(()=>{
     put('filter',300,126,s.filter);
     for(let i=0;i<2;i++){
       const cable=+(s.cables?.[i]??true),clipOn=+(s.clips?.[i]??true);
-      layer(g,'lead'+i+cable,82,55,()=>clamps(i,cable),0,0,-22,-64);
-      layer(g,'clip'+i+clipOn,82,32,()=>clip(i,clipOn),0,0,-258,-110)
+      layer(g,'lead'+i+cable,0,0);
+      layer(g,'clip'+i+clipOn,0,0)
     }
     if(s.cap??true)put('cap',236,193,2);
     g.restore()

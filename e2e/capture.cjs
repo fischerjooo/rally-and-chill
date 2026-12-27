@@ -166,6 +166,47 @@ async function openSeason(page) {
   await page.evaluate(()=>{Trip.data.full=true;setDirector(false);Trip.save();placeButtons()})
 }
 
+// Exercise the release atlas after an offline restart. Compare full boards
+// with the development painter, including every pulley, fluid and paint state.
+async function enginePixels(page) {
+  const source=fs.readFileSync('dist/bay.js','utf8')
+  await page.addScriptTag({content:'window.testBay=(()=>{'+source+';return Bay})()'})
+  const mismatch=await page.evaluate(()=>{
+    const board=()=>{
+      const c=document.createElement('canvas')
+      c.width=360;c.height=236
+      return c.getContext('2d',{willReadFrequently:true})
+    }
+    const a=board(),b=board()
+    function same(){
+      const pixels=g=>new Uint32Array(g.getImageData(0,0,360,236).data.buffer)
+      const x=pixels(a),y=pixels(b)
+      return x.every((v,i)=>v===y[i])
+    }
+    // A resize or an earlier RAF timestamp can precede the rev start.
+    testBay.paint(a,{running:true,time:0})
+    Bay.paint(b,{running:true,time:-.00042})
+    if(!same())return 'rev start'
+    for(let i=0;i<=20;i++){
+      const state={paint:i%5,fluid:i/20,running:true,time:(i+.1)/22,
+        cables:[i%2,!(i%2)],clips:[!(i%2),i%2],plugs:[i%3,1,2,0],
+        seated:[true,true,false,true],filter:i%3,battery:(i+1)%3,cap:i%2}
+      testBay.paint(a,state);Bay.paint(b,state)
+      if(!same())return 'frame '+i
+    }
+    for(const name of ['plug','cap','filter','battery'])for(const clean of [false,true]){
+      for(const [g,renderer] of [[a,testBay],[b,Bay]]){
+        g.clearRect(0,0,360,236)
+        g.save();g.translate(100,100);renderer.part(g,name,clean);g.restore()
+      }
+      if(!same())return name+' '+clean
+    }
+    delete window.testBay
+    return null
+  })
+  assert.equal(mismatch,null,'Engine pixels differ at '+mismatch)
+}
+
 async function desktop(browser, site) {
   const page = await browser.newPage({viewport:{width:1280, height:720}})
   const songs = []
@@ -744,6 +785,7 @@ async function mobile(browser, site) {
   assert(reload?.fromServiceWorker(), 'Offline document missed app cache')
   await ready(page)
   assert.equal(await bits(), 1, 'Offline reload lost repair')
+  await enginePixels(page)
   assert.equal(await page.evaluate(() => Radio.playing), false, 'Offline reload lost mute')
   await page.touchscreen.tap(22,210)
   assert.equal(await page.evaluate(() => Radio.playing), false, 'Tap overrode mute')

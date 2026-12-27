@@ -65,6 +65,12 @@ function build(out = '_site', env = process.env) {
     manifest.short_name = 'Rally & Chill β'+pr;
     fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
   }
+  const bay=path.join(out,'bay.js');
+  const engine=require('./engine-art.cjs')(fs.readFileSync(bay,'utf8'));
+  fs.writeFileSync(bay,engine.code);
+  fs.writeFileSync(path.join(out,'engine.png'),engine.png);
+  change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");
+  change('sw.js',"'horizons.webp'","'horizons.webp', 'engine.png'");
   // Preserve line breaks for automatic semicolon insertion. Only compact
   // template literals when the only two are our fixed GLSL programs.
   for (const file of fs.readdirSync(out).filter(f=>f.endsWith('.js'))) {
