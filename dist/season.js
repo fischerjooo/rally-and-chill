@@ -17,8 +17,9 @@ function createSeason(d) {
   const featured = () => d.season<3 ? -1 : [2,0,1,3][(d.season-3)%4];
   const sponsor = () => featured()>=0 && d.finishes[featured()]>=2 ? 2 : 0;
   // Count spending too. Only the existing retirement transaction pays it.
-  const tourTarget=250e9;
-  const tourBonus=()=>Number(d.season>=3&&d.cup===8&&d.tourCR>=tourTarget);
+  const targets=[250e9,2.5e12,25e12];
+  const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
+  const nextTour=()=>targets[tourBonus()];
   const award = () => canPrestige() ? 1+d.cup-requiredCups()+extra()+sponsor()+tourBonus()+(d.cup===8?2:0) : 0;
   const bonus = () => (1+.35*Math.sqrt(d.season)+.15*d.perks[0])*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
@@ -83,7 +84,9 @@ function createSeason(d) {
   function restore(s,int,num) {
     d.season=int(s.season,1e6);
     d.model=int(s.model,unlocked());
-    d.medals=int(s.medals,d.season*11);
+    // Legacy early retirement rights can add two extra cups in season
+    // three and one in season four. Preserve those medals across reload.
+    d.medals=int(s.medals,d.season*11+(d.season>=4?2:0)+(d.season>=5?1:0));
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
     d.trophies=int(s.trophies,d.season*8);
     d.best=num(s.best);
@@ -110,7 +113,7 @@ function createSeason(d) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,tourTarget,tourBonus},
+    legacy:{models,traits,perks,effects,limits,train,cost,bonus,select,unlocked,award,extra,featured,sponsor,nextTour,tourBonus},
     stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

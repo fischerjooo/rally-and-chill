@@ -69,3 +69,6 @@ Added is the historical drive payout, already credited. Crew ready is the total 
 
 ### S95 · From the road to Journey
 The road leads with the spendable wallet and current rate. The bar below belongs to the next goal. Lifetime earnings still determine unlocks and skill progress, even after spending. The first distance receipt links the new bolt to Rookie entry. Champion Journey highlights a pending stage claim first, then the sponsor or next season preview. A preview never retires a car.
+
+### S96 · Champion goals
+A pending stage takes priority. After the sponsor, Journey shows the tracked stage and how many clears earn the next medal, up to nine clears. The next season earnings goal then takes that space. View NG+ shows the season reward independently. The thresholds use season CR earned, including purchases. No CR is deducted. An eight-cup World Tour gives up to three income medals at the existing retirement confirmation. The wallet and season counter still reset only under the existing reset rules.

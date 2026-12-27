@@ -446,3 +446,68 @@ test('the road names the champion action and a banked stage takes priority over 
   g.button('Claim stage');
   assert.equal(g.Trip.data.season,3)
 });
+
+test('extended World Tour rewards spent season CR without charging or retiring early',()=>{
+  for(const [i,limit] of [250e9,2.5e12,25e12].entries()){
+    const g=game({data:{season:3,cup:8,won:true,earned:4e14,tourCR:limit-1,wallet:0,finishes:[9,0,2],medals:3}});
+    const t=g.Trip;
+    assert.equal(t.legacy.tourBonus(),i);
+    assert.equal(t.legacy.nextTour(),limit);
+    t.credit(1,true);
+    assert.equal(t.legacy.award(),9+i);
+    assert.equal(t.data.wallet,1);
+    assert(t.save());
+    const r=g.reload().Trip;
+    assert.equal(r.legacy.tourBonus(),i+1);
+    assert.equal(r.data.medals,3);
+    assert(r.prestige());
+    assert.equal(r.data.medals,12+i);
+    assert(!r.prestige());
+    assert.equal(r.legacy.tourBonus(),0)
+  }
+});
+
+test('extended rewards neither leak into earlier cups nor erase old retirement rights',()=>{
+  for(const [season,cup] of [[0,8],[2,8],[3,7],[4,7]]){
+    const t=game({data:{season,cup,earned:4e14,tourCR:4e14}}).Trip;
+    assert.equal(t.legacy.tourBonus(),0)
+  }
+  const g=game({data:{format:2,season:3,cup:8,won:true,earned:4e14,tourCR:4e14,finishes:[9,0,2],medals:33,early:true}});
+  const t=g.Trip,award=t.legacy.award();
+  assert.equal(award,13);
+  assert.equal(t.legacy.nextTour(),undefined);
+  assert.equal(t.legacy.tourBonus(),3);
+  assert(t.prestige());
+  assert.equal(g.reload().Trip.data.medals,33+award)
+});
+
+test('a cleared sponsor points to the next medal without switching stages or paying early',()=>{
+  for(const clears of [2,5,8,9]){
+    const g=game({data:{season:3,cup:8,won:true,earned:4e14,tourCR:3e12,finishes:[clears-2,0,2],stage:0}});
+    const t=g.Trip,award=t.legacy.award();
+    g.placeButtons();click(g,'Jobs and earnings');
+    const hint=g.button('Preview Proto')['aria-description'];
+    assert.match(hint,clears===9?/22t CR for \+1 NG\+ medal/:/1 stage for \+1 NG\+ medal/);
+    assert.equal(t.data.stage,0);
+    t.stages.advance(0,8);g.placeButtons();
+    click(g,'Claim stage');
+    assert.equal(t.legacy.award(),award+Number(clears<9));
+    assert.equal(t.data.medals,0)
+  }
+});
+
+test('a failed extended payout keeps the complete career and allows one retry',()=>{
+  const g=game({data:{format:2,season:3,cup:8,won:true,tourCR:25e12,earned:25e12,wallet:7,finishes:[9,0,2],medals:1}});
+  const t=g.Trip,storage=g.window.localStorage,write=storage.setItem;
+  assert(t.save());
+  const saved=g.saved();
+  storage.setItem=()=>{throw Error('quota')};
+  assert(!t.prestige());
+  assert.deepEqual(g.saved(),saved);
+  assert.equal(t.legacy.award(),11);
+  assert.equal(t.data.wallet,7);
+  storage.setItem=write;
+  assert(t.prestige());
+  assert(!t.prestige());
+  assert.equal(g.reload().Trip.data.medals,12)
+});
