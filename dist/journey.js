@@ -183,12 +183,18 @@ const Trip=(()=>{
   const eligible=()=>career.has('cups')&&data.cup<series.length&&targets().every(([,a,b])=>a>=b);
   function promote(){
     if(!eligible())return false;
-    const goal=targets();data.bolts-=goal[3][2];data.wallet-=goal[4][2];
-    data.cup++;career.finish();if(typeof fitCar==='function')fitCar(true);
+    const goal=targets(),{wallet,bolts,cup,won,finishTime}=data;
+    data.bolts-=goal[3][2];data.wallet-=goal[4][2];
+    data.cup++;career.finish();
+    if(!saveChange()){
+      Object.assign(data,{wallet,bolts,cup,won,finishTime});
+      return false
+    }
+    if(typeof fitCar==='function')fitCar(true);
     show(career.prize(),'#ffda89',4);
     notice.plate=data.cup;
     document.getElementById('receipt').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
-    save();return true
+    return true
   }
   // Compute both thresholds once in centilitres. Keep the tank itself
   // unrounded so short drives and offline consumption still accumulate.

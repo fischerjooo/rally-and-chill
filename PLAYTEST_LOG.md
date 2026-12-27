@@ -2210,3 +2210,14 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S104 investigate FM repeat input with controlled timing and separate intentional presses from accidental repeats. Keep the 430 ms input sample and late wealth open.
 
 **Checkpoint** 103 passes and 165 improvements including inherited work pending independent review, green validation and public replay.
+
+### S104 · Cup purchase integrity
+
+- **High severity, reproduced in disposable saves** A quota exception during Club or World Tour promotion still charged CR and bolts in memory and awarded a plate. Final promotion even showed Champion and recorded a finish before persistence. No actual player loss reported.
+- **166** Use the existing transactional save path. On rejection restore exact balances, Cup, win flag and finish time. Fit the car, present the plate and announce success only on acceptance. Keep session-only guest play. No change to prices, progression or save format.
+- **Evidence** Before and after on 320×568 touch and 1280×720 mouse. Entered Garage → Journey → Rally cups with two and 32 prints. Blocked writes during Buy cup, then restored writes, retried and reloaded. Failed purchases now stay on Cups with retry guidance, Club stays at five bolts and Legend at 62. Both retries leave two bolts. Paired pre104 and post104 captures. Fresh engine purchase and reload passed at both widths.
+- **Regression** Both failure tests returned true before the fix. Check fractional CR, previous durable state, repeat rejection, finish time, guest play and stale-tab protection. Live earnings vary while browsing, exact prices checked in controlled runtime. Human comprehension unverified.
+- **Quality scores** FI 8.7 · VB 8.9 · AD 8.8 · UI 8.2 · UX 8.0 · CG 8.6 · FF 8.3 · GF 8.5 · AN 8.3 · RS 8.3 · ID 8.3 · PR 8.3 · EC 7.9 · LT 8.1 · MO 8.5 · DE 8.5 · AC 8.7 · PE U · ST 8.8 · OP 8.2. Carried forward. Physical devices, assistive speech and human listening tests unverified.
+- **Next** S105 measure FM repeat timing and compare deliberate and repeated gestures. Keep late wealth and input latency under review.
+
+**Checkpoint** 104 passes and 166 improvements including inherited work pending independent review, green validation and public replay.
