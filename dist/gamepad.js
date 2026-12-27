@@ -207,6 +207,7 @@ const GamepadInput=(()=>{
     for(const pad of pads){
       if(!pad||pad.connected===false||pad.mapping!=='standard'||owner!==null&&owner!==pad.index)continue;
       const p=read(pad),idle=!(p.mask||p.x||p.y||p.rx||p.ry||p.gas||p.brake);
+      if(typeof RallyApp!=='undefined'&&RallyApp?.pad?.(p.mask,idle)){cancel();blocked=true;return}
       if(owner===null){
         if(idle){seen.add(pad.index);continue}
         owner=pad.index;

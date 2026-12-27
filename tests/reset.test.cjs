@@ -28,7 +28,7 @@ test('ascension stays hidden until Club, then shows the first car before the thi
   assert(!ids(fresh).includes('Ascension'));
   const g=game({data:{cup:2,km:14}});
   g.placeButtons();tap(g,settings,'Ascension','Locked Club Hatch');
-  assert(ids(g).includes('View cup goals'));
+  assert(ids(g).includes('View milestone details'));
   assert(!ids(g).includes('Review New Game+'));
   tap(g,'Back to drive','Open quests','New Game+');
   assert(!g.Trip.canPrestige()&&!g.Trip.data.model);

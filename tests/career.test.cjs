@@ -653,7 +653,7 @@ test('veteran Journey separates pending rewards and Cup shortfall from a reset p
     claim.click();claim.click();
     assert.equal(d.wallet,37700000+cr);assert.equal(d.bolts,26);
     assert.equal(d.cup,6);assert.equal(d.season,0);
-    g.button('View cup requirements');
+    g.button(t.series[6]+' requirements');
     assert.equal(g.reload().Trip.data.bolts,26)
   }
 });
@@ -759,5 +759,21 @@ test('Quests, Tasks and Milestones stay in place and distinguish rewards from Cu
     }
     g.button('Tasks').click();g.button('Claim distance').click();
     assert.equal(t.data.bolts,1);assert.equal(t.data.cup,1)
+  }
+});
+
+test('collection links name the actual milestone and a champion has no fictitious next entry',()=>{
+  for(const cup of [0,1,8]){
+    const g=game({width:320,height:568,data:{full:true,cup,won:cup===8,season:cup===8?3:0,
+      km:900,earned:5e7,crate:22,haul:360000,trips:102,jobs:[40,20,11],progress:[999,999],level:[22,11]}});
+    g.placeButtons();g.button('Open quests').click();
+    if(cup===8)g.button('view finish');
+    else{
+      g.button('Collect all').click();
+      g.button((cup?'club':'rookie')+' requirements').click();
+      assert.equal(g.button('Milestones')['aria-current'],'page')
+    }
+    for(const b of g.window.document.getElementById('controls').children)
+      assert.doesNotMatch(b.title,/view cups?|view jobs|view tour|undefined/i)
   }
 });

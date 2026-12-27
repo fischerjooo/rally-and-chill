@@ -881,5 +881,5 @@ const Pit=(()=>{
     if(!drag&&!rev&&key()!==stamp)placeButtons();
     compose(true,now)
   }
-  return {open,layout,attach,draw,change,path,rpmTime}
+  return {open,layout,attach,draw,change,path,rpmTime,busy:()=>!!(drag||rev)}
 })();
