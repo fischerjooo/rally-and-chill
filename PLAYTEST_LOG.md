@@ -2175,3 +2175,5 @@ This review does not advance the numbered playthrough or improvement count.
 - **Next** S101 examine the quiet post-bolt stretch and whether the existing Garage cue can guide a useful purchase without more prompts. Preserve the road view and the option to save. Human comprehension unverified.
 
 **Checkpoint** 100 passes and 160 improvements including inherited work pending independent review, green validation and public replay.
+
+**S100 release correction** PR #181 passed review and Validate 52063706703. Main 367690c failed 52064664036 at the second desktop promotion. The scripted back-to-back clicks could fall inside the intentional 480 ms repeat guard. Pages skipped release and v1.13.167 remained public. Wait for that guard to expire before deliberate consecutive purchases with a bounded timeout. Keep every purchase assertion and also require a 100 ms repeat to preserve balances and a 500 ms follow-up to buy exactly once. No gameplay change or additional pass counted.

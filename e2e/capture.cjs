@@ -350,6 +350,9 @@ async function desktop(browser, site) {
   await page.waitForFunction(() => Trip.stages.count()===1)
   await click('Rally cups')
   for(let n=1;n<=3;n++){
+    // Each promotion is a deliberate purchase on the same surface.
+    // Wait out the guard measured from the previous accepted pointer event.
+    if(n>1)await page.waitForFunction(()=>performance.now()>=reviewUntil,null,{timeout:3000})
     await click('Buy cup')
     assert.equal(await page.evaluate(()=>Trip.data.cup),n)
     if(n===2){
