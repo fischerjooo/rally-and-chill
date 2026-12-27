@@ -278,8 +278,13 @@ function createCareer(d,saveChange){
         return fund('job'+j,'Job  +1 bolt +'+t.fmt(t.reward(j))+' CR',pending||'Claim to bank the bolt','claim job',()=>t.claim(j));
       if(pending)return fund('trips',pending,'Returns in '+Math.ceil(d.left)+'s','view crew',visit=>visit(3))
     }
-    if(i===1&&(!clubPrints||d.trips)&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip)
-      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',visit=>{d.skillTip=true;visit(1,0)},'pick a skill');
+    if(i===1&&(!clubPrints||d.trips)&&has('skills')&&!d.season&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip){
+      const view=visit=>{d.skillTip=true;visit(1,0)};
+      if(clubPrints&&d.bolts>=fee&&d.wallet<price)
+        return item('skill','Club fund',d.wallet,price,'CR','Save '+Math.ceil(price-d.wallet)+' more CR',
+          'Torque  •  1 point, no CR','view skills',view,'Club fund');
+      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',view,'pick a skill')
+    }
     if(!i&&d.km<1&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'medals','spend medals or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
     const trips=target[2][2],prints=target[1][2],km=target[0][2];

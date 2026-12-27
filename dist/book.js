@@ -454,6 +454,10 @@ const Book=(()=>{
         'Away '+percent(rate)+(rate<1?' to '+percent(min(1,rate+.07)):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
       const descs=['+16% income per level','wider perfect photo zone',preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
+      if(d.cup===1&&!d.season&&points&&tree[0]<T.caps[0]){
+        const cruise=T.rate()/(d.boost>0?T.surge():1);
+        descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
+      }
       const depth=skillRows(),strip=26;
       if(skill>=depth*3)skill=0;
       text(points+(points===1?' point':' points'),X,top+6,13,green,mw*.34);
