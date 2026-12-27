@@ -25,6 +25,12 @@ Tap the **small car on the dashboard** to inspect a repair. Green means healthy.
 
 Follow the arrows. A short swipe turns the wrench, and spares snap into place when you drag them across a marked socket. Hold the coolant bottle until the gauge fills. For the engine test, hold to rev and release anywhere in the green band. You can retry a miss and keep completed steps. Finish all five types of repair to unlock a crew that earns kits while you drive.
 
+## Choose a road
+
+Open **Garage → Map** at 6 km of exploration. The green flag marks your drive. Tap a postcard to preview it. Stars on the card are already yours. The gold bar tracks the next star and the income estimate shows how much it would add at your current setup. If you still need a second Club photo, follow the camera symbol instead.
+
+**Pin** stays on that road. Wait for the camera cue before taking the Club photo. **Auto tour** continues from the current road to the next unlocked stop. Close the Map to leave your drive unchanged.
+
 ## Music on the road
 
 The drive opens with **Velocity Drift**. If your browser holds the music, tap the road or press a driving key. The title menu has sound and pause controls from the first drive. **M** toggles audio.

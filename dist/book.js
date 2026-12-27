@@ -7,6 +7,65 @@ function panorama(i,x,y,w,h,drift=0){
   const sw=min(a,b*w/h),sh=sw*h/w;
   ui.drawImage(skyAtlas,(park?1264:0)+(a-sw)*(.5+.32*drift),(i?772+318*(i-(park?6:1)):0)+(b-sh)*.5,sw,sh,x,y,w,h)
 }
+// Keep ten small landscapes, never a copy per frame or viewport. The same
+// postcard travels from the route picker to the on-road pin acknowledgement.
+const routeCard=(()=>{
+  const prints=[];
+  function paint(i){
+    const c=canvas(224,88),g=c.getContext('2d');
+    const [sky,haze,ground,light]=[
+      ['#58365e','#ffab65','#693b51','#ffe28c'],['#352953','#f88a68','#1c3940','#ffd788'],
+      ['#873c4d','#ffc470','#a34a3d','#ffdf90'],['#62518e','#f99968','#b55d54','#ffdb85'],
+      ['#161947','#ed699d','#271b42','#80eaff'],['#1d1234','#7c50d4','#251345','#ee9aff'],
+      ['#1772a1','#ffbc84','#126790','#ffef96'],['#455995','#ebc3cf','#909cca','#f6f5ff'],
+      ['#9f5397','#ffccac','#903e70','#ffadc8'],['#102445','#36debb','#174054','#87ffd2']
+    ][i];
+    const fade=g.createLinearGradient(0,0,0,62);
+    fade.addColorStop(0,sky);fade.addColorStop(1,haze);
+    const box=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(floor(x),floor(y),w,h)};
+    const disc=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+    box(0,0,224,88,fade);
+    disc(146,33,i===4?7:15,light);
+    for(let x=0;x<224;x++){
+      const peak=16*Math.abs(sin(x*.043+i))+9*Math.abs(sin(x*.123));
+      box(x,29+peak,1,34,i===7?'#ebebff':sky+'80');
+      if(i===9)box(x,10+6*sin(x*.066),1,18,light+'5a')
+    }
+    box(0,56,224,32,ground);
+    for(let n=0;n<28;n++){
+      const x=8*n,h=9+floor(rand(n+11)*27);
+      if(i===4){
+        box(x,58-h,9,h,ground);
+        for(let y=61-h;y<55;y+=5)box(x+2,y,4,2,rand(y+x)>.5?light:haze)
+      }else if(i===2||i===0){
+        const top=i===2?27+floor(rand(floor(n/4))*24):49+sin(n*.5)*6;
+        box(x,top,9,60-top,ground);box(x,top,9,2,haze)
+      }else if(i===6||i===9){
+        box(x,57+rand(n)*21,6,1,light+'99')
+      }else if(i===1||i===7||i===8){
+        box(x,59-h,2,h,'#28223e');
+        if(i===8)disc(x,54-h,9,n%2?light:'#ea77aa');
+        else for(let y=0;y<h;y++)box(x-y*.23,55-h+y,1+floor(y*.46),1,i===7?'#34325d':'#122c35')
+      }else if(i===3){
+        box(x,48+8*sin(n*.28),9,18,ground);if(n%8===1){box(x,31,3,26,sky);box(x-4,40,11,3,sky);box(x-4,34,2,7,sky)}
+      }
+    }
+    if(i===5)for(let j=0;j<6;j++){
+      disc(122,61,95-15*j,j%2?light:ground)
+    }
+    for(let y=0;y<34;y++){
+      const mid=119-1.4*y+9*sin(y*.13),w=5+y*2;
+      box(mid-w,54+y,w*2,1,'#1b172d');
+      box(mid+w,54+y,3,1,light);box(mid-w,54+y,2,1,haze);
+      if(y%9<5)box(mid,54+y,2,1,'#fff5d9')
+    }
+    return c
+  }
+  return (i,x,y,w,h)=>{
+    const c=prints[i]||=paint(i),sw=min(224,88*w/h),sh=sw*h/w;
+    ui.drawImage(c,(224-sw)*.55,(88-sh)*.56,sw,sh,x,y,w,h)
+  }
+})();
 const Book=(()=>{
   let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
@@ -40,8 +99,7 @@ const Book=(()=>{
   const skillRows=()=>min(4,1+Math.ceil((d.tree.findLastIndex(Boolean)+1)/3));
   const catalog=()=>tab===0?parts().length:
     tab===1?2*skillRows()+1:
-    tab===3&&!C.has('shop')?2:tab===6?routes().length:
-    tab===4?routes().length:tab===5?perPage:
+    tab===3&&!C.has('shop')?2:tab===6||tab===4?routes().length:tab===5?perPage:
     tab===7?1+2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const percent=n=>Math.round(n*1000)/10+'%';
@@ -58,7 +116,7 @@ const Book=(()=>{
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=portrait&&!flat&&(tab===1||(tab===4||tab===6)&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
@@ -220,7 +278,7 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const title=tab===2?League.title():tab===4?drive.auto?'Auto tour':'Pinned':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
+      const title=tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Pinned':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
       const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
       money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
@@ -608,25 +666,67 @@ const Book=(()=>{
       }else if(!browse)action('collect','send recon',()=>T.send(0),true,null,'Dispatch recon')
     }else if(tab===4){
       const scenes=routes(),name=drive.places[road],here=drive.scene===road;
+      // Keep mounted controls stable across star thresholds and automatic photos.
+      const describeRoute=(button,read)=>{
+        const refresh=()=>{
+          const label=read();
+          if(button.routeLabel!==label)button.setAttribute('aria-description',button.routeLabel=label)
+        };
+        button.refreshRoute=refresh;
+        button.addEventListener('focus',refresh);
+        refresh()
+      };
+      const cols=flat&&count>8?3:count<2?1:2,nrows=Math.ceil(count/cols);
+      const club=C.clubView(),seconds=d.visits[road],grade=T.grade(seconds);
+      const benefit=()=>'+'+T.dec(T.starGain())+' base CR/s';
+      const hint=(spoken=false)=>road===C.clubView()?'Take Club photo 2 here':T.grade(d.visits[road])<3?
+        (spoken?progress()+' driving here':'Drive '+timeText(Math.ceil(C.remaining(d.visits[road])))+' here')+'  •  '+benefit():'All 3 stars earned';
       for(let n=0;n<count;n++){
-        const i=scenes[n],current=drive.scene===i;
-        entry(cell(n),'pick'+i,drive.places[i],'peak',()=>{road=i},road===i,color,(x,cy,size)=>{
-          if(current)pic('flag',x,cy-size/2,size,green);
-          else landscape(i,x,cy,size)
-        });
+        const i=scenes[n],current=drive.scene===i,selected=road===i;
+        const R=rows(n,nrows,cols),[u,v,,b]=R;
+        if(n===count-1&&count%cols===1&&cols===2)R[2]=mw;
+        const width=R[2],on=hit('pick'+i,drive.places[i],R,()=>{road=i});
+        const stars=T.grade(d.visits[i]);
         if(!draw){
-          const b=buttons.at(-1);
-          b.setAttribute('aria-pressed',road===i);
-          if(current)b.setAttribute('aria-current','location')
+          const button=buttons.at(-1);
+          button.setAttribute('aria-pressed',selected);
+          describeRoute(button,()=>T.grade(d.visits[i])+' of 3 stars. '+(i===C.clubView()?'Club photo 2. ':'')+progress(d.visits[i]));
+          if(current)button.setAttribute('aria-current','location');
+          continue
+        }
+        const rim=selected?color:on?white:edge;
+        box(u,v,width,b,rim);
+        const inset=selected||on?3:1,caption=min(23,max(16,b*.28));
+        routeCard(i,u+inset,v+inset,width-2*inset,b-2*inset);
+        box(u+inset,v+b-caption-inset,width-2*inset,caption,selected?'#10182fe8':'#120e22db');
+        text(drive.places[i],u+width/2,v+b-inset-caption/2-6,width<120?11:13,selected?color:white,width-10,.5);
+        if(current||i===club){
+          box(u+4,v+4,19,17,dark);pic(current?'flag':'camera',u+6,v+5,14,current?green:gold)
+        }
+        if(stars){
+          box(u+width-5-stars*13,v+4,stars*13+1,15,dark);
+          for(let j=0;j<stars;j++)pic('star',u+width-17-j*13,v+5,12,gold)
         }
       }
-      const tip=()=>road===C.clubView()?'Photo here for Club print 2':here&&!drive.auto?'Tour next  •  '+drive.places[nextRoad()]:here&&T.grade(d.visits[road])?C.nextSceneHint():'';
-      mastery(name,d.visits[road],here?green:color,tip()||'Stars boost CR on all roads');
+      const tour='Auto tour  •  '+drive.places[nextRoad()];
+      const line=here?drive.auto?'Touring':'Pinned':'Preview';
+      const extra=road===club?(here&&!drive.auto?'Back to drive for the camera':'Pin for the camera cue'):
+        !drive.auto?tour:grade===3?C.nextSceneHint()||'Stars kept on every drive':
+        here?'Stay to earn the next star':'Pin to stay on this road';
+      desc(line+'  •  '+name,hint(),extra,here?green:color);
+      if(grade<3&&road!==club){
+        const from=[0,60,300][grade];
+        bar(ix,by-5,iw,(seconds-from)/(seconds-from+C.remaining(seconds)),gold)
+      }
       const setRoute=i=>{
         if(!T.pin(i))return;
-        if(i===C.clubView())T.aimCamera();
-        const status=(i<0?'Auto tour  •  ':'Pinned ')+drive.places[drive.scene];
-        if(performance.now()>=T.notice.until)T.show(status,color,1.6);
+        const photo=i===C.clubView();
+        if(photo)T.aimCamera();
+        const status=i<0?tour:'Pinned '+name+'\n'+(photo?'Watch for the camera cue':hint());
+        if(T.notice.road!=null||performance.now()>=T.notice.until){
+          T.show(status,color,2.5);
+          T.notice.road=drive.scene
+        }
         document.getElementById('receipt').textContent=status;
         go()
       };
@@ -634,9 +734,8 @@ const Book=(()=>{
       else action('pin',here?'Stay here':'Pin '+name,()=>setRoute(road),true,
         drive.auto?null:['tour','Auto tour',()=>setRoute(-1),green,false,'Auto tour'],(here?'Stay here — ':'')+'Pin '+name);
       if(!draw){
-        const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',
-          (drive.auto?'Auto tour':'Pinned')+' · '+drive.places[drive.scene]+'. '+progress()+'. Each star adds 2.5% to the journal bonus on all roads. '+tip());
-        describe();b.addEventListener('focus',describe)
+        describeRoute(buttons.at(-1),()=>(drive.auto?'Auto tour':'Pinned')+' · '+drive.places[drive.scene]+'. '+hint(true));
+        if(!drive.auto&&!here)buttons.at(-2).setAttribute('aria-description',tour)
       }
     }else if(tab===5){
       const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=songs?null:stations();
@@ -882,6 +981,14 @@ const Book=(()=>{
     }
   }
   function mount(){drag=null;lastKey=signature();compose(false)}
-  function draw(){if(lastKey!==signature())placeButtons();compose(true)}
+  let describedAt=-1;
+  function draw(){
+    if(lastKey!==signature())placeButtons();
+    if(tab===4&&describedAt!==floor(drive.time)){
+      describedAt=floor(drive.time);
+      for(const b of buttons)b.refreshRoute?.()
+    }
+    compose(true)
+  }
   return {open,cycle,part:()=>part,buttons:mount,draw,reset,tab:()=>tab,layout}
 })();

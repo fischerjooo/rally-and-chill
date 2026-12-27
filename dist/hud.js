@@ -458,7 +458,7 @@ function money(r,y,maxW,mini=false,heading){
     icon('skills',r-maxW,ty,12,lavender);
     type(pts,r-maxW+16,ty,12,lavender,maxW*.38-16)
   }
-  if((Trip.notice.away||Trip.notice.scenic||Trip.fitted.star)&&performance.now()<Trip.notice.until)return;
+  if((Trip.notice.away||Trip.notice.scenic||Trip.notice.road!=null||Trip.fitted.star)&&performance.now()<Trip.notice.until)return;
   if(hidden||screenMode||Trip.notice.camera?.first&&Trip.notice.camera.until>performance.now()||firstPayout()||!Trip.career.tab(2))return;
   const goal=Trip.career.hud(),line=goal.label+' >';
   rect(r-maxW-5,ty+16,maxW+10,23,'#100c22df');
@@ -537,6 +537,10 @@ function toast(now,x,y,w){
     const [line,hint]=str.split('\n');
     if(hint)y=min(y,hh-mb-46);
     rect(x-b/2,y-9,b,hint?51:32,'#140f20e6');
+    if(Trip.notice.road!=null&&b>200){
+      routeCard(Trip.notice.road,x-b/2+3,y-6,49,hint?45:26);
+      x+=26;b-=52
+    }
     if(Trip.notice.scenic){
       icon('star',x-b/2+5,y-1,16,gold);
       x+=10;b-=20

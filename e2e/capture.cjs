@@ -332,6 +332,16 @@ async function desktop(browser, site) {
     }, i + 1)
     await capture(page, site, 'Routes', 'stage-' + (i+1), title)
   }
+  // Exercise the two packed scripts together with the real route picker.
+  // Previewing a different road must leave the last pinned scene intact.
+  await button(page,'Garage').click()
+  await button(page,'routes').click()
+  await button(page,'pine forest').click()
+  assert.equal(await button(page,'pine forest').getAttribute('aria-pressed'),'true')
+  assert.equal(await button(page,'aurora fjord').getAttribute('aria-current'),'location')
+  await capture(page,site,'Routes','preview','Map · preview before pinning')
+  await button(page,'Back to drive').click()
+  assert.deepEqual(await page.evaluate(()=>[drive.scene,Trip.data.pin]),[9,9])
   // The simulation earns all eight cups without a seed. Here we exercise
   // each control around a season boundary without driving for hours.
   await page.evaluate(() => {

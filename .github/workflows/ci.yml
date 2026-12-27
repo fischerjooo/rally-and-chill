@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
       - run: npm run build
@@ -36,10 +37,8 @@ jobs:
       - name: Simulate timed Rally runs and compare careers
         run: node scripts/sprint-playtest.cjs > artifacts/rally.json
       - run: node e2e/fixture.cjs
-      - name: Install browser test runner
-        run: |
-          npm ci --ignore-scripts
-          npx playwright install --with-deps chromium
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
       - name: Play the rally, check offline installation and capture responsive views
         run: npm run e2e
       - name: Keep browser and performance reports
