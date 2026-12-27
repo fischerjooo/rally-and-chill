@@ -764,7 +764,7 @@ test('Night City lamp supports clear the tunnel mouth before their halos brighte
       return box.apply(this,arguments)
     };
     L.halo=function(x,y,z,r,c){
-      if(r===1.31)halos.push([z,c[0]]);
+      if(r===2.48)halos.push([z,c[0]]);
       return halo.apply(this,arguments)
     };
     roadCourse(B,new Mesh(),L,courseCamera(lens(0,0,true)));
@@ -773,6 +773,7 @@ test('Night City lamp supports clear the tunnel mouth before their halos brighte
   const a=lamps(.35),b=lamps(1);
   assert(a.poles.length>0&&a.halos.length>0);
   assert.deepEqual(a.poles,a.arms);
+  assert(a.halos.every(([z])=>a.poles.some(([v])=>v===z)));
   assert(a.poles.every(([z,cover])=>z< -6&&cover===1));
   for(const [z,r] of a.halos)near(r,b.halos.find(([v])=>v===z)[1]*.35);
 });
