@@ -241,7 +241,7 @@ function button(label,x,y,w,h,action,id){
     ev.stopPropagation();
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     if(repeatedReview(ev))return;
-    if((id==='cupGuide'||id==='cup'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
+    if((id==='garage'&&earlyEngine()||id==='cupGuide'||id==='cup'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&drive.pause)&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -297,6 +297,11 @@ function firstPayout(){
   const d=Trip.data;
   return !d.jobs[0]&&!d.season&&!d.cup&&!d.full&&!Trip.career.has('camera')&&Trip.claimable(0)
 }
+function earlyEngine(){
+  const d=Trip.data;
+  return d.level[0]===1&&d.jobs[0]===1&&!d.cup&&!d.season&&!d.full&&
+    !Trip.career.has('camera')&&!d.level.some((n,i)=>i&&n)&&Trip.can(0)
+}
 function homeBoxes(){
   // Keep the flag, workshop and condition car together. The same rectangles
   // drive tab order, touch hit tests, hover feedback and the pixel artwork.
@@ -324,7 +329,7 @@ function homeBoxes(){
   if(first&&C.tab(0)&&Trip.can(0))add('Buy engine','fit',min(215,space),()=>{
     if(!Trip.data.level[0]&&Trip.buy(0))placeButtons()
   });
-  else if(C.tab(0))add('Garage','garage',slot,()=>Book.open(0));
+  else if(C.tab(0))add('Garage','garage',earlyEngine()?min(214,space):slot,()=>Book.open(0));
   if(firstPayout())add('Claim bolt','firstBolt',min(185,right-x-101),()=>{
     if(firstPayout()&&Trip.claim(0))placeButtons()
   });
@@ -352,7 +357,7 @@ function homeBoxes(){
   },'cargo']);
   return items
 }
-const controlKey=boxes=>boxes.map(b=>b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
+const controlKey=boxes=>boxes.map(b=>b[6]==='garage'&&b[3]>54?'garage.wide':b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
 let roadKeys='',newBadge=null;
 function nameJourney(b,goal){
   const name='Journey • '+goal.label;
@@ -382,6 +387,7 @@ function placeButtons(){
       if(b[6]==='cash')nameJourney(buttons.at(-1),Trip.career.hud());
       if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',Trip.notice.away.pending+' ready to collect')
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
+      if(b[6]==='garage'&&earlyEngine())buttons.at(-1).setAttribute('aria-description','Review engine. '+Trip.cost(0)+' credits. +'+Trip.dec(Trip.gain(0))+' credits per second.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +0.65 credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
     });
@@ -795,6 +801,14 @@ function home(now){
         icon('star',cx-11,cy-27-lift,12*(1-f),gold);
         icon('star',cx+5,cy-21-2*lift,9*(1-f),cyan)
       }
+    }
+    if(key==='garage'&&earlyEngine()){
+      shadow(false);
+      rect(x,cy-22,w,44,hover?'#352640':'#151120ef');
+      icon('garage',x+10,cy-11,22,green);
+      type('Review engine >',x+40,cy-16,14,white,w-48);
+      type(Trip.cost(0)+' CR  +'+Trip.dec(Trip.gain(0))+' CR/s',x+40,cy+3,12,green,w-48);
+      shadow();continue
     }
     if(key==='fit'||key==='firstBolt'){
       const job=key==='firstBolt';
