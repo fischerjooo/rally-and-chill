@@ -14,3 +14,9 @@ test('keep multiline literals, notices and block comments intact',()=>{
   for(const s of ["const gl=`a;\n  b;`", "/* note;\n*/\nx()", "// @license MIT\nx()", "const s='a"+String.fromCharCode(92)+"\n  b'"])
     assert.equal(compact(s),s);
 });
+
+test('separator compaction preserves operators, literals and shader directives',()=>{
+  assert.equal(compact("x = [ a , b ];"),"x=[a,b];");
+  for(const line of ["x = 'a , b';","x = /a , b/;","x + +y","const VERTEX=`#define X ( 1 )`"])
+    assert.equal(compact(line,'motor.js'),line)
+});

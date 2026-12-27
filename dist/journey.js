@@ -143,7 +143,7 @@ const Trip=(()=>{
   const reward=i=>Math.ceil(baseRate()*[27,16,24][i]*(1+Math.min(50,data.jobs[i])*.075)*payout());
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -165,8 +165,8 @@ const Trip=(()=>{
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*torque(s[0]);
     return car*radio
   }
-  function baseRate(fm){
-    const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery();
+  function baseRate(fm,points=mastery()){
+    const journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*points;
     return motor(data.level,fm)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranPercent()/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
   // A cup lasts for the season. A promotion fits a new race plate and
@@ -583,7 +583,17 @@ const Trip=(()=>{
     travel(dt,km);
     const rally=Rally.running();
     if(!rally)readBend(dt);
-    data.visits[visible()]+=dt;data.air[data.station]+=dt;
+    const now=performance.now();
+    if(now>fitted.until)fitted.finish=fitted.star=null;
+    const road=visible(),before=grade(data.visits[road]);
+    const starsWon=grade(data.visits[road]+=dt)-before;
+    data.air[data.station]+=dt;
+    // Compare the same setup without the route gain. Exclude Boost, fuel
+    // and wear, and hold simultaneous station progress constant.
+    if(starsWon&&driving()&&!rally){
+      fitted.star=drive.places[road]+' star  +'+dec(baseRate()-baseRate(undefined,mastery()-starsWon))+' base CR/s';
+      if(!fitted.finish)fitted.until=now+6000
+    }
     const over=Math.min(dt,data.boost);
     const value=driveIncome(dt,over,false,fuelKm);
     credit(value);dispatch(dt);
@@ -592,7 +602,8 @@ const Trip=(()=>{
     if(test&&driving()&&!rally){
       test.cr+=value;
       if((test.km+=km)>=1){
-        if(performance.now()>=notice.until)show('1 km  •  earned '+fmt(test.cr)+' CR');
+        fitted.finish='1 km  •  earned '+fmt(test.cr)+' CR';
+        if(!fitted.star)fitted.until=now+6000;
         fitted.test=null
       }
     }
@@ -613,6 +624,12 @@ const Trip=(()=>{
       data.service=0;
       // Preserve the entry fee once all other cup conditions are met.
       if(can(data.target)&&(!eligible()||data.wallet-cost(data.target)>=targets()[4][2]))buy(data.target,true)
+    }
+    if((fitted.star||fitted.finish)&&driving()&&!rally&&now>=notice.until){
+      show([fitted.star,fitted.finish].filter(Boolean).join('\n'));
+      $('receipt').textContent=notice.text;
+      if(fitted.star)notice.scenic=now+720;
+      fitted.star=fitted.finish=null
     }
     if((saveAt+=dt)>5){saveAt=0;save()}
   }
@@ -755,7 +772,7 @@ const Trip=(()=>{
   }
   function restore(candidate){
     if(loadedAt)return;
-    fitted.i=-1;fitted.test=null;
+    fitted.i=-1;fitted.star=fitted.finish=fitted.test=null;
     const now=loadedAt=Date.now();
     try{
       if(!candidate)lastWrite=window.localStorage.getItem(key);
