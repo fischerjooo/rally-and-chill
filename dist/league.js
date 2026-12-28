@@ -24,9 +24,9 @@ const League=(()=>{
   function signature(){
     const C=Trip.career,goal=page===6&&C.quest(),id=goal?.id;
     // The live menu may cross a price or payback threshold before review.
-    const offer=(id==='skill'||id==='build'&&Trip.data.cup===1)&&C.pack();
+    const offer=goal?.offer;
     const f=offer&&C.clubForecast(offer);
-    return [page,!!delivered(),goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
+    return [page,!!delivered(),goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),id==='garage2'&&C.has('rally'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -309,7 +309,7 @@ const League=(()=>{
     }else if(page===6){
       // Keep the destination in view while the next action changes.
       const g=C.quest(),[x,y,w,h]=slot(0,1);
-      const build=(g.id==='skill'||g.id==='build'&&d.cup===1)&&C.pack();
+      const build=g.offer;
       const outlook=build&&C.clubForecast(build);
       const compare=outlook?.tuned&&outlook.gap>0&&!outlook.saveFirst;
       const high=floor(h*(compare?.35:.45));
@@ -411,6 +411,7 @@ const League=(()=>{
       }
       const side=g.id.startsWith('print')&&(T.notice.camera?.first||d.cup===1&&T.gallery()===1)&&!T.autoPeriod()&&C.part(2)?
         ['optionalCamera','Auto photos',()=>visit(0,2),cyan,false,'view dash cam']:
+        g.id==='garage2'&&d.cup===2&&C.has('rally')&&!d.records[0]?['rally','Rally >',()=>RallyUI.open(),cyan,false,'View Rally practice']:
         d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';

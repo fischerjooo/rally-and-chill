@@ -125,7 +125,7 @@ function createCareer(d,saveChange){
   const cupGain=(i=d.cup)=>'+'+Trip.dec(100/(4+i))+'%';
   const prize=()=>d.cup===8&&d.won?'world champion  •  gold trim':
     d.cup===1&&guided()?'rookie  •  postcards':
-    d.cup===2&&guided()?(has('rally')?'club  •  Rally':'club  •  Rally at 20 km'):
+    d.cup===2&&guided()?(has('rally')?'Club  •  free Rally practice':'club  •  Rally at 20 km'):
     Trip.canPrestige()?'Ascension ready  •  View NG+':Trip.series[d.cup-1]+' cup  '+cupGain(d.cup-1)+' CR';
 
   // An optional specialist challenge shortens the course. Mileage itself
@@ -278,8 +278,8 @@ function createCareer(d,saveChange){
     const bolts=d.crate+jobs+s.bolts.reduce((sum,b,j)=>sum+(s.ready(j)?b:0),0);
     return {jobs,kits,list,bolts,total:jobs+kits+Number(!!d.crate)}
   }
-  const item=(id,title,have,need,unit,hint,next,action,run,label=title)=>
-    ({id,title,have,need,unit,hint,next,action,run,label});
+  const item=(id,title,have,need,unit,hint,next,action,run,label=title,offer)=>
+    ({id,title,have,need,unit,hint,next,action,run,label,offer});
   const firstPhoto=()=>item('print0','first postcard',0,2,'Club prints',
     'Free photo  •  tap camera',drive.pause?'Resume to take a photo':'Aim for green to earn more CR',
     'show camera',(_,__,go)=>{go();Trip.aimCamera(true)},'first photo');
@@ -350,7 +350,7 @@ function createCareer(d,saveChange){
       const view=visit=>{d.skillTip=true;visit(1,0)};
       if(clubPrints&&d.bolts>=fee&&d.wallet<price)
         return item('skill','Club fund',d.wallet,price,'CR','Save '+Math.ceil(price-d.wallet)+' more CR',
-          'Torque  •  1 point, no CR','view skills',view,'Club fund');
+          'Torque  •  1 point, no CR','view skills',view,'Club fund',pack());
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','1 Skill star','view skills',view,'pick a skill')
     }
     if(!i&&(d.km<1||d.newRun)&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
@@ -409,7 +409,7 @@ function createCareer(d,saveChange){
     const saving=wait<=60;
     const quote=(!saving||d.wallet>=price*4/3&&d.km<km)&&pack();
     if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
-        quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build');
+        quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build',i===1&&quote);
     if(d.wallet<price){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
@@ -466,7 +466,7 @@ function createCareer(d,saveChange){
   function objective(g){
     const t=Trip,id=g.id,fmt=t.fmt,cup=seriesName();
     const progress=fmt(Math.min(g.have,g.need))+'/'+fmt(g.need);
-    if(d.cup===1&&(id==='skill'&&g.unit==='CR'||id==='build'))return [id==='build'?'Club • tune':'Club fund',progress+' CR'];
+    if(id==='skill'&&g.unit==='CR')return ['Club fund',progress+' CR'];
     if(id==='service')return ['Repair','Kit + bolt'];
     if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
     if(id==='scenic')return [g.label.split(' ')[0]+' '+(g.need-g.have)+'s',g.hint.split('  •')[0]];
@@ -510,6 +510,10 @@ function createCareer(d,saveChange){
         const label=ready?'Claim distance':left+'m to task';
         return {id:'job0',label,quest:[label,'+'+Trip.fmt(Trip.reward(0))+' CR +1 bolt'],ratio:Math.min(1,d.progress[0]/target),task:true,ready}
       }
+    }
+    if(g.offer&&clubForecast(g.offer)?.saveFirst===false){
+      const o=g.offer,title='Tune '+o.price+' CR';
+      return {id:'build',label:'Club '+title,quest:[title,'+'+Math.round(100*(o.ratio-1))+'% CR/s'],checkpoint:o.price,fund:Trip.fmt(d.wallet)+'/'+Trip.fmt(g.need)+' CR',ratio:d.wallet/g.need}
     }
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
