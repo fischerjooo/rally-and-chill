@@ -472,11 +472,24 @@ function createCareer(d,saveChange){
       plus:[cup+' • next','Race or ascend']
     })[id]||[g.label,g.hint]
   }
+  function canFollowTest(){
+    return d.cup===1&&has('jobs')&&!d.crate&&!Trip.eligible()&&Trip.stages.pending()<0&&Trip.fuelFactor()===1
+  }
   function hud(){
     // The championship is permanent. Only a banked reward should pulse.
-    const test=Trip.fitted.test;
-    if(test)return {quest:['Test '+Math.floor(test.km*1000)+'/1000m','+'+Trip.fmt(test.cr)+' CR earned'],id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
+    const {test,lap}=Trip.fitted;
+    if(test)return {quest:['Test '+Math.floor(test.km*1000)+'/1000m','Drive +'+Trip.fmt(test.cr)+' CR'],id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
     const g=goal(),s=Trip.stages,l=Trip.legacy;
+    if(lap&&lap.job===d.jobs[0]&&canFollowTest()){
+      const elapsed=d.tourTime-lap.time;
+      if(elapsed<5&&performance.now()-lap.at<5000)
+        return {id:'drive',label:'1 km complete',quest:['1 km complete','+'+lap.cr+' CR banked'],ratio:1,task:true,checkpoint:'finish'};
+      const target=Trip.goal(0),left=Math.ceil((target-d.progress[0])*1000),ready=Trip.claimable(0);
+      if(elapsed<120&&left<=2400){
+        const label=ready?'Claim distance':left+'m to task';
+        return {id:'job0',label,quest:[label,'+'+Trip.fmt(Trip.reward(0))+' CR +1 bolt'],ratio:Math.min(1,d.progress[0]/target),task:true,ready}
+      }
+    }
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
       if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){
@@ -491,5 +504,5 @@ function createCareer(d,saveChange){
     }
     return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {guided,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {guided,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,canFollowTest,hud}
 }

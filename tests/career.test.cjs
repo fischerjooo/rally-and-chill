@@ -852,3 +852,31 @@ test('Club cruise comparisons match real purchases across both orders and exclud
   t.data.bolts=2;
   assert.equal(t.career.clubForecast(o),undefined)
 });
+
+test('Club test hands off to the real distance task without issuing a bonus',()=>{
+  for(const overlap of [false,true]){
+    const g=game({data:{cup:1,km:24,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[4],jobs:[2]}});
+    const t=g.Trip,d=t.data;
+    t.fitted.test={km:.999,cr:45};
+    d.progress[0]=1;
+    if(overlap)t.show('Bend call','#fff',3);
+    const wallet=d.wallet;
+    t.tick(.05,.002);
+    near(d.wallet-wallet,.05*t.rate());
+    assert.equal(t.career.hud().label,'1 km complete');
+    if(overlap)assert.equal(t.notice.text,'Bend call');
+    g.wait(6);
+    assert.match(t.career.hud().label,/m to task/);
+    d.crate=2;assert(!t.career.hud().task);d.crate=0;
+    d.progress[0]=2;
+    assert.equal(t.career.hud().label,'Claim distance');
+    const before=d.wallet,amount=t.reward(0);
+    g.placeButtons();g.button('Open quests').click();
+    g.button('Claim distance').click();
+    assert.equal(d.bolts,4);
+    near(d.wallet,before+amount);
+    assert(!t.claim(0));
+    assert(!t.career.hud().task);
+    assert.equal(g.reload().Trip.data.jobs[0],3)
+  }
+});
