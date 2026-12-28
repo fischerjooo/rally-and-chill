@@ -113,6 +113,8 @@ const Book=(()=>{
     document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
   }
   function reset(){rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  const choosing=()=>confirm==='pick';
+  const compact=()=>tab===0?parts().length>2:tab===1&&skillRows()>1;
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=!deliveryReview&&tabs().length>2;
@@ -125,7 +127,7 @@ const Book=(()=>{
     const quest=tab===2&&League.title()==='quests'&&d.cup<8;
     const simple=quest&&C.quest().id==='plus'&&!League.received();
     const slim=!flat&&!first&&!deliveryReview&&(quest||tab===1||tab===0&&count>1);
-    const H=slim?min(hh-12,simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=slim?min(hh-12,compact()&&!choosing()?tab?270:318:simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:quest?(hh+min(hh-12,max(naturalH,500)))/2-H:(hh-H)/2;
     const pad=W<355||tab!==2&&H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
@@ -258,6 +260,15 @@ const Book=(()=>{
     }
     const carAction=Math.ceil(44/min(1,k));
     const bh=tab===2&&ih>=44?44:tab<2||tab>=3&&tab<=6?carAction:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const skillArt=i=>['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i];
+    function picker(name,level,offset=0,width=mw){
+      const label=tab?'Skills':'Parts',size=min(54,mh-offset-40),cy=top+offset+(mh-offset)/2+(size>30?size/2:0);
+      tile([X,top+offset,width,mh-offset],'picker','Choose '+label.toLowerCase(),()=>{confirm='pick'},false,color);
+      if(size>30)pic(tab?skillArt(skill):part===0?'engine':part===2?'camera':T.actions[part],X+(width-size)/2,cy-size-12,size,color);
+      text(name+' L'+level,X+9,cy-7,14,white,width*.64-13);
+      text(label+' >',X+width-10,cy-6,12,color,width*.32-6,1);
+      if(!draw)buttons.at(-1).setAttribute('aria-description',name+' level '+level)
+    }
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -492,7 +503,8 @@ const Book=(()=>{
       const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
       const calling=C.has('boost');
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
-      for(let index=0;index<count;index++){
+      if(compact()&&!choosing())picker(T.upgrades[j],l,startY,mw-rail);
+      else for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY,mw-rail),[u,v,a,b]=R;
         const auto=d.autos.includes(i),lev=d.level[i],done=lev===T.limit[i],selected=i===j;
         const c=selected?green:lev?light:mute;
@@ -545,7 +557,7 @@ const Book=(()=>{
       const auxY=flat?by-bh-5:by,altW=auto?iw*(show?flat?.45:.32:.38):0;
       const kitW=show?(flat?iw-altW:iw*.31):0;
       const space=(auto||show?auxY:by)-iy,shelf=iy+space*.2,scale=min(124,iw*.34);
-      text(T.upgrades[j]+(maxed?'':'  > L'+(l+1)),ix,shelf-6,space>58?16:13,shade,iw-scale-9);
+      text((compact()&&!choosing()?maxed?'MAX':'Next':T.upgrades[j])+(maxed?'':'  > L'+(l+1)),ix,shelf-6,space>58?16:13,shade,iw-scale-9);
       if(!slots&&C.tab(1)&&!maxed)text('Auto needs Mechanic',ix+iw,shelf-6,11,mute,scale,1);
       const line=iy+space*.66-6;
       const calls=pair&&j===1&&!maxed;
@@ -565,7 +577,7 @@ const Book=(()=>{
       const payback=T.payback(j);
       const advice=club==='save'?saveClub:club&&!saving&&stepUp?.level!==l+1?'pays in '+payback:'';
       const due=on?T.autoNext():undefined,seconds=Math.ceil(3-d.service)+'s';
-      const check=drive.pause?'Auto paused':due!==undefined?badges[due]+' in '+seconds:(T.eligible()?'Cup held':'Need CR')+' • '+seconds;
+      const check=drive.pause?'Auto paused':due!==undefined?badges[due]+' in '+seconds:T.eligible()?'Cup held':'Need CR';
       const hint=tyre&&fresh&&l<=6?'Grip '+l+'/6':auto&&on?check:auto&&full?'Free a slot':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!failed&&!auto&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,on?due===undefined?light:gold:fresh?shade:goal,iw*.46,1);
@@ -636,7 +648,8 @@ const Book=(()=>{
       const depth=skillRows();
       if(skill>=depth*3)skill=0;
       const spentNow=skillPulse?.i===skill&&now-skillPulse.at<1800?'Now  '+skillPulse.benefit:'';
-      for(let i=0;i<depth*3;i++){
+      if(compact()&&!choosing())picker(T.skills[skill],tree[skill]+'/'+T.caps[skill]);
+      else for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,0,mh);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
         tile(R,'skill'+i,T.skills[i],()=>{skill=i},i===skill,lavender,locked?'#211d31':low);
@@ -649,7 +662,7 @@ const Book=(()=>{
         const n=T.caps[i],z=min(25,b*.5,a*.3);
         const lift=skillPulse?.i===i&&!reduce?sin(Math.PI*clamp((now-skillPulse.at)/480))*4:0;
         const cy=v+(b-6)/2;
-        pic(locked?'lock':['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i],
+        pic(locked?'lock':skillArt(i),
           u+5,cy-z/2-lift,z,locked?mute:i===skill?lavender:colors[i%3]);
         text(T.skills[i],u+z+9,cy-6,12,locked?mute:white,a-z-14);
         const bw=(a-14)/n;
@@ -1110,5 +1123,5 @@ const Book=(()=>{
     }
     compose(true)
   }
-  return {open,cycle,previewKit(i,course){part=i;open(0,false,-1,null,6,course)},part:()=>part,buttons:mount,draw,reset,tab:()=>tab,layout}
+  return {open,cycle,previewKit(i,course){part=i;open(0,false,-1,null,6,course)},part:()=>part,selection:()=>tab?'skill'+skill:'part'+part,buttons:mount,draw,reset,tab:()=>tab,layout}
 })();

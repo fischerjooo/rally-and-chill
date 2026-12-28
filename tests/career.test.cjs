@@ -278,7 +278,7 @@ test('garage inspection follows the selected part at rest and preserves the cock
   g.setPause(true);g.placeButtons();
   g.button('Garage').click();
   const nose=g.camera();
-  g.button('aero wing').click();
+  g.button('Choose parts').click();g.button('aero wing').click();
   const tail=g.camera();
   assert(nose.yaw<1&&tail.yaw>2);
   assert(tail.focusY<.3&&tail.focal>0);
@@ -1012,7 +1012,7 @@ test('new-run CR banks progress without advertising inaccessible stars or inheri
 test('reviewing full Auto slots cannot train Mechanic through a fast repeat or held pointer',()=>{
   const g=game({width:320,height:568,unlocked:true,data:{full:true,cup:4,earned:1e8,wallet:15000,
     level:[8,4],builds:[[0,0,1,0,0,1,0,0,1]],target:0}});
-  g.placeButtons();g.button('Garage').click();g.button('navigator').click();
+  g.placeButtons();g.button('Garage').click();g.button('Choose parts').click();g.button('navigator').click();
   const review=g.button('View Mechanic slots'),d=g.Trip.data;
   const tap=timeStamp=>({clientX:review.padBox.cx,clientY:review.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
   review.emit('click',tap(1000));

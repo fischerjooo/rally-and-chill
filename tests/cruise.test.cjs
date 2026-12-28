@@ -316,11 +316,16 @@ test('dense Garage preserves every part and distinguishes the next gain from lat
     g.placeButtons();g.button('Garage').click();
     const t=g.Trip;
     for(const [i,name] of t.upgrades.entries()){
+      g.button('Choose parts').click();
       const b=g.button(name);
       assert.match(b['aria-description'],new RegExp('Level '+t.data.level[i]+' of '+t.limit[i]));
       b.click();
+      assert.match(g.button('Choose parts')['aria-description'],new RegExp(name));
+      g.button('Choose parts').click();
       assert.equal(g.button(name)['aria-pressed'],'true');
+      g.button(name).click();
     }
+    g.button('Choose parts').click();
     g.button('engine').click();
     assert.match(g.button('Buy engine')['aria-description'],/CR\/s.*L24.*km\/h/);
     assert.match(g.button('Pit stop')['aria-description'],/100%/);
@@ -541,7 +546,7 @@ test('Garage forecasts use the live queue and never promise a purchase with rese
 test('last Garage kit cannot turn a repeat tap into a CR purchase',()=>{
   const g=game({width:320,height:568,unlocked:true,data:{full:true,earned:1e8,wallet:1e7,
     repairs:{format:2,records:[],kits:1},level:[8,4,2,1,1,3,0,1,0,2],builds:[[0,0,1,0,0,1,0,0,1]]}});
-  g.placeButtons();g.button('Garage').click();g.button('livery').click();
+  g.placeButtons();g.button('Garage').click();g.button('Choose parts').click();g.button('livery').click();
   const kit=g.button('Fit livery with kits'),d=g.Trip.data;
   const point={clientX:kit.padBox.cx,clientY:kit.padBox.cy,detail:1};
   kit.emit('click',{...point,timeStamp:1000});
@@ -644,11 +649,13 @@ test('compact Garage keeps levels and assignments distinct when moving to a Skil
   for(const [width,height] of [[320,568],[568,320],[1280,720]]){
     const g=game({width,height,unlocked:true,data:{full:true,cup:4,km:180,earned:1e8,wallet:628000,
       level:[26,24,6,12,12,12],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0],autoKnown:true}});
-    g.placeButtons();g.button('Garage').click();g.button('navigator').click();
+    g.placeButtons();g.button('Garage').click();g.button('Choose parts').click();g.button('navigator').click();
+    g.button('Choose parts').click();
     assert.match(g.button('engine')['aria-description'],/Auto on.*Level 26/);
     assert.match(g.button('navigator')['aria-description'],/^Level 24/);
     assert.match(g.button('Toggle automatic purchases for navigator')['aria-description'],/1 of 2 Auto slots/);
     g.button('skills').click();
+    g.button('Choose skills').click();
     assert.match(g.button('torque')['aria-description'],/Level 1/);
     assert.match(g.button('Learn torque')['aria-description'],/Fixed until ascension/);
     g.button('garage').click();
@@ -679,9 +686,32 @@ test('compact Pro keeps one progression action, stable access to retirement and 
     assert.throws(()=>g.button('ascension'),/Missing button/);
     tap('pro requirements');tap('Quests');tap('New Game+');
     assert.equal(g.button('New Game+')['aria-current'],'page');
-    tap('garage');tap('navigator');tap('skills');tap('focus');
+    tap('garage');tap('Choose parts');tap('navigator');tap('skills');tap('Choose skills');tap('focus');
     assert(g.button('Learn focus').padBox.h*g.scale>=44);
     assert.equal(g.Trip.data.wallet,628000);
     assert.deepEqual([...g.Trip.data.autos],[0])
+  }
+});
+
+test('compact pickers keep all twelve Skills reachable and repeats cannot spend a star',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,cup:4,earned:1e8,wallet:628000,level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]]}});
+    g.placeButtons();g.button('Garage').click();g.button('skills').click();
+    const t=g.Trip,stars=t.spare();
+    assert(stars>0);
+    for(const [i,name] of t.skills.entries()){
+      assert.throws(()=>g.button(name),/Missing button/);
+      const open=g.button('Choose skills');
+      assert(open.padBox.h*g.scale>=44);
+      open.click();
+      const choice=g.button(name),r=choice.padBox;
+      assert(Math.min(r.h,r.w)*g.scale>=44);
+      const tap={detail:1,timeStamp:1000+i*1000,clientX:r.cx,clientY:r.cy};
+      choice.emit('click',tap);
+      assert(g.button('Choose skills')['aria-description'].startsWith(name));
+      g.button('Learn '+name).emit('click',{...tap,timeStamp:tap.timeStamp+130});
+      assert.equal(t.spare(),stars)
+    }
+    assert.equal(t.skills.length,12)
   }
 });

@@ -260,7 +260,7 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev,false,id))return;
-    if((['garage','all','repair','target','setup','fitPack','viewEngine','cupGuide','cup','entryFee','rally','rally-second',
+    if((/^(part|skill)[0-9]/.test(id)||['garage','all','repair','target','setup','fitPack','viewEngine','cupGuide','cup','entryFee','rally','rally-second',
       'rally-unlock','rally-first','dispatch','claimStage','goal','cargo','fit','firstBolt','payRecord','endTrip','setting5'].includes(id)||
       id==='cancel'&&Book.tab()===0||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       // Rally can put a paid entry under the same finger after a slow scene change.
@@ -451,6 +451,7 @@ function placeButtons(){
       cancel&&previousReview?.title!==cancel.title?cancel:
       buttons.find(b=>b.padBox.id===old)||
       buttons.find(b=>b.padBox.id===previousReview?.returnTo)||
+      buttons.find(b=>b.padBox.id===(old==='picker'?Book.selection():'picker'))||
       buttons.find(b=>b.padBox.id===fallback)||
       (menu==='book'&&old?buttons.find(b=>b.padBox.id==='close'):null);
     target?.focus({preventScroll:true})

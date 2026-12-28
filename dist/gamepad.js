@@ -50,7 +50,7 @@ const GamepadInput=(()=>{
   function initial(){
     if(menu==='rally')return byId(Rally.state?.paused?'rally-second':'rally-first')||byId('rally-locked');
     if(menu==='pit')return buttons.find(b=>b.padGrab)||byId('next')||byId('slot'+Service.state.selected);
-    if(menu==='book')return byId('cancel')||byId('claimStage')||byId('scenic')||byId('sponsor')||byId('goal')||byId('part0')||byId('skill0')||byId('tab'+Book.tab())||byId('close');
+    if(menu==='book')return byId('cancel')||byId('claimStage')||byId('scenic')||byId('sponsor')||byId('goal')||byId('picker')||byId(Book.selection())||byId('part0')||byId('skill0')||byId('tab'+Book.tab())||byId('close');
     return buttons[0]
   }
   // Match a rebuilt panel by action, never by the old numeric position.
