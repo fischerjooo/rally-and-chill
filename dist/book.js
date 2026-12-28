@@ -68,7 +68,7 @@ const routeCard=(()=>{
 })();
 const Book=(()=>{
   let deliveryReview;
-  let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
+  let rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Career','crew','routes','radio','album','Drive settings'];
   const shortTabs=['Car','Skill','Career','Crew','Map','FM','Pics','Set'];
@@ -112,7 +112,7 @@ const Book=(()=>{
     skillPulse={i,rank:d.tree[i]-1,at:performance.now(),benefit};
     document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
   }
-  function reset(){deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  function reset(){rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=!deliveryReview&&tabs().length>2;
@@ -136,7 +136,8 @@ const Book=(()=>{
     const infoW=flat?w-mainW-13:w,infoH=flat?h:detail;
     return {dock,first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
-  function open(i=0,review=false,print=-1,report=null,careerPage=6){
+  function open(i=0,review=false,print=-1,report=null,careerPage=6,course=false){
+    rallyReturn=course;
     // Full erase has its own confirmation even before Journey is available.
     if(!review&&!C.tab(i))return;
     deliveryReview=report?{gains:report.gains,at:performance.now()}:null;
@@ -458,7 +459,9 @@ const Book=(()=>{
       const colorButton=R=>press('paint',T.paints[swatch],()=>T.paint(swatch),R,swatches[swatch],true,'Change paint');
       const startY=pit||paint?carAction+gap:0;
       if(paint)colorButton([X+mw-80,top,80,carAction]);
-      if(pit){
+      if(rallyReturn){
+        press('rally','Back to '+rallyReturn,()=>RallyUI.open(),[X,top,paint?mw-84:mw,startY-gap],cyan,true,'Back to '+rallyReturn)
+      }else if(pit){
         const pw=paint?mw-84:mw;
         const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
         const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(pw*.22,64,strip*1.95);
@@ -571,9 +574,9 @@ const Book=(()=>{
         const on=hit('repair',title,[x,auxY,w,bh],()=>active?Service.fit(j):Pit.open(pick>=0?pick:Service.state.selected));
         const ink=active||on?dark:gold;
         box(x,auxY,w,bh,on?white:active?gold:'#3b324e');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+' kits instead of CR':owned+' of '+kit+' kits • earn more in Pit');
-        text(active?'Use kits':'Earn kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
-        text(T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
+        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+(kit===1?' kit':' kits')+' instead of CR':owned+' of '+kit+' kits • earn more in Pit');
+        text(active?'Use '+kit+(kit===1?' kit':' kits'):'Earn kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
+        text(active?'0 CR':T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }
       const start=flat?0:altW+kitW;
       if(maxed){
@@ -1118,5 +1121,5 @@ const Book=(()=>{
     }
     compose(true)
   }
-  return {open,cycle,part:()=>part,buttons:mount,draw,reset,tab:()=>tab,layout}
+  return {open,cycle,previewKit(i,course){part=i;open(0,false,-1,null,6,course)},part:()=>part,buttons:mount,draw,reset,tab:()=>tab,layout}
 })();

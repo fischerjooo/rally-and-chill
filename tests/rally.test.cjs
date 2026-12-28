@@ -383,3 +383,48 @@ test('one new Rally star raises future paid quotes only, across pace and gate pa
     assert.equal(again.prize(0).cr,expected)
   }
 });
+
+test('a paid precision finish previews a usable part without auto-spending the kits',()=>{
+  const g=game({width:320,height:568,data:{cup:2,km:32,explored:22,earned:25000,wallet:1000,bolts:3,trips:1,level:[8,1,1],jobs:[2]}});
+  g.RallyUI.open();
+  assert.match(g.button('Enter Rally for 1 bolt')['aria-description'],/25%.*kit.*gates.*kit/);
+  tap(g,'Enter Rally for 1 bolt');
+  const r=g.Rally;
+  Object.assign(r.state,{countdown:0,distance:r.tracks[0].length-.01,time:42,gate:2,marks:2});
+  g.play(.05);
+  assert.equal(r.receipt.kit,2);
+  const S=g.Service,i=S.suggested(),name=g.Trip.upgrades[i],cost=S.cost(i);
+  assert(!S.can(0)&&S.can(i));
+  g.button('Next course');
+  const view=g.button('View '+name+' in Garage');
+  const tapAt=timeStamp=>({clientX:view.padBox.cx,clientY:view.padBox.cy,button:0,pointerId:1,detail:1,timeStamp});
+  view.emit('click',tapAt(1000));
+  const fit=g.button('Fit '+name+' with kits');
+  fit.emit('click',tapAt(1100));assert.equal(S.state.kits,2);
+  const wallet=g.Trip.data.wallet,level=g.Trip.data.level[i];
+  fit.emit('click',tapAt(2500));
+  assert.equal(g.Trip.data.wallet,wallet);
+  const back=g.button('Back to Pine Bend');
+  back.emit('click',tapAt(3400));
+  g.button('Enter Rally for 1 bolt').emit('click',tapAt(4100));
+  assert(!r.running());assert.equal(g.Trip.data.bolts,6);
+  const loaded=g.reload();
+  assert.equal(loaded.Service.state.kits,2-cost);
+  assert.equal(loaded.Trip.data.level[i],level+1);
+  assert.equal(loaded.Trip.data.rallyWins[0],1)
+});
+
+test('clean driving and both gates independently add one kit only on paid wins',()=>{
+  for(const clean of [false,true])for(const gates of [false,true]){
+    const g=game({unlocked:true,data:{cup:3,bolts:1,records:[41000]}});
+    const r=g.Rally;
+    assert(r.start(0,true));
+    const quote=r.state.prize.cr;
+    Object.assign(r.state,{countdown:0,distance:r.tracks[0].length-.01,time:44,gate:2,marks:gates?2:1,hits:clean?0:1});
+    g.play(.05);
+    assert.equal(r.receipt.cr,Math.ceil(quote*(clean?1.25:1)));
+    assert.equal(r.receipt.kit,Number(clean)+Number(gates));
+    r.advance(1);
+    assert.equal(g.reload().Service.state.kits,r.receipt.kit)
+  }
+});

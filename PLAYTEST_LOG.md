@@ -2809,3 +2809,15 @@ Controlled Club simulation, same car and wear. Finish only 1482 CR on Pine Bend,
 Chromium, scripted steering with accelerated physics and real browser controls. In the 320 reduced-motion beta replay 37.90s earned finish and pace. At 46.56s both gates raised total from +6% to +9% with the speed star still lit. One first bolt, none on repeat, records persisted. Prior version and draft comparison includes 390 portrait, 568 landscape and 1280 keyboard. No human, speech or physical-phone performance claim.
 
 Candidate 160/280. Recheck exact review, CI, public files and four replays. Next inspect whether a first-time player can translate the earnings decision into actual steering and throttle control.
+
+### S161 · Turn a paid Rally win into a useful upgrade
+
+High player impact. At 390 px, a clean two-gate run paid 3425 CR and two kits. Garage showed a four-kit engine and asked the player to earn more while tyres were affordable for one. Paid bonus information also disappeared when course stars remained.
+
+Compared two simultaneous bonus lines against one contextual cue on 320 px. The first version crowded the star forecast. Now show the clean bonus first and highlight two gates when that is the next missing course star. Keep both independent rules in the paid action description. The receipt names kits and their sources with a short highlight, static in reduced motion. No new balance, skill change or payout rule.
+
+Independent draft critique identified the missing return to driving and ambiguous 2/1 kit counter. Preview a usable part through the existing Garage. Show kit cost and zero CR, with a separate deliberate purchase. Keep the next course on a first win. In this preview the Pit shortcut temporarily returns to the same course grid, never directly to a paid start. Short landscape drops the course dots to retain route space.
+
+Chromium fixtures with first and legacy Rally records. Scripted steering, accelerated clock, touch and keyboard controls at 320 reduced motion, 390, 568 landscape and 1280. The 320 beta run paid 3232 on a 2585 quote, one win and two kits. Tyres advanced to level 1 with one kit left, six bolts and the PB intact after returning and reloading. Runtime tests cover all four clean/gate combinations, same-position repeats, reload and zero CR spend. Physical devices, speech and human comprehension unverified.
+
+Candidate 161/283. Verify remaining replays, review and exact deployment. Next assess whether the player can feel the benefit of the new tyres on a comparable lap and understand the tradeoff against CR upgrades.
