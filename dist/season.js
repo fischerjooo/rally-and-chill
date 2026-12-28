@@ -19,16 +19,18 @@ function createSeason(d) {
   const targets=[250e9,2.5e12,25e12];
   const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
   const nextTour=()=>targets[tourBonus()];
-  // The first Diamond leg has five equal steps of income growth.
-  // Keep Diamond eligibility and the three original save units unchanged.
-  const stops=[2e9,12e9,45e9,120e9,targets[0]];
+  // Each leg ends at the original Diamond threshold. Intermediate
+  // stops interpolate only the permanent income component.
+  const stops=[2e9,12e9,45e9,120e9,targets[0],
+    500e9,1e12,1.5e12,2e12,targets[1],
+    5e12,10e12,15e12,20e12,targets[2]];
   const step=()=>d.season>=3&&d.cup===8?stops.findLastIndex(n=>d.tourCR>=n)+1:0;
-  const tier=()=>tourBonus()||step()/5;
-  const nextTier=()=>tier()<1?(step()+1)/5:tier()+1;
-  const nextStop=()=>stops[step()]??nextTour();
+  const tier=()=>step()/5;
+  const nextTier=()=>Math.min(3,(step()+1)/5);
+  const nextStop=()=>stops[step()];
   const fraction=()=>{
     const i=step(),start=stops[i-1]||0;
-    return i===5?1:(d.tourCR-start)/(stops[i]-start)
+    return i===stops.length?1:(d.tourCR-start)/(stops[i]-start)
   };
   const prizes=()=>[['Cups',1+d.cup-requiredCups()],['Stages',extra()],['Sponsor',sponsor()],['Earnings',tourBonus()],['Legend',d.cup===8?2:0]].filter(row=>row[1]>0);
   const award = () => canPrestige() ? prizes().reduce((sum,row)=>sum+row[1],0) : 0;
@@ -38,7 +40,7 @@ function createSeason(d) {
   // Only the best tier of a run counts. First-time growth telescopes:
   // earning the three records separately gives the same record bonus as
   // reaching the last one directly. Neither advances the car unlock index.
-  const depth=tier=>tier<1?tier:[0,1,3,9][tier];
+  const depth=tier=>tier<=1?tier:tier<=2?1+2*(tier-1):3+6*(tier-2);
   const fifths=n=>Math.round(n*5)/5;
   const growth=tier=>fifths(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
   const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
@@ -120,7 +122,7 @@ function createSeason(d) {
     d.pastCR=num(s.pastCR);
     d.model=int(s.model,unlocked());
     // Read the stored balance, never reconstruct it from seasons or past spending.
-    d.tourBest=d.season?(s.tourBest<1?fifths(num(s.tourBest,1)):int(s.tourBest,3)):0;
+    d.tourBest=d.season?fifths(num(s.tourBest,3)):0;
     d.tourGrowth=d.season?fifths(num(s.tourGrowth,Number.MAX_SAFE_INTEGER)):0;
     d.medals=d.season?int(s.medals,Number.MAX_SAFE_INTEGER):0;
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);

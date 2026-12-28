@@ -26,7 +26,7 @@ function measure(tab) {
 }
 
 function simulate(profile,policy='stay') {
-  const target={replay:0,short:.2,first:1,second:2,medals:3,stay:Infinity}[policy];
+  const target={replay:0,short:.2,middle:1.6,first:1,second:2,medals:3,stay:Infinity}[policy];
   const active = profile==='active', idle = profile==='unattended';
   const player = {active,pit:null,nextPit:15,nextPhoto:15};
   const every = active?4*H:12*H;
@@ -118,7 +118,7 @@ function suggestedOrders() {
 if(process.argv[2]==='--compare'){
   const {execFileSync}=require('node:child_process');
   for(const profile of ['active','occasional']){
-    for(const policy of ['replay','short','first','second','medals','record','stay']){
+    for(const policy of ['replay','short','first','middle','second','medals','record','stay']){
       execFileSync(process.execPath,[__filename,'--scenario',profile,policy],{stdio:'inherit'})
     }
   }

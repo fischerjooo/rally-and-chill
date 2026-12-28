@@ -422,10 +422,10 @@ function createCareer(d,saveChange){
       attempt?route[n]:'milestones',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   const remaining=t=>([60,300,1200][Trip.grade(t)]||Infinity)-t;
-  // Route stars survive ascension. Recommend a preview, never force a pin.
+  // Route mastery lasts for this run. Offer a preview without changing the road.
   function nextStar(){
     let best=-1,wait=Infinity;
-    if(d.perks.every((n,j)=>n===Trip.legacy.limits[j]))for(const j of route){
+    if(Trip.legacy.tourBonus()||d.perks.every((n,j)=>n===Trip.legacy.limits[j]))for(const j of route){
       const t=remaining(d.visits[j]);
       if(t<wait&&scene(j)){best=j;wait=t}
     }
@@ -466,10 +466,10 @@ function createCareer(d,saveChange){
     const g=goal(),s=Trip.stages,l=Trip.legacy;
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
-      if(l.sponsor()||d.stage!==l.featured()&&l.step()<5){
+      if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){
         const j=l.sponsor()?nextStar():-1;
         const task=j>=0&&routeTask(j),target=l.nextStop();
-        if(!task&&target)return {checkpoint:l.step(),quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.nextTier()).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:l.step()<5?l.fraction():d.tourCR/target,ready:false};
+        if(target)return {checkpoint:l.step(),quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.nextTier()).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:l.fraction(),ready:false};
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
       const i=l.featured(),tracked=i===d.stage;
