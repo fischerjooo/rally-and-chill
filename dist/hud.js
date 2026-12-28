@@ -1007,7 +1007,8 @@ function home(now){
     if(burst)boost.setAttribute('aria-description','Car tap • '+burst+'. Separate from charged boost.')
     else boost.removeAttribute('aria-description')
   }
-  const cue=call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.roadCard();
+  const test=Trip.fitted.test&&!Service.roadCard()&&(call?turn?'Bend':'+CR':charged&&!active?'Boost':'');
+  const cue=!test&&call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.roadCard();
   if(boost&&!!boost.cue!==!!cue){
     boost.cue=cue;
     const extra=cue?23:0;
@@ -1021,8 +1022,15 @@ function home(now){
     if(!reduce)rect(x,y-3,(w-2)*clamp(Trip.pace.window/5),2,white)
   }
   icon(call&&turn?(turn<0?'left':'right'):'bolt',x,cy-(small?10:15),small?16:23,call?green:charged||active?gold:lavender);
-  type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
-  type('km/h',r,cy-2,small?10:15,col,small?26:49,1);
+  if(test){
+    const pad=small?18:26,mid=x+(w+pad-5)/2;
+    rect(x+pad,y+2,w-pad-5,17,call?green:gold);
+    type(test,mid,y+4,13,'#171125',w-pad-8,.5);
+    type(speed+' km/h',mid,y+21,11,white,w-pad-6,.5)
+  }else{
+    type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
+    type('km/h',r,cy-2,small?10:15,col,small?26:49,1)
+  }
   if(active||bonus){
     const label=active?Trip.dec(Trip.surge())+'x '+Math.ceil(d.boost)+'s':bonus;
     const top=y-20;
