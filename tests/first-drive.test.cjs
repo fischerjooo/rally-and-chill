@@ -224,7 +224,7 @@ test('first distance payout replaces the meter once and keeps Jobs accessible',(
   claim.click();claim.click();
   assert.equal(t.data.wallet,before+payout);
   assert.match(g.window.document.getElementById('receipt').textContent,/Rookie/);
-  assert.match(g.button('Open quests')['aria-label'],/Quest.*cockpit/i);
+  assert.match(g.button('Open quests')['aria-label'],/Quest.*Rookie cup/i);
   assert.equal(t.data.bolts,1);
   assert.equal(g.reload().Trip.data.jobs[0],1);
   assert(!controls(g).includes('Claim bolt'));
@@ -276,4 +276,46 @@ test('fast taps retain visual feedback until click without acting on release',()
   b.click();
   assert.equal(b['data-press'],undefined);
   assert(g.button('Back to drive'))
+});
+
+test('Rookie stays central across cockpit and Boost unlocks, including a late first claim',()=>{
+  for(const km of [1,1.8,2.6,3.1]){
+    const g=game({data:{earned:150,wallet:138,km,explored:km,level:[1],progress:[1]}});
+    const t=g.Trip;
+    assert(t.claim(0));assert(!t.claim(0));
+    const a=g.reload(),c=a.Trip.career;
+    assert.equal(c.has('camera'),km>=1.8);
+    assert.equal(c.has('boost'),false); // unclaimed first task caps exploration at the cockpit
+    c.explore(km-a.Trip.data.explored);assert.equal(c.has('boost'),km>=2.6);
+    assert.equal(c.hud().quest[0],'Rookie cup');
+    assert.match(c.hud().quest[1],/183\/1000 CR/);
+    a.placeButtons();a.button('Open quests').click();a.button('Review engine').click();
+    a.button('Back to drive').click();
+    assert.deepEqual([a.Trip.data.wallet,a.Trip.data.bolts],[183,1])
+  }
+});
+
+test('the second task funds Rookie without replacing its price or understating owned bolts',()=>{
+  for(const km of [3,5]){
+    const g=game({data:{km,explored:km,earned:400,wallet:360,level:[1],jobs:[1],progress:[2],bolts:1}});
+    const t=g.Trip,c=t.career;
+    assert.equal(c.hud().quest[1],'360/1000 CR');
+    g.placeButtons();g.button('Open quests').click();
+    const claim=g.button('claim task'),reward=t.reward(0);
+    claim.click();claim.click();
+    assert.equal(t.data.bolts,2);assert.equal(t.data.wallet,360+reward);
+    assert.equal(c.goal().title,'Entry costs 1 bolt');
+    assert.equal(c.hud().quest[1],(360+reward)+'/1000 CR');
+    assert.equal(g.reload().Trip.data.bolts,2)
+  }
+});
+
+test('Rookie keeps spending optional and drops the review when saving reaches entry sooner',()=>{
+  for(const wallet of [20,990,1001]){
+    const g=game({data:{wallet,earned:1200,km:2,explored:2,bolts:2,jobs:[2],level:[1]}});
+    const c=g.Trip.career;
+    assert.equal(c.goal().action,wallet===20?'Review engine':null);
+    assert.equal(c.hud().quest[1],wallet>1000?'2000 m left  •  postcards':wallet+'/1000 CR');
+    assert.equal(g.Trip.data.bolts,2)
+  }
 });

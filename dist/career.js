@@ -375,6 +375,21 @@ function createCareer(d,saveChange){
       'stage  •  +'+t.stages.bolts[d.stage]+' bolts and a kit',teaser,'claim stage',()=>t.stages.claim(),'claim stage');
     const claim=j=>item('job'+j,t.tasks[j]+' task',d.progress[j],t.goal(j),j?'':'km',
       '+1 bolt and '+t.fmt(t.reward(j))+' CR',teaser,'claim task',()=>t.claim(j),'claim task');
+    // Keep the entry goal through incidental camera and Boost unlocks.
+    if(!i&&guided()&&!d.full&&d.bolts&&d.jobs[0]){
+      const left=Math.max(km-d.km,gates.cups-Math.max(d.explored,d.passExplore));
+      const cost=t.cost(0),gain=t.gain(0);
+      const tune=d.level[0]===1&&t.can(0)&&(price-d.wallet)*gain>cost*t.rate();
+      const job=[0,1,2].find(t.claimable),task=job!==undefined&&claim(job);
+      if(left>0||task||tune){
+        const tip=task?task.hint:
+          tune?'Engine '+cost+' CR • +'+t.dec(gain/(d.boost?t.surge():1))+' CR/s':'Cruise to save CR';
+        return item('rookie','Entry costs 1 bolt',d.wallet,price,'CR',
+          left>0?Math.ceil(left*1000)+' m left  •  postcards':teaser,tip,
+          task?task.action:tune?'Review engine':null,
+          task?task.run:visit=>visit(0,0),task?'Rookie task':'Rookie cup')
+      }
+    }
     if(!has('cups')||i===1&&!has('crew')){
       const [key,need,name]=clubPrints?['crew',gates.crew,'crew']:trail();
       const calls=key==='boost'&&d.level[1];
@@ -466,6 +481,7 @@ function createCareer(d,saveChange){
   function objective(g){
     const t=Trip,id=g.id,fmt=t.fmt,cup=seriesName();
     const progress=fmt(Math.min(g.have,g.need))+'/'+fmt(g.need);
+    if(id==='rookie')return [g.label,g.have<g.need?progress+' CR':g.hint];
     if(id==='skill'&&g.unit==='CR')return ['Club fund',progress+' CR'];
     if(id==='service')return ['Repair','Kit + bolt'];
     if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
