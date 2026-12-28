@@ -366,7 +366,7 @@ const RallyUI=(()=>{
     touch('close','Back to drive',a+w-48,b+3,44,44,idle,null,'','close');
     if(result){
       const delta=result.time-result.old;
-      const pace=delta?Math.abs(delta)/1000+'s'+(delta<0?' faster':' off best'):'Matched best';
+      const pace=delta?Math.abs(delta)/1000+'s'+(delta<0?' under best':' off best'):'Matched best';
       const gates=result.oldGates;
       const part=result.kit&&Trip.career.has('pit')?Service.suggested():-1;
       const offer=part>=0&&Service.can(part),name=Trip.upgrades[part];
@@ -391,11 +391,12 @@ const RallyUI=(()=>{
           let prize='free practice';
           if(result.bolts)prize='+1 bolt'+(result.unlocked?'  •  '+Rally.tracks[i+1].name+' unlocked':'');
           else if(result.fee)prize='-'+unit(result.fee);
-          else if(compare)prize=result.hits?'+'+result.hits+'s penalty':'Clean practice'
+          else if(compare)prize=result.hits?'+'+result.hits+'s penalty':(result.coach||'Clean practice')
           if(result.bolts)icon('nut',x,y+108-(reduce?0:6*sin(Math.PI*clamp((performance.now()-result.at)/540))),17,gold);
           type(prize,x+(result.bolts?22:0),y+110,15,result.win&&!(compare&&result.hits)?green:pink,inner-22)
         }
         const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':
+          result.coach&&(!compare||result.cr||result.hits)?(gain?'+'+gain+'% CR • ':'')+result.coach:
           !result.win?(i>2&&!result.hits?'gas on the straights':i?'lift before sharp bends':'aim ahead  •  short taps'):
           result.cr&&result.unlocked?'+'+gain+'% race CR  •  '+Rally.tracks[i+1].name+' unlocked':
           gain?'+'+gain+'% race CR  •  '+(target?'Try '+target:'All stars'):payoff;
@@ -417,11 +418,11 @@ const RallyUI=(()=>{
           type(result.hits?'+'+result.hits+'s penalty':result.cr?'Clean +25% +kit':result.record?'Personal best':result.win?'Clean':'',r,y+162+offset,12,result.hits?pink:c,inner*.45,1)
         }
       }
-      touch('first','Back to Rally',x,foot,both?third:result.win&&!result.unlocked&&!offer?inner:width,46,open,'#332c45',both?'Rally':result.unlocked?track.name:'Back to Rally');
+      touch('first','Back to Rally',x,foot,both?third:width,46,open,'#332c45',both?'Rally':result.unlocked?track.name:'Back to Rally');
       if(!ink){
         const report=result.win?result.time/1000+'s, '+Rally.count(stars)+' of 3 stars. Gates '+result.marks+' of 2. '+(result.hits?result.hits+'s penalty. ':'')+result.cr+' CR, '+unit(result.bolts)+', kits '+result.kit+'.':
           'Time up, '+result.remaining+' metres left.';
-        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report+(compare?' Previous best '+result.old/1000+' seconds, '+(gates==null?'gates unknown':'gates '+gates+' of 2')+'. '+pace+'.':'')+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
+        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report+' '+result.coach+'. '+(compare?' Previous best '+result.old/1000+' seconds, '+(gates==null?'gates unknown':'gates '+gates+' of 2')+'. '+pace+'.':'')+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
       }
       if(offer){
         const w=both?third:width;
@@ -437,7 +438,7 @@ const RallyUI=(()=>{
         if(both)touch('unlock','Next course',x+third+6,foot,third,46,next,'#332c45',name+' >');
         else second('Next course',next,name+' >');
         if(!ink)buttons.at(-1).setAttribute('aria-description',name+' unlocked')
-      }else if(!result.win)second('Retry free practice',()=>{selected=i;begin(false)},'practice');
+      }else if(!offer)second('Retry free practice',()=>{selected=i;begin(false)},'Retry free');
 
       return
     }

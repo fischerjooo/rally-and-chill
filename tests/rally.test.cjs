@@ -463,3 +463,35 @@ test('a cancelled retry leaves the benchmark intact and a new game clears it',()
   const d=g.reload().Trip.data;
   assert.equal(d.bestGates[0],null);assert.equal(d.records[0],0)
 });
+
+test('retry coaching separates gate direction, impact and moving time by section',()=>{
+  const g=game({unlocked:true,data:{cup:3,records:[40000],bolts:5}});
+  const r=g.Rally;
+  function lap(extra){
+    assert(r.start(0,false));
+    Object.assign(r.state,{countdown:0,distance:r.tracks[0].length-.01,time:39,gate:2,marks:2,splits:[12,25]},extra);
+    g.play(.05);
+    assert.equal(r.receipt.cr+r.receipt.kit+r.receipt.bolts,0);
+    return r.receipt.coach
+  }
+  assert.equal(lap({hits:1,strike:-2,time:40}),'Section 2 • dodge obstacle');
+  assert.equal(lap({hits:1,strike:3,wide:-1,time:40}),'Section 3 • brake earlier');
+  assert.equal(lap({}),'');
+  assert.match(lap({splits:[12,26]}),/Section 2 .*1.0s vs last/);
+  assert.equal(lap({wide:-1,marks:1}),'Gate 1 • aim more right');
+  assert.equal(lap({wide:2,marks:1}),'Gate 2 • aim more left');
+  assert.equal(g.Trip.data.bolts,5)
+});
+
+test('the direct free retry can be retired without touching the record or charging entry',()=>{
+  const g=game({unlocked:true,data:{cup:3,records:[50000],bolts:5}});
+  g.placeButtons();tap(g,'Rally');tap(g,'Free practice');
+  const lap=finish(g);
+  assert.match(g.button('Back to Rally')['aria-description'],/Gate/);
+  tap(g,'Retry free practice');
+  assert(g.Rally.running());assert.equal(g.Rally.state.entry,0);
+  assert(!g.Rally.start(0,true));
+  g.Rally.retire();
+  const d=g.reload().Trip.data;
+  assert.equal(d.bolts,5);assert.equal(d.records[0],lap.time)
+});

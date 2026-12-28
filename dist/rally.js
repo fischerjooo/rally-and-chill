@@ -2,6 +2,7 @@
 // The career owns records and currency. A run owns its steering, time and
 // camera. Never serialize a live lap or a claimable end screen.
 const Rally=(()=>{
+  let benchmark;
   let run=null,receipt=null;
   const running=()=>!!run;
   const tracks=Special.tracks;
@@ -126,7 +127,19 @@ const Rally=(()=>{
       d.rallyWins[i]++;d.bolts+=bolts;
       Service.state.kits+=kit;Trip.credit(cr,true);Trip.stages.advance(2,1,true)
     }else d.bolts+=bolts;
-    receipt={at:performance.now(),i,win,earned,fresh,marks:s.marks,clean,shortcut,time,record,old,oldGates,cr,bolts,kit,fee:s.entry,hits:s.hits,
+    // A gate miss costs precision only. Impacts add time in the section hit.
+    let coach=s.strike?'Section '+Math.abs(s.strike)+(s.strike<0?' • dodge obstacle':' • brake earlier'):
+      s.wide?'Gate '+Math.abs(s.wide)+' • aim more '+(s.wide>0?'left':'right'):'';
+    // Compare moving time only against the preceding completed attempt.
+    if(win&&s.splits?.length===2){
+      const [a,b]=s.splits,parts=[a,b-a,s.time-s.hits-b];
+      if(!coach&&benchmark?.i===i&&benchmark.records===d.records){
+        const loss=parts.map((t,j)=>t-benchmark.parts[j]),gap=Math.max(...loss);
+        if(gap>=.1)coach='Section '+(loss.indexOf(gap)+1)+' • try more gas (+'+gap.toFixed(1)+'s vs last)'
+      }
+      benchmark={i,parts,records:d.records}
+    }
+    receipt={coach,at:performance.now(),i,win,earned,fresh,marks:s.marks,clean,shortcut,time,record,old,oldGates,cr,bolts,kit,fee:s.entry,hits:s.hits,
       remaining:Math.ceil(track.length-s.distance),unlocked:win&&!old&&i+1<tracks.length};
     leave();
     Trip.save();updateMenu()
