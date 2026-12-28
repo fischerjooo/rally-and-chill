@@ -115,7 +115,7 @@ function build(out = '_site', env = process.env) {
       .filter(([,enabled])=>enabled===true).map(([key])=>[key,false]));
     const result=uglify.minify(code,{
       module:false,rename:false,mangle:{toplevel:false},
-      compress:{...off,passes:2,evaluate:true,dead_code:true,comparisons:true,strings:true,loops:true,switches:true,side_effects:true,properties:true,reduce_vars:true,collapse_vars:true,unused:true,booleans:true,join_vars:true,sequences:true,if_return:true,conditionals:true},
+      compress:{...off,passes:3,reduce_funcs:true,hoist_props:true,assignments:true,arrows:true,merge_vars:true,evaluate:true,dead_code:true,comparisons:true,strings:true,loops:true,switches:true,side_effects:true,properties:true,reduce_vars:true,collapse_vars:true,unused:true,booleans:true,join_vars:true,sequences:true,if_return:true,conditionals:true},
       output:{quote_style:1,comments:'some'}
     });
     if(result.error)throw result.error;

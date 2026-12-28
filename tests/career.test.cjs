@@ -431,7 +431,12 @@ test('Club previews a missing second view without taking over the tour',()=>{
     assert.equal(goal.have,1);
     assert.equal(goal.need,2);
     assert(goal.hint.includes(g.drive.places[road]));
-    g.placeButtons();g.button('Open quests').click();g.button(goal.action).click();
+    g.placeButtons();g.button('Open quests').click();
+    if(road)g.button(goal.action).click();
+    else{
+      assert.equal(goal.action,'show camera');
+      g.button('routes').click()
+    }
     assert.equal(String(g.button(g.drive.places[road])['aria-pressed']),'true');
     assert.equal(d.pin,-1);
     assert(g.drive.auto);
@@ -1031,20 +1036,22 @@ test('manual camera handoff keeps Club progress on the road and in Quests withou
   assert.equal(d.wallet,400);
   assert.equal(t.gallery(),0);
   t.notice.camera.until=0;
-  assert.equal(t.career.hud().id,'garage2');
+  assert.equal(t.career.hud().id,'print0');
+  assert.equal(t.career.goal().id,'garage2');
   t.aimCamera(true);
   const pay=Math.max(1,Math.round(t.rate()*t.photoFactor()*(t.perfect()?12:4)));
   assert(t.snap());assert(!t.snap());
   assert.equal(d.wallet,400+pay);
   assert.equal(t.notice.print,0);
   assert.match(t.notice.text,/Club prints 1\/2/);
-  assert.deepEqual([...t.career.hud().quest],['Club 1/2','Map at 6 km']);
+  assert.deepEqual([...t.career.hud().quest],['Club 1/2','1800m to Map']);
   t.photograph();assert(!t.snap());
   const h=g.reload(),r=h.Trip;
   assert.equal(r.gallery(),1);assert.equal(r.data.level[2],0);
   assert.equal(r.data.wallet,400+pay);assert.equal(r.data.progress[1],1);
   h.play(85);
-  assert.equal(r.career.quest().action,'view route')
+  assert.equal(r.career.quest().action,'show camera');
+  assert(h.drive.auto);assert(r.snap());assert.equal(r.gallery(),2)
 });
 
 test('an automatic first print pays once without a manual postcard overlay',()=>{
@@ -1190,4 +1197,31 @@ test('the same tap at 600 ms can start free practice but cannot buy a paid race'
   free.emit('click',tap(1300));assert(!g.Rally.running());
   g.button('Enter Rally for 1 bolt').emit('click',tap(1600));assert(!g.Rally.running());
   free.emit('pointerdown',tap(1600));free.emit('click',tap(1650));assert(g.Rally.running());assert.equal(g.Trip.data.bolts,1)
+});
+
+test('Club keeps the automatic postcard goal through Map and never spends the photo',()=>{
+  const g=game({data:{cup:1,km:4.2,explored:4.2,earned:1400,wallet:400,level:[1,0,1],jobs:[1]}});
+  const t=g.Trip;
+  assert.equal(t.career.hud().quest[0],'club 0/2');
+  g.play(25);
+  assert.equal(t.gallery(),1);
+  assert.equal(t.career.hud().quest[0],'Club 1/2');
+  assert.match(t.career.hud().quest[1],/m to Map/);
+  g.play(60);
+  assert.equal(t.career.quest().action,'show camera');
+  assert.match(t.career.hud().quest[1],/Auto/);
+  g.play(12);
+  assert.equal(t.gallery(),2);assert.equal(t.data.pin,-1);
+  t.save();assert.equal(g.reload().Trip.gallery(),2)
+});
+
+test('a photo unlocking the dash cam credits once and leads the unlock receipt',()=>{
+  const g=game({data:{cup:1,km:4.2,explored:4.2,earned:89,wallet:40,level:[1],jobs:[1]}});
+  const t=g.Trip,pay=Math.round(t.rate()*t.photoFactor()*(t.perfect()?12:4));
+  assert(t.snap());assert(!t.snap());
+  assert.match(t.notice.text,/Club prints 1\/2/);
+  assert.equal(t.data.wallet,40+pay);
+  g.wait(3.1);t.tick(0,0);
+  assert.match(t.notice.text,/dash cam/);
+  t.save();assert.equal(g.reload().Trip.data.wallet,40+pay)
 });

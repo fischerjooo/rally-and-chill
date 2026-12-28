@@ -584,7 +584,11 @@ function toast(now,x,y,w){
     else icon('camera',left+32,top+15,26,'#142124');
     type(drive.places[id%10],left+94,top+6,13,white,width-100);
     type(pay,left+94,top+23,13,Trip.notice.color,width-100);
-    type(progress||'Print earned',left+94,top+40,12,green,width-100)
+    type(progress||'Print earned',left+94,top+40,12,green,width-136);
+    if(progress)for(let i=0;i<2;i++){
+      const fill=i<Trip.gallery(),r=reduce||!fill?0:4*sin(Math.PI*clamp((Trip.notice.until-now-2300)/700));
+      icon('camera',left+width-36+i*16-r/2,top+39-r/2,13+r,fill?green:ash)
+    }
   }else if(Trip.notice.diamonds){
     const size=reduce?20:20+6*sin(Math.PI*clamp((Trip.notice.until-now-3200)/800));
     rect(x-w/2,y-7,w,37,'#14132bef');
