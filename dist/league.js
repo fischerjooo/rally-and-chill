@@ -107,7 +107,7 @@ const League=(()=>{
       if(featured<0)return poster(x,y,w,h,tools,'champion','8/8  •  +'+medals(L.award()));
       night(x,y,w,h);
       const goal=L.nextStop(),tier=L.tier(),mid=x+w/2;
-      const font=min(13,h*.16),span=w*.46;
+      const font=min(14,h*.16);
       if(goal&&tier>=1){
         text('Leg '+(L.tourBonus()+1)+'  '+L.step()%5+'/5',x+7,y+h*.04,font,cyan,w*.39);
         text(T.fmt(L.nextTour())+' CR  +1',x+w-24,y+h*.04,font,gold,w*.43,1);
@@ -120,13 +120,10 @@ const League=(()=>{
         text(forecast(),mid,y+h*.67,font,white,w*.69,.5);
         return
       }
-      box(mid,y+h*.26,1,h*.65,'#575187');
-      for(let i=0;i<2;i++){
-        const u=x+w*(.25+.5*i),col=i?gold:cyan;
-        text(i?'Ascend later':'Ascend now',u,y+h*.26,font,white,span,.5);
-        text(L.forecast(i?L.nextTier():tier).toFixed(2)+'× CR',u,y+h*.47,min(20,h*.21),col,span,.5);
-        text(i?T.fmt(Math.ceil(goal-d.tourCR))+' CR to go':'+'+medals(L.award()),u,y+h*.73,font,col,span,.5)
-      }
+      const left=T.fmt(Math.ceil(goal-d.tourCR));
+      text(left+' CR to go',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
+      text('Reset now '+L.forecast(tier).toFixed(2)+'× • later '+L.forecast(L.nextTier()).toFixed(2)+'×',mid,y+h*.55,font,gold,w-12,.5);
+      text('Ascend now  +'+medals(L.award()),mid,y+h*.76,font,cyan,w-12,.5);
       const reached=L.step()%5;
       const pitch=(w+4)/5;
       for(let i=0;i<5;i++){
@@ -167,6 +164,7 @@ const League=(()=>{
         return
       }
       routeCard(i,ix,y,w,h);
+      box(ix,y+h-3,iw*(reduce?1:smooth(elapsed*1.8)),3,cyan);
       const drift=reduce?0:1-smooth(elapsed*1.5);
       badge(box,ix+w*(.53-.18*drift),y+h*.72,1,d.model,reduce?0:min(.67,elapsed));
       const left=ix+w+7,span=iw-w-12;
@@ -242,7 +240,7 @@ const League=(()=>{
     }else if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37));
-      const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
+      const pending=S.pending(),proto=d.season===3,track=!L.sponsor();
       const ready=pending>=0,more=L.extra()<3;
       if(ready){
         const amount=T.fmt(S.reward(pending))+' CR + '+S.bolts[pending]+' bolts + 1 kit';
@@ -255,14 +253,13 @@ const League=(()=>{
       const resume=!track&&d.stage!==0;
       const road=pending<0&&(cruising||!track)&&L.nextStop()&&L.tourBonus()?C.nextStar():-1;
       const star=road<0&&pending<0&&!track?C.nextStar():-1;
-      const below=(iw-gap)/2,second=[ix+below+gap,by,below,bh];
-      const end=[ix+2*(cell+gap),by,cell,bh];
+      const history=min(93,iw*.29);
       const secondary=(id,label,name,R,fn)=>{
         tile(R,id,name,fn,false,cyan,'#1c1a31');
         text(label,R[0]+R[2]/2,R[1]+R[3]/2-6,13,white,R[2]-6,.5)
       };
       if(!ready)secondary('again',proto?'View Proto':'Ascend >',proto?'Preview Proto':'View seasons',[x,y+h-row,w,row],()=>open(3));
-      const sponsorBox=ready?second:end;
+      const sponsorBox=[ix+history+gap,by,iw-history-gap,bh];
       const stageAction=()=>{
         if(star>=0)return visit(4,star);
         if(!track&&!resume)return RallyUI.open();
@@ -270,10 +267,13 @@ const League=(()=>{
       };
       if(track){
         const [u,v,a,b]=sponsorBox;
-        tile(sponsorBox,'sponsor','Track sponsor stage',stageAction,false,cyan,'#28223b');
-        text('Sponsor >',u+a/2,v+b*.26-6,12,cyan,a-6,.5);
-        text(d.finishes[featured]+'/2  +2',u+a/2-8,v+b*.71-6,12,gold,a-22,.5);
-        pic('diamond',u+a/2+20,v+b*.71-7,13,cyan);
+        const primary=!ready&&road<0;
+        tile(sponsorBox,'sponsor','Track sponsor stage',stageAction,false,cyan,primary?'#21414b':'#28223b');
+        const pulse=reduce?0:sin(min(1,elapsed)*Math.PI)**2;
+        if(primary)box(u,v,3+3*pulse,b,cyan);
+        text((d.stage===featured?'View ':'Track ')+S.names[featured]+' >',u+10,v+b*.27-6,13,primary?cyan:white,a-16);
+        text('Sponsor '+d.finishes[featured]+'/2  +2',u+10,v+b*.72-6,12,gold,a-39);
+        pic('diamond',u+a-22,v+b*.71-7,14,cyan);
         if(!tools.draw)buttons.at(-1).setAttribute('aria-description',sponsor+' on ascension')
       }else press('sponsor',star>=0?'route star':resume?'long road':'rally >',stageAction,sponsorBox,cyan,!ready&&star>=0,
         star>=0?'Preview '+drive.places[star]:resume?'Track Long Road':'Browse rally courses');
@@ -298,9 +298,7 @@ const League=(()=>{
           medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
-      const small=ready?(below-gap)/2:cell;
-      secondary('path','Guide','Unlock guide',[ix,by,small,bh],()=>open(12));
-      secondary('goal','Finish','view finish',[ix+small+gap,by,small,bh],()=>open(7));
+      secondary('goal','Finish','view finish',[ix,by,history,bh],()=>open(7));
 
     }else if(page===6){
       // Keep the destination in view while the next action changes.
@@ -367,7 +365,7 @@ const League=(()=>{
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
       const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
       desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
-      if(g.action)action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
+      if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -485,16 +483,17 @@ const League=(()=>{
       else text('Tracking  •  '+S.names[i],ix,by+bh/2-7,14,cyan,iw)
     }else if(page===2){
       const done=d.cup>=T.series.length,targets=T.targets(),goals=targets.slice(0,3).filter(t=>t[2]);
+      if(done){
+        poster(...slot(0,1),tools,'Legend','8/8 Cups  •  +2 Diamonds',d.model,true);
+        desc('All Cups won','Keep driving or preview ascension');
+        action('more','View ascension',()=>open(3),true,['path','Guide',()=>open(12),cyan,false,'Unlock guide'],'Season goals');
+        return
+      }
       goals.forEach(([label,have,need],i)=>{
         const R=slot(i,goals.length);
         box(...R,low);
         progress(R,label,have,need,['flag','camera','crew'][i],gold,done)
       });
-      if(done){
-        desc('legend  8/8','NG+  •  +2 Diamonds');
-        action('more','new season',()=>open(3),true,null,'Season goals');
-        return
-      }
       const ready=lights[2],fee=targets[3][2],price=targets[4][2];
       const pay='Pay '+T.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts');
       const hint=()=>d.bolts<fee?(d.crate?'Cargo • need ':'Tasks: earn ')+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):

@@ -245,7 +245,9 @@ test('champions can preview Proto or track their sponsor without retiring',()=>{
   const d=g.Trip.data;
   g.placeButtons();
   click(g,'Open quests');
-  g.button('Unlock guide');g.button('view finish');
+  g.button('view finish');
+  assert.throws(()=>g.button('Unlock guide'));
+  click(g,'Milestones','Unlock guide','Back to quests');
   click(g,'Preview Proto');
   g.button('Locked Proto');g.button('Review New Game+');
   click(g,'Quests','Track sponsor stage');
