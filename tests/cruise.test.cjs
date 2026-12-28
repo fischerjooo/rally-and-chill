@@ -183,7 +183,7 @@ test('return shortcut reviews pending cargo without collecting or sending',()=>{
   assert.equal(d.crate,64);assert.equal(d.bolts,0);
   back.button('Collect trip').click();
   assert.equal(d.bolts,64);assert.equal(d.crate,0);
-  assert.equal(back.button('Trip collected. Choose a route')['aria-disabled'],'true');
+  assert.equal(back.button('Crew cargo added to balance')['aria-disabled'],'true');
 });
 
 test('a navigator call reports the capped charge gain once and leaves a full boost available',()=>{
@@ -418,4 +418,41 @@ test('live calls accelerate once and late calls keep the original reward',()=>{
     assert(!t.follow());
     assert.equal(g.reload().Trip.data.wallet,d.wallet)
   }
+});
+
+test('return review separates automatic pay from pending cargo and retries a failed save once',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{season:3,cup:8,won:true,crate:4,haul:120}});
+  g.Trip.save();
+  const a=g.reload(3600),t=a.Trip,d=t.data,store=a.window.localStorage,write=store.setItem;
+  a.placeButtons();
+  const {wallet,bolts,crate,haul}=d;
+  a.button('Review crew cargo').click();
+  const act=a.button('Collect trip');
+  assert.match(act['aria-description'],/Already banked.*Crew cargo ready/);
+  assert(act.padBox.h>=44);
+  assert.throws(()=>a.button('Crew upgrades'));
+  store.setItem=()=>{throw Error('quota')};
+  act.click();
+  assert.deepEqual([d.wallet,d.bolts,d.crate,d.haul],[wallet,bolts,crate,haul]);
+  assert.match(a.button('Collect trip')['aria-description'],/save failed/i);
+  store.setItem=write;
+  a.button('Collect trip').click();act.click();
+  assert.deepEqual([d.wallet,d.bolts,d.crate,d.haul],[wallet+haul,bolts+crate,0,0]);
+  assert.equal(a.button('Crew cargo added to balance')['aria-disabled'],'true');
+  a.button('Continue to quest').click();
+  assert.equal(t.notice.until,0);
+  assert.equal(a.reload().Trip.data.bolts,bolts+crate)
+});
+
+test('keyboard return review enters safely and leaves a focused quest after collection',()=>{
+  const g=game({width:390,height:844,unlocked:true,data:{season:3,cup:8,won:true,crate:4,haul:120}});
+  g.Trip.save();
+  const a=g.reload(3600),w=a.window;
+  w.bindHUDKeys();a.placeButtons();w.emit('keydown',{key:'Tab'});
+  a.button('Review crew cargo').focus();a.button('Review crew cargo').click();
+  assert.equal(w.document.activeElement.title,'Back to drive');
+  a.button('Collect trip').focus();a.button('Collect trip').click();
+  assert.equal(w.document.activeElement.title,'Continue to quest');
+  w.emit('keydown',{key:'Escape'});
+  assert(a.button('Open quests'))
 });

@@ -371,7 +371,7 @@ function homeBoxes(){
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
   },'fill']);
   if(cargo)items.push(['Review crew cargo',...cargo,()=>{
-    if(returnActions()?.cargo){Trip.notice.until=0;Trip.notice.away=null;Book.open(3)}
+    if(returnActions()?.cargo){const report=Trip.notice.away;Trip.notice.until=0;Trip.notice.away=null;Book.open(3,false,-1,report)}
   },'cargo']);
   return items
 }
@@ -518,9 +518,10 @@ function toast(now,x,y,w){
     type(title,x,top+5,12,cyan,width-12,.5);
     if(fill){
       const [u,v,a,b]=fill,low=Trip.fuelFactor()<1;
-      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:gold);
-      type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?'#142124':green,a-8,.5);
-      type(low?'Fuel -'+Math.round(100*(1-Trip.fuelFactor()))+'%':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?'#142124':white,a-8,.5)
+      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:cargo?'#38304d':gold);
+      const ink=cargo&&hot!=='fill'?white:'#142124';
+      type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?ink:green,a-8,.5);
+      type(low?'Fuel -'+Math.round(100*(1-Trip.fuelFactor()))+'%':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?ink:white,a-8,.5)
     }
     if(fill&&!pending&&Trip.notice.away.arriving)type('Crew en route',x+width/4,fill[1]+15,12,white,width/2-12,.5);
     if(pending){
@@ -530,11 +531,11 @@ function toast(now,x,y,w){
         type(label,left+26,top+dy+3,12,c,60);
         type(value,left+width-9,top+dy+3,12,white,width-99,1)
       };
-      line(21,'Added',gains.replaceAll('  +','  ').slice(1),'coin',gold);
+      line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
       if(cargo){
         const [u,v,a,b]=cargo;
         rect(u,v,a,b,hot==='cargo'?white:green);
-        type(fill?'Crew ready >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
+        type(fill?'Crew cargo >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
         type(pending,u+a/2,v+25,12,'#142124',a-10,.5)
       }else line(43,'Crew',pending,'nut',green)
     }else type(gains,x,top+23,14,gold,width-12,.5);
