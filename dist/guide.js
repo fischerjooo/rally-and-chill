@@ -90,6 +90,7 @@ const Guide=(()=>{
       const batch=pending.length>2?pending:pending.slice(0,1);
       const [key,,title,image]=batch[0];
       d.lessons.push(...batch.map(a=>a[0]));
+      if(d.cup===2&&batch.length===1&&(key==='ascend'||key==='rally'))return;
       const name=batch.length>1?title+' +'+(batch.length-1)+' more':title;
       const hint=batch.length>1?'Quests  >  Unlocks':hints[key];
       card={name,hint,image,first:batch.length>1?batch[0]:null,key:batch.length===1?key:null};last=now;age=0;
@@ -97,7 +98,7 @@ const Guide=(()=>{
     }
     age+=max(0,min(250,now-last));last=now;
     if(age>=5100){card=null;announce('');return}
-    if(d.cup===2&&(card.key==='ascend'||card.key==='rally')||card.key==='crew'&&C.hud().club||card.key==='garage'||card.key==='jobs'&&firstPayout())return;
+    if(card.key==='crew'&&C.hud().club||card.key==='garage'||card.key==='jobs'&&firstPayout())return;
     const {name,hint,image}=card;
     const w=min(368,hw-2*margin),room=headerRoom(),fits=room>=w;
     const x=floor(fits?headerStart()+(room-w)/2:(hw-w)/2);

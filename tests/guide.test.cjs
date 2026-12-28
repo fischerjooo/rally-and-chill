@@ -299,3 +299,15 @@ test('road test labels the existing Boost control only for an available action',
     draw();assert(!words.includes('+CR'));assert(!t.follow());
   }
 });
+
+test('Club skips duplicate practice and prestige hints in the live region while retaining both guide entries',()=>{
+  const g=boot(game({data:{cup:2,km:20,explored:20,earned:23000,level:[4],trips:1,cards:[1,1],jobs:[2]}}));
+  const d=g.Trip.data;
+  d.lessons=g.guide.path.map(row=>row[0]).filter(id=>id!=='rally'&&id!=='ascend');
+  for(let j=0;j<2;j++){
+    g.tick(.1);
+    assert.doesNotMatch(g.title()||'',/NG\+|next car|practice/)
+  }
+  assert(d.lessons.includes('rally')&&d.lessons.includes('ascend'));
+  assert.equal(g.Trip.career.quest().id,'practice')
+});
