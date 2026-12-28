@@ -505,7 +505,7 @@ const League=(()=>{
       const failed=layout.flat&&T.notice.failed&&performance.now()<T.notice.until;
       const f=C.clubForecast(offer);
       const summary=f?.tuned?T.dec(f.rate)+' > '+T.dec(f.tuned)+' CR/s at cruise':'';
-      const cost=summary?offer.price+' CR  •  '+(f.saveFirst?'Save for '+T.series[d.cup]+' first':'pays back in '+Math.ceil(f.payback)+'s'):'';
+      const cost=summary?offer.price+' CR  •  '+(f.saveFirst?'Save for '+(d.cup===1?'Club':'Touring')+' first':'pays back in '+Math.ceil(f.payback)+'s'):'';
       if(summary)desc(failed?T.notice.text:summary,cost,'',failed?pink:green);
       else desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
         offer.count+' upgrades  •  '+offer.price+' CR','',failed?pink:green);
