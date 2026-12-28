@@ -1157,8 +1157,10 @@ test('the Club road quotes the reviewed tune with or without a spent Torque star
     assert.equal(c.quest().action,'buy club cup');assert.equal(d.bolts,3);
     assert(t.promote());assert.equal(d.bolts,0);
     g.placeButtons();g.button('Open quests').click();
-    g.button('view dash cam');g.button('View Rally practice').click();
-    g.button('Free practice');assert(!g.Rally.running());assert.equal(d.bolts,0)
+    assert.throws(()=>g.button('view dash cam'));
+    g.button('Free practice');assert(!g.Rally.running());assert.equal(d.bolts,0);
+    g.button('Back to drive').click();g.button('Open quests').click();
+    g.button('view dash cam');assert.equal(d.level[2],0)
   }
 });
 
@@ -1175,8 +1177,8 @@ test('legacy early builds never displace a faster direct Club saving path',()=>{
 
 test('landscape Rally preview absorbs a repeated or held tap over a paid entry',()=>{
   const g=game({width:568,height:320,data:{cup:2,km:32,explored:20,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:1,trips:1,level:[4,1],jobs:[2]}});
-  g.placeButtons();g.button('Open quests').click();
-  const link=g.button('View Rally practice');
+  g.placeButtons();
+  const link=g.button('Rally');
   const tap=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
   link.emit('click',tap(1000));
   const paid=g.button('Enter Rally for 1 bolt');
@@ -1189,8 +1191,8 @@ test('landscape Rally preview absorbs a repeated or held tap over a paid entry',
 
 test('the same tap at 600 ms can start free practice but cannot buy a paid race',()=>{
   const g=game({width:568,height:320,data:{cup:2,km:32,explored:20,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:1,trips:1,level:[4,1],jobs:[2]}});
-  g.placeButtons();g.button('Open quests').click();
-  const link=g.button('View Rally practice');
+  g.placeButtons();
+  const link=g.button('Rally');
   const tap=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
   link.emit('click',tap(1000));
   const free=g.button('Free practice');

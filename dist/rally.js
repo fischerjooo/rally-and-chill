@@ -54,6 +54,7 @@ const Rally=(()=>{
       d.seenBolts=true;d.bolts-=entry;
       if(!Trip.save()){d.bolts+=entry;return false}
     }
+    if(!i)d.practiceSeen=true;
     receipt=null;
     const s=Special.create(i);
     const previous={};

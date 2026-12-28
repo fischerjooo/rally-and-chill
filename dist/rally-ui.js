@@ -9,9 +9,8 @@ const RallyUI=(()=>{
   const lap=ms=>(Math.ceil(ms/10)/100).toFixed(2)+'s';
   const unit=n=>n+(n===1?' bolt':' bolts');
   const idle=()=>{Rally.dismiss();switchMenu('home')};
-  function open(first=false){
+  function open(){
     if(!Trip.career.has('rally')||Rally.running())return;
-    if(first===true)selected=0;
     invalid=false;
     Rally.dismiss();switchMenu('rally')
   }
@@ -491,5 +490,9 @@ const RallyUI=(()=>{
       touch('locked','Previous Rally',x,foot,inner,46,()=>choose(-1),'#332c45','previous course')
     }
   }
-  return {open,draw,key,release,pad,reset}
+  function practice(){
+    selected=0;
+    if(!Rally.start(0,false))open()
+  }
+  return {open,draw,key,release,pad,reset,practice,route}
 })();

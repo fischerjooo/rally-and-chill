@@ -15,6 +15,7 @@ function createCareer(d,saveChange){
     // Honor existing skill builds and any mileage qualifications already
     // earned before v1.7. Neither exception repeats after retirement.
     const prior=s.format===2&&s.won===undefined;
+    d.practiceSeen=s.practiceSeen===true;
     d.explored=0;
     // A v1.11 driver keeps every earned gate. Only translate qualifications,
     // never add to the odometer, job credit or the miles still being driven.
@@ -286,6 +287,8 @@ function createCareer(d,saveChange){
   // The camera hint expires. The two Club photos still count.
   function quest(){
     const g=goal();
+    if(d.cup===2&&!d.practiceSeen&&!d.records[0]&&has('rally')&&!['bank','collect','cup','fuel','send'].includes(g.id))
+      return item('practice','Free Rally',1,1,'','First win +1 bolt','Auto gas  •  steer','Free practice',RallyUI.practice);
     if(d.cup!==1||!guided()||!has('photo')||g.id==='fuel'||g.id==='bank')return g;
     const n=Trip.gallery();
     if(!n)return firstPhoto();
@@ -336,7 +339,7 @@ function createCareer(d,saveChange){
         drive.places[road]+'  +  '+t.stations[d.station],'Take a new photo for '+cup,
         'show camera',(_,__,go)=>{go();t.aimCamera()},'Photo '+drive.places[road])
     }
-    if(!clubPrints&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
+    if(!clubPrints&&!(i===2&&d.records[0])&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
     // The trip is required even if Tasks have already covered the fee.
     const trips=target[2][2],prints=target[1][2],km=target[0][2];
@@ -375,7 +378,7 @@ function createCareer(d,saveChange){
     if(stages()&&t.stages.ready())return item('stage',t.stages.names[d.stage],1,1,'clear',
       'stage  •  +'+t.stages.bolts[d.stage]+' bolts and a kit',teaser,'claim stage',()=>t.stages.claim(),'claim stage');
     const claim=j=>item('job'+j,t.tasks[j]+' task',d.progress[j],t.goal(j),j?'':'km',
-      '+1 bolt and '+t.fmt(t.reward(j))+' CR',teaser,'claim task',()=>t.claim(j),'claim task');
+      '+1 bolt and '+t.fmt(t.reward(j))+' CR',i===2&&d.bolts<fee?'Touring  •  '+d.bolts+'/'+fee+' bolts held':teaser,'claim task',()=>t.claim(j),'claim task');
     // Keep the entry goal through incidental camera and Boost unlocks.
     if(!i&&guided()&&!d.full&&d.bolts&&d.jobs[0]){
       const left=Math.max(km-d.km,gates.cups-Math.max(d.explored,d.passExplore));

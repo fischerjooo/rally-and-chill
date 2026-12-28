@@ -329,8 +329,10 @@ test('six-course save extends from Aurora without losing access, marks or income
 
 test('Dash cam drivers can preview practice and see the first-win reward end after one finish',()=>{
   const g=game({width:568,height:320,data:{cup:2,km:32,explored:22,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:2,trips:1,level:[4,1,1],jobs:[2]}});
-  g.placeButtons();tap(g,'Open quests');g.button('view tasks');
-  const link=g.button('View Rally practice');
+  g.placeButtons();tap(g,'Open quests');
+  assert.match(g.button('Free practice')['aria-description'],/First win.*1 bolt/);
+  tap(g,'Back to drive');tap(g,'Open quests');g.button('view tasks');tap(g,'Back to drive');
+  const link=g.button('Rally');
   const here=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,button:0,pointerId:7,detail:1,timeStamp});
   link.emit('click',here(100));
   g.button('Enter Rally for 1 bolt').emit('click',here(800));
@@ -494,4 +496,50 @@ test('the direct free retry can be retired without touching the record or chargi
   g.Rally.retire();
   const d=g.reload().Trip.data;
   assert.equal(d.bolts,5);assert.equal(d.records[0],lap.time)
+});
+
+test('Club promotion hands off to a free first lap without a second purchase or a repeat-tap start',()=>{
+  for(const camera of [0,1]){
+    const g=game({width:568,height:320,data:{cup:1,km:21,explored:20,passExplore:0,cards:[1,1],earned:25000,wallet:21000,bolts:5,trips:1,level:[4,1,camera],jobs:[2]}});
+    const d=g.Trip.data;
+    g.placeButtons();tap(g,'Open quests');
+    if(camera)tap(g,'Milestones');
+    const buy=g.button(camera?'Buy cup':'buy club cup');
+    const at=timeStamp=>({clientX:buy.padBox.cx,clientY:buy.padBox.cy,button:0,pointerId:7,detail:1,timeStamp});
+    buy.emit('click',at(1000));
+    const free=g.button('Free practice');
+    assert.equal(d.cup,2);assert.equal(d.bolts,2);assert.equal(d.wallet,1000);
+    assert.throws(()=>g.button('Enter Rally for 1 bolt'));
+    assert.throws(()=>g.button('view dash cam'));
+    free.emit('click',at(1100));assert(!g.Rally.running());
+    free.emit('click',at(1700));
+    assert(g.Rally.running());assert.equal(g.Rally.state.entry,0);
+    assert.equal(d.wallet,1000);assert.equal(d.bolts,2);
+    assert.equal(finish(g).bolts,1);
+    const t=g.reload().Trip;
+    assert.equal(t.data.bolts,3);assert.equal(t.data.level[2],camera);
+    assert(!['practice','garage2'].includes(t.career.quest().id))
+  }
+});
+
+test('passing on the Club invitation leaves the grid available and no recurring sales or practice dialog',()=>{
+  const g=game({data:{cup:2,km:21,explored:20,cards:[1,1],earned:25000,wallet:1000,bolts:2,trips:1,level:[4,1],jobs:[2]}});
+  g.placeButtons();tap(g,'Open quests');g.button('Free practice');tap(g,'Back to drive');
+  g.Trip.save();
+  const h=g.reload();h.placeButtons();
+  assert.notEqual(h.Trip.career.quest().id,'practice');
+  assert.equal(h.Trip.data.wallet,1000);assert.equal(h.Trip.data.bolts,2);
+  tap(h,'Rally');h.button('Free practice');assert(!h.Rally.running())
+});
+
+test('a combined claim outranks practice and the invitation cannot spend the rewards',()=>{
+  const g=game({data:{cup:2,km:32,explored:32,level:[2,1,1],cards:[1,1],jobs:[1],progress:[5,4],earned:25000,wallet:1000,trips:1}});
+  const t=g.Trip;
+  assert.equal(t.career.quest().id,'bank');
+  g.placeButtons();tap(g,'Open quests');tap(g,'Collect all');
+  const {bolts,wallet}=t.data;
+  assert.equal(bolts,2);assert(wallet>1000);
+  assert.equal(t.career.quest().id,'practice');
+  tap(g,'Free practice');assert.equal(g.Rally.state.entry,0);
+  assert.equal(t.data.wallet,wallet);assert.equal(t.data.bolts,bolts)
 });
