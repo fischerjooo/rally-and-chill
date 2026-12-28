@@ -384,7 +384,7 @@ function homeBoxes(){
   // When the recap leaves, keep the same cargo action on the balance.
   const pending=!cargo&&Trip.data.crate&&C.tab(3)&&!combined();
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
-  const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|discoverCrew|practice|bolts)/.test(goal.id);
+  const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id);
   const dock=pending||tasks?walletWidth()+12:0;
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>Book.open(2,false,-1,null,C.hud().task?0:6),'cash']);
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
@@ -579,7 +579,7 @@ function toast(now,x,y,w){
     }else type((batch?'Banked ':'')+gains,x,top+23,14,gold,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(Trip.notice.print!=null&&menu==='home'&&w>=210&&y+52<hh-mb-90){
-    const id=Trip.notice.print,img=Trip.photo(id),width=min(292,w),left=x-width/2;
+    const d=Trip.data,id=Trip.notice.print,img=Trip.photo(id),width=min(292,w),left=x-width/2;
     const top=y-10+(reduce?0:9*clamp((Trip.notice.until-now-2700)/300)**2);
     const [pay,progress]=str.split('\n');
     rect(left,top,width,58,'#140f20f7');
@@ -588,7 +588,7 @@ function toast(now,x,y,w){
     else icon('camera',left+32,top+15,26,'#142124');
     type(drive.places[id%10],left+94,top+6,13,white,width-100);
     type(pay,left+94,top+23,13,Trip.notice.color,width-100);
-    type(progress||'Print earned',left+94,top+40,12,green,width-136);
+    type(progress||(d.cup<8&&Trip.gallery()<=Trip.targets()[1][2]?Trip.series[d.cup]+' '+Trip.gallery()+'/'+Trip.targets()[1][2]:'Print earned'),left+94,top+40,12,green,width-136);
     if(progress)for(let i=0;i<2;i++){
       const fill=i<Trip.gallery(),r=reduce||!fill?0:4*sin(Math.PI*clamp((Trip.notice.until-now-2300)/700));
       icon('camera',left+width-36+i*16-r/2,top+39-r/2,13+r,fill?green:ash)

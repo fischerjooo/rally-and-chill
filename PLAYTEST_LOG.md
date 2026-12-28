@@ -2952,3 +2952,17 @@ Immediate reset pays one Diamond in this fixture. Continuing costs 300k CR and n
 Chromium 320 reduced motion and 1280 preview, cancel, confirm and reload. 390 purchase Sport then confirm retirement and reload. 568 landscape opens the pending repair. Disposable advanced saves. Independent replay confirmed both payouts and flagged ambiguous remaining distance and the initial 15-byte budget overrun. Added “left”, separated incremental and total quotes, tightened the controller summary and compacted preview metadata. Regression covers the first prototype's HUD type error, unchanged balance before retirement, repeat protection, shortcut and legacy saves. No physical device or speech testing. Independent scoped score 8.7/10. Insufficient evidence for a new whole-game score.
 
 Candidate 171/305 awaiting exact-head checks and deployed replay. Next examine how occasional players can find missing prints and progress toward Pro after Sport without making idle touring feel compulsory.
+
+### S172 · Returning to the road and finding the next print
+
+S171 shipped in #253 at e08eeca, v1.13.240 (171 verified, 305 improvements). Candidate 306–308. Independent baseline sampling in six Chromium sessions (320×568 and 1280×720, fresh, return and veteran) rated the overall game 8.1/10. Strong opening and scenery, weaker direction after a claim, repeated Rookie guidance and ambiguous champion targets. The previous Sport-only assessment does not describe the whole game.
+
+* High impact. After banking a batch with low fuel and a large CR shortfall, requirements repeated the deficit. Quests now offer free recovery first, then an optional engine review only if it pays back before entry at current rates. Review spends nothing. Requirements remain in Milestones.
+* High impact. A missing print now has a specific road and FM destination in the Quest. Five taps through requirements and album become three from the road through capture. The existing photo receipt shows Cup progress. Preview neither retunes nor awards a card. Fixed-station cruising can only fill ten slots on one dial.
+* Remove duplicate Rookie reward guidance while the same Task is already primary. Bundle radio with touring in source order to stay within the unchanged limit, checking all 26 references across the loaded scripts. No audio change or measured startup claim.
+
+Local Chromium before/after path172 and return172 captures at widths 320 (reduced motion), 390, 568 landscape and 1280 with disposable progressed saves. Inspected compact 7/8 Sport receipt, batch collection, free refuel and Garage handoff. All eight candidate replays passed. Cruise tests 44/44 including Pro station switch, repeat and reload. No economic or save format change.
+
+Simulation via node scripts/postcards.cjs, seconds from controlled starts. Sport continuous prints 264, eligible 1668. Ten-minute away checks finished prints at 7200 versus 2400 with optional short photo stops, eligible at 7200 versus 5400. Pro checks 10800 versus 3006 for prints but both needed 28800 for distance. Continuous fixed FM still missed 14 prints after 12 hours despite 360 km at 9628 seconds. These are different play choices already possible before the shortcut. No claim of faster automatic production.
+
+Checkpoint pending independent exact-head review, CI, Pages and replay. Next assess the champion checkpoint versus full leg and reset comparison, plus sustained Pro cruising. Physical devices, human comprehension, audio and assistive speech unverified.

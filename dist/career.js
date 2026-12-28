@@ -276,6 +276,16 @@ function createCareer(d,saveChange){
     if(Number.isFinite(left))return {icon:'star',label:Math.ceil(left)+'s here',detail:'+'+Trip.dec(Trip.starGain())+' base CR/s'};
     return {icon:'check',label:'Mastered',detail:'3/3 stars'}
   }
+  // Prefer an uncollected view on this station before changing the dial.
+  function nextPrint(){
+    for(let n=0;n<d.cards.length;n++){
+      const id=(d.station*10+n)%d.cards.length,i=id%10,j=Math.floor(id/10);
+      if(!d.cards[id]&&scene(i)&&(tab(4)||i===drive.scene)&&
+        (j===d.station||tab(4)&&tab(5)&&station(j)))return id
+    }
+    return -1
+  }
+  const engineWorthIt=price=>Trip.can(0)&&Trip.cost(0)*Trip.rate()<(price-d.wallet)*Trip.gain(0);
   const missing=targets=>[3,4,2,1,0].find(i=>targets[i][1]<targets[i][2]);
   const seriesName=()=>Trip.series[d.cup]||'World';
   function rewards(){
@@ -313,6 +323,8 @@ function createCareer(d,saveChange){
     if(t.canPrestige()&&(!d.early||i===8)){
       const [unit,have,need]=target[missing(target)]||['',1,1];
       const g=item('plus',seriesName(),have,need,unit,'','','ascension',(_,open)=>open(3));
+      if(unit==='unique prints')g.print=nextPrint();
+      if(unit==='CR')g.next=t.fuelFactor()<1?'Refuel free':engineWorthIt(need)?'Review engine':'';
       g.extra=i===8?0:i===7?3:1;
       g.repair=unit==='km'&&!d.season&&!d.cut&&Service.pending();
       return g
@@ -391,7 +403,7 @@ function createCareer(d,saveChange){
     if(!i&&guided()&&!d.full&&d.bolts&&d.jobs[0]){
       const left=Math.max(km-d.km,gates.cups-Math.max(d.explored,d.passExplore));
       const cost=t.cost(0),gain=t.gain(0);
-      const tune=d.level[0]===1&&t.can(0)&&(price-d.wallet)*gain>cost*t.rate();
+      const tune=d.level[0]===1&&engineWorthIt(price);
       const job=[0,1,2].find(t.claimable),task=job!==undefined&&claim(job);
       if(left>0||task||tune){
         const tip=task?task.hint:
@@ -415,7 +427,7 @@ function createCareer(d,saveChange){
       return item('bolts','save for '+cup,d.bolts,fee,'bolts','tasks pay a bolt each',has('rally')?'try Rally practice':'return after a distance task','view tasks',(_,open)=>open(0),'earn bolts')
     }
     if(has('radio')&&t.gallery()<prints){
-      const pair=d.cards.findIndex((v,j)=>!v&&station(Math.floor(j/10))&&scene(j%10));
+      const pair=nextPrint();
       if(pair>=0)return item('print'+pair,'collect new prints',t.gallery(),prints,'prints',
         drive.places[pair%10]+'  +  '+t.stations[Math.floor(pair/10)],'Tap camera or let it auto shoot','drive new pair',(visit,open,go)=>{
           if(t.frameShot(pair%10,Math.floor(pair/10)))go()
@@ -498,6 +510,7 @@ function createCareer(d,saveChange){
     if(id==='service')return ['Repair','Kit + bolt'];
     if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
     if(id==='scenic')return [g.label.split(' ')[0]+' '+(g.need-g.have)+'s',g.hint.split('  •')[0]];
+    if(g.print>=0)return [cup+' '+progress,'Photo • '+drive.places[g.print%10].split(' ')[0]];
     if(id.startsWith('print')){
       const road=Number(id.slice(5))%10;
       return [cup+' '+progress,g.action==='view route'?'Photo • '+drive.places[road].split(' ')[0]:
@@ -518,7 +531,7 @@ function createCareer(d,saveChange){
       collect:['Collect cargo','+'+fmt(d.crate)+' bolts'],send:['Send Recon','+2 bolts • '+cup],
       bolts:[progress+' bolts',cup+' • view tasks'],save:[cup+' fund',progress+' CR'],
       build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair > '+t.dec(g.need*.8)+' km':'Cup • '+cupGain()+' CR'],
-      plus:[cup+' '+(g.have>=g.need?'ready':fmt(Math.ceil(g.need-g.have))+' '+g.unit+' left'),g.repair?'Repair • cut 20%':g.extra?'+'+g.extra+' Diamond'+(g.extra>1?'s':'')+' if won':'Ascend']
+      plus:[cup+' '+(g.have>=g.need?'ready':fmt(Math.ceil(g.need-g.have))+' '+g.unit+' left'),g.next||(g.repair?'Repair • cut 20%':g.extra?'+'+g.extra+' Diamond'+(g.extra>1?'s':'')+' if won':'Ascend')]
     })[id]||[g.label,g.hint]
   }
   function canFollowTest(){
@@ -563,5 +576,5 @@ function createCareer(d,saveChange){
     }
     return {quest:objective(g),id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {missing,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
+  return {nextPrint,missing,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
 }
