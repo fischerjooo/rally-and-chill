@@ -575,10 +575,10 @@ const Trip=(()=>{
     if(!automatic)data.shot=5;else data.auto=0;
     // Credit the print immediately without interrupting a live receipt or queuing a popup.
     const quiet=automatic&&performance.now()<notice.until;
-    const unlock=credit(amount,quiet);
-    if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
+    const manual=fresh&&!automatic;
+    const unlock=!manual&&credit(amount,quiet);
     if(!quiet&&!unlock&&(!automatic||fresh)){
-      const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
+      const message=(sharp?'Perfect '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
       const club=fresh&&data.cup===1&&career.guided()&&gallery()<=2;
       const receipt=club?message+'\nClub prints '+gallery()+'/2':fresh&&setCount(data.station)===10?'set complete  +25%':message;
       show(receipt,sharp?'#ffda89':'#8de4e4',fresh&&!automatic?3:1.75);
@@ -587,6 +587,8 @@ const Trip=(()=>{
         document.getElementById('receipt').textContent=drive.places[scene]+'. '+receipt
       }
     }
+    if(manual)credit(amount);
+    if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(sharp&&!automatic)career.mark(1);
     save();return true
   }

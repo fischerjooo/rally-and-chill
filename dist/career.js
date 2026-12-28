@@ -280,16 +280,17 @@ function createCareer(d,saveChange){
   }
   const item=(id,title,have,need,unit,hint,next,action,run,label=title,offer)=>
     ({id,title,have,need,unit,hint,next,action,run,label,offer});
-  const firstPhoto=()=>item('print0','first postcard',0,2,'Club prints',
-    'Free photo  •  tap camera',drive.pause?'Resume to take a photo':'Aim for green to earn more CR',
+  const firstPhoto=()=>item('print0','first postcard',0,2,'Club photos',
+    'Keep 2 different views for Club',drive.pause?'Resume to take a photo':Trip.autoPeriod()?'Dash cam on  •  tap for more CR':'Free shot  •  green pays more CR',
     'show camera',(_,__,go)=>{go();Trip.aimCamera(true)},'first photo');
-  // Preview the manual route over the optional upgrade while aiming.
+  // The camera hint expires. The two Club photos still count.
   function quest(){
-    const g=goal(),aim=Trip.notice.camera;
-    if(g.id!=='garage2'||d.cup!==1||!guided())return g;
-    if(aim?.first&&performance.now()<aim.until&&!Trip.gallery())return firstPhoto();
-    if(Trip.gallery()===1&&!has('map'))
-      return item('discoverMap','Club postcards',1,2,'prints','Map opens at 6 km','Dash cam takes photos automatically',g.action,g.run,'Club 1/2');
+    const g=goal();
+    if(d.cup!==1||!guided()||!has('photo')||g.id==='fuel'||g.id==='bank')return g;
+    const n=Trip.gallery();
+    if(!n)return firstPhoto();
+    if(n===1&&!has('map'))
+      return item('discoverMap','Club postcards',d.explored,gates.map,'km','1/2 kept  •  unlock Map','Next  •  photo on a new road',null,null,'Club 1/2');
     return g
   }
   function goal(){
@@ -323,13 +324,14 @@ function createCareer(d,saveChange){
     }
     if(i===1&&guided()&&has('photo')&&!t.autoPeriod()&&!t.notice.camera&&!t.gallery())return firstPhoto();
     const view=clubView();
-    if(view!==undefined&&view!==d.pin)return item('print'+view,'Club postcards',1,2,'prints',
+    const here=view!==undefined&&drive.weights[drive.scene]>=.8&&photoTarget(drive.scene);
+    if(view!==undefined&&!here&&view!==d.pin)return item('print'+view,'Club postcards',1,2,'prints',
       'Photo  •  '+drive.places[view],drive.auto?'Auto tour or drive there':'Drive there or resume auto tour',
       'view route',visit=>visit(4,view),'Club photo');
     const clubPrints=i===1&&guided()&&t.gallery()>=target[1][2];
     // Honour a deliberate route choice before offering automatic photography.
-    if(i&&d.pin>=0&&photoTarget(d.pin)){
-      const road=d.pin;
+    if(here||i&&d.pin>=0&&photoTarget(d.pin)){
+      const road=here?drive.scene:d.pin;
       return item('print'+(d.station*10+road),seriesName()+' postcard',t.gallery(),target[1][2],'prints',
         drive.places[road]+'  +  '+t.stations[d.station],'Take a new photo for '+cup,
         'show camera',(_,__,go)=>{go();t.aimCamera()},'Photo '+drive.places[road])
@@ -489,10 +491,10 @@ function createCareer(d,saveChange){
     if(id.startsWith('print')){
       const road=Number(id.slice(5))%10;
       return [cup+' '+progress,g.action==='view route'?'Photo • '+drive.places[road].split(' ')[0]:
-        g.action==='drive new pair'?'New FM photo':t.visible()===drive.scene?'Tap camera':'Wait for view']
+        g.action==='drive new pair'?'New FM photo':drive.weights[drive.scene]>=.8?t.autoPeriod()?'Auto • or tap':'Tap camera':'Wait for view']
     }
     if(id.startsWith('job'))return [g.label,'+1 bolt • +'+fmt(t.reward(+id.slice(3)))+' CR'];
-    if(id==='discoverMap'&&g.unit==='prints')return [g.label,'Map at 6 km'];
+    if(id==='discoverMap')return [g.label,Math.ceil((g.need-g.have)*1000)+'m to Map'];
     if(id.startsWith('discover'))return [g.label,Math.ceil(Math.max(0,g.need-g.have)*1000)+' m to unlock'];
     if(id.startsWith('part'))return [g.action,id==='part7'?'+1h away':'Raise CR/s • '+cup];
     if(id==='bank'){
