@@ -2966,3 +2966,16 @@ Local Chromium before/after path172 and return172 captures at widths 320 (reduce
 Simulation via node scripts/postcards.cjs, seconds from controlled starts. Sport continuous prints 264, eligible 1668. Ten-minute away checks finished prints at 7200 versus 2400 with optional short photo stops, eligible at 7200 versus 5400. Pro checks 10800 versus 3006 for prints but both needed 28800 for distance. Continuous fixed FM still missed 14 prints after 12 hours despite 360 km at 9628 seconds. These are different play choices already possible before the shortcut. No claim of faster automatic production.
 
 Checkpoint pending independent exact-head review, CI, Pages and replay. Next assess the champion checkpoint versus full leg and reset comparison, plus sustained Pro cruising. Physical devices, human comprehension, audio and assistive speech unverified.
+
+### S173 · Visual redesign across Road, Quest, Garage and Skills
+
+S172 v1.13.241 #254 6f5b060 passed exact review, CI, Pages and eight public replays. 507 tests, 172 verified passes, 308 improvements. Independent sample 8.3 overall, 8.8 scoped. Direct player feedback identifies visual overload despite the better routing.
+
+High priority. Compared player Nav L24 capture privately against earlier 115 and 125 renders and matched v1.13.241 saves. The small original engine view kept the car visible and led with the part. Current advanced views repeated headings, levels, Auto, Skill balance and source breakdown. Independent before critique requested quiet navigation, compact assignments and one payoff. Candidate changes 309–312:
+
+* Road and menu now share a dark blue surface, cyan bolt badge, consistent active tab and a clearer compact objective. Keep balances, direct tabs, focus and ×.
+* Quest shows current progress above paired Diamond outcomes. Preview still leads to reset details. The first candidate showed a nonexistent next Cup in an eight-Cup pre-champion season. Independent reviewer reproduced it. Corrected render now gives next chapter, actual award and one preview action.
+* Garage uses distinct part pictograms, current level badges, a power mark for assigned Auto, one slot control, next level and cost fill. A short purchase highlight follows the actual fit. Minor Pit wear uses a condition strip with exact loss retained in the accessible description.
+* Skills use the space for illustrated connected ranks and the selected benefit. Removed standing totals and spending history from the grid. One spend receipt and icon lift with static feedback under reduced motion. No changes to progression, saves, point allocation or automatic purchase policy.
+
+Local Chromium disposable advanced career at 320×568 reduced motion, 390×844, 568×320 and 1280×720. Compared basedash173 and betadash173 captures, exercised purchases, tab switching and independent Auto toggling. Added level, slot, focus-context, fixed-choice and restored eighth Cup regressions. Corrected 320 final-Cup replay verified separately. Candidate pending exact review, CI and deployed replay. Keep scoring independent from physical phone, comprehension, speech and retention tests which remain unverified. Next priority after release is matched PS2-style lighting and surface texture with road visibility and frame pacing checks.

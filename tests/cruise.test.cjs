@@ -639,3 +639,27 @@ test('the Pro quest offers another station without claiming a print or changing 
   assert.equal(t.gallery(),11);assert.notEqual(t.career.quest().print,pair);
   assert.equal(g.reload().Trip.gallery(),11);assert.equal(d.bolts,20);assert.equal(d.cup,4);
 });
+
+test('compact Garage keeps levels and assignments distinct when moving to a Skill and back',()=>{
+  for(const [width,height] of [[320,568],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,cup:4,km:180,earned:1e8,wallet:628000,
+      level:[26,24,6,12,12,12],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0],autoKnown:true}});
+    g.placeButtons();g.button('Garage').click();g.button('navigator').click();
+    assert.match(g.button('engine')['aria-description'],/Auto on.*Level 26/);
+    assert.match(g.button('navigator')['aria-description'],/^Level 24/);
+    assert.match(g.button('Toggle automatic purchases for navigator')['aria-description'],/1 of 2 Auto slots/);
+    g.button('skills').click();
+    assert.match(g.button('torque')['aria-description'],/Level 1/);
+    assert.match(g.button('Learn torque')['aria-description'],/Fixed until ascension/);
+    g.button('garage').click();
+    assert.deepEqual([...g.Trip.data.autos],[0]);assert.equal(g.Trip.data.wallet,628000)
+  }
+});
+
+test('a restored final Cup without the finish flag never quotes another entry fee',()=>{
+  const g=game({unlocked:true,data:{full:true,cup:8,won:false,earned:1e8,km:180,bolts:15,wallet:628000,level:[26,24]}});
+  const q=g.Trip.career.quest();
+  assert.equal(q.id,'plus');assert.equal(q.extra,0);
+  assert.equal(q.have,q.need);assert.equal(q.unit,'');
+  assert.equal(g.Trip.data.bolts,15)
+});

@@ -67,7 +67,7 @@ const League=(()=>{
   }
   const reviewing=()=>page===5||page>=9;
   function draw(layout,tools){
-    const {X,top,mw,mh,ix,iw}=layout;
+    const {X,top,mw,mh,ix,iy,iw}=layout;
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
     const review=reviewing();
@@ -338,7 +338,7 @@ const League=(()=>{
       const details=cup?cup+' requirements':'All milestones';
       const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
       poster(x,y,w,high,tools,title,compare?T.credits()+' / '+T.fmt(target[4][2])+' CR':cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
-      text('Unlocks >',x+w-8,y+3,11,white,w*.28,1);
+      pic('next',x+w-19,y+5,13,white);
       const base=y+high,space=h-high;
       box(x,base,w,space,low);
       const size=min(18,space*.26);
@@ -381,12 +381,21 @@ const League=(()=>{
         return
       }
       if(next){
-        const car=L.models[d.season+1]||'NG+';
-        text(cup?'After '+cup+'  •  '+medals(L.award()+g.extra):'All cups won',x+10,base+space*.1,size,green,w-20);
-        bar(x+10,y+h-6,w-20,g.have/g.need,cyan);
+        if(!cup){
+          text('Ascend to '+C.chapters[min(3,d.season+1)],x+w/2,base+space*.4,size,green,w-20,.5);
+          desc(medals(L.award()),'World title in World Tour');
+          action('goal','Preview NG+',()=>open(3),true,null,'ascension');
+          return
+        }
         const photo=g.print>=0,road=g.print%10,fm=floor(g.print/10);
-        text(photo?drive.places[road]+'  •  '+T.stations[fm]:need,x+10,base+space*.54,13,white,w-20);
-        desc('Now  •  '+car+' +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
+        text(photo?drive.places[road]+'  •  '+T.stations[fm]:g.have<g.need?T.fmt(g.have)+' / '+T.fmt(g.need)+' '+g.unit:need,x+w/2,base+space*.25-7,size,white,w-20,.5);
+        bar(x+12,base+space*.63,w-24,g.have/g.need,cyan);
+        for(let i=0;i<2;i++){
+          const left=ix+i*iw/2;
+          text(i?'After '+cup:'Now',left,iy+2,12,i?green:lavender,iw*.48);
+          pic('diamond',left,iy+19,17,cyan);
+          text(medals(L.award()+i*g.extra),left+22,iy+21,14,white,iw*.48-22)
+        }
         const link=help?help:photo?'Drive for print':g.repair?'Repair • cut 20%':details;
         pair('continue',link,link,help?review:photo?()=>{if(T.frameShot(road,fm))go()}:g.repair?()=>Pit.open(Service.recommend()):()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
         return
