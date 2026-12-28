@@ -105,7 +105,7 @@ function build(out = '_site', env = process.env) {
     const manifest = JSON.parse(fs.readFileSync(file));
     manifest.name = 'Rally & Chill • Beta '+pr;
     manifest.short_name = 'Rally & Chill β'+pr;
-    fs.writeFileSync(file, JSON.stringify(manifest,null,2)+'\n');
+    fs.writeFileSync(file, JSON.stringify(manifest)+'\n');
   }
   const bay=path.join(out,'bay.js');
   const engine=require('./engine-art.cjs')(fs.readFileSync(bay,'utf8'));

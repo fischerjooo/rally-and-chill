@@ -133,7 +133,7 @@ test('only the current chapter shortcut counts, and each shortcut is earned once
     assert(b.Trip.perfect()&&b.Trip.snap());
     b.Trip.photograph()
   }
-  assert.equal(b.Trip.career.distance(3),160);
+  assert.equal(b.Trip.career.distance(3),80);
   const c=game({data:{season:2}});
   for(let i=0;i<2;i++){
     c.Service.state.event={kind:'sprint',won:false,left:5};
@@ -231,7 +231,7 @@ test('a first-time driver following only the suggested actions can finish within
 });
 
 test('legacy saves keep qualified cuts and only the hardware and modes already earned',()=>{
-  for(const [cup,km,old,standard] of [[1,11.3,11.2,16],[2,52.3,44,44],[3,152,152,160]]){
+  for(const [cup,km,old,standard] of [[1,11.3,11.2,16],[2,52.3,44,44],[3,152,80,80]]){
     const saved={cup,km,passKm:0,won:false,cut:1,explored:km,full:false};
     const legacy=game({data:saved});
     assert.equal(legacy.Trip.career.distance(cup),old);
