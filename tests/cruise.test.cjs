@@ -459,3 +459,49 @@ test('keyboard return review enters safely and leaves a focused quest after coll
   w.emit('keydown',{key:'Escape'});
   assert(a.button('Open quests'))
 });
+
+test('expired return keeps cargo separate from Quest through later receipts, cancellation and save retry',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{cup:3,km:120,earned:1e6,crate:4,haul:120,fuel:1}});
+    g.Trip.save();
+    const a=g.reload(600),t=a.Trip,d=t.data,w=a.window,store=w.localStorage,write=store.setItem;
+    w.bindHUDKeys();a.placeButtons();w.emit('keydown',{key:'Tab'});
+    a.button('Review crew cargo').focus();
+    a.wait(60);a.placeButtons();
+    assert.equal(w.document.activeElement.title,'Review crew cargo');
+    const cargo=a.button('Review crew cargo').padBox,quest=a.button('Open quests').padBox;
+    assert(cargo.cx-cargo.w/2>=quest.cx+quest.w/2-.01);
+    assert(cargo.h*a.scale>=44);
+    assert.match(a.button('Pit stop')['aria-description'],/free refuel/);
+    const {wallet,bolts,crate,haul}=d;
+    t.show('Another receipt');a.placeButtons();
+    a.button('Review crew cargo').click();
+    assert.match(a.button('Collect trip')['aria-description'],/Your balance.*Crew cargo ready/);
+    a.button('Back to drive').click();
+    assert.deepEqual([d.wallet,d.bolts,d.crate],[wallet,bolts,crate]);
+    a.button('Review crew cargo').click();
+    const old=a.button('Collect trip');
+    store.setItem=()=>{throw Error('quota')};old.click();store.setItem=write;
+    assert.deepEqual([d.wallet,d.bolts,d.crate],[wallet,bolts,crate]);
+    a.button('Collect trip').click();old.click();
+    assert.deepEqual([d.wallet,d.bolts,d.crate],[wallet+haul,bolts+crate,0]);
+    a.button('Back to drive').click();
+    assert.throws(()=>a.button('Review crew cargo'));
+    assert.equal(a.reload().Trip.data.crate,0)
+  }
+});
+
+test('a Cup-ready driver can review pending Tasks without entering or spending',()=>{
+  const a=game({width:320,height:568,data:{cup:0,earned:1200,wallet:1200,km:10,explored:4,bolts:1,jobs:[1],progress:[2],level:[1]}});
+  const t=a.Trip,d=t.data;
+  assert(t.eligible());a.placeButtons();
+  const q=a.button('Open quests').padBox,r=a.button('Review task rewards').padBox;
+  assert(r.cx-r.w/2>=q.cx+q.w/2-.01);
+  a.button('Review task rewards').click();
+  assert.deepEqual([d.wallet,d.cup,d.bolts],[1200,0,1]);
+  a.button('Claim distance').click();
+  a.button('Back to drive').click();
+  assert.equal(d.bolts,2);
+  assert.throws(()=>a.button('Review task rewards'));
+  assert(t.eligible())
+});

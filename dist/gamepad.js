@@ -58,7 +58,7 @@ const GamepadInput=(()=>{
   function layout(){
     if(!active)return;
     if(grab&&!buttons.includes(grab))stopGrab();
-    const page=panel(),keep=screen===page&&focus&&byId(focus.padBox.id);
+    const page=panel(),keep=screen===page&&focus&&(byId(focus.padBox.id)||focus.padBox.id==='fill'&&byId('pit'));
     if(screen!==page){
       // Holding left into a pause must never select Retire. The same
       // rule keeps an exit turn from navigating the finish receipt.
