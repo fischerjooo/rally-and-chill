@@ -267,6 +267,7 @@ test('precision gates alternate, count the centre exactly once and use road side
         step(car,.05);
         assert.equal(car.gate,gate);
         assert.equal(car.hit,direction===1);
+        assert.equal(car.miss,direction===1?0:(direction===2.4?1:-1)*model.side(i,gate));
         step(car,.1);
         assert.equal(car.marks,direction===1?gate:0);
       }

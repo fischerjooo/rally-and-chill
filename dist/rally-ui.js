@@ -237,12 +237,16 @@ const RallyUI=(()=>{
         const ww=compact?68:86,xx=right-ww/2,yy=line+6,side=Special.side(s.i,s.gate+1);
         const {inner,outer}=Special.zone,scale=ww/5.5;
         rect(right-ww,yy,ww,13,'#231b2f');
-        type('gold gate',xx,yy+19,11,gold,ww,.5);
+        const aim=s.x*side;
+        const dir=Special.onGold(aim)?0:aim<inner?side:-side;
+        type('gate',right-23,yy+20,11,gold,ww-24,1);
+        icon(!dir?'check':dir>0?'right':'left',right-20,yy+17,18,dir?gold:green);
         rect(xx+(side===1?inner:-outer)*scale,yy,(outer-inner)*scale,13,gold);
         rect(xx+s.x*scale-2,yy-3,5,19,Special.onGold(s.x*side)?green:white)
       }else if(s.showSplit){
         const lift=reduce?0:Math.round(sin(Math.PI*clamp((1.6-s.showSplit)*2))*9);
-        icon('star',right-56,line-lift,17,s.hit?gold:ash);
+        if(s.hit)icon('star',right-56,line-lift,17,gold);
+        type(s.call,right,line+21,12,s.hit?gold:pink,compact?68:86,1);
         type(s.marks+'/2',right,line+3,14,s.hit?gold:ash,38,1)
       }
       shadow();
@@ -430,7 +434,7 @@ const RallyUI=(()=>{
       first('Free practice',()=>begin(false),'Free practice',firstWin||!ready?green:'#332c45');
       if(!ink)buttons[buttons.length-1].setAttribute('aria-description',
         practice+'. '+track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. Finish, beat '+track.par+' seconds or take both gold gates.');
-      second('Enter Rally for '+unit(fee),ready?()=>begin(true):null,'Race -'+unit(fee),ready&&!firstWin?gold:ready?'#332c45':'#75687d');
+      touch('paid','Enter Rally for '+unit(fee),r-width,foot,width,46,ready?()=>begin(true):null,'Race -'+unit(fee),ready&&!firstWin?gold:ready?'#332c45':'#75687d');
       if(!ink&&ready)buttons[buttons.length-1].setAttribute('aria-description',
         track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean and precision bonuses available.')
     }else{

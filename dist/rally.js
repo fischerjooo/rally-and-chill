@@ -144,7 +144,9 @@ const Rally=(()=>{
     const track=tracks[s.i],km=(s.distance-before)/1000;
     s.flash=hits<s.hits?1:max(0,s.flash-dt);
     if(s.gate>gate){
-      s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6
+      s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6;
+      s.call=s.hit?'Gold':s.miss>0?'Too far right':'Too far left';
+      document.getElementById('receipt').textContent='Gate '+s.gate+'. '+s.call
     }
     s.showSplit=max(0,(s.showSplit||0)-dt);
     position(s,dt);

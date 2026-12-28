@@ -2785,3 +2785,15 @@ High discovery and reward impact. Live Club saves with Dash cam suggested practi
 Paired disposable saves with and without Dash cam, zero and funded balances. Chromium 320 reduced motion, 390, 568 short landscape and 1280 keyboard. Used real buttons, scripted steering and accelerated physics. Each first finish earned 1 bolt, zero prize CR and zero kits, unlocked Red Mesa and persisted. Each repeat earned no bolt. Normal idle income separate. Same-coordinate funded repeat on Next course stayed in preview. 476 local tests. No physical phone, human comprehension, timed human steering or speech measurements.
 
 Candidate 158/276. Previous holistic 8.7 pending review. Resume with exact checks and deployed replay, then examine first-course driving feedback and the transition to paid racing.
+
+### S159 · Learning the gold line
+
+Medium impact. The live S158 replay ignored a same-position free restart at 600 ms. Keep the 480 ms general guard and protect only paid entry for 1.1 seconds, including a press held beyond expiry. Practice and paid entry now have separate targets. No scoring, rewards, save or physics changes.
+
+The previous grey count gave no useful correction. Use the scored gold band for a gate arrow or check, then show and announce Gold or the missed side from the interpolated crossing for the existing 1.6 s split. Hazard priority stays intact. Reduced motion keeps the static result. Independent critique caught the ambiguity with pace arrows and the late screenshot. Added a gate label and captured at crossing.
+
+Baseline and candidate Chromium, disposable Club saves with zero or funded wallets, with and without Dash cam. The 320 reduced-motion replay showed Too far left, then a scripted precision retry hit both gates while slower than the first finish. One first bolt, no repeat bolt, records retained. This demonstrates the choice of line versus time, not human learning. One earlier uncontrolled coast expired 10 m short. No physical phone, spoken output or human steering evidence. Budget 204736/204800 gzip, no speed claim.
+
+Candidate 159/278. Draft review 8.6 overall. Verify exact head, deployed files, 390, 568 landscape and 1280 keyboard replays, then examine how drivers learn the trade between pace and precision before the first paid attempt.
+
+PR follow-up. The beta build exceeded the gzip cap by 13 bytes (204813). Enabled local variable reduction and collapsing in the existing minifier. Local beta now measures 204613 bytes with the same cap and no new dependencies. All four scripted precision retries hit 2/2, with no extra bolt. Inspect the next release for whether a first-time player can predict the permanent earnings benefit before entry.
