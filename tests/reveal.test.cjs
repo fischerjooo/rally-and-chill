@@ -1006,3 +1006,21 @@ test('keyboard Rally pause enters on Resume instead of Retire',()=>{
   g.window.document.activeElement.click();
   assert(g.Rally.running()&&!g.Rally.state.paused)
 });
+
+test('Club inspection is free and the open tune quote warns when saving becomes faster',()=>{
+  const g=game({width:320,height:568,data:{cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2]}});
+  const t=g.Trip,d=t.data,book=roadbook(g.window),points=t.spare();
+  g.placeButtons();g.button('Open quests').click();
+  const note=g.button('Review tune-up')['aria-description'];
+  assert.match(note,/No spend: \+171 CR.*Torque.*\+199 CR.*Tune  126 CR: \+322 CR/);
+  g.button('view skills').click();
+  assert.match(g.button('Learn torque')['aria-description'],/\+28 CR\/min/);
+  g.button('Career').click();
+  assert.equal(g.button('Review tune-up')['aria-description'],note);
+  g.button('Review tune-up').click();
+  assert.match(g.button('Fit team build')['aria-description'],/pays back in 28s/);
+  d.wallet=19990;book.draw();
+  assert.match(g.button('Fit team build')['aria-description'],/Save for Club first/);
+  g.button('Cancel team build').click();
+  assert.deepEqual([d.wallet,t.spare(),d.bolts],[19990,points,3])
+});

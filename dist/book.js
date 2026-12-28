@@ -630,7 +630,9 @@ const Book=(()=>{
       const tip=engine==='save'?saveClub:engine?'Engine '+T.cost(0)+' CR to '+T.dec(cruise+income(0))+' CR/s':extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
         T.skillTotal()>=T.skillCapacity?'Next point adds 2% income':
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],tip,hue(i));
+      const f=compare&&C.clubForecast();
+      const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],gain||tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
@@ -638,7 +640,7 @@ const Book=(()=>{
         const learn=buttons.at(-1);
         learn.setAttribute('aria-disabled',!canLearn);
         const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
-        learn.setAttribute('aria-description',reason+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip)
+        learn.setAttribute('aria-description',reason+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,

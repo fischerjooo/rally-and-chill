@@ -818,3 +818,37 @@ test('Tasks docks below collection and separates pending payouts from Crew dispa
     assert.equal(g.reload().Trip.data.bolts,15)
   }
 });
+
+test('Club cruise comparisons match real purchases across both orders and exclude temporary boosts',()=>{
+  const data={cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2]};
+  for(const torqueFirst of [false,true]){
+    const g=game({data}),t=g.Trip,c=t.career,d=t.data,points=t.availablePoints();
+    const offer=c.pack(),f=c.clubForecast(offer);
+    assert.equal(f.net,322);
+    assert.equal(Math.ceil(f.payback),28);
+    assert(!f.saveFirst);
+    d.boost=4;
+    near(c.clubForecast(offer).rate,f.rate);
+    near(c.clubForecast(offer).tuned,f.tuned);
+    d.boost=0;
+    if(torqueFirst){
+      assert(t.train(0));near(t.rate(),f.torque);
+      const next=c.clubForecast(c.pack());
+      assert(t.career.fitPack(c.pack()));near(t.rate(),next.tuned)
+    }else{
+      assert(c.fitPack(offer));
+      near(t.rate(),f.tuned);
+      assert.equal(Math.round(d.wallet-data.wallet+60*t.rate()),f.net);
+      const next=c.clubForecast().torque;
+      assert(t.train(0));near(t.rate(),next)
+    }
+    assert.deepEqual([d.wallet,d.bolts,t.availablePoints()],[1524,3,points-1]);
+    near(g.reload().Trip.rate(),t.rate())
+  }
+  const g=game({data}),t=g.Trip,o=t.career.pack();
+  t.data.wallet=19990;
+  assert(t.career.clubForecast(o).saveFirst);
+  assert.equal(t.career.pack(),null);
+  t.data.bolts=2;
+  assert.equal(t.career.clubForecast(o),undefined)
+});
