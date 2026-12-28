@@ -485,7 +485,7 @@ const League=(()=>{
       const collect=fn=>{
         const points=T.availablePoints();
         if(!fn())return;
-        const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':''):'';
+        const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':'s'):'';
         banked={until:T.notice.until,at:performance.now(),stars};
         if(stars)document.getElementById('receipt').textContent+='. '+stars
       };
