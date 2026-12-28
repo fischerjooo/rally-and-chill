@@ -348,8 +348,13 @@ const Trip=(()=>{
     if(autos.includes(i))data.autos=autos.filter(j=>j!==i);
     else if(autos.length<tree[8])data.autos=[...autos,i];
     else return false;
-    if(saveChange())return true;
-    data.autos=autos;return false
+    const known=data.autoKnown;
+    data.autoKnown=true;
+    if(saveChange()){
+      if(!data.autos.length)data.service=0;
+      return true
+    }
+    data.autoKnown=known;data.autos=autos;return false
   }
   const retrySave='save failed  •  try again';
   const reserveFull=()=>cap()===24&&awayRate()>=1-1e-9;
@@ -869,6 +874,7 @@ const Trip=(()=>{
     data.tree=data.builds[data.build].slice();
     const list=Array.isArray(state.autos)?state.autos:[state.target];
     data.autos=[...new Set(list)].filter(i=>Number.isInteger(i)&&career.part(i)&&data.level[i]<limit[i]).slice(0,data.tree[8]);
+    data.autoKnown=state.autoKnown===true||!!data.autos.length;
     drive.distance=518.7+data.km;drive.time=number(state.seconds,1e10);
     drive.portal=null;drive.pace=int(state.pace,2);drive.pause=state.paused===true;
     if(Number.isFinite(state.style)&&!reduce)drive.style=int(state.style,2);

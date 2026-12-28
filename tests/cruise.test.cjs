@@ -550,3 +550,33 @@ test('last Garage kit cannot turn a repeat tap into a CR purchase',()=>{
   g.button('Buy livery').emit('click',{...point,timeStamp:1800});
   assert.equal(g.reload().Trip.data.level[9],4)
 });
+
+test('first Auto review protects CR, retries failed writes and only repeats on a new run',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{full:true,cup:4,earned:1e7,wallet:1e6,
+    level:[8,4],builds:[[0,0,1,0,0,1,0,0,2]]}});
+  const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+  const toggle='Toggle automatic purchases for engine',enable='Enable Auto for engine';
+  g.placeButtons();g.button('Garage').click();g.button(toggle).click();
+  assert.match(g.button(enable)['aria-description'],/3s.*affordable.*CR.*fee.*Cup/);
+  g.button('Cancel').click();
+  assert.deepEqual([d.autoKnown,d.autos.length,d.wallet],[false,0,1e6]);
+  g.button(toggle).click();
+  store.setItem=()=>{throw Error('quota')};
+  g.button(enable).click();
+  assert.deepEqual([d.autoKnown,d.autos.length,d.wallet],[false,0,1e6]);
+  store.setItem=write;
+  g.button(toggle).click();g.button(enable).click();
+  assert.equal(d.autoKnown,true);
+  g.drive.pause=true;g.play(4);
+  assert.equal(d.level[0],8);
+  g.drive.pause=false;g.play(2);
+  assert(t.mechanic(0));assert(t.mechanic(0));g.play(1.5);
+  assert.equal(d.level[0],8);
+  g.play(1.6);assert.equal(d.level[0],9);
+  assert(t.mechanic(0));
+  const h=g.reload();
+  h.placeButtons();h.button('Garage').click();h.button(toggle).click();
+  assert.equal(h.Trip.data.target,0);
+  assert(h.Trip.prestige());assert(!h.Trip.data.autoKnown);
+  assert.equal(h.reload().Trip.data.autos.length,0)
+});
