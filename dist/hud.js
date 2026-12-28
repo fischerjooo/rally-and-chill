@@ -519,7 +519,7 @@ function money(r,y,maxW,mini=false,heading){
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
   const age=performance.now()-questAt;
-  if(goal.fund&&age>8000){title='Club tune';prize=goal.fund}
+  if(goal.fund&&age>8000){title=Trip.series[d.cup]+' tune';prize=goal.fund}
   const size=w<155?13:17,beat=(goal.ready||goal.checkpoint)&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
   if(accent){
     rect(x+3,top+3,36,38,'#302039');
