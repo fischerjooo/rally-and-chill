@@ -506,16 +506,17 @@ function money(r,y,maxW,mini=false,heading){
     type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+5,ty+16,11,'#142124',maxW)
   }
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
-  const [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
+  let [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+'. '+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
+  const spoken=summary+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
   rect(x,top,w,48,'#100c22ec');
   const accent=w>190?40:0;
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
   const age=performance.now()-questAt;
+  if(goal.fund&&age>8000){title='Club tune';prize=goal.fund}
   const size=w<155?13:17,beat=(goal.ready||goal.checkpoint)&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
   if(accent){
     rect(x+3,top+3,36,38,'#302039');

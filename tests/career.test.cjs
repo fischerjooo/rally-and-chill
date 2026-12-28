@@ -1126,3 +1126,30 @@ test('short landscape preserves a failed cargo claim with an inline retry state'
   assert(!t.collect());assert(t.notice.failed);assert.equal(t.data.crate,2);assert.equal(t.data.bolts,1);
   s.setItem=write;assert(t.collect());assert(!t.notice.failed);assert(!t.collect());assert.equal(g.reload().Trip.data.bolts,3)
 });
+
+test('the Club road quotes the reviewed tune with or without a spent Torque star and still permits saving',()=>{
+  for(const trained of [false,true]){
+    const g=game({width:320,height:568,reducedMotion:true,data:{cup:1,km:32,explored:20,earned:8000,wallet:4999,level:[4,1],jobs:[2],cards:[1,1],bolts:3,trips:1}});
+    const t=g.Trip,d=t.data,c=t.career;
+    if(trained)assert(t.train(0));
+    assert(!c.hud().fund);
+    for(const [wallet,cost] of [[5000,347],[10000,734]]){
+      d.wallet=wallet;
+      const h=c.hud(),offer=c.quest().offer,rate=t.rate();
+      assert.equal(offer.price,cost);assert.equal(h.checkpoint,cost);
+      assert.equal(h.ratio,wallet/20000);
+      assert.equal(h.quest[0],'Tune '+cost+' CR');
+      assert.equal(d.wallet,wallet);
+      assert(c.fitPack(offer));assert(!c.fitPack(offer));
+      assert.equal(d.wallet,wallet-cost);
+      assert.equal(h.quest[1],'+'+Math.round((t.rate()/rate-1)*100)+'% CR/s');
+      assert(!c.hud().fund)
+    }
+    d.wallet=20000;
+    assert.equal(c.quest().action,'buy club cup');assert.equal(d.bolts,3);
+    assert(t.promote());assert.equal(d.bolts,0);
+    g.placeButtons();g.button('Open quests').click();
+    g.button('view dash cam');g.button('View Rally practice').click();
+    g.button('Free practice');assert(!g.Rally.running());assert.equal(d.bolts,0)
+  }
+});

@@ -2765,3 +2765,13 @@ High pacing impact. Fresh 320 and 1280 Chromium journeys through the road test l
 Run node scripts/club-forecast.cjs. Simulated seconds from 900 CR after Recon for saving / first tune / staged / staged with Torque. Idle foreground 4270 / 2070 / 1310 / 1150. Active at 10s intervals 2970 / 1370 / 800 / 730. Away at 600s intervals 13800 / 7200 / 4800 / 4200. Orders in these fixtures 126, 347 and 734 CR. No price or payout changes.
 
 Paired 320 reduced motion, 390, 568 landscape and 1280 Chromium. Disposable near-Crew saves with accelerated ticks. 5k review and cancel preserved parts, stars and bolts. Fit increased cruise and persisted. Rejected landscape collection retained cargo, retry paid once. Candidate 156/271. Previous holistic 8.6 pending review. No physical hardware, human comprehension or speech testing. Resume exact CI and release checks and review the Club-to-Rally transition.
+
+S156 #238 v1.13.225 c0ae21a3412e182a312add5202f5b5d4f2ecff04 Validate 52286865542 main 525f37f75c81f951aaed896aca29a25f3959c594 Validate 52288710014 Pages 52290158051. Five files matched, 204376 gzip. 472 tests. 156/271 holistic 8.7.
+
+### S157 • See the tune from the road
+
+High discovery impact. At 5k with spare Stars the road said Club fund and after buying Torque it only said Club tune. Reuse the Quest offer for the wrench cue, price and percentage income gain with existing bounded motion and static reduced-motion status. Return to Club progress after eight seconds. Keep the full quote in the accessible description and optional comparison. Club unlock now names free practice and offers a Rally preview beside Dash cam for an unrecorded first course when available. No automatic race, purchase or new panel.
+
+Paired Chromium from disposable 4800 CR saves, 320 reduced motion, 390, 568 landscape and 1280 keyboard. Controlled ticks through 5k and 10k with and without Torque. 347 CR +81% and 734 CR +59% matched parts in these profiles. Quest and Sprint centre hits with simulated receipt. Checked wait, cancellation, fit, road tests, Club purchase, optional free practice preview and reload. All 12 scripts/club-forecast.cjs simulations unchanged including saving directly. Career regression compares actual purchased rates and rejects repeats.
+
+Candidate 157/273. Prior holistic 8.7 pending review. No human comprehension, physical phone or assistive speech measurements. Resume with exact CI and deployed replay then evaluate the first free lap and finish reward.
