@@ -29,10 +29,10 @@ const League=(()=>{
     return [page,!!delivered(),goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),C.has('rally'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
-  function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
+  function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false,scene=drive.scene){
     if(!draw)return;
     const t=reduce?0:performance.now()/1000;
-    if(scenic)routeCard(drive.scene,x,y,w,h);
+    if(scenic)routeCard(scene,x,y,w,h);
     else panorama(drive.scene,x,y,w,h,sin(t*.18));
     const shade=ui.createLinearGradient(x,y,x+w,y);
     shade.addColorStop(0,'#120d25');shade.addColorStop(.58,'#120d25ba');shade.addColorStop(1,'#120d2511');
@@ -231,7 +231,9 @@ const League=(()=>{
     const showStage=()=>desc(stageReceipt.paid?'Stage collected':'Stage kept',T.notice.text,'',stageReceipt.paid?green:pink);
     function advance(fn){
       const won=C.done();
+      const club=d.cup===1;
       fn();
+      if(club&&d.cup===2&&C.quest().id==='practice')open();
       if(!won&&C.done())open(7)
     }
     const progress=(R,label,have,need,symbol,accent,done=false)=>{
@@ -316,6 +318,15 @@ const League=(()=>{
     }else if(page===6){
       // Keep the destination in view while the next action changes.
       const g=C.quest(),[x,y,w,h]=slot(0,1);
+      if(g.id==='practice'){
+        const track=Rally.tracks[0],high=floor(h*.51);
+        poster(x,y,w,high,tools,track.name,'Club  •  Rally unlocked',d.model,true,track.scene);
+        if(tools.draw)RallyUI.route(0,x,y+high,w,h-high,track.color);
+        desc(g.hint+'  •  Red Mesa',g.next+'  •  '+track.limit+'s','',green);
+        action('rally-unlock',g.action,g.run);
+        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',track.name+'. '+g.next+'. '+track.limit+'s. '+g.hint+' and Red Mesa.');
+        return
+      }
       const build=g.offer;
       const outlook=build&&C.clubForecast(build);
       const compare=outlook?.tuned&&outlook.gap>0&&!outlook.saveFirst;
@@ -425,7 +436,6 @@ const League=(()=>{
       }
       const side=g.id.startsWith('print')&&(T.notice.camera?.first||d.cup===1&&T.gallery()===1)&&!T.autoPeriod()&&C.part(2)?
         ['optionalCamera','Auto photos',()=>visit(0,2),cyan,false,'view dash cam']:
-        d.cup===2&&C.has('rally')&&!d.records[0]?['rally','Practice',()=>RallyUI.open(true),cyan,false,'View Rally practice']:
         d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
