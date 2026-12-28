@@ -192,13 +192,13 @@ function buildAtlas(){
         pixels.data.set([n,n,n,255],4*i)
       }
       g.putImageData(pixels,0,0);
-      ctx.globalAlpha=size===512?.095:.28;
+      ctx.globalAlpha=size===512?.158:.28;
       for(let j=0;j<size;j+=step)for(let k=0;k<size;k+=step)
         ctx.drawImage(grain,x+k,y+j,step,step)
     }
     ctx.globalAlpha=1
   }
-  texture(1536,0,512,'#251a32');
+  texture(1536,0,512,'#130f29');
   texture(32,1456,256,'#777777');
   buildSkies(ctx);
   return map

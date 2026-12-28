@@ -113,20 +113,21 @@ void main(){
   }else if(kind>1.5 && kind<2.5){
     vec3 asphalt=texture2D(uAtlas,(vec2(1538.,2.)+(1.-abs(fract(uv*.5)*2.-1.))*508.)/2048.).rgb;
     float lit=sin(.349066*(m-p.z-1.6))*.5+.5;
-    float strip=max(0.,1.-abs(fract(uv.x*4.)-.5)*2.);
-    float sheen=strip*strip*asphalt.r*smoothstep(.6,9.,z);
-    col.rgb*=asphalt*(.65+.28*smoothstep(.4,14.,z));
+    // Distort only the reflection with the aggregate, never road geometry or signs.
+    float strip=1.-abs(fract(uv.x*4.+(asphalt.r-.28)*.47)-.5)*2.;
+    float sheen=strip*strip*asphalt.r*1.55*smoothstep(.6,8.,z)/(1.+z*.024);
+    col.rgb*=asphalt*(.52+.29*smoothstep(.4,14.,z));
     float boughs=.57+.29*sin((p.z-m)*.745+.57*p.x)+.21*sin((p.z-m)*1.74+.8*p.x);
     col.rgb*=1.-.19*u4.z*smoothstep(.22,.84,boughs);
     col.rgb*=mix(vec3(1.),vec3(.51,.52,.76),night);
-    col.rgb+=mix(vec3(.42,.26,.14),vec3(.09,.39,.68),night)*sheen;
-    col.rgb+=vec3(.29,.10,.26)*night*lit*lit*(.28+strip*strip);
-    col.rgb+=vec3(.26,.12,.32)*tunnel*smoothstep(7.,70.,z);
+    col.rgb+=mix(vec3(.42,.26,.14),vec3(.08,.55,.95),night)*sheen;
+    col.rgb+=vec3(.54,.15,.36)*night*lit*lit*(.09+sheen*2.2);
+    col.rgb+=vec3(.14,.12,.39)*tunnel*smoothstep(6.,53.,z);
     // Soft contact patch plus a longer shadow cast away from the setting sun.
     vec2 d=max(abs(p.xz-vec2(.02,-.04))-vec2(.77,1.87),vec2(0.));
     col.rgb*=.19+.81*smoothstep(.02,.65,length(d));
     col.rgb*=.7+.3*smoothstep(.0,1.28,length(d));
-    if(p.z< -2.05)col.rgb+=vec3(.42,.29,.14)*(.42+night*.61)*exp(-abs(abs(p.x)-.5)*2.1)*exp((p.z+2.05)*.42);
+    if(p.z< -1.6)col.rgb+=smoothstep(1.6,3.6,-p.z)*vec3(.51,.36,.16)*(.44+night*.82)*exp(-abs(abs(p.x)-.56)*1.35+(p.z+2.05)*.24);
   }else if(kind>2.5 && kind<3.5){
     // River and sea, evaluated on the water mesh in track coordinates.
     vec2 wave=vec2(p.x*.27,(p.z-m)*.047);
@@ -142,7 +143,7 @@ void main(){
   }else if(kind>3.5 && kind<4.5){
     float q=length(uv)/max(.001,tint.a);
     if(q>1.) discard;
-    col.a=pow(1.-q,3.)*.86;
+    col.a=pow(1.-q,2.35)*.89;
   }else if(kind>4.5 && kind<5.5){
     vec3 noise=texture2D(uAtlas,(vec2(1538.,2.)+(1.-abs(fract(uv*.5)*2.-1.))*508.)/2048.).rgb;
     col.rgb*=.32+2.61*noise.r;
@@ -158,9 +159,9 @@ void main(){
     float grain=texture2D(uAtlas,(vec2(36.,1460.)+leaf*248.)/2048.).r;
     col.rgb*=clamp(.19+grain*1.54,.48,1.56);
   }
-  float fog=(1.-exp(-.011*max(0.,z-8.)))*.80;
-  vec3 haze=mix(vec3(.77,.39,.34),vec3(.30,.25,.57),night);
-  haze=mix(haze,vec3(.79,.41,.76),tunnel);
+  float fog=(1.-exp(-.016*max(0.,z-8.)))*.80;
+  vec3 haze=mix(vec3(.77,.39,.34),vec3(.18,.23,.55),night);
+  haze=mix(haze,vec3(.43,.26,.68),tunnel);
   if(kind<3.5||kind>4.5)col.rgb=mix(col.rgb,haze,fog);
   // Dither the last few levels of shadow like a fifteen-bit framebuffer.
   float pattern=fract(dot(mod(floor(gl_FragCoord.xy),4.),vec2(.75488,.56984)));
