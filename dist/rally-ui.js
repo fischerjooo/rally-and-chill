@@ -350,7 +350,7 @@ const RallyUI=(()=>{
       second('Resume Rally',()=>Rally.pause(false),'resume');
       return
     }
-    touch('close','Back to drive',a+w-48,b+5,44,40,idle,null,'','close');
+    touch('close','Back to drive',a+w-48,b+3,44,44,idle,null,'','close');
     if(result){
       if(ink){
         type(track.name,x,y+41,17,c,inner*.57);
@@ -375,7 +375,7 @@ const RallyUI=(()=>{
         type(tip,x,y+139,12,white,inner*.76);
         type(result.hits?'+'+result.hits+'s':result.record?'PB':'',r,y+137,14,result.hits?pink:c,inner*.22,1)
       }
-      first('Back to Rally',open,'rally');
+      touch('first','Back to Rally',x,foot,result.win&&!result.unlocked&&!result.kit?inner:width,46,open,'#332c45','rally');
       if(!ink){
         const report=result.win?lap(result.time)+', '+Rally.count(result.earned)+' of 3 stars. '+result.cr+' CR, '+unit(result.bolts)+', '+result.kit+' kits.':
           'Time up, '+result.remaining+' metres left.';
@@ -384,7 +384,7 @@ const RallyUI=(()=>{
       if(result.unlocked)second('Next course',()=>{selected=i+1;open()},Rally.tracks[i+1].name+' >');
       else if(!result.win)second('Retry free practice',()=>{selected=i;begin(false)},'practice');
       else if(result.kit)second('Fit parts in garage',()=>{Rally.dismiss();Book.open(0)},'garage');
-      else second('Return to drive',idle,'drive');
+
       return
     }
     const unlocked=Rally.unlocked(i),fee=Rally.fee(i),prize=Rally.prize(i);

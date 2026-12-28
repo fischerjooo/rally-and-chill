@@ -71,7 +71,8 @@ function decide(tab, player, elapsed) {
     if (player.passive && goal.id==='cup') roadbook(tab,goal.action);
     else roadbook(tab,'Milestones','Buy cup');
     assert.equal(d.cup,before+1);
-    tab.button(!finished && t.career.done()?'Keep driving':'Back to drive').click();
+    if(!finished&&t.career.done())tab.button('View seasons');
+    tab.button('Back to drive').click();
     return 'cup';
   }
   if (t.collect()) return 'collect';

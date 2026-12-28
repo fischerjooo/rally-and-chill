@@ -113,7 +113,9 @@ test('first fit keeps both the next goal and the next purchase in reach',()=>{
   g.button('Buy engine').click();
   assert(!t.can(0));
   g.button('Garage').click();
-  g.button('Drive to first task').click();
+  assert.throws(()=>g.button('Drive to first task'));
+  assert.match(g.button('Buy engine')['aria-description'],/m to a bolt/);
+  g.button('Back to drive').click();
   g.play(30,1);g.placeButtons();
   g.button('Garage').click();
   g.button('View first task').click();
@@ -146,11 +148,11 @@ test('a temporary boost never increases the quoted permanent engine benefit',()=
   assert.match(g.button('Buy engine')['aria-description'],/0\.65 credits per second/);
 });
 
-test('the compact garage keeps its purchase, drive and close targets thumb-sized',()=>{
+test('the compact garage keeps its purchase and × targets thumb-sized',()=>{
   for(const [width,height] of [[320,568],[568,320],[390,844]]){
     const g=game({width,height,data:{earned:28,wallet:16,level:[1]}});
     g.placeButtons();g.button('Garage').click();
-    for(const name of ['Drive to first task','Buy engine','Back to drive']){
+    for(const name of ['Buy engine','Back to drive']){
       const {w,h}=g.button(name).padBox;
       assert(w>=44&&h>=44,name+' '+width+'×'+height);
     }

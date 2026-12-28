@@ -21,8 +21,8 @@ const League=(()=>{
     return Trip.career.tab(5)?Radio.tracks.findIndex((_,i)=>Trip.songPrice(i)<=Trip.data.wallet&&!Trip.ownsSong(i)):-1
   }
   function signature(){
-    const C=Trip.career,id=page===6&&C.goal().id;
-    return [page,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    const C=Trip.career,goal=page===6&&C.goal(),id=goal?.id;
+    return [page,goal?.action,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -209,7 +209,7 @@ const League=(()=>{
       press('cancel','cancel',back,[ix+iw*.49,by,iw*.51,bh],white,true,cancel)
     }
     function pair(id,label,title,fn,other,side,name,back,c){
-      press(other,side,back,[ix,by,iw*.48,bh],c,false,name);
+      if(other)press(other,side,back,[ix,by,iw*.48,bh],c,false,name);
       press(id,label,fn,[ix+iw*.5,by,iw*.5,bh],gold,true,title)
     }
     function claimStage(i){
@@ -238,10 +238,10 @@ const League=(()=>{
       const [x,y,w,h]=slot(0,1);
       poster(x,y,w,h,tools,'1 km test','+'+fitted.count+' levels');
       desc(fitted.rate,fitted.nav?'Tap a bend call for CR + charge':'Cruise or tap to accelerate','',green);
-      action('drive','drive',()=>{T.fitted.test={km:0,cr:0};go()},true,null,'Test drive • '+fitted.rate)
+      action('drive','Test drive 1 km',()=>{T.fitted.test={km:0,cr:0};go()},true,null,'Test drive • '+fitted.rate)
     }else if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
-      const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
+      const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37));
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
       const ready=pending>=0,more=L.extra()<3;
       if(ready){
@@ -256,13 +256,12 @@ const League=(()=>{
       const road=pending<0&&(cruising||!track)&&L.nextStop()&&L.tourBonus()?C.nextStar():-1;
       const star=road<0&&pending<0&&!track?C.nextStar():-1;
       const below=(iw-gap)/2,second=[ix+below+gap,by,below,bh];
-      const side=[x+half+gap,y+h-row,half,row],end=[ix+2*(cell+gap),by,cell,bh];
+      const end=[ix+2*(cell+gap),by,cell,bh];
       const secondary=(id,label,name,R,fn)=>{
         tile(R,id,name,fn,false,cyan,'#1c1a31');
         text(label,R[0]+R[2]/2,R[1]+R[3]/2-6,13,white,R[2]-6,.5)
       };
-      if(!ready)secondary('again',proto?'View Proto':'Ascend >',proto?'Preview Proto':'View seasons',[x,y+h-row,half,row],()=>open(3));
-      if(pending<0)press('cruise','drive on',go,side,gold,cruising||!track&&star<0,'Keep driving');
+      if(!ready)secondary('again',proto?'View Proto':'Ascend >',proto?'Preview Proto':'View seasons',[x,y+h-row,w,row],()=>open(3));
       const sponsorBox=ready?second:end;
       const stageAction=()=>{
         if(star>=0)return visit(4,star);
@@ -337,7 +336,7 @@ const League=(()=>{
             if(T.collectAll())banked={amounts:T.notice.text,cup:d.cup}
           },true,null,'Collect all');
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
-        }else action('goal',details,()=>open(2),true,['drive','drive',go,cyan,false,'Back to road'],details);
+        }else action('goal',details,()=>open(2),true,null,details);
         return
       }
       if(next){
@@ -364,11 +363,11 @@ const League=(()=>{
         return
       }
       const side=d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
-        g.id.startsWith('discover')||g.id==='drive'?null:['drive','drive',go,cyan,false,'Back to road'];
+        null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
       const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
       desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
-      action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
+      if(g.action)action('goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -410,13 +409,9 @@ const League=(()=>{
       text(timeText(d.finishTime),x+w-12,y+height+h*.17-8,16,gold,w*.4,1);
       const optional=featured>=0&&!L.sponsor()&&C.stages();
       desc('Gold trim  •  #1',optional?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):'NG+  •  '+(d.season===3?L.models[4]:'more tuning'),'',gold);
-      if(optional){
-        const cell=(iw-2*gap)/3;
-        press('again','NG+',()=>open(3),[ix,by,cell,bh],lavender,false,'View seasons');
-        press('sponsor','track',()=>{if(S.choose(featured))open(1)},[ix+cell+gap,by,cell,bh],cyan,false,'Track sponsor stage');
-        press('cruise','drive on',go,[ix+2*(cell+gap),by,cell,bh],gold,true,'Keep driving')
-      }else
-      action('cruise','drive on',go,true,['again','NG+',()=>open(3),lavender,false,'View seasons'],'Keep driving')
+      if(optional)pair('sponsor','Track sponsor','Track sponsor stage',()=>{if(S.choose(featured))open(1)},
+        'again','Ascension','View seasons',()=>open(3),lavender);
+      else action('again','View ascension',()=>open(3),true,null,'View seasons')
     }else if(page===8){
       const offer=quote,parts=offer.levels.filter(Boolean).length;
       let row=0;
@@ -458,7 +453,7 @@ const League=(()=>{
       }
       if(!C.has('boost')){
         desc('Repeat for CR + bolts',T.claimable(0)?'tap distance for +1 bolt':d.bolts?'save bolts for Rookie':'drive to earn');
-        action('drive','drive',go);return
+        return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
       const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+T.jobsDone()%3+'/3 skill':'');
@@ -474,8 +469,7 @@ const League=(()=>{
         return
       }
       desc(repeat,C.has('skills')?T.jobsDone()%3+'/3 tasks toward a Skill star':'Save bolts for '+T.series[d.cup]+' Cup');
-      action('drive','Drive',go,true,
-        ['boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready?green:muted,ready,'Boost'])
+      action('boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready,null,'Boost')
     }else if(page===1){
       for(let i=0;i<S.names.length;i++){
         const R=slot(i,4);
@@ -488,7 +482,7 @@ const League=(()=>{
         '+'+T.fmt(S.reward(i))+' CR  +'+S.bolts[i]+' bolts  +1 kit',
         i===featured&&!L.sponsor()?sponsor:L.extra()===3?'NG+ bonus  +3 Diamonds':stageHint(),cyan);
       if(S.ready())action('claimStage','claim stage',()=>claimStage(i),true,null,'Claim stage');
-      else action('driveStage','tracking  •  '+S.names[i],go,true,null,'Drive stage')
+      else text('Tracking  •  '+S.names[i],ix,by+bh/2-7,14,cyan,iw)
     }else if(page===2){
       const done=d.cup>=T.series.length,targets=T.targets(),goals=targets.slice(0,3).filter(t=>t[2]);
       goals.forEach(([label,have,need],i)=>{
@@ -513,7 +507,7 @@ const League=(()=>{
           T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
       }else{
         const need=missing(targets);
-        let step=['Keep driving',go,'Back to road'];
+        let step;
         if(need===3)step=d.crate&&C.tab(3)?['View cargo',()=>visit(3),'View crew cargo']:['View tasks',()=>open(0),'View bolt tasks'];
         if(need===2&&C.tab(3))step=['View crew',()=>visit(3),'View crew trips'];
         if(need===1&&C.tab(6)){
@@ -525,12 +519,13 @@ const League=(()=>{
           });
           if(pair>=0)step=['Find print',()=>visit(6,(pair+current)%d.cards.length),'Find missing print']
         }
-        action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2])
+        if(step)action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2]);
+        else action('cup','Entry locked',()=>{},false,null,'Buy cup')
       }
       if(!tools.draw){
-        const b=buttons.at(ready?-1:-2),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
+        const b=buttons.find(b=>b.padBox.id==='cup'),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
         b.setAttribute('aria-disabled',!ready);
-        if(!ready)buttons.at(-1).setAttribute('aria-description',hint());
+        if(!ready&&buttons.at(-1)!==b)buttons.at(-1).setAttribute('aria-description',hint());
         describe();
         b.addEventListener('focus',describe)
       }
@@ -566,7 +561,7 @@ const League=(()=>{
         L.models[d.model]+'  •  '+L.traits[d.model],ready?(song>=0?'Keep a song  '+T.songPrice(song)+' CR':T.credits()+' CR resets'):'',lavender);
       const tune=C.has('tune');
       pair('review',ready?'ascend':'milestones',ready?'Review New Game+':'View milestone details',()=>open(ready?5:2),
-        tune?'perks':'drive',tune?'tune '+medals(d.medals):'drive',tune?'Legacy tuning':'Back to road',tune?()=>open(4):go,gold)
+        tune&&'perks','tune '+medals(d.medals),'Legacy tuning',()=>open(4),gold)
       if(ready)describeReset('review')
     }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;

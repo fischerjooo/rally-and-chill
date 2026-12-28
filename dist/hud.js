@@ -176,7 +176,7 @@ function switchMenu(which){
   const entering=which==='book'&&menu!=='book',returning=menu==='book'&&which==='home';
   if(entering)bookOrigin=document.activeElement?.padBox?.id;
   cursor=-1;hot='';menu=which;hidden=false;asleep=false;placeButtons();dirty=true;
-  if(keyboard&&!GamepadInput.active&&(entering||returning&&bookOrigin)&&document.activeElement?.padBox?.id!=='cancel'){
+  if(keyboard&&!GamepadInput.active&&(entering||returning&&(bookOrigin||drive.pause))&&document.activeElement?.padBox?.id!=='cancel'){
     const target=entering?buttons.find(b=>b.padBox.id==='tab'+Book.tab()):
       buttons.find(b=>b.padBox.id===(drive.pause?'boost':bookOrigin))||buttons.find(b=>b.padBox.id==='garage');
     (target||buttons[0])?.focus({preventScroll:true})

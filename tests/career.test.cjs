@@ -193,7 +193,14 @@ test('a first-time driver following only the suggested actions can finish within
       if(!t.career.tab(2)){
         if(id!=='garage0')continue;
         click('Buy engine');assert.equal(t.data.level[0],1);continue
-      }else{click('Open quests');click(goal.action)}
+      }else{
+        click('Open quests');
+        if(goal.action===null){
+          assert(['discoverCrew','air'].includes(id),id);
+          click('Back to drive');continue
+        }
+        click(goal.action)
+      }
       if(id==='cup'){
         cups++;
         if(t.career.done()){
@@ -201,7 +208,7 @@ test('a first-time driver following only the suggested actions can finish within
           assert.equal(t.data.season,3);
           assert(orders>0);
           assert(time>=24*3600);
-          click('Keep driving');
+          click('Back to drive');
           return
         }
       }

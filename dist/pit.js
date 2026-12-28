@@ -22,7 +22,7 @@ const Pit=(()=>{
     const W=min(hw-12,wide?min(1150,hh*1.98):555);
     const H=min(hh-12,wide?max(356,W*.613):W*1.75+40);
     const x=(hw-W)/2,y=(hh-H)/2,p=H<400?8:W<510?10:15;
-    const top=min(64,max(42,H*.09)),l=x+p,t=y+top,sw=W-p*2,h=H-top-p;
+    const top=min(64,max(44,H*.09)),l=x+p,t=y+top,sw=W-p*2,h=H-top-p;
     const tabs=wide?max(38,min(73,h*.14)):min(67,max(36,h*.101));
     const gap=wide?min(16,sw*.018):8;
     const aw=wide?min(sw*.69,(h-tabs-6)*360/236):sw;
@@ -758,7 +758,7 @@ const Pit=(()=>{
           type(d.level[0]<50?'Engine L'+(floor(d.level[0]/5)+1)*5+' saves fuel':'Best fuel economy',sx,sy+line*.85,12,muted,bw)
         }
       }
-      press('refuel',!canFill?'full':low?'fill free':'free top-up',[sx,bottom,bw*.55-5,height],()=>{
+      press('refuel',!canFill?'full':low?'fill free':'free top-up',[sx,bottom,due>=0&&!low||drive.pause?bw*.55-5:bw,height],()=>{
         const litres=T.capacity-d.fuel,before=T.rate();
         if(T.refuel()){
           receipt={at:performance.now(),litres,gain:low&&change(before,T.rate()),start:1-litres/T.capacity};
@@ -775,7 +775,7 @@ const Pit=(()=>{
         const part=S.jobs[due];
         press('next','fix '+part.short,[sx+bw*.55,bottom,bw*.45,height],()=>open(due),gold,'Next repair');
         if(!draw)buttons.at(-1).setAttribute('aria-description','Repair '+part.name+'. Wear can reduce income even with fuel above reserve.')
-      }else press('drive',drive.pause?'resume':'drive',[sx+bw*.55,bottom,bw*.45,height],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Return to road');
+      }else if(drive.pause)press('drive','resume',[sx+bw*.55,bottom,bw*.45,height],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Resume drive');
       return
     }
     if(!draw&&a){
@@ -842,9 +842,9 @@ const Pit=(()=>{
       if(draw)icon('garage',sx+(garageW-4)*.5-9,yb+bhit*.5-9,18,hot==='garage'?ink:green);
       press('fit','fit '+T.upgrades[part]+'  '+S.cost(part)+(S.cost(part)===1?' kit':' kits'),[sx+garageW,yb,bw-garageW,bhit],()=>S.fit(part),gold,'Fit '+T.upgrades[part]+' with kits')
     }else{
-      press('garage','garage',[sx,yb,ww-5,bhit],()=>Book.open(0),null,'Open garage');
+      press('garage','garage',[sx,yb,!live&&next>=0||drive.pause?ww-5:bw,bhit],()=>Book.open(0),null,'Open garage');
       if(!live&&next>=0)press('next','next repair',[sx+ww,yb,bw-ww,bhit],()=>open(next),gold,'Next repair');
-      else press('drive',drive.pause?'resume':'drive',[sx+ww,yb,bw-ww,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},live?gold:green,'Return to road')
+      else if(drive.pause)press('drive','resume',[sx+ww,yb,bw-ww,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},live?gold:green,'Resume drive')
     }
     if(draw&&a&&!r.bench&&drag?.moved){
       const g=drag,which=a.part||'lead',f=min(1,Math.hypot(g.x-g.x0,g.y-g.y0)/48);
