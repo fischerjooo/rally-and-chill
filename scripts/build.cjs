@@ -93,7 +93,7 @@ function build(out = '_site', env = process.env) {
   fs.writeFileSync(path.join(out,'engine.png'),engine.png);
   change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");
   change('sw.js',"'horizons.webp'","'horizons.webp', 'engine.png'");
-  for (const file of ['sw.js','radio.js','pwa.js']) {
+  for (const file of ['sw.js','pwa.js']) {
     const target=path.join(out,file);
     fs.writeFileSync(target,compact(fs.readFileSync(target,'utf8'),file));
   }
@@ -106,6 +106,10 @@ function build(out = '_site', env = process.env) {
     const code="'use strict';\n"+files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
     change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
+    minify(name,code);
+    for(const f of files)fs.unlinkSync(path.join(out,f))
+  }
+  function minify(name,code){
     // Fold syntax, simplify local variables and discard unused locals. Keep global names, save keys, asset
     // strings, evaluation order and side effects across classic scripts.
     const uglify=require('uglify-js');
@@ -118,8 +122,8 @@ function build(out = '_site', env = process.env) {
     });
     if(result.error)throw result.error;
     fs.writeFileSync(path.join(out,name),result.code);
-    for(const f of files)fs.unlinkSync(path.join(out,f))
   }
+  minify('radio.js',fs.readFileSync(path.join(out,'radio.js'),'utf8'));
   bundle('touring.js',
     ['type.js','motor.js','soft.js','inside.js','celica.js'],
     ['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js'],

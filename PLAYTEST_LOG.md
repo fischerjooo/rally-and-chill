@@ -2797,3 +2797,15 @@ Baseline and candidate Chromium, disposable Club saves with zero or funded walle
 Candidate 159/278. Draft review 8.6 overall. Verify exact head, deployed files, 390, 568 landscape and 1280 keyboard replays, then examine how drivers learn the trade between pace and precision before the first paid attempt.
 
 PR follow-up. The beta build exceeded the gzip cap by 13 bytes (204813). Enabled local variable reduction and collapsing in the existing minifier. Local beta now measures 204613 bytes with the same cap and no new dependencies. All four scripted precision retries hit 2/2, with no extra bolt. Inspect the next release for whether a first-time player can predict the permanent earnings benefit before entry.
+
+### S160 · Two ways to improve a Rally prize
+
+High impact. Public S159 grid screenshots showed a literal colour code where the paid bolt price belonged. A reversed draw argument affected visible text despite the correct accessible fee. Restored the race cost, insufficient-bolt state and Tasks source. The grid now pairs finish, pace and two gates with the permanent per-star benefit and the current extra CR per paid win before clean bonuses. The quote excludes star gains during the booked lap. Reused the distance slot for throttle guidance, with exact metres retained in the practice description.
+
+Independent draft critique 8.2. The initial receipt dimmed older stars and crowded the payout. Now retain the course record, underline new stars, separate this lap's gate count and PB or penalty, name the retry course beside the newly unlocked course and suggest the remaining goal. No new panel, physics, save or economy change. Use the existing minifier for the radio script with unchanged playlist and media.
+
+Controlled Club simulation, same car and wear. Finish only 1482 CR on Pine Bend, then either speed or precision 1525, both 1569. Red Mesa 2371, 2440 and 2509. Base rate 9.5904 throughout. The marginal amount varies with rounding and car condition. Regression tests cover crossing order, legacy PBs, unchanged booked prize, paid input, locked and fully earned states and persistence.
+
+Chromium, scripted steering with accelerated physics and real browser controls. In the 320 reduced-motion beta replay 37.90s earned finish and pace. At 46.56s both gates raised total from +6% to +9% with the speed star still lit. One first bolt, none on repeat, records persisted. Prior version and draft comparison includes 390 portrait, 568 landscape and 1280 keyboard. No human, speech or physical-phone performance claim.
+
+Candidate 160/280. Recheck exact review, CI, public files and four replays. Next inspect whether a first-time player can translate the earnings decision into actual steering and throttle control.

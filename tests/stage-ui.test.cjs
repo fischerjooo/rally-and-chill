@@ -42,6 +42,7 @@ test('stage route, pace note, pedals and retry fit at phone and desktop sizes',(
   for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[1280,720]]){
     const {Rally:r,Trip:t,button,RallyUI,panel,advance}=stage(w,h);
     RallyUI.open();
+    assert(panel().includes("Race -1 bolt"));
     for(let i=0;i<r.tracks.length;i++){
       const road=r.tracks[i],labels=panel();
       assert(labels.includes(road.name));
@@ -140,4 +141,21 @@ test('applying and releasing the brake changes only the extra lamp pass',()=>{
     car.pose(0,0,0,null,0);
     assert.equal(car.lights.length,rest)
   }
+});
+
+test('the grid distinguishes a locked race from a fee and shows only unearned payoffs',()=>{
+  const g=stage(320,568),d=g.Trip.data;
+  d.bolts=0;
+  g.RallyUI.open();
+  const labels=g.panel();
+  assert(labels.includes('Need 1 bolt')&&labels.includes('Bolts from Tasks'));
+  assert(!labels.some(t=>t.startsWith('#')));
+  assert(labels.includes('+'+g.Trip.fmt(g.Rally.prize(0,3).cr-g.Rally.prize(0).cr)+' CR / paid win'));
+  assert.match(g.button('Free practice')['aria-description'],/future paid Rally wins/);
+  d.records[0]=41000;d.stars[0]=3;
+  assert(g.panel().includes('Aim 2 gates'));
+  d.stars[0]=5;
+  assert(g.panel().includes('Aim 38s'));
+  d.stars[0]=7;
+  assert(!g.panel().some(t=>t.includes('CR / paid win')))
 });

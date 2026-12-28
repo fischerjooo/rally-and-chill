@@ -361,3 +361,25 @@ test('Dash cam drivers can preview practice and see the first-win reward end aft
   assert(g.Rally.running());assert.equal(g.Trip.data.bolts,2)
   assert.equal(g.reload().Trip.data.bolts,2)
 });
+
+test('one new Rally star raises future paid quotes only, across pace and gate paths',()=>{
+  for(const mask of [1,3,5]){
+    const g=game({unlocked:true,data:{cup:3,records:[mask===3?37000:45000],stars:[mask],bolts:4}});
+    const r=g.Rally,d=g.Trip.data;
+    const base=g.Trip.baseRate()*g.Trip.payout()*g.Service.output()*150;
+    const expected=Math.ceil(base*(103+r.bonus())/100);
+    assert.equal(r.prize(0,3).cr,expected);
+    const rate=g.Trip.baseRate(),before=r.prize(0).cr;
+    assert(r.start(0,false));
+    const s=r.state;
+    Object.assign(s,{countdown:0,distance:r.tracks[0].length-.01,time:mask===5?36:42,gate:2,marks:mask===5?0:2});
+    g.play(.05);
+    assert.equal(r.receipt.fresh,mask===5?2:4);
+    assert.equal(r.receipt.cr,0);assert.equal(d.bolts,4);
+    assert.equal(g.Trip.baseRate(),rate);
+    assert.equal(r.prize(0).cr,expected);assert(expected>before);
+    const again=g.reload().Rally;
+    assert.equal(again.stars(0),mask|(mask===5?2:4));
+    assert.equal(again.prize(0).cr,expected)
+  }
+});
