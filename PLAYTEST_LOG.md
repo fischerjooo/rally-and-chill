@@ -2979,3 +2979,20 @@ High priority. Compared player Nav L24 capture privately against earlier 115 and
 * Skills use the space for illustrated connected ranks and the selected benefit. Removed standing totals and spending history from the grid. One spend receipt and icon lift with static feedback under reduced motion. No changes to progression, saves, point allocation or automatic purchase policy.
 
 Local Chromium disposable advanced career at 320×568 reduced motion, 390×844, 568×320 and 1280×720. Compared basedash173 and betadash173 captures, exercised purchases, tab switching and independent Auto toggling. Added level, slot, focus-context, fixed-choice and restored eighth Cup regressions. Corrected 320 final-Cup replay verified separately. Candidate pending exact review, CI and deployed replay. Keep scoring independent from physical phone, comprehension, speech and retention tests which remain unverified. Next priority after release is matched PS2-style lighting and surface texture with road visibility and frame pacing checks.
+
+### S174 · Afterglow
+
+S173 shipped #255 95d78fb v1.13.242. Exact review, 509 tests, PR/main/Pages green, seven published files matched and four public replays passed. 173 verified passes, 312 improvements. Independent UI sample 8.5 but direct player review still finds too much on screen. Treat this as unresolved.
+
+The old dark road looked flat with short abrupt lamp pools. Candidate 313–315. Reworked the existing aggregate and bent only the reflected light with surface grain. Wider warm headlight pools ease in beneath the bumper and taper away. Cooler atmospheric depth, violet tunnel light and softer lamp falloff separate distant buildings. Both rasterizers use existing meshes and atlas. No additional pass, HUD displacement, texture request, save change or new motion. Review rejected the first intense fallback reflections resembling lane stripes. Replaced squared highlights with a softer distance-limited response. Compared six successive positions in city and tunnel. Some grain remains at low scale.
+
+Matched disposable career, 123 m, time 25, 92 km/h, scale .8, exterior and cockpit. Compared 48 views per revision across Sunset Valley, Night City and Violet Tunnel at 320×568 reduced motion, 390×844, 568×320 and 1280×720, WebGL and software fallback. Local captures old174 and soft174. Sunset is the warm control. Two 30-second Night City cockpit runs per configuration, order reversed on repeat. Raw uncapped draw gap median and p95 ms, gaps over 100 ms, minimum/end scale, and median of ten Boost pointerdown-to-next-animation-frame samples in ms. Baseline to candidate, grouped by run.
+
+| Chromium | Median | p95 | Long | Scale | Input |
+|---|---|---|---|---|---|
+| 320 GL | 16.7→16.7 both | 21→21.6, 20.5→18 | 0→1, 0→0 | .8/1 all | 54.5→45.5, 55.5→49 |
+| 320 fallback | 16.7→16.7 both | 18.9→20.3, 20.6→19.5 | 0 all | .8/1 all | 56.5→65, 61→67 |
+| 1280 GL | 38.1→31.5, 31.3→29.1 | 57.3→50, 49.3→47.4 | 0→1, 3→2 | .65/.65 except second candidate .655/.655 | 41→32.5, 32.5→33 |
+| 1280 fallback | 18.9→19, 19.3→20.6 | 25.6→25.6, 26.1→29.4 | 0→0, 0→1 | .8/1→.8/.94 then .8/.94 both | 41→38.5, 39.5→36.5 |
+
+Mixed pacing, especially desktop fallback and compact fallback input. No speed claim. These are browser observations, not hardware or display latency. Pending final independent review and green release. S175 must reduce entire sections on Road, Quest, Garage and Skills with one obvious action and more scenery. Test density and interaction with the actual player feedback as the standard.
