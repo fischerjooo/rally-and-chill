@@ -596,21 +596,13 @@ const Book=(()=>{
       if(skill>=depth*3)skill=0;
       pic('skills',X,top+4,16,lavender);
       text('Skill '+points,X+20,top+6,13,lavender,mw*.34-20);
-      text('Fixed until ascension',X+mw,top+6,13,white,mw*.63,1);
       const spentNow=skillPulse&&now-skillPulse.at<2800?'Star spent  •  '+skillPulse.benefit:'';
       if(strip>26){
         const rank=T.rank(),milestones=T.skillTotal()-rank;
         const total=rank+milestones,spent=total-extra-points;
         const source=extra||spent?total+' earned  •  '+spent+' spent'+(extra?'  •  '+extra+' Veteran':''):
           rank+' from CR'+(milestones?'  •  '+milestones+' from tasks, trips and prints':' ranks');
-        if(!spentNow&&(skill===1||skill===2)){
-          const photo=skill===1,w=mw*.43,x=X+mw-w,y=top+29;
-          const current=photo?2*T.band():rate,next=photo?2*T.band(nextFocus):tree[2]<T.caps[2]?nextRate:rate;
-          text(photo?'Perfect shot':'Away income',X,top+26,12,white,mw-w-6);
-          box(x,y,w,7,edge);
-          for(const f of [next,current])box(x+(photo?w*(1-f)/2:0),y,w*f,7,f===current?green:lavender);
-          if(photo)box(x+w*(reduce?.5:T.sweep())-1,y-3,2,13,white)
-        }else text(spentNow||source,X,top+26,12,spentNow?green:mute,mw)
+        text(spentNow||source,X,top+26,12,spentNow?green:mute,mw)
       }
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
@@ -661,7 +653,7 @@ const Book=(()=>{
       const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
       const example=i===1?'Tap in green for more CR':i===2&&tree[2]<T.caps[2]&&!T.reserveFull()?
         rate<1-1e-9?'Per 100 CR  '+percent(rate).slice(0,-1)+' to '+percent(nextRate).slice(0,-1)+' CR':'Credit one more hour':'';
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],strip===26&&spentNow||example||gain||tip,hue(i));
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],strip===26&&spentNow||gain||tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);

@@ -969,3 +969,36 @@ test('Reserve credits the forecast share of a matched absence and extends the ca
   assert.match(away(0,36000).notice.away.title,/8h credit limit/);
   assert.match(away(1,36000).notice.away.title,/9h credit limit/)
 });
+
+test('new-run CR banks progress without advertising inaccessible stars or inheriting veteran ranks',()=>{
+  const g=game({data:{format:2,season:3,won:true,cup:8,full:true,earned:4e14,tourCR:4e14,
+    medals:3,perks:[5,4,2],builds:[[2]],jobs:[9],trips:10,cards:Array(32).fill(1)}});
+  const t=g.Trip,store=g.window.localStorage,write=store.setItem;
+  const balance=t.availablePoints(),award=t.legacy.award();
+  assert(balance>0);
+  store.setItem=()=>{throw Error('quota')};
+  assert(!t.prestige());
+  assert.deepEqual([t.data.medals,t.data.tree[0],t.availablePoints()],[3,2,balance]);
+  store.setItem=write;
+  assert(t.prestige());
+  assert.deepEqual([t.data.medals,t.skillTotal(),t.availablePoints(),t.data.tree.some(Boolean)],[3+award,0,0,false]);
+  t.credit(3823);
+  assert.equal(t.rank(),7);
+  assert(t.save());
+  const h=g.reload(),r=h.Trip;
+  assert(!r.career.tab(1));
+  assert.equal(r.availablePoints(),0);
+  assert(!r.train(0));
+  assert(r.buy(0));
+  h.play(40);
+  assert(r.claim(0));
+  h.play(125);
+  assert(r.promote());
+  assert.equal(r.availablePoints(),0);
+  h.play(330,2);
+  assert(r.career.tab(1));
+  const earned=r.availablePoints();
+  assert.equal(earned,r.rank()+Math.floor(r.jobsDone()/3));
+  assert(earned>=7&&r.train(0));
+  assert.equal(h.reload().Trip.availablePoints(),earned-1)
+});
