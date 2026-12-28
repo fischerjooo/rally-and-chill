@@ -338,15 +338,22 @@ function createCareer(d,saveChange){
     }
     if(!clubPrints&&!t.autoPeriod()&&t.career.part(2))return item('garage2','fit a dash cam',d.wallet,t.cost(2),'CR',
       'Auto photos while driving','Earn a print every 30 min away','view dash cam',visit=>visit(0,2),'dash cam');
-    // Only banked bolts fill the fee meter. Recon can still be recalled.
-    if(clubPrints&&d.bolts<fee&&(d.crate||d.run===0||d.trips)){
-      const fund=(id,hint,next,action,run)=>item(id,'Club entry fee',d.bolts,fee,'bolts held',hint,next,action,run,action);
-      if(d.crate)return fund('collect','Ready  +'+t.fmt(d.crate)+' bolts','+'+t.fmt(d.haul)+' CR in the crate','collect crate',()=>t.collect());
+    // The trip is required even if Tasks have already covered the fee.
+    const trips=target[2][2],prints=target[1][2],km=target[0][2];
+    if(clubPrints&&has('crew')){
+      const missing=fee-d.bolts,j=[0,1,2].find(t.claimable);
+      const fund=(id,hint,next,action,run)=>item(id,missing>0?'Club  •  need '+missing+' more':'Club trip',d.bolts,fee,'bolts held',hint,next,action,run,action);
+      if(d.crate&&(missing>0||d.trips<trips))
+        return fund('collect','Ready  +'+t.fmt(d.crate)+' bolts  +'+t.fmt(d.haul)+' CR',missing>d.crate&&j!==undefined?'Task ready  •  +1 bolt':'Collect to bank','collect crate',()=>t.collect());
       const pending=d.run===0?'Recon  •  '+t.bolts[0]+' bolts pending':'';
-      const j=[0,1,2].find(t.claimable);
-      if(j!==undefined&&(!pending||d.bolts+t.bolts[0]<fee))
+      if(d.trips<trips&&d.run<0&&!d.crate&&d.season<2){
+        const time=Math.ceil(t.journeyTime(0));
+        return fund('send','Recon  '+(time%60?time+'s':time/60+' min')+'  •  +'+t.bolts[0]+' bolts + CR',
+          missing>t.bolts[0]?j!==undefined?'Task ready  •  +1 bolt':'Tasks earn the last bolt':'1 trip required for Club','send recon',()=>t.send(0))
+      }
+      if(j!==undefined&&missing>(pending?t.bolts[0]:0))
         return fund('job'+j,'Task  +1 bolt +'+t.fmt(t.reward(j))+' CR',pending||'Claim to bank the bolt','claim task',()=>t.claim(j));
-      if(pending)return fund('trips',pending,'Returns in '+Math.ceil(d.left)+'s','view crew',visit=>visit(3))
+      if(pending&&(missing>0||d.trips<trips))return fund('trips',pending,'Returns in '+Math.ceil(d.left)+'s','view crew',visit=>visit(3))
     }
     if(i===1&&(!clubPrints||d.trips)&&has('skills')&&guided()&&!d.tree.some(Boolean)&&t.spare()>0&&!d.skillTip){
       const view=visit=>{d.skillTip=true;visit(1,0)};
@@ -357,17 +364,9 @@ function createCareer(d,saveChange){
     }
     if(!i&&(d.km<1||d.newRun)&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'Diamonds','spend Diamonds or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
-    const trips=target[2][2],prints=target[1][2],km=target[0][2];
     if(d.crate&&(d.trips<trips||d.bolts<fee||d.wallet<price))
       return item('collect','crew returned',d.crate,d.crate,'bolts','+'+t.fmt(d.haul)+' CR in the crate',
         teaser,'collect crate',()=>t.collect(),'collect crate');
-    if(clubPrints&&d.trips<trips&&d.run<0&&has('crew')&&d.season<2){
-      const time=Math.ceil(t.journeyTime(0)),left=fee-d.bolts-t.bolts[0];
-      return item('send','Club entry fee',d.bolts,fee,'bolts held',
-        'Recon  '+(time%60?time+'s':time/60+' min')+'  •  +'+t.bolts[0]+' bolts + CR',
-        left>0?([0,1,2].some(t.claimable)?'Task ready  •  +1 bolt':'Tasks earn the last bolt'):'Crew works while away',
-        'send recon',()=>t.send(0),'send crew')
-    }
     // A returning crew can cover a missing bolt even after the trip quota.
     if(d.newRun&&d.trips>=trips&&d.bolts<fee&&d.run<0&&has('crew')&&d.season<2&&![0,1,2].some(t.claimable))
       return item('send','fund '+cup,d.bolts,fee,'bolts held','Recon  •  2 bolts and CR','Or wait for a task','send recon',()=>t.send(0),'send crew');
@@ -544,6 +543,12 @@ function createCareer(d,saveChange){
       const i=l.featured(),tracked=i===d.stage;
       const n=tracked?Math.floor(d.stageProgress[i]):d.finishes[i],total=tracked?s.target(i):2;
       return {id:'stage',label:(tracked?['km','shots','wins','repairs'][i]:'sponsor')+' '+n+'/'+total,ratio:n/total,ready:false}
+    }
+    if(d.cup===1&&g.unit==='bolts held'&&g.id!=='bank'){
+      const id=g.id,waiting=id==='trips',send=id==='send';
+      return {id,label:g.label,club:true,ratio:Math.min(1,g.have/g.need),ready:!waiting&&!send,
+        quest:[g.have<g.need?'Club '+g.have+'/'+g.need:'Club trip',waiting?Math.ceil(d.left)+'s • +'+Trip.bolts[0]+' pending':
+          send?'Recon +'+Trip.bolts[0]+' bolts':id==='collect'?'Collect +'+Trip.fmt(d.crate):'Claim task +1']}
     }
     return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
