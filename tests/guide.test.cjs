@@ -278,3 +278,24 @@ test('a rapid repeat on a filling bend cannot spend the new Boost',()=>{
   assert.equal(t.data.charge,0);
   assert(t.data.boost>0);
 });
+
+test('road test labels the existing Boost control only for an available action',()=>{
+  for(const width of [320,568,1280]){
+    const g=game({width,height:width===568?320:720,unlocked:true,data:{charge:100,level:[4,1]}});
+    const t=g.Trip,w=g.window,words=[];
+    boot(g);
+    w.Pixel.draw=(_,s)=>words.push(s);
+    t.fitted.test={km:0,cr:0};
+    const draw=()=>{words.length=0;vm.runInContext('home(performance.now())',w)};
+    t.pace.turn=1;t.pace.window=4;
+    draw();assert(words.includes('Boost'));assert(!words.includes('Bend'));
+    assert(t.boost());
+    // A concurrent Sprint receipt occupies a separate area.
+    g.Service.roadCard=()=>({kind:'sprint',won:true,left:2});
+    draw();assert(words.includes('Bend'));
+    t.pace.turn=0;
+    draw();assert(!words.includes('Bend'));assert(words.includes('+CR'));
+    assert(t.follow());
+    draw();assert(!words.includes('+CR'));assert(!t.follow());
+  }
+});

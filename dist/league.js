@@ -239,7 +239,7 @@ const League=(()=>{
     if(page===6&&fitted){
       const [x,y,w,h]=slot(0,1);
       poster(x,y,w,h,tools,'1 km test','+'+fitted.count+' levels  •  '+(fitted.speed===T.cruiseSpeed()?'':fitted.speed+' > ')+T.cruiseSpeed()+' km/h');
-      desc(fitted.rate,fitted.nav?'Tap a bend call for CR + charge':'Cruise or tap to accelerate','',green);
+      desc(fitted.rate,fitted.nav?d.charge>=100&&!d.boost?'Cruise or Boost, then tap Bend':'Cruise or tap Bend for CR':'Cruise or tap to accelerate','',green);
       action('drive','Test drive 1 km',()=>{T.fitted.lap=null;T.fitted.test={km:0,cr:0};go()},true,null,'Test drive • '+fitted.rate)
     }else if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
