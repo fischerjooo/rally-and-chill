@@ -159,14 +159,14 @@ const Trip=(()=>{
   }
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.diamonds=false;notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.diamonds=false;notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
   function milestone(...args){
     // Keep only the latest passive message. Leaving the report discards it.
     if(reporting())notice.away.after=args;
-    else if(notice.reward&&performance.now()<notice.until)notice.reward.after=args;
+    else if((notice.reward||notice.print!=null)&&performance.now()<notice.until)notice.after=args;
     else show(...args)
   }
   function showReward(cr,bolts,tip=''){
@@ -622,7 +622,7 @@ const Trip=(()=>{
   function tick(dt,km,burstTime=0){
     if(document.hidden||drive.pause)return;
     if(notice.away?.after&&!reporting())show(...notice.away.after);
-    if(notice.reward?.after&&performance.now()>=notice.until)show(...notice.reward.after);
+    if(notice.after&&performance.now()>=notice.until)show(...notice.after);
     const fuelKm=career.has('pit')?km:0;
     travel(dt,km);
     const rally=Rally.running();

@@ -395,7 +395,7 @@ const League=(()=>{
         action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
         return
       }
-      const side=g.id==='print0'&&T.notice.camera?.first&&C.part(2)?
+      const side=g.id.startsWith('print')&&(T.notice.camera?.first||d.cup===1&&T.gallery()===1)&&!T.autoPeriod()&&C.part(2)?
         ['optionalCamera','Auto photos',()=>visit(0,2),cyan,false,'view dash cam']:
         d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
