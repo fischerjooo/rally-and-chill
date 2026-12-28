@@ -34,7 +34,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   t.credit(12,true);
   placeButtons();act('b',1);
   assert.deepEqual(list(''),['Back to drive','Buy engine']);
-  if(device==='keyboard'){key('Tab');button('Buy engine').focus()}
+  if(device==='keyboard')key('Tab');
+  assert.equal(w.document.activeElement.title,'Back to drive');
+  act('ArrowDown',7);
+
   assert.equal(w.document.activeElement.title,'Buy engine');
   button('Buy engine').click();
   t.credit(5000,true);
@@ -980,4 +983,26 @@ test('guide return protects the overlapping first task until a deliberate tap',(
   assert.equal(g.Trip.data.bolts,0);
   tap('claim task',1500);
   assert.equal(g.Trip.data.bolts,1)
+});
+
+test('a keyboard guide return cannot focus the newly affordable Cup',()=>{
+  const g=game({data:{earned:1200,wallet:1200,km:10,bolts:1,jobs:[1],level:[1]}});
+  g.window.bindHUDKeys();g.placeButtons();g.window.emit('keydown',{key:'Tab'});
+  g.button('Open quests').click();g.button('Unlock guide').click();
+  const back=g.button('Back to quests');
+  back.focus();back.click();
+  g.button('buy rookie cup');
+  assert.equal(g.window.document.activeElement.title,'Back to drive');
+  assert.equal(g.Trip.data.bolts,1)
+});
+
+test('keyboard Rally pause enters on Resume instead of Retire',()=>{
+  const g=game({unlocked:true});
+  g.window.bindHUDKeys();g.placeButtons();
+  g.window.emit('keydown',{key:'g'});
+  g.button('Free practice').click();
+  g.button('Pause Rally').click();
+  assert.equal(g.window.document.activeElement.title,'Resume Rally');
+  g.window.document.activeElement.click();
+  assert(g.Rally.running()&&!g.Rally.state.paused)
 });

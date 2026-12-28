@@ -259,7 +259,7 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev))return;
-    if((id==='garage'&&earlyEngine()||id==='all'||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
+    if((id==='garage'&&earlyEngine()||id==='all'||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='entryFee'||id==='dispatch'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
@@ -423,7 +423,8 @@ function placeButtons(){
       preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
       menu==='welcome'&&old==='prev'?'learn':
       menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';
-    const target=cancel&&previousReview?.title!==cancel.title?cancel:
+    const target=menu==='rally'&&Rally.state?.paused&&old!=='rally-first'?buttons.find(b=>b.padBox.id==='rally-second'):
+      cancel&&previousReview?.title!==cancel.title?cancel:
       buttons.find(b=>b.padBox.id===old)||
       buttons.find(b=>b.padBox.id===previousReview?.returnTo)||
       buttons.find(b=>b.padBox.id===fallback)||
@@ -1101,6 +1102,7 @@ function bindHUDKeys(){
       buttons[cursor]?.focus({preventScroll:true});dirty=true;return
     }
     if(e.repeat)return;
+    if(['b','enter','r','w','g'].includes(key))keyboard=true;
     switch(key){
       case 'enter': if(hidden)toggleHUD();else Book.open(0);break;
       case ' ': if(hidden)toggleHUD();setPause(!drive.pause);break;

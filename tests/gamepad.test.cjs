@@ -286,3 +286,34 @@ test('B cancels Recall in Crew before leaving the book',()=>{
   g.press(1);
   g.button('Garage')
 });
+
+test('entering a paid Cup quest selects navigation, never the fee',()=>{
+  const g=session({data:{earned:1200,wallet:1200,km:10,bolts:1,jobs:[1],level:[1]}});
+  assert(g.Trip.eligible());
+  g.press(15);
+  g.button('Open quests').click();
+  assert.equal(g.focus(),'Career');
+  g.button('buy rookie cup');
+  g.press(0);
+  assert.equal(g.Trip.data.cup,0);
+  assert.equal(g.Trip.data.bolts,1);
+  g.press(1);
+  assert.equal(g.Trip.data.cup,0)
+});
+
+test('claiming the crate cannot leave controller focus on the next Recon',()=>{
+  const g=session({data:{cup:2,earned:1e6,km:90,level:[2,2,1],crate:2,haul:100,skillTip:true,trips:1}});
+  const d=g.Trip.data;
+  d.newRun=true;
+  g.press(15);g.button('Open quests').click();
+  assert.equal(g.focus(),'collect crate');
+  g.press(0);
+  assert.equal(d.bolts,2);
+  g.button('send recon');
+  assert.equal(g.focus(),'Career');
+  g.press(0);
+  assert.equal(d.run,-1);
+  assert.equal(d.bolts,2);
+  g.button('send recon').click();
+  assert.equal(d.run,0)
+});

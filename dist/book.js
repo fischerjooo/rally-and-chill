@@ -724,7 +724,7 @@ const Book=(()=>{
         action('collect',busy?'on tour':'choose a route',()=>{},false,alt,
           busy?'Crew on tour':'Trip collected. Choose a route');
         if(!draw)buttons.at(-1).setAttribute('aria-disabled','true')
-      }else if(!browse)action('collect','send recon',()=>T.send(0),true,null,'Dispatch recon')
+      }else if(!browse)action('dispatch','send recon',()=>T.send(0),true,null,'Dispatch recon')
     }else if(tab===4){
       const scenes=routes(),name=drive.places[road],here=drive.scene===road;
       // Keep mounted controls stable across star thresholds and automatic photos.
