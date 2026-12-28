@@ -2931,3 +2931,24 @@ Active post-funding wait falls from 1248 to 357 seconds. At 50 km cruise had alr
 Chromium disposable saves, 320 reduced motion, 390 portrait, 568 landscape and 1280 desktop. Compare road and Quest, open Pit, script the repair steps, hold and release the engine test, reload, purchase and reload again. Separate fresh engine to practice path uses accelerated driving intervals. Unit regression covers blocked write, repeat, retry, ordinary cruise and grandfathered mileage. No physical-device, speech or human comprehension evidence. Independent pacing assessment 8.7/10, limited to Touring.
 
 Candidate 170/303 pending exact review, CI and public replay. Next investigate subsequent seasons from Touring to Sport (200 km), including first ascension versus continued driving and the cost of skipping income builds.
+
+### S171 • Take Sport or ascend now
+
+S170 shipped v1.13.239 (#252, 5a5dc9b), 170 passes and 303 improvements. The old Quest named the retirement car but left the extra Diamond undisclosed. From Touring, the active fixture cleared every condition except distance in 215 seconds, then waited another 4841 seconds.
+
+* Sport takes 100 km (80 with the chapter shortcut), retaining the grandfathered 36 km route. This gives the stretch goal 45 km beyond Touring, or 25 km from the same starting point with a repair. The entry fee, retirement conditions, existing rewards and save fields stay unchanged.
+* One shared outstanding requirement feeds the HUD, Quest progress and Milestones. Crew trips and unique prints surface before passive distance once funded. When only driving remains, the first season can take a pending repair directly. The Quest contrasts the ascension quote now and after promotion. Only confirmed retirement banks Diamonds.
+
+Run node scripts/sport.cjs on this and the previous tree. Simulated seconds from a common 55 km save with Dash cam, four prints, five bolts, one trip, 20k CR and fixed parts. Coast includes claims, dispatch and fuel. Active also uses Boost and shutter. Visits check every 600 seconds. The second column in each pair assumes an existing shortcut.
+
+| Sport eligibility | Before normal / shortcut | Now normal / shortcut |
+|---|---:|---:|
+| Active | 5056 / 3660 | 1570 / 874 |
+| Cruise | 5373 / 3891 | 1669 / 928 |
+| Visits | 16200 / 12000 | 7200 / 7200 |
+
+Immediate reset pays one Diamond in this fixture. Continuing costs 300k CR and nine bolts and pays two on reset, delaying the Club Hatch. Other Stage achievements can change totals. No universal optimal strategy claimed. Visits now wait on prints. In the separate 10s–30d model, active/occasional first finishes stayed at 115212/259230 seconds. Day-30 active wallet rose from 324.7T to 332.8T, occasional unchanged. Excess wealth remains open.
+
+Chromium 320 reduced motion and 1280 preview, cancel, confirm and reload. 390 purchase Sport then confirm retirement and reload. 568 landscape opens the pending repair. Disposable advanced saves. Independent replay confirmed both payouts and flagged ambiguous remaining distance and the initial 15-byte budget overrun. Added “left”, separated incremental and total quotes, tightened the controller summary and compacted preview metadata. Regression covers the first prototype's HUD type error, unchanged balance before retirement, repeat protection, shortcut and legacy saves. No physical device or speech testing. Independent scoped score 8.7/10. Insufficient evidence for a new whole-game score.
+
+Candidate 171/305 awaiting exact-head checks and deployed replay. Next examine how occasional players can find missing prints and progress toward Pro after Sport without making idle touring feel compulsory.

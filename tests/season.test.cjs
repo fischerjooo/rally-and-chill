@@ -889,3 +889,44 @@ test('scenic activity complements the earnings quest without displacing a chosen
   t.data.stageProgress[0]=t.stages.target(0);
   assert.equal(t.career.hud().label,'claim stage')
 });
+
+test('Touring retirement or Sport share one quote, with no advance Diamond payment',()=>{
+  const data={cup:3,passKm:0,passExplore:0,full:false,won:false,km:55,explored:55,level:[4,1],
+    wallet:320000,earned:420000,bolts:9,trips:2,cards:Array(8).fill(1),jobs:[2],medals:2};
+  const early=game({data}).Trip;
+  assert.equal(early.legacy.award(),1);
+  const wallet=early.data.medals;
+  assert(early.prestige());assert.equal(early.data.medals,wallet+1);
+  const g=game({data}),t=g.Trip,c=t.career,d=t.data;
+  assert.equal(c.quest().need,100);
+  assert.equal(c.hud().ratio,.55);
+  assert(!t.promote());assert.equal(d.medals,wallet);
+  d.km=100;assert(t.eligible());
+  const before=t.legacy.award(),extra=c.quest().extra;
+  assert(t.promote());assert(!t.promote());
+  assert.equal(d.wallet,20000);assert.equal(d.bolts,0);
+  const r=g.reload().Trip;
+  assert.equal(r.data.medals,wallet);assert.equal(r.legacy.award(),before+extra);
+  assert(r.prestige());assert(!r.prestige());assert.equal(r.data.medals,wallet+2);
+  assert.equal(r.data.cup,0);assert.equal(r.data.km,0);
+  assert.equal(game({data:{...data,passKm:36}}).Trip.career.distance(3),36)
+});
+
+test('the next actionable Sport goal precedes passive mileage and respects existing repairs',()=>{
+  const g=game({data:{cup:3,won:false,full:false,passExplore:0,passKm:0,km:55,explored:55,earned:420000,
+    wallet:320000,bolts:9,trips:1,cards:Array(7).fill(1),level:[4,1],jobs:[2]}});
+  const t=g.Trip,d=t.data,c=t.career;
+  assert.equal(c.quest().unit,'trips');d.trips++;
+  assert.equal(c.quest().unit,'unique prints');d.cards[7]=1;
+  assert.equal(c.quest().unit,'km');assert(!c.quest().repair);
+  g.play(18,5);assert(c.quest().repair);
+  d.cut=1;assert(!c.quest().repair);assert.equal(c.quest().need,80)
+});
+
+test('the Sport repair shortcut opens work even when the default Pit would refuel',()=>{
+  const g=game({data:{cup:3,won:false,full:false,passExplore:0,passKm:0,km:55,explored:55,earned:420000,
+    wallet:320000,bolts:9,trips:2,cards:Array(8).fill(1),level:[4,1],jobs:[2],fuel:1}});
+  g.play(18,5);assert(g.Trip.fuelFactor()<1);assert(g.Service.pending());
+  g.placeButtons();click(g,'Open quests','Repair • cut 20%');
+  assert(g.button('pull the plugs up 1'));assert.throws(()=>g.button('Refuel'))
+});

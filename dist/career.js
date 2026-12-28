@@ -142,8 +142,8 @@ function createCareer(d,saveChange){
   }
   function distance(i){
     const old=[4,10,20,36,60,95,145,210][i];
-    const last=[4,14,55,190,360,465,590,720][i];
-    const km=d.passKm>=old?old:d.oldPlate>=last?last:[4,20,55,200,360,485,610,720][i];
+    const last=[4,14,55,100,360,465,590,720][i];
+    const km=d.passKm>=old?old:d.oldPlate>=last?last:[4,20,55,100,360,485,610,720][i];
     return d.cut>=count()?km*8/10:km
   }
 
@@ -276,6 +276,7 @@ function createCareer(d,saveChange){
     if(Number.isFinite(left))return {icon:'star',label:Math.ceil(left)+'s here',detail:'+'+Trip.dec(Trip.starGain())+' base CR/s'};
     return {icon:'check',label:'Mastered',detail:'3/3 stars'}
   }
+  const missing=targets=>[3,4,2,1,0].find(i=>targets[i][1]<targets[i][2]);
   const seriesName=()=>Trip.series[d.cup]||'World';
   function rewards(){
     const jobs=[0,1,2].filter(Trip.claimable).length,s=Trip.stages;
@@ -310,9 +311,11 @@ function createCareer(d,saveChange){
         '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
     }
     if(t.canPrestige()&&(!d.early||i===8)){
-      const n=chapter(),gift=gifts[n],car=t.legacy.models[n+1];
-      return item('plus','season clear',i,i>t.requiredCups()?8:t.requiredCups(),'cups',gift?'next car  •  '+car:'New Game+',
-        gift?'keep '+gift+' on every car':'Earn Diamonds for permanent tuning','ascension',(_,open)=>open(3),'ascend')
+      const [unit,have,need]=target[missing(target)]||['',1,1];
+      const g=item('plus',seriesName(),have,need,unit,'','','ascension',(_,open)=>open(3));
+      g.extra=i===8?0:i===7?3:1;
+      g.repair=unit==='km'&&!d.season&&!d.cut&&Service.pending();
+      return g
     }
     const cup=t.series[i]+' cup',price=target[4][2],fee=target[3][2];
     const teaser=i===0&&guided()?'Rookie opens postcards':
@@ -515,7 +518,7 @@ function createCareer(d,saveChange){
       collect:['Collect cargo','+'+fmt(d.crate)+' bolts'],send:['Send Recon','+2 bolts • '+cup],
       bolts:[progress+' bolts',cup+' • view tasks'],save:[cup+' fund',progress+' CR'],
       build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair > '+t.dec(g.need*.8)+' km':'Cup • '+cupGain()+' CR'],
-      plus:[cup+' • next','Race or ascend']
+      plus:[cup+' '+(g.have>=g.need?'ready':fmt(Math.ceil(g.need-g.have))+' '+g.unit+' left'),g.repair?'Repair • cut 20%':g.extra?'+'+g.extra+' Diamond'+(g.extra>1?'s':'')+' if won':'Ascend']
     })[id]||[g.label,g.hint]
   }
   function canFollowTest(){
@@ -558,7 +561,7 @@ function createCareer(d,saveChange){
         quest:[g.have<g.need?'Club '+g.have+'/'+g.need:'Club trip',waiting?Math.ceil(d.left)+'s • +'+Trip.bolts[0]+' pending':
           send?'Recon +'+Trip.bolts[0]+' bolts':id==='collect'?'Collect +'+Trip.fmt(d.crate):'Claim task +1']}
     }
-    return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
+    return {quest:objective(g),id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
+  return {missing,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
 }
