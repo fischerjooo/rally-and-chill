@@ -236,6 +236,8 @@ async function desktop(browser, site) {
   await button(page,'Next milestone').click()
   await button(page,'Previous milestone').click()
   await button(page,'Back to quests').click()
+  // The full-width claim now shares the guide return point. Wait for deliberate input.
+  await page.waitForFunction(()=>performance.now()>=reviewUntil,null,{timeout:3000})
   await button(page,'claim task').click()
   await page.keyboard.press('Escape')
   assert.equal(await page.evaluate(()=>menu),'home')

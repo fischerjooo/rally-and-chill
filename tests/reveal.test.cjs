@@ -969,3 +969,15 @@ test('a second route choice updates the postcard immediately but never replaces 
   assert.equal(t.notice.road,null);
   assert.equal(t.notice.text,'earned 905 CR')
 });
+
+test('guide return protects the overlapping first task until a deliberate tap',()=>{
+  const g=game({width:1280,height:720,data:{earned:60,km:1,level:[1],progress:[1]}});
+  g.placeButtons();g.button('Open quests').click();g.button('Unlock guide').click();
+  const {cx,cy}=g.button('Back to quests').padBox;
+  const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:cx,clientY:cy,timeStamp});
+  tap('Back to quests',1000);
+  tap('claim task',1100);
+  assert.equal(g.Trip.data.bolts,0);
+  tap('claim task',1500);
+  assert.equal(g.Trip.data.bolts,1)
+});
