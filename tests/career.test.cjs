@@ -125,7 +125,7 @@ test('only the current chapter shortcut counts, and each shortcut is earned once
   while(a.Service.task())assert(a.Service.act(a.Service.targets()[0]));
   assert(a.Service.test());
   assert.equal(a.Trip.targets()[0][2],3.2);
-  assert.equal(a.reload().Trip.career.distance(2),64);
+  assert.equal(a.reload().Trip.career.distance(2),44);
   const b=game({data:{season:1,earned:50000,km:1}});
   for(let n=0;n<3;n++){
     if(n)b.play(5.1,10);
@@ -231,7 +231,7 @@ test('a first-time driver following only the suggested actions can finish within
 });
 
 test('legacy saves keep qualified cuts and only the hardware and modes already earned',()=>{
-  for(const [cup,km,old,standard] of [[1,11.3,11.2,16],[2,52.3,52,64],[3,152,152,160]]){
+  for(const [cup,km,old,standard] of [[1,11.3,11.2,16],[2,52.3,44,44],[3,152,152,160]]){
     const saved={cup,km,passKm:0,won:false,cut:1,explored:km,full:false};
     const legacy=game({data:saved});
     assert.equal(legacy.Trip.career.distance(cup),old);
@@ -1274,10 +1274,10 @@ test('fully funded Club still identifies its required first trip without countin
   assert.equal(t.data.bolts,3);assert(!t.promote())
 });
 
-test('Touring separates funding from 80 km, protects the entry fee and retries a blocked tune once',()=>{
+test('Touring separates funding from 55 km, protects the entry fee and retries a blocked tune once',()=>{
   const g=game({data:{cup:2,km:24,passKm:0,oldPlate:0,won:false,full:false,explored:24,earned:24000,wallet:1999,bolts:6,trips:1,cards:[1,1,1,1],level:[4,1],jobs:[2],records:[47000]}});
   const t=g.Trip,c=t.career,d=t.data,s=g.window.localStorage,write=s.setItem;
-  assert.equal(t.targets()[0][2],80);assert(!c.pack());
+  assert.equal(t.targets()[0][2],55);assert(!c.pack());
   d.wallet=2000;d.bolts=5;assert(!c.pack());d.bolts=6;
   const offer=c.quest().offer,f=c.clubForecast(offer);
   assert.equal(offer.price,347);assert(!f.saveFirst);
@@ -1289,4 +1289,25 @@ test('Touring separates funding from 80 km, protects the entry fee and retries a
   assert.equal(after.wallet,1653);assert.equal(after.bolts,6);assert.deepEqual([...after.level],[...d.level]);
   d.wallet=79999;assert(!c.pack());
   d.wallet=80000;assert(!t.eligible());assert.equal(c.quest().id,'drive')
+});
+
+test('funded Touring leads to a repair or a 55 km cruise and a failed repair never spends the shortcut',()=>{
+  const data={cup:2,passKm:0,passExplore:0,won:false,full:false,km:46,explored:46,
+    earned:160000,wallet:130000,bolts:6,trips:1,cards:[1,1,1,1],level:[4,1],jobs:[2],records:[47000]};
+  const g=game({data}),t=g.Trip,d=t.data,s=g.Service;
+  assert(t.career.pack());assert.equal(t.career.quest().id,'drive');assert.equal(t.career.quest().hint,'Cruise 9 km');
+  assert(!t.eligible());g.play(18,5);assert(s.pending());
+  assert.equal(t.career.quest().action,'open pit');
+  while(s.task())assert(s.act(s.targets()[0]));
+  const storage=g.window.localStorage,write=storage.setItem;
+  const state=()=>JSON.stringify([d.wallet,d.earned,d.tourCR,d.bolts,d.cut,d.stageProgress,s.state.kits,s.state.levels,s.record()]);
+  const before=state();
+  storage.setItem=()=>{throw Error('full')};
+  assert(!s.test());assert.equal(state(),before);assert(t.notice.failed);assert(!t.eligible());
+  storage.setItem=write;assert(s.test());assert(!s.test());assert.equal(d.bolts,7);assert.equal(s.state.kits,1);
+  const back=g.reload().Trip;assert.equal(back.career.distance(2),44);assert(back.eligible());
+  assert(back.promote());assert(!back.promote());assert.equal(back.data.bolts,1);
+  const idle=game({data:{...data,km:54.99}});
+  assert(!idle.Trip.eligible());idle.play(1,10);assert(idle.Trip.eligible());
+  assert.equal(game({data:{...data,passKm:21}}).Trip.career.distance(2),20)
 });

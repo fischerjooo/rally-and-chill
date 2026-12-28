@@ -437,19 +437,16 @@ const Trip=(()=>{
     data.bolts+=crate;credit(haul,true);
     data.crate=data.haul=0;return true
   }
-  // All three reward types grant bolts. Publish receipts only after a durable write.
-  function bankReward(apply){
+  // Each banked reward grants bolts. Publish receipts only after a durable write.
+  function bankReward(apply,allowGuest=false){
     if(!loadedAt||document.hidden)return false;
     const before={...data},kits=Service.state.kits;
     for(const key of ['jobs','progress','finishes','stageProgress'])before[key]=data[key].slice();
     apply();
     if(data.bolts===before.bolts)return false;
-    const next=snapshot(Date.now());
-    if(!persist(next,true)){
-      Object.assign(data,before);Service.state.kits=kits;notice.failed=true;
-      document.getElementById('receipt').textContent=notice.text;return false
-    }
-    state=next;return true
+    if(saveChange(allowGuest))return true;
+    Object.assign(data,before);Service.state.kits=kits;
+    return false
   }
   function collectAll(){
     if(!career.stages())return false;
@@ -728,8 +725,8 @@ const Trip=(()=>{
     }catch{storage=false;if(report)show(retrySave)}
     return storage
   }
-  function saveChange(){
-    if(guest)return true;
+  function saveChange(allowGuest=true){
+    if(guest&&allowGuest)return true;
     const next=snapshot(Date.now());
     if(persist(next,true)){state=next;return true}
     notice.failed=true;

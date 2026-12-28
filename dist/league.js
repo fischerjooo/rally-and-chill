@@ -624,7 +624,7 @@ const League=(()=>{
         d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
         d.km<targets[0][2]?'Drive '+targets[0][2]+' km total':
         T.gallery()<targets[1][2]?'new photos • vary road or FM':d.trips<targets[2][2]?'Finish Crew trips':'Keep km, prints and trips';
-      desc(T.series[d.cup]+' cup  •  '+C.cupGain()+' CR',pay,d.km<targets[0][2]&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
+      desc(T.series[d.cup]+' cup  •  '+C.cupGain()+' CR',pay,d.km<targets[0][2]&&(d.season||d.cut||Service.pending())&&C.has('pit')&&d.bolts>=fee&&d.wallet>=price?C.shortcut():hint());
       if(ready){
         action('cup','buy cup',()=>advance(T.promote),true,
           T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')

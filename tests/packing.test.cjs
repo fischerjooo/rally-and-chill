@@ -20,3 +20,10 @@ test('separator compaction preserves operators, literals and shader directives',
   for(const line of ["x = 'a , b';","x = /a , b/;","x + +y","const VERTEX=`#define X ( 1 )`"])
     assert.equal(compact(line,'motor.js'),line)
 });
+
+test('production bitmap packing retains every character, row and speed digit',()=>{
+  const {packFont}=require('../scripts/build.cjs');
+  const source=require('node:fs').readFileSync('dist/type.js','utf8');
+  const tables=code=>require('node:vm').runInNewContext(code.slice(code.indexOf('(() =>'),code.indexOf('// Keep the text'))+'return JSON.stringify([glyphs,dial])})()');
+  assert.equal(tables(packFont(source)),tables(source))
+});

@@ -16,6 +16,7 @@ function raceSecond(g){
   }
 }
 
+const visit=process.argv.includes('--ten-minute')?600:300;
 function simulate(cup,profile,fit){
   const touring=cup===2;
   let g=game({data:{
@@ -30,6 +31,14 @@ function simulate(cup,profile,fit){
     const {Trip:t,Rally:r}=g,d=t.data;
     if(!r.running()){
       if(d.wallet>=price&&!ready)ready=n;
+      // Optional upper bound. Complete one pending test instantly at funding,
+      // without simulating human input time or a perfect bonus.
+      if(process.argv.includes('--repair')&&ready&&!t.eligible()&&!d.cut&&g.Service.pending()){
+        const service=g.Service;
+        service.select(service.recommend());
+        while(service.task())if(!service.act(service.targets()[0]))throw Error('Repair stalled');
+        if(!service.test())throw Error('Repair failed')
+      }
       if(t.eligible())return {cup,profile,fit,ready,n,km:+d.km.toFixed(1),bolts:d.bolts,races,log};
       if(t.fuelFactor()<1)t.refuel();
       if(profile==='active'){
@@ -46,7 +55,7 @@ function simulate(cup,profile,fit){
       if(profile==='rally'&&races<3&&n>=races*300&&r.start(0,true))races++
     }
     if(profile==='away'){
-      t.save();g=g.reload(300);n+=300
+      t.save();g=g.reload(visit);n+=visit
     }else{
       if(r.running())raceSecond(g);
       else g.play(1,2);
