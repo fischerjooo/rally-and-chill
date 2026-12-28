@@ -2775,3 +2775,13 @@ High discovery impact. At 5k with spare Stars the road said Club fund and after 
 Paired Chromium from disposable 4800 CR saves, 320 reduced motion, 390, 568 landscape and 1280 keyboard. Controlled ticks through 5k and 10k with and without Torque. 347 CR +81% and 734 CR +59% matched parts in these profiles. Quest and Sprint centre hits with simulated receipt. Checked wait, cancellation, fit, road tests, Club purchase, optional free practice preview and reload. All 12 scripts/club-forecast.cjs simulations unchanged including saving directly. Career regression compares actual purchased rates and rejects repeats.
 
 Candidate 157/273. Prior holistic 8.7 pending review. No human comprehension, physical phone or assistive speech measurements. Resume with exact CI and deployed replay then evaluate the first free lap and finish reward.
+
+S157 #239 v1.13.226 d44b7b04a4267f601d53b6aa21152e8b9d36d60d Validate 52293736092 main a20631b9c3618f7f835dddfdb4414f7dd759b210 Validate 52295103340 Pages 52296343982. Five files matched, 204530 gzip. 475 tests. Funded repeat and legacy saving priority fixed during review. 157/273 holistic 8.7 scoped 8.9.
+
+### S158 • Free first lap
+
+High discovery and reward impact. Live Club saves with Dash cam suggested practice but offered only Tasks. Both entry buttons shared one prominent paid prize. Put the optional Pine Bend preview beside the current Quest action until the first record. Group each reward with its button and highlight first practice. Label the gold precision line. Show the earned bolt and course unlock together, then compare repeats to personal best. Protect the next-course transition from repeated paid entry. Remove unused locals via the pinned minifier. No race physics, economics or storage changes.
+
+Paired disposable saves with and without Dash cam, zero and funded balances. Chromium 320 reduced motion, 390, 568 short landscape and 1280 keyboard. Used real buttons, scripted steering and accelerated physics. Each first finish earned 1 bolt, zero prize CR and zero kits, unlocked Red Mesa and persisted. Each repeat earned no bolt. Normal idle income separate. Same-coordinate funded repeat on Next course stayed in preview. 476 local tests. No physical phone, human comprehension, timed human steering or speech measurements.
+
+Candidate 158/276. Previous holistic 8.7 pending review. Resume with exact checks and deployed replay, then examine first-course driving feedback and the transition to paid racing.

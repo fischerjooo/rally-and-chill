@@ -326,3 +326,38 @@ test('six-course save extends from Aurora without losing access, marks or income
   r.retire();
   assert.equal(r.note(),null)
 });
+
+test('Dash cam drivers can preview practice and see the first-win reward end after one finish',()=>{
+  const g=game({width:568,height:320,data:{cup:2,km:32,explored:22,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:2,trips:1,level:[4,1,1],jobs:[2]}});
+  g.placeButtons();tap(g,'Open quests');g.button('view tasks');
+  const link=g.button('View Rally practice');
+  const here=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,button:0,pointerId:7,detail:1,timeStamp});
+  link.emit('click',here(100));
+  g.button('Enter Rally for 1 bolt').emit('click',here(800));
+  assert(!g.Rally.running());
+  assert.match(g.button('Free practice')['aria-description'],/First win.*1 bolt/);
+  assert.equal(g.Trip.data.bolts,2);
+  tap(g,'Free practice');
+  const result=finish(g);
+  assert(result.unlocked&&result.win);
+  assert.equal(result.bolts,1);assert.equal(result.cr,0);assert.equal(result.kit,0);
+  const next=g.button('Next course');
+  const point=timeStamp=>({clientX:next.padBox.cx,clientY:next.padBox.cy,button:0,pointerId:3,detail:1,timeStamp});
+  next.emit('click',point(2000));
+  g.button('Enter Rally for 2 bolts').emit('click',point(2100));
+  assert(!g.Rally.running());assert.equal(g.Trip.data.bolts,3);
+  tap(g,'Previous course');
+  assert.match(g.button('Free practice')['aria-description'],/Beat your time/);
+  tap(g,'Free practice');assert.equal(finish(g).bolts,0);
+  const back=g.button('Back to Rally');
+  const at=timeStamp=>({...point(timeStamp),clientX:back.padBox.cx+90,clientY:back.padBox.cy});
+  back.emit('click',at(70000));
+  const entry=g.button('Enter Rally for 1 bolt');
+  entry.emit('click',at(70100));
+  entry.emit('pointerdown',at(70200));entry.emit('click',at(70700));
+  assert(!g.Rally.running());assert.equal(g.Trip.data.bolts,3);
+  assert.equal(g.saved().bolts,3);
+  entry.emit('click',at(71500));
+  assert(g.Rally.running());assert.equal(g.Trip.data.bolts,2)
+  assert.equal(g.reload().Trip.data.bolts,2)
+});

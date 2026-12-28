@@ -259,8 +259,9 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev))return;
-    if((id==='garage'&&earlyEngine()||id==='all'||id==='repair'||id==='target'||id==='cancel'&&Book.tab()===0||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='entryFee'||id==='rally'||id==='dispatch'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
-      reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
+    if((id==='garage'&&earlyEngine()||id==='all'||id==='repair'||id==='target'||id==='cancel'&&Book.tab()===0||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='entryFee'||id==='rally'||id==='rally-second'||id==='rally-first'||id==='dispatch'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
+      // Rally can put a paid entry under the same finger after a slow scene change.
+      reviewUntil=(ev.timeStamp??performance.now())+(id.startsWith('rally')?1100:480);reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
