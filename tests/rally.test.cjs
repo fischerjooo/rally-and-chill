@@ -330,7 +330,11 @@ test('six-course save extends from Aurora without losing access, marks or income
 test('Dash cam drivers can preview practice and see the first-win reward end after one finish',()=>{
   const g=game({width:568,height:320,data:{cup:2,km:32,explored:22,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:2,trips:1,level:[4,1,1],jobs:[2]}});
   g.placeButtons();tap(g,'Open quests');g.button('view tasks');
-  tap(g,'View Rally practice');
+  const link=g.button('View Rally practice');
+  const here=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,button:0,pointerId:7,detail:1,timeStamp});
+  link.emit('click',here(100));
+  g.button('Enter Rally for 1 bolt').emit('click',here(800));
+  assert(!g.Rally.running());
   assert.match(g.button('Free practice')['aria-description'],/First win.*1 bolt/);
   assert.equal(g.Trip.data.bolts,2);
   tap(g,'Free practice');
@@ -352,5 +356,8 @@ test('Dash cam drivers can preview practice and see the first-win reward end aft
   entry.emit('click',at(70100));
   entry.emit('pointerdown',at(70200));entry.emit('click',at(70700));
   assert(!g.Rally.running());assert.equal(g.Trip.data.bolts,3);
-  assert.equal(g.reload().Trip.data.bolts,3)
+  assert.equal(g.saved().bolts,3);
+  entry.emit('click',at(71500));
+  assert(g.Rally.running());assert.equal(g.Trip.data.bolts,2)
+  assert.equal(g.reload().Trip.data.bolts,2)
 });
