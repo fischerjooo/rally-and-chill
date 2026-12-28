@@ -484,12 +484,15 @@ const League=(()=>{
       const paid=banked?.until===T.notice.until&&performance.now()<T.notice.until;
       const collect=fn=>{
         const points=T.availablePoints();
-        if(fn())banked={until:T.notice.until,at:performance.now(),stars:T.availablePoints()-points}
+        if(!fn())return;
+        const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':''):'';
+        banked={until:T.notice.until,at:performance.now(),stars};
+        if(stars)document.getElementById('receipt').textContent+='. '+stars
       };
       const boost=C.has('boost'),batch=C.stages(),due=rewards.jobs;
       const age=performance.now()-(paid?banked.at:entered);
       const pop=reduce||age>600?0:sin(age*Math.PI/600);
-      const stars=paid&&banked.stars>0?'+'+banked.stars+' Skill star'+(banked.stars===1?'':''):'';
+      const stars=paid&&banked.stars;
       const jobs=[0,1,2].filter(i=>C.has(['jobs','photo','boost'][i]));
       for(const [j,i] of jobs.entries()){
         const R=slot(j,jobs.length),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);

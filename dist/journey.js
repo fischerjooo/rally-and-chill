@@ -438,7 +438,7 @@ const Trip=(()=>{
       collect(true)
     }))return false;
     const bolts=data.bolts-initial,parts=Service.state.kits-kits;
-    show('+'+fmt(data.wallet-wallet)+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
+    show('+'+fmt(Math.round(data.wallet-wallet))+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
     document.getElementById('receipt').textContent=notice.text;
     return true
   }

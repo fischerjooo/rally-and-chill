@@ -893,5 +893,16 @@ test('Club distance reward stays available after failed storage and credits the 
   assert.match(g.button('Claim distance')['aria-description'],/Ready/);
   g.button('Claim distance').click();g.button('Claim distance').click();
   assert.deepEqual([d.wallet,d.bolts,d.jobs[0],t.availablePoints(),d.boost],[1650+pay,4,3,points+1,0]);
+  assert.match(g.window.document.getElementById('receipt').textContent,/\+1 Skill star/);
   assert.equal(g.reload().Trip.data.bolts,4)
+});
+
+test('combined Tasks receipt matches the quote with fractional starting credits',()=>{
+  const g=game({data:{wallet:1759.03,cup:5,km:240,explored:240,earned:1e7,crate:7,haul:180,charge:100,progress:[12,8,3],level:[1],jobs:[3]}});
+  const t=g.Trip,quote=t.quoteAll(),before=t.data.wallet;
+  g.placeButtons();g.button('Open quests').click();g.button('Tasks').click();
+  g.button('Collect all').click();
+  near(t.data.wallet-before,quote);
+  assert(t.notice.text.startsWith('+'+t.fmt(quote)+' CR'));
+  assert.match(g.window.document.getElementById('receipt').textContent,/Skill star/)
 });
