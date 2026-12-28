@@ -264,7 +264,11 @@ function button(label,x,y,w,h,action,id){
     }
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
+    const points=id==='learn'&&Trip.availablePoints();
     action();dirty=true;
+    if(points&&ev.detail&&Trip.availablePoints()<points){
+      reviewUntil=(ev.timeStamp??performance.now())+480;reviewX=ev.clientX;reviewY=ev.clientY
+    }
     const [season,cup,model,medals,won,wallet,bolts,levels]=before;
     const i=Trip.fitted.i;
     const fit=i>=0&&d.level[i]>levels[i];
@@ -442,7 +446,7 @@ function money(r,y,maxW,mini=false,heading){
   const h=small?15:19,n=Trip.fmt(d.bolts),boltW=bolts?min(maxW*.46,20+n.length*h*.83):0;
   const divide=r-boltW;
   const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));
-  const unlocked=Trip.career.has('skills'),pts=unlocked?Trip.availablePoints():0;
+  const pts=Trip.availablePoints(),unlocked=pts>0||Trip.career.has('skills');
   if(pts!==skillBalance){
     if(skillBalance!=null&&!reduce)skillFlash=performance.now()+900;
     skillBalance=pts
