@@ -194,7 +194,7 @@ const League=(()=>{
     const tw=(mw+3)/visible.reduce((sum,i)=>sum+weights[i],0);
     let left=X;
     if(!review)for(const i of visible){
-      const target=[left,layout.dock?layout.iy+layout.ih+gap:top+mh-strip,tw*weights[i]-3,strip],active=i===(page>=6?6:min(page,3));
+      const target=[left,layout.dock?layout.y+layout.H-layout.pad-strip:top+mh-strip,tw*weights[i]-3,strip],active=i===(page>=6?6:min(page,3));
       left+=tw*weights[i];
       tile(target,'league'+i,nav[i]||'Quests',()=>open(i),false,gold,active?'#362945':'#1c1a31');
       text(i===1?'Stages':i===3?'NG+':nav[i]||'Quests',left-tw*weights[i]/2-1,target[1]+strip/2-6,13,active?gold:muted,target[2]-5,.5);
@@ -337,7 +337,7 @@ const League=(()=>{
       const title=cup?cup+' cup':C.done()?'champion':'All cups won';
       const details=cup?cup+' requirements':'All milestones';
       const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
-      poster(x,y,w,high,tools,title,compare?T.credits()+' / '+T.fmt(target[4][2])+' CR':cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
+      poster(x,y,w,high,tools,title,next&&cup?'+'+medals(g.extra):compare?T.credits()+' / '+T.fmt(target[4][2])+' CR':cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
       pic('next',x+w-19,y+5,13,white);
       const base=y+high,space=h-high;
       box(x,base,w,space,low);
@@ -390,14 +390,8 @@ const League=(()=>{
         const photo=g.print>=0,road=g.print%10,fm=floor(g.print/10);
         text(photo?drive.places[road]+'  •  '+T.stations[fm]:g.have<g.need?T.fmt(g.have)+' / '+T.fmt(g.need)+' '+g.unit:need,x+w/2,base+space*.25-7,size,white,w-20,.5);
         bar(x+12,base+space*.63,w-24,g.have/g.need,cyan);
-        for(let i=0;i<2;i++){
-          const left=ix+i*iw/2;
-          text(i?'After '+cup:'Now',left,iy+2,12,i?green:lavender,iw*.48);
-          pic('diamond',left,iy+19,17,cyan);
-          text(medals(L.award()+i*g.extra),left+22,iy+21,14,white,iw*.48-22)
-        }
-        const link=help?help:photo?'Drive for print':g.repair?'Repair • cut 20%':details;
-        pair('continue',link,link,help?review:photo?()=>{if(T.frameShot(road,fm))go()}:g.repair?()=>Pit.open(Service.recommend()):()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
+        const link=help|| (photo?'Drive for print':g.repair?'Repair • cut 20%':details);
+        action('continue',link,help?review:photo?()=>{if(T.frameShot(road,fm))go()}:g.repair?()=>Pit.open(Service.recommend()):()=>open(2));
         return
       }
       if(compare){
@@ -449,7 +443,7 @@ const League=(()=>{
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
       const tip=layout.flat&&T.notice.failed&&performance.now()<T.notice.until?T.notice.text:recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
-      desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
+      desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,g.id==='send'&&!receipt&&!recon?'':tip,'',cyan);
       if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
         if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}
       }),true,side);

@@ -663,3 +663,25 @@ test('a restored final Cup without the finish flag never quotes another entry fe
   assert.equal(q.have,q.need);assert.equal(q.unit,'');
   assert.equal(g.Trip.data.bolts,15)
 });
+
+test('compact Pro keeps one progression action, stable access to retirement and thumb-sized purchases',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,cup:4,km:180,earned:1e8,wallet:628000,
+      bolts:15,level:[26,24,6,12,12,12],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0],autoKnown:true}});
+    const tap=name=>{
+      const b=g.button(name),r=b.padBox;
+      assert(Math.min(r.w,r.h)*g.scale>=44,width+' '+name);
+      b.click()
+    };
+    g.placeButtons();g.button('Open quests').click();
+    const top=()=>{const b=g.button('Back to drive').padBox;return b.cy-b.h/2};
+    if(width<height)assert(top()>=height-340);
+    assert.throws(()=>g.button('ascension'),/Missing button/);
+    tap('pro requirements');tap('Quests');tap('New Game+');
+    assert.equal(g.button('New Game+')['aria-current'],'page');
+    tap('garage');tap('navigator');tap('skills');tap('focus');
+    assert(g.button('Learn focus').padBox.h*g.scale>=44);
+    assert.equal(g.Trip.data.wallet,628000);
+    assert.deepEqual([...g.Trip.data.autos],[0])
+  }
+});

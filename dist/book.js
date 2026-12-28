@@ -71,7 +71,7 @@ const Book=(()=>{
   let rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Career','crew','routes','radio','album','Drive settings'];
-  const shortTabs=['Car','Skill','Career','Crew','Map','FM','Pics','Set'];
+  const shortTabs=['Car','Skill','Career','Crew','Map'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#242740',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
@@ -120,13 +120,17 @@ const Book=(()=>{
     const flat=!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
-    // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,tab===1&&skillRows()<4?410:496)):naturalH;
+    // Grow Skills with the tree. Keep the bottom career dock anchored as
+    // the shorter objective replaces a full Tasks or Milestones page.
+    const quest=tab===2&&League.title()==='quests'&&d.cup<8;
+    const simple=quest&&C.quest().id==='plus'&&!League.received();
+    const slim=!flat&&!first&&!deliveryReview&&(quest||tab===1||tab===0&&count>1);
+    const H=slim?min(hh-12,simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
-    const y=flat?5:portrait?hh-H-6:(hh-H)/2;
-    const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
+    const y=flat?5:portrait?hh-H-6:quest?(hh+min(hh-12,max(naturalH,500)))/2-H:(hh-H)/2;
+    const pad=W<355||tab!==2&&H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
-    const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab>=4&&tab<=6?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
+    const detail=flat?0:simple?44:tab===7?C.has('ascend')?93:48:min(158,max(tab>=4&&tab<=6?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
     // On stacked Career pages keep the action beside the objective and dock
@@ -201,7 +205,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===0&&T.fuelFactor()<1,tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.autos.join(),Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   let pitButton,pitStatus,autoButton,autoStatus,lit=-1,until=0;
@@ -253,7 +257,7 @@ const Book=(()=>{
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
     const carAction=Math.ceil(44/min(1,k));
-    const bh=tab===2&&ih>=103?44:tab===0||tab>=3&&tab<=6?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===2&&ih>=44?44:tab<2||tab>=3&&tab<=6?carAction:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -361,6 +365,10 @@ const Book=(()=>{
       if(on||i===tab)box(tx,ty,tw-2,th,i===tab?'#372f4e':'#483956');
       if(i===tab)box(tx,ty+th-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
+      if(utility){
+        pic(names[i],tx+13,ty+th/2-9,18,i===tab?color:on?white:mute);
+        continue
+      }
       const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
       const count=i===1?free:0,raise=(tab!==2||earned)&&i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
@@ -373,7 +381,7 @@ const Book=(()=>{
         if(d.crate)pic('nut',center+10,ty+5,12,green);
         if(!draw)buttons.at(-1).setAttribute('aria-description',d.crate?T.fmt(d.crate)+' bolts ready to collect':d.run>=0?'Trip underway':'Send a trip for bolts and CR')
       }
-      text(tw>=70?titles[i]:shortTabs[i],center,ty+th-16,tw<=44?11:12,ink,tw-6,.5)
+      text(shortTabs[i],center,ty+th-16,12,ink,tw-6,.5)
     }
     const now=performance.now(),tint=i=>T.tints[T.tierFor(i)];
     const pulse=i=>reduce||T.fitted.i!==i?0:sin(Math.PI*clamp((now-T.fitted.at)/460));
@@ -453,7 +461,8 @@ const Book=(()=>{
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;
       const paint=j===9&&l,swatch=(d.paint+1)%(min(l,4)+1);
       const colorButton=R=>press('paint',T.paints[swatch],()=>T.paint(swatch),R,swatches[swatch],true,'Change paint');
-      const startY=pit||paint?carAction+gap:0;
+      const rail=pit&&!paint&&!rallyReturn&&count>2&&!Service.pending()&&T.fuelFactor()===1&&mw>=carAction*6+gap*5?carAction+gap:0;
+      const startY=!rail&&(pit||paint)?carAction+gap:0;
       if(paint)colorButton([X+mw-80,top,80,carAction]);
       if(rallyReturn){
         press('rally','Back to '+rallyReturn,()=>RallyUI.open(),[X,top,paint?mw-84:mw,startY-gap],cyan,true,'Back to '+rallyReturn)
@@ -462,15 +471,21 @@ const Book=(()=>{
         const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
         const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(pw*.22,64,strip*1.95);
         const alert=lowFuel?'Refuel':openJobs?openJobs+' due':'';
-        tile([X,top,pw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
-        if(draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
+        tile(rail?[X+mw-carAction,top,carAction,mh]:[X,top,pw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
+        if(!rail&&draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
         const loss=wear?'-'+wear+'% CR':'';
         if(!draw){pitButton=buttons.at(-1);pitStatus=''}
         const status=Math.round(Service.condition()*100)+'% condition. '+alert+' '+loss;
         if(status!==pitStatus)pitButton.setAttribute('aria-description',pitStatus=status);
-        text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,pw*.29);
-        if(wear)bar(X+pw*.48,top+strip*.5,pw*.22,1-wear/100,wear>10?gold:green);
-        text(alert||'>',X+pw-9,top+strip*.5-6,13,hue,pw*.19,1)
+        if(rail){
+          const center=X+mw-carAction/2;
+          if(draw)statusCar(center-17,top+mh/2-18,34);
+          text('Pit',center,top+mh/2+3,12,light,carAction,.5)
+        }else{
+          text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,pw*.29);
+          if(wear)bar(X+pw*.48,top+strip*.5,pw*.22,1-wear/100,wear>10?gold:green);
+          text(alert||'>',X+pw-9,top+strip*.5-6,13,hue,pw*.19,1)
+        }
       }
       const slots=d.tree[8],used=d.autos.length,on=d.autos.includes(j),full=used===slots&&!on;
       const badges=['Motor','Nav','Cam','Lamps','Tyres','FM','Wing','Rack','Ride','Paint'];
@@ -478,13 +493,13 @@ const Book=(()=>{
       const calling=C.has('boost');
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
       for(let index=0;index<count;index++){
-        const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY),[u,v,a,b]=R;
+        const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY,mw-rail),[u,v,a,b]=R;
         const auto=d.autos.includes(i),lev=d.level[i],done=lev===T.limit[i],selected=i===j;
-        const c=selected?green:lev?colors[i%5]:mute;
+        const c=selected?green:lev?light:mute;
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
-        const named=b>=52&&a>=48;
-        const side=min(34,a*.51,b*(named?.31:.4))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.26:.31);
+        const named=b>=66&&a>=43;
+        const side=min(32,a*.51,b*(named?.29:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.26:.36);
         tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
         if(!draw){
           const b=buttons.at(-1);
@@ -494,15 +509,14 @@ const Book=(()=>{
         if(compare){
           const step=T.speedStep(i);
           const perk=i?(calling?'Bend calls':'Bend calls 2.6 km'):step?'Speed at L'+step.level:'Income';
-          pic(i?'notes':'engine',cx-min(i?63:47,a*.46),v+b*.16-9,18,c);
-          text((auto?'Auto ':'')+T.upgrades[i]+' L'+lev,cx+11,v+b*.16-6,13,white,a-30,.5);
+          text((auto?'Auto ':'')+T.upgrades[i]+' L'+lev,cx,v+b*.16-6,13,white,a-8,.5);
           text(perk,cx,v+b*.4-6,12,light,a-8,.5);
           text(T.fmt(T.cost(i))+' CR',cx,v+b*.62-6,12,T.can(i)?green:gold,a-8,.5);
           text('+'+quote+' CR/s',cx,v+b*.83-6,12,cyan,a-8,.5);
           continue
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
-        if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.56-6,12,selected?white:light,a-8,.5);
+        if(named)text(badges[i],cx,v+b*.54-6,12,selected?white:light,a-5,.5);
         const tag=lit===i&&now<until?white:auto?gold:selected?green:low;
         box(cx- min(19,a*.43),v+b-17,min(38,a*.86),14,tag);
         if(auto)pic('power',cx-16,v+b-16,11,dark);
@@ -532,9 +546,7 @@ const Book=(()=>{
       const kitW=show?(flat?iw-altW:iw*.31):0;
       const space=(auto||show?auxY:by)-iy,shelf=iy+space*.2,scale=min(124,iw*.34);
       text(T.upgrades[j]+(maxed?'':'  > L'+(l+1)),ix,shelf-6,space>58?16:13,shade,iw-scale-9);
-      if(auto)bar(ix+iw-scale,shelf-1,scale,l/T.limit[j],green);
-      else if(!slots&&C.tab(1)&&!maxed)text('Auto needs Mechanic',ix+iw,shelf-6,11,mute,scale,1);
-      else ladder(ix+iw-scale,shelf-2,scale+2,j);
+      if(!slots&&C.tab(1)&&!maxed)text('Auto needs Mechanic',ix+iw,shelf-6,11,mute,scale,1);
       const line=iy+space*.66-6;
       const calls=pair&&j===1&&!maxed;
       const benefit=(pair||maxed)&&j===0?T.cruiseSpeed()+' km/h':effect;
@@ -558,8 +570,8 @@ const Book=(()=>{
       if(!failed&&!auto&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,on?due===undefined?light:gold:fresh?shade:goal,iw*.46,1);
       if(auto){
-        press('target',full?'Slots +':(on?'Auto ':'+ Auto ')+used+'/'+slots,()=>{if(full){skill=8;open(1)}else if(d.autoKnown)toggle();else confirm='auto'},[ix,auxY,altW-4,bh],gold,on,full?'View Mechanic slots':'Toggle automatic purchases for '+T.upgrades[j]);
-        if(on)pic('check',ix+4,auxY+3,10,dark);
+        press('target',full?'Slots +':(on?'Auto ':'+ Auto ')+used+'/'+slots,()=>{if(full){skill=8;open(1)}else if(d.autoKnown)toggle();else confirm='auto'},[ix,auxY,altW-4,bh],cyan,false,full?'View Mechanic slots':'Toggle automatic purchases for '+T.upgrades[j]);
+        if(on)box(ix+6,auxY+bh-5,altW-16,2,cyan);
         if(!draw){
           autoButton=buttons.at(-1);autoStatus='';
           if(!full)autoButton.setAttribute('aria-pressed',on)
@@ -623,7 +635,7 @@ const Book=(()=>{
       }
       const depth=skillRows();
       if(skill>=depth*3)skill=0;
-      const spentNow=skillPulse?.i===skill&&now-skillPulse.at<1800?'Spent  '+skillPulse.benefit:'';
+      const spentNow=skillPulse?.i===skill&&now-skillPulse.at<1800?'Now  '+skillPulse.benefit:'';
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,0,mh);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
@@ -634,13 +646,12 @@ const Book=(()=>{
           const requirement=locked?' Requires '+T.skills[i-3]+'.':'';
           button.setAttribute('aria-description','Level '+tree[i]+' of '+T.caps[i]+'. '+descs[i]+'.'+requirement)
         }
-        const n=T.caps[i],z=min(28,b*.41,a*.3),high=b>=58;
+        const n=T.caps[i],z=min(25,b*.5,a*.3);
         const lift=skillPulse?.i===i&&!reduce?sin(Math.PI*clamp((now-skillPulse.at)/480))*4:0;
-        const side=high?u+(a-z)/2:u+4;
+        const cy=v+(b-6)/2;
         pic(locked?'lock':['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i],
-          side,v+(high?b*.26:(b-6)/2)-z/2-lift,z,locked?mute:i===skill?lavender:colors[i%3]);
-        const offset=high?0:z+4;
-        text(T.skills[i],u+(a+offset)/2,v+(high?b*.62:(b-6)/2)-6,12,locked?mute:white,a-offset-7,.5);
+          u+5,cy-z/2-lift,z,locked?mute:i===skill?lavender:colors[i%3]);
+        text(T.skills[i],u+z+9,cy-6,12,locked?mute:white,a-z-14);
         const bw=(a-14)/n;
         for(let j=0;j<n;j++)box(u+7+j*bw,v+b-8,bw-2,4,j<tree[i]?lavender:edge)
       }
@@ -660,7 +671,7 @@ const Book=(()=>{
       const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
       const example=i===1?'Tap in green for more CR':i===2&&tree[2]<T.caps[2]&&!T.reserveFull()?
         rate<1-1e-9?'Per 100 CR  '+percent(rate).slice(0,-1)+' to '+percent(nextRate).slice(0,-1)+' CR':'Credit one more hour':'';
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],spentNow||gain||(points?'':tip),hue(i));
+      desc(spentNow||descs[i],gain||(points?complete?'All max':'':tip),'',lavender);
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
