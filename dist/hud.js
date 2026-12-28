@@ -683,9 +683,10 @@ function conditionButton(x,y,w,h,small,filling){
   if(!filling&&Trip.fuelFactor()<1){
     const tint=Trip.data.fuel?gold:pink;
     rect(x+1,y+1,w-2,h-2,'#181420');
+    const tight=w<60;
     icon('fuel',cx-8,y+3,15,tint);
-    type('Free fill',cx,cy-4,11,tint,w-4,.5);
-    type('-'+Math.round(100*(1-Trip.fuelFactor()))+'% CR',cx,y+h-14,10,pink,w-4,.5)
+    type(tight?'Free':'Free fill',cx,cy-4,12,white,w-4,.5);
+    type('-'+Math.round(100*(1-Trip.fuelFactor()))+(tight?'%':'% CR'),cx,y+h-14,11,pink,w-4,.5)
   }else{
     statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
     if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);

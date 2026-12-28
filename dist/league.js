@@ -326,7 +326,7 @@ const League=(()=>{
       const build=g.offer;
       const outlook=build&&C.clubForecast(build);
       const compare=outlook?.tuned&&outlook.gap>0&&!outlook.saveFirst;
-      const high=floor(h*(compare?.35:.45));
+      const high=g.id==='plus'&&h<100?44:floor(h*(compare?.35:.45));
       const next=g.id==='plus',cup=T.series[d.cup],target=T.targets();
       const bank=g.id==='bank';
       const fee=target[3][2],held=d.bolts;

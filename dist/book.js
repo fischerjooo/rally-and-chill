@@ -68,10 +68,10 @@ const routeCard=(()=>{
 })();
 const Book=(()=>{
   let deliveryReview;
-  let rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
+  let reveal=0,more=false,rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
-  const titles=['garage','skills','Career','crew','routes','radio','album','Drive settings'];
-  const shortTabs=['Car','Skill','Career','Crew','Map'];
+  const titles=['garage','skills','Career','crew','routes','FM radio','Photos','Drive settings'];
+  const shortTabs=['Car','Skill','Career','Crew','Map','FM','Photos','Settings'];
   const colors=['#a2edb7','#d6acff','#ffdb95','#f9a8b7','#89dfea','#ccaaff','#a4eac4','#e3d8fd'];
   const light='#e9e1eb',mute='#b5abc9',dark='#140f21',low='#242740',edge='#574863';
   const swatches=['#d3c3a9','#6bcff9','#ffaacb','#ff9568','#8986f4'];
@@ -112,25 +112,26 @@ const Book=(()=>{
     skillPulse={i,at:performance.now(),benefit};
     document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
   }
-  function reset(){rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  function reset(){more=false;rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   const choosing=()=>confirm==='pick';
   const compact=()=>tab===0?parts().length>2:tab===1&&skillRows()>1;
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=!deliveryReview&&tabs().length>2;
     const settings=114+52*(Math.ceil(count/2)+Number(C.has('ascend')))+(navOpen?40:0);
-    const flat=!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
-    const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
+    const quest=tab===2&&League.title()==='quests'&&d.cup<8;
+    const simple=quest&&C.quest().id==='plus'&&!League.received();
+    const side=hw>=555&&hh>=310&&hw>hh*1.3&&(simple||compact()&&!choosing());
+    const flat=!side&&!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
+    const W=side?min(412,max(332,hw*.44)):first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Grow Skills with the tree. Keep the bottom career dock anchored as
     // the shorter objective replaces a full Tasks or Milestones page.
-    const quest=tab===2&&League.title()==='quests'&&d.cup<8;
-    const simple=quest&&C.quest().id==='plus'&&!League.received();
     const slim=!flat&&!first&&!deliveryReview&&(quest||tab===1||tab===0&&count>1);
     const H=slim?min(hh-12,compact()&&!choosing()?tab?270:318:simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:quest?(hh+min(hh-12,max(naturalH,500)))/2-H:(hh-H)/2;
-    const pad=W<355||tab!==2&&H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
+    const pad=W<355||tab!==2&&H<424?9:14,touch=side?Math.ceil(44/min(1,k)):44,head=H<425?touch:57,nav=!navOpen?0:side?touch:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
     const top=y+head+nav+8,w=W-2*pad,h=y+H-pad-top;
     const detail=flat?0:simple?44:tab===7?C.has('ascend')?93:48:min(158,max(tab>=4&&tab<=6?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
@@ -155,7 +156,7 @@ const Book=(()=>{
       page=print<0?d.station:floor(print/10);
       card=print>=0?print%10:C.scene(T.visible())?T.visible():0
     }
-    collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
+    reveal=0;more=false;collected=false;skillPulse=null;tab=i;confirm='';switchMenu('book')
   }
   function cycle(dir){
     const available=tabs();
@@ -300,9 +301,9 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#101429fa');box(x,y+5,W,H-10,'#101429f7');
       box(x+14,y,W-28,2,color);
       const title=deliveryReview?'Crew':tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Driving':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
-      const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
+      const cashW=min(236,tools.length?W-52-pad-(tools.length>1?74:44):W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
-      money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
+      money(tools.length?X+cashW:x+W-53,y+head*.5-((tab===1||tab===0&&!Service.state.kits||title==='quests')&&tools.length?8:16),cashW,true,tools.length?title:'');
       if(!deliveryReview){if(flat)box(ix-7,top,1,h,edge);else if(!L.first)box(X,iy-5,w,1,edge)}
     }
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
@@ -361,9 +362,22 @@ const Book=(()=>{
     const cue=focus+':'+(due||free);
     if(cue!==seenFocus){seenFocus=cue;attention=performance.now()+3800}
     if(tab===focus)attention=0;
-    if(nav)for(const [index,i] of available.entries()){
-      const utility=i>=5,tw=utility?44:w/primary,th=utility?head:nav;
-      const tx=utility?x+W-47-44*(available.length-index):X+tw*index,ty=utility?y:y+head;
+    const grouped=tools.length>1;
+    if(grouped){
+      const tx=x+W-121;
+      const lit=hit('more',more?'Back to main tabs':'More',[tx,y,74,head],()=>{more=!more;reveal=performance.now()});
+      if(!draw){
+        const b=buttons.at(-1);
+        b.setAttribute('aria-expanded',String(more));
+        b.setAttribute('aria-description',(more?available.slice(0,primary):tools).map(i=>shortTabs[i]).join(', '))
+      }
+      if(more||lit)box(tx,y+4,74,head-8,low);
+      text(more?'< Back':'More >',tx+37,y+head/2-7,13,lit?white:more||tab>=5?color:light,67,.5)
+    }
+    const row=grouped?(more?tools:available.slice(0,primary)):available;
+    if(nav)for(const [index,i] of row.entries()){
+      const utility=!grouped&&i>=5,tw=utility?44:w/(grouped?row.length:primary),th=utility?head:nav;
+      const tx=utility?x+W-91:X+tw*index,ty=utility?y:y+head;
       const earned=i===1&&tab===2&&focus===1&&League.skillReward();
       const on=hit('tab'+i,titles[i],[tx,ty,tw,th],()=>{
         if(earned&&d.tree[0]<T.caps[0])skill=0;
@@ -380,7 +394,7 @@ const Book=(()=>{
         pic(names[i],tx+13,ty+th/2-9,18,i===tab?color:on?white:mute);
         continue
       }
-      const side=min(20,th-25),center=tx+tw/2-1;
+      const side=min(20,th-25),center=tx+tw/2-1+(grouped&&!reduce&&reveal?(more?1:-1)*7*(1-smooth((performance.now()-reveal)/160)):0);
       const ink=i===tab?color:on?white:'#c7c0d8';
       const count=i===1?free:0,raise=(tab!==2||earned)&&i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
       pic(names[i],center-side/2-(i===1?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
