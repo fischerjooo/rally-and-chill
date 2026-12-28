@@ -1012,6 +1012,7 @@ test('Club inspection is free and the open tune quote warns when saving becomes 
   const t=g.Trip,d=t.data,book=roadbook(g.window),points=t.spare();
   g.placeButtons();g.button('Open quests').click();
   const note=g.button('Review tune-up')['aria-description'];
+  assert.match(note,/No spend: .*108 min.*Torque.*93 min.*Tune .*42 min/);
   assert.match(note,/No spend: \+171 CR.*Torque.*\+199 CR.*Tune  126 CR: \+322 CR/);
   g.button('view skills').click();
   assert.match(g.button('Learn torque')['aria-description'],/\+28 CR\/min/);

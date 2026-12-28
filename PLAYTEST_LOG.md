@@ -2755,3 +2755,13 @@ High guidance impact. The first Quest showed 0/1 trips without duration or the t
 Paired Chromium 320 reduced motion, 390, 568 landscape and 1280 with disposable 8.9 km saves and accelerated travel through unlock. Sent Recon, banked one Task bolt, collected two, repeated at the same coordinate, verified three after reload. Cancelled recall, then recalled and resent on 320. Simulated 180s away and waited past shortcut on 390. 54 career tests including faster crew, storage rejection and single payout. Direct Crew preview also names the trip and bolt requirement.
 
 Candidate 155/268. Prior holistic 8.5 pending independent review. Physical phone, human comprehension and speech unverified. Resume with exact revision checks, deployed replay and review of the next decision after cargo.
+
+S155 #237 v1.13.224 06b471e08b86744710e269eca4464eacfe32e809 Validate 52282492676 main bcc96b58c9666e4865cf4fb72538d794706bcccd Validate 52283892639 Pages 52285111314. Five public files matched. 204296 gzip. 470 tests, 320 390 568 1280 persisted. 155/268 holistic 8.6.
+
+### S156 • Funding Club after Recon
+
+High pacing impact. Fresh 320 and 1280 Chromium journeys through the road test left a long saving interval. At 5k the returning Quest pointed only to a permanent skill. Offer optional ordinary-price tuning at a quarter and half of Club funding for underdeveloped cars (under 9 and 13 total income part levels). Preserve prior investments, payback checks, review, cancel and test drive. Compare estimated minutes to fund Club at current cruise including cost. Future Boost, discoveries, idle rates and claims change actual times. Short landscape now shows failed collection inline and retains the crate.
+
+Run node scripts/club-forecast.cjs. Simulated seconds from 900 CR after Recon for saving / first tune / staged / staged with Torque. Idle foreground 4270 / 2070 / 1310 / 1150. Active at 10s intervals 2970 / 1370 / 800 / 730. Away at 600s intervals 13800 / 7200 / 4800 / 4200. Orders in these fixtures 126, 347 and 734 CR. No price or payout changes.
+
+Paired 320 reduced motion, 390, 568 landscape and 1280 Chromium. Disposable near-Crew saves with accelerated ticks. 5k review and cancel preserved parts, stars and bolts. Fit increased cruise and persisted. Rejected landscape collection retained cargo, retry paid once. Candidate 156/271. Previous holistic 8.6 pending review. No physical hardware, human comprehension or speech testing. Resume exact CI and release checks and review the Club-to-Rally transition.

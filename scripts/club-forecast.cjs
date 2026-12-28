@@ -22,3 +22,31 @@ for(const active of [false,true])for(const path of ['save','Torque','tune','both
   rows.push({active,path,steadySeconds,seconds,boosts,tasks})
 }
 console.table(rows);
+
+// S156. Start just after Recon. Active drivers check tasks and Boost
+// every ten seconds. Away drivers return every ten minutes and never claim.
+const funding=[];
+for(const mode of ['idle','active','away'])for(const path of ['save','first','staged','staged + Torque']){
+  let g=game({data:{...initial,km:13,earned:2000,wallet:900}}),seconds=0;
+  const orders=[];
+  if(path==='staged + Torque')assert(g.Trip.train(0));
+  while(!g.Trip.eligible()&&seconds<86400){
+    const t=g.Trip,offer=t.career.pack();
+    if(offer&&path!=='save'&&(!orders.length||path!=='first')){
+      assert(t.career.fitPack(offer));
+      orders.push(offer.price)
+    }
+    if(mode==='active'){
+      t.boost();
+      for(let j=0;j<3;j++)if(t.claimable(j))assert(t.claim(j))
+    }
+    if(mode==='away'){
+      t.save();g=g.reload(600);seconds+=600
+    }else{
+      g.play(10,2);seconds+=10
+    }
+  }
+  assert(g.Trip.eligible());
+  funding.push({mode,path,seconds,orders:orders.join(', ')})
+}
+console.table(funding);

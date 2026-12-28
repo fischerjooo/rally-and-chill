@@ -185,7 +185,11 @@ function createCareer(d,saveChange){
   const buildKey=()=>[d.season,d.level.join(),d.station,d.tree[4]].join('/');
   // First Club stop: a short, ordinary-price tune-up. Full team builds
   // still unlock at 38 km. Avoid recommending a slower path to entry.
-  const starter=()=>d.level[0]<4&&d.cup===1&&guided()&&d.trips&&d.bolts>=3&&Trip.gallery()>=2&&!has('builds');
+  function starter(){
+    if(d.cup!==1||!guided()||!d.trips||d.bolts<3||Trip.gallery()<2||has('builds'))return false;
+    const quarter=Trip.targets()[4][2]/4;
+    return d.level[0]<4||parts.reduce((n,i)=>n+d.level[i],0)<(d.wallet>=2*quarter?13:d.wallet>=quarter?9:0)
+  }
   function pack(){
     const early=starter();
     if(!early&&!has('builds'))return null;
@@ -462,7 +466,7 @@ function createCareer(d,saveChange){
   function objective(g){
     const t=Trip,id=g.id,fmt=t.fmt,cup=seriesName();
     const progress=fmt(Math.min(g.have,g.need))+'/'+fmt(g.need);
-    if(d.cup===1&&(id==='skill'&&g.unit==='CR'||id==='build'))return ['Club fund',progress+' CR'];
+    if(d.cup===1&&(id==='skill'&&g.unit==='CR'||id==='build'))return [id==='build'?'Club • tune':'Club fund',progress+' CR'];
     if(id==='service')return ['Repair','Kit + bolt'];
     if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
     if(id==='scenic')return [g.label.split(' ')[0]+' '+(g.need-g.have)+'s',g.hint.split('  •')[0]];

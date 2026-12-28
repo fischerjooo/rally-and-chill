@@ -446,7 +446,7 @@ const Trip=(()=>{
     if(data.bolts===before.bolts)return false;
     const next=snapshot(Date.now());
     if(!persist(next,true)){
-      Object.assign(data,before);Service.state.kits=kits;
+      Object.assign(data,before);Service.state.kits=kits;notice.failed=true;
       document.getElementById('receipt').textContent=notice.text;return false
     }
     state=next;return true

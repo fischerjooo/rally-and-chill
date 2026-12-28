@@ -1100,3 +1100,29 @@ test('first Recon quotes real duration, holds no pending funds and survives an a
   assert.equal(r.data.bolts,1);assert.equal(r.data.crate,2);
   assert(r.collect());assert(!r.collect());assert.equal(h.reload().Trip.data.bolts,3)
 });
+
+test('Club quarter and halfway tune choices shorten funding at ordinary prices without spending stars or bolts',()=>{
+  const g=game({data:{cup:1,km:24,explored:12,earned:6500,wallet:4999,bolts:3,trips:1,cards:[1,1],level:[4,1],jobs:[2]}});
+  const t=g.Trip,c=t.career,d=t.data;
+  for(const threshold of [5000,10000]){
+    d.wallet=threshold-1;assert(!c.pack());
+    d.wallet=threshold;
+    const offer=c.pack(),points=t.spare(),f=c.clubForecast(offer);
+    assert.equal(offer.count,4);
+    assert((f.gap+offer.price)/f.tuned<f.gap/f.rate);
+    assert(c.fitPack(offer));assert(!c.fitPack(offer));assert(!c.pack());
+    assert.equal(d.wallet,threshold-offer.price);assert.equal(d.bolts,3);
+    assert.equal(t.spare(),points);near(t.rate(),f.tuned);
+    assert.deepEqual(g.saved().level,[...d.level])
+  }
+  assert.deepEqual([...g.reload().Trip.data.level],[...d.level]);
+  d.wallet=19990;assert(!c.pack())
+});
+
+test('short landscape preserves a failed cargo claim with an inline retry state',()=>{
+  const g=game({width:568,height:320,data:{cup:1,km:14,explored:12,level:[1],cards:[1,1],trips:1,crate:2,haul:72,bolts:1,earned:2000}});
+  const t=g.Trip,s=g.window.localStorage,write=s.setItem;
+  s.setItem=()=>{throw Error('full')};
+  assert(!t.collect());assert(t.notice.failed);assert.equal(t.data.crate,2);assert.equal(t.data.bolts,1);
+  s.setItem=write;assert(t.collect());assert(!t.notice.failed);assert(!t.collect());assert.equal(g.reload().Trip.data.bolts,3)
+});
