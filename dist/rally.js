@@ -14,8 +14,8 @@ const Rally=(()=>{
   const stars=i=>Trip.data.stars[i]||grade(i,Trip.data.records[i],0,legacyPar[i]);
   const count=mask=>(mask&1)+(mask>>1&1)+(mask>>2&1);
   const bonus=()=>3*tracks.reduce((n,_,i)=>n+count(stars(i)),0);
-  const prize=i=>({
-    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360,450,560,680,810,930,1080,1270,1470,1800][i]*(100+bonus())/100),
+  const prize=(i,extra=0)=>({
+    cr:Math.ceil(Trip.baseRate()*Trip.payout()*Service.output()*[150,240,360,450,560,680,810,930,1080,1270,1470,1800][i]*(100+bonus()+extra)/100),
     bolts:4+3*i
   });
   const control={turn:0,brake:false,push:false};
