@@ -70,6 +70,8 @@ In **Map**, look for the camera on a route missing from your current FM collecti
 
 **Drive** after a build to see how cruise income changed. For the next kilometre the meter counts credits earned from driving, including Boost. You already own those credits. Stopping the test or reloading costs nothing.
 
+On return, **Banked** shows automatic earnings. **Crew cargo** opens a separate review. Collect once to credit the displayed CR and bolts, then follow the Quest or close the sheet to continue driving. Dispatch and upgrades remain in Crew.
+
 Once stages unlock, **Collect all** banks ready tasks, stages and crew cargo together. Each individual claim remains available on its own screen.
 
 ## Reading the garage

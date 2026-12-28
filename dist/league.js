@@ -71,7 +71,7 @@ const League=(()=>{
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
     const review=page===5||page>=9;
-    const strip=min(44,max(34,mh*.16)),offset=review?0:strip+gap;
+    const strip=mh>=176?44:min(44,max(34,mh*.16)),offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,0,mh-offset);
     const rewards=C.rewards();
     const lights=[rewards.jobs,rewards.kits,T.eligible(),T.canPrestige()||d.medals];
@@ -184,14 +184,14 @@ const League=(()=>{
     const visible=[6,0,2,1,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
     // Keep the same three career destinations under the thumb. Give
     // Milestones more room and introduce later activities only at unlock.
-    const weights=[.94,.9,1.56,.72,0,0,1];
+    const weights=[1,1,1.48,.92,0,0,1.08];
     const tw=(mw+3)/visible.reduce((sum,i)=>sum+weights[i],0);
     let left=X;
     if(!review)for(const i of visible){
       const target=[left,top+mh-strip,tw*weights[i]-3,strip],active=i===(page>=6?6:min(page,3));
       left+=tw*weights[i];
-      press('league'+i,i===1?'Stages':i===3?'NG+':nav[i]||'Quests',()=>open(i),
-        target,active?gold:white,false,nav[i]||'Quests');
+      tile(target,'league'+i,nav[i]||'Quests',()=>open(i),false,gold,active?'#362945':'#1c1a31');
+      text(i===1?'Stages':i===3?'NG+':nav[i]||'Quests',left-tw*weights[i]/2-1,target[1]+strip/2-6,13,active?gold:muted,target[2]-5,.5);
       if(active)box(target[0],target[1]+strip-3,target[2],3,gold);
       if(!tools.draw){
         const link=buttons.at(-1);
@@ -243,24 +243,48 @@ const League=(()=>{
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37)),half=(w-gap)/2;
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor(),cell=(iw-2*gap)/3;
-      stretch(x,y,w,h-row-gap);
+      const ready=pending>=0,more=L.extra()<3;
+      if(ready){
+        const amount=T.fmt(S.reward(pending))+' CR + '+S.bolts[pending]+' bolts + 1 kit';
+        const headline=receipt?T.notice.text:more&&S.count()%3===2?'Stage clear  •  +1 NG+ Diamond':'Stage complete';
+        poster(x,y,w,h-row-gap,tools,S.names[pending],headline,d.model,true);
+        press('claimStage','Collect '+amount,()=>claimStage(pending),[x,y+h-row,w,row],green,true,'Claim stage');
+        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',S.names[pending]+'. '+headline+'. '+amount)
+      }else stretch(x,y,w,h-row-gap);
       const cruising=track&&d.stage!==featured&&L.nextStop();
       const resume=!track&&d.stage!==0;
       const road=pending<0&&(cruising||!track)&&L.nextStop()&&L.tourBonus()?C.nextStar():-1;
       const star=road<0&&pending<0&&!track?C.nextStar():-1;
-      press('again',proto?'View Proto':'Ascend >',()=>open(3),[x,y+h-row,half,row],cyan,false,proto?'Preview Proto':'View seasons');
+      const below=(iw-gap)/2,second=[ix+below+gap,by,below,bh];
       const side=[x+half+gap,y+h-row,half,row],end=[ix+2*(cell+gap),by,cell,bh];
+      const secondary=(id,label,name,R,fn)=>{
+        tile(R,id,name,fn,false,cyan,'#1c1a31');
+        text(label,R[0]+R[2]/2,R[1]+R[3]/2-6,13,white,R[2]-6,.5)
+      };
+      if(!ready)secondary('again',proto?'View Proto':'Ascend >',proto?'Preview Proto':'View seasons',[x,y+h-row,half,row],()=>open(3));
       if(pending<0)press('cruise','drive on',go,side,gold,cruising||!track&&star<0,'Keep driving');
-      press('sponsor',star>=0?'route star':track?'track sponsor':resume?'long road':'rally >',()=>{
+      const sponsorBox=ready?second:end;
+      const stageAction=()=>{
         if(star>=0)return visit(4,star);
         if(!track&&!resume)return RallyUI.open();
         if(S.choose(resume?0:featured))open(1)
-      },pending<0?end:side,cyan,pending<0&&!cruising&&(track||star>=0),
-        star>=0?'Preview '+drive.places[star]:track?'Track sponsor stage':resume?'Track Long Road':'Browse rally courses');
-      const more=L.extra()<3;
-      if(receipt)showStage();
-      else if(pending>=0)desc(S.names[pending]+' clear'+(more&&S.count()%3===2?'  •  +1 NG+ Diamond':''),
-        '+'+T.fmt(S.reward(pending))+' CR  +'+S.bolts[pending]+' bolts  +1 kit','',green);
+      };
+      if(track){
+        const [u,v,a,b]=sponsorBox;
+        tile(sponsorBox,'sponsor','Track sponsor stage',stageAction,false,cyan,'#28223b');
+        text('Sponsor >',u+a/2,v+b*.26-6,12,cyan,a-6,.5);
+        text(d.finishes[featured]+'/2  +2',u+a/2-8,v+b*.71-6,12,gold,a-22,.5);
+        pic('diamond',u+a/2+20,v+b*.71-7,13,cyan);
+        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',sponsor+' on ascension')
+      }else press('sponsor',star>=0?'route star':resume?'long road':'rally >',stageAction,sponsorBox,cyan,!ready&&star>=0,
+        star>=0?'Preview '+drive.places[star]:resume?'Track Long Road':'Browse rally courses');
+      if(ready){
+        const height=by-layout.iy-4;
+        tile([ix,layout.iy,iw,height],'again',proto?'Preview Proto':'View seasons',()=>open(3),false,cyan,'#1c1a31');
+        text(proto?'Preview Proto >':'View ascension >',ix+iw/2,layout.iy+height*.27-6,13,white,iw-12,.5);
+        text('+'+medals(L.award())+' on reset',ix+iw/2,layout.iy+height*.72-6,12,cyan,iw-12,.5)
+      }
+      else if(receipt)showStage();
       else if(road>=0)scenic(road);
       else if(star>=0)desc(drive.places[star]+'  •  '+C.routeTask(star).label,C.routeTask(star).detail,'',cyan);
       else if(cruising)checkpoint();
@@ -270,14 +294,14 @@ const League=(()=>{
       }else if(!track&&L.nextStop())checkpoint();
       else desc(track?'Sponsor':L.nextTour()?'Away CR counts too':'Earnings complete',
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
-      if(!tools.draw&&pending<0){
+      if(!tools.draw){
         const preview=buttons.find(b=>b.padBox.id==='again'),describe=()=>preview.setAttribute('aria-description',
           medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
-      press('path','unlocks',()=>open(12),[ix,by,cell,bh],cyan,false,'Unlock guide');
-      press('goal','finish',()=>open(7),[ix+cell+gap,by,cell,bh],white,false,'view finish');
-      if(pending>=0)press('claimStage','claim',()=>claimStage(pending),[ix+2*(cell+gap),by,cell,bh],green,true,'Claim stage');
+      const small=ready?(below-gap)/2:cell;
+      secondary('path','Guide','Unlock guide',[ix,by,small,bh],()=>open(12));
+      secondary('goal','Finish','view finish',[ix+small+gap,by,small,bh],()=>open(7));
 
     }else if(page===6){
       // Keep the destination in view while the next action changes.

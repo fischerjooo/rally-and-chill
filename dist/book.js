@@ -67,6 +67,7 @@ const routeCard=(()=>{
   }
 })();
 const Book=(()=>{
+  let deliveryReview;
   let collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Career','crew','routes','radio','album','Drive settings'];
@@ -107,16 +108,16 @@ const Book=(()=>{
   function changeSkill(i){
     if(T.train(i)&&!reduce)skillPulse={i,rank:d.tree[i]-1,at:performance.now()}
   }
-  function reset(){collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
+  function reset(){deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
-    const navOpen=tabs().length>2;
+    const navOpen=!deliveryReview&&tabs().length>2;
     const settings=114+52*(Math.ceil(count/2)+Number(C.has('ascend')))+(navOpen?40:0);
     const flat=!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
     const W=first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Leave room for four skill rows and a stable thumb-sized action bar.
-    const H=tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:(hh-H)/2;
     const pad=W<355||H<424?9:14,head=H<425?44:57,nav=!navOpen?0:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
@@ -128,9 +129,10 @@ const Book=(()=>{
     const infoW=flat?w-mainW-13:w,infoH=flat?h:detail;
     return {first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
-  function open(i=0,review=false,print=-1){
+  function open(i=0,review=false,print=-1,report=null){
     // Full erase has its own confirmation even before Journey is available.
     if(!review&&!C.tab(i))return;
+    deliveryReview=report?{gains:report.gains,at:performance.now()}:null;
     League.open(review?9:6);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
@@ -278,14 +280,62 @@ const Book=(()=>{
       box(x+5,y,W-10,H,'#151120fa');box(x,y+5,W,H-10,'#151120f7');
       box(x+5,y+1,W-10,2,edge);for(let j=0;j<3;j++)box(x+6+j*22,y+1,19,3,[pink,gold,cyan][j]);box(x+5,y+H-3,W-10,2,edge);
       box(x,y+5,2,H-10,edge);box(x+W-2,y+5,2,H-10,edge);
-      const title=tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Driving':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
+      const title=deliveryReview?'Crew':tab===2?League.title():tab===4?road!==drive.scene?'Preview':drive.auto?'Auto tour':'Driving':tab===5?songs?owned?'Player':'Records':'Stations':tab===7?'settings':titles[tab];
       const cashW=min(236,tools.length?W-52-pad-tools.length*44:W*.63-40);
       if(!tools.length)text(title,X,y+head*.5-8,W<354?15:19,color,W-pad-62-cashW);
       money(tools.length?X+cashW:x+W-53,y+head*.5-16,cashW,true,tools.length?title:'');
-      if(flat)box(ix-7,top,1,h,edge);else if(!L.first)box(X,iy-5,w,1,edge)
+      if(!deliveryReview){if(flat)box(ix-7,top,1,h,edge);else if(!L.first)box(X,iy-5,w,1,edge)}
     }
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
+    if(deliveryReview){
+      const r=deliveryReview,paid=r.paid,now=performance.now();
+      const cr=T.fmt(paid?paid.cr:d.haul)+' CR',bolts=T.fmt(paid?paid.bolts:d.crate)+' bolts';
+      const barH=max(50,carAction),bottom=y+H-pad-barH;
+      const mid=X+w/2,area=bottom-top-6;
+      const failed=!!r.error;
+      const prompt=paid?'Collected':failed?r.error:'Crew cargo ready';
+      const lift=reduce?0:sin(Math.PI*clamp((now-r.at)/650))*5;
+      box(X,top,w,area,'#1c203a');
+      if(draw){
+        routeCard(T.visible(),X,top,w,area*.34);
+        box(X,top,w,area*.34,'#0d1122c7')
+      }
+      text('Already banked',mid,top+area*.055,13,cyan,w-18,.5);
+      text(r.gains,mid,top+area*.19,14,white,w-16,.5);
+      const row=top+area*.34;
+      if(paid){
+        const next=T.career.hud(),stage=next.id==='stage'&&next.ready?T.stages.pending():-1;
+        const action=stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
+        const prize=stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
+        text(prompt+'  +'+cr+'  +'+bolts,mid,row+area*.065,14,green,w-14,.5);
+        const target=[X+5,row+area*.24,w-10,area*.42-4];
+        tile(target,'goal','Continue to quest',()=>{
+          if(T.notice.reward===paid)T.notice.until=0;
+          open(2)
+        },false,gold,'#44304a');
+        text('Quest  •  '+action+' >',mid,target[1]+target[3]*.21,16,gold,w-26,.5);
+        text(prize,mid,target[1]+target[3]*.61,13,white,w-24,.5);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',action+'. '+prize);
+        hit('banked','Crew cargo added to balance',[X,bottom,w,barH],()=>{});
+        text('Added to balance',mid,bottom+barH/2-7,14,green,w-16,.5);
+        if(!draw)buttons.at(-1).setAttribute('aria-disabled','true');
+        if(lift)box(X,y+head-3,w*lift/5,3,green)
+      }else{
+        text(prompt,mid,row+area*.07,15,failed?pink:green,w-16,.5);
+        for(let j=0;j<2;j++){
+          const u=X+w*(j?.75:.25),color=j?cyan:gold;
+          pic(j?'nut':'coin',u-10,row+area*.26-lift,20,color);
+          text(j?bolts:cr,u,row+area*.46,17,color,w*.46,.5)
+        }
+        press('collect','Collect '+cr+' + '+bolts,()=>{
+          if(T.collect()){r.paid=T.notice.reward;r.at=performance.now()}
+          else r.error=T.notice.text||'Cargo kept'
+        },[X,bottom,w,barH],green,true,'Collect trip');
+        if(!draw)buttons.at(-1).setAttribute('aria-description','Already banked '+r.gains+'. '+prompt+'. '+cr+' and '+bolts)
+      }
+      return
+    }
     const free=T.availablePoints(),due=T.career.rewards().total;
     const focus=due?(due===1&&d.crate?3:2):free?1:-1;
     const cue=focus+':'+(due||free);
