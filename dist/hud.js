@@ -494,9 +494,10 @@ function money(r,y,maxW,mini=false,heading){
   }
   const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&League.title()==='milestones'&&d.cup;
   const detail=parts&&kits?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 Cups won':velocity;
+  if(mini&&['garage','skills','quests'].includes(heading)&&!(parts&&kits))return;
   type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,cups?maxW:heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
   if(mini&&cups)return;
-  if(mini)return heading&&!['garage','skills','quests'].includes(heading)&&type(heading,r-maxW,ty,12,lavender,maxW*.48);
+  if(mini)return !parts&&type(heading,r-maxW,ty,12,lavender,maxW*.48);
   if(unlocked){
     const lift=sin(Math.PI*clamp((skillFlash-performance.now())/900))*3;
     icon('skills',r-maxW-lift,ty-lift,13+2*lift,lavender);
@@ -525,8 +526,9 @@ function money(r,y,maxW,mini=false,heading){
   if(side)rect(x+3,top+3,side,38,goal.ready?'#104244':'#313856');
   if(side)icon(Guide.symbol(goal.id),x+3+side*.15-beat/2,top+22-side*.35-beat/2,side*.7+beat,tint);
   const lead=side+5;
-  type(title,x+lead,top+7,size,tint,w-lead-4);
-  type(prize,x+lead,top+26,13,white,w-lead-4);
+  const single=prize?.endsWith('if won');
+  type(title,x+lead,top+(single?15:7),size,tint,w-lead-4);
+  if(!single)type(prize,x+lead,top+26,13,white,w-lead-4);
   rect(x,top+45,w,3,'#544960');
   const fill=w*clamp(goal.ratio);
   rect(x,top+45,fill,3,tint);
@@ -915,7 +917,7 @@ function home(now){
   if(box('cash')&&!wideTitle()){
     rect(margin-5,mt-1,41,48,'#100c22e8');
     icon('settings',margin+4,mt+4,23,hot==='title'?white:lavender);
-    type(!Trip.stored?'NO SAVE':GamepadInput.active?'R3':'Set',margin+15,mt+31,11,Trip.stored?lavender:pink,40,.5)
+    type(!Trip.stored?'NO SAVE':GamepadInput.active?'R3':'',margin+15,mt+31,11,Trip.stored?lavender:pink,40,.5)
   }else{
     const sw=box('title')[3]-18;
     ui.drawImage(logo,margin,mt-7,sw,sw*56/306);
@@ -926,9 +928,6 @@ function home(now){
     }else if(GamepadInput.active){
       const offset=(small?65:86)+max(0,RELEASE.length-5)*(small?8:10);
       type('R3 help',margin+offset,versionY,small?10:12,cyan,sw-offset)
-    }else if(Trip.career.tab(5)&&Radio.playing&&sw>200){
-      const dx=16+10*(RELEASE.length+1);
-      type('•  '+Trip.stations[d.station],margin+dx,versionY,12,cyan,sw-dx)
     }
     // A persistent mark makes the title's settings shortcut discoverable.
     if(sw+margin+19<(box('cash')?.[1]??hw*.502))icon('settings',margin+sw+3,mt+4,14,hot==='title'?white:lavender);
@@ -968,7 +967,7 @@ function home(now){
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;
     const xx=cx-size/2;
     icon(icons[key],xx,top,size,hover?white:colors[key]);
-    if(key==='garage'&&(Trip.ready()||Trip.career.tab(1)&&Trip.availablePoints()>0||d.crate))rect(xx+size-2,top-5,5,5,gold);
+    if(key==='garage'&&Trip.career.tab(1)&&Trip.availablePoints()>0)rect(xx+size-2,top-5,5,5,gold);
     if(key==='shot'){
       const aim=Trip.notice.camera;
       if(aim&&now<aim.until&&aim.id===10*d.station+drive.scene&&drive.weights[drive.scene]>=.8&&d.shot<=.01){

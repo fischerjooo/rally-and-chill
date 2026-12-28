@@ -2996,3 +2996,18 @@ Matched disposable career, 123 m, time 25, 92 km/h, scale .8, exterior and cockp
 | 1280 fallback | 18.9→19, 19.3→20.6 | 25.6→25.6, 26.1→29.4 | 0→0, 0→1 | .8/1→.8/.94 then .8/.94 both | 41→38.5, 39.5→36.5 |
 
 Mixed pacing, especially desktop fallback and compact fallback input. No speed claim. These are browser observations, not hardware or display latency. Pending final independent review and green release. S175 must reduce entire sections on Road, Quest, Garage and Skills with one obvious action and more scenery. Test density and interaction with the actual player feedback as the standard.
+
+### S175 · Give the road back to the player
+
+S174 #256 35e48bd shipped as v1.13.243. Exact review, PR/main and Pages passed. Seven public files matched, eight public driving replays, 509 tests. 174 verified passes, 315 improvements. Independent visuals 8.6, with remaining fallback grain. The player's direct rejection of the S173 density takes priority.
+
+Before at 320×568 the advanced Quest filled 500px, Garage 420 and four Skill rows 496. Prototype review scored only 7.4 for density, citing icon collisions on Engine versus Navigator, empty early Quest space, unnamed parts and a 36px learning target. Reworked those states before review. Candidate 316–319:
+
+* One progression action on Pro. Removed the dual retirement forecast and duplicate preview button. The NG+ destination opens the same deliberate preview. Current progress and incremental Diamond benefit remain. The compact card takes 328px, leaving 172px more scene. Rookie and Touring now take 402px. Career dock stays anchored.
+* Healthy Pit access moves beside parts, keeping the larger service strip for actionable maintenance. Auto has secondary emphasis. Retained short names after the icon-only experiment made recognition harder. Removed overlapping art from Engine and Navigator. Garage takes 376px in the advanced sample.
+* Skills grow with unlocked rows. Four rows take 434px. Show the actual effect and one purchase instead of a second selected-rank block. After spending, the rate reads as current income. Keep permanent-choice description and star balance.
+* Road drops the repeated Diamond teaser and redundant ready cues. Panels drop secondary rate lines on the main three pages and remove three repeated utility labels while retaining named direct controls.
+
+Inspected compact, typical portrait, short landscape and desktop, including 320 reduced motion. Disposable saves and browser emulation. Added compact Pro navigation, 44px purchase and no-spend regressions. Verified 5km post-task part comparison. No changed prices, save schema, reset or automatic purchase behavior. Independent final review, CI, public replay and human assessment pending. Next check whether a novice can read the selected effect and navigate the remaining grid without repeated explanation.
+
+S175 review correction. Validate 52402403271 caught lost Pit focus when fuel crossed the refuel threshold on a touch device. Keep the same target and change its live status in place. Existing browser assertion retained.

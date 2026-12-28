@@ -322,7 +322,7 @@ function createCareer(d,saveChange){
     }
     if(t.canPrestige()&&(!d.early||i===8)){
       const [unit,have,need]=i<8&&target[missing(target)]||['',1,1];
-      const g=item('plus',seriesName(),have,need,unit,'','','ascension',(_,open)=>open(3));
+      const g=item('plus',seriesName(),have,need,unit,'','',i<8?'New Game+':'ascension',(_,open)=>open(3));
       if(unit==='unique prints')g.print=nextPrint();
       if(unit==='CR')g.next=t.fuelFactor()<1?'Refuel free':engineWorthIt(need)?'Review engine':'';
       g.extra=i===8?0:i===7?3:1;
