@@ -9,8 +9,9 @@ const RallyUI=(()=>{
   const lap=ms=>(Math.ceil(ms/10)/100).toFixed(2)+'s';
   const unit=n=>n+(n===1?' bolt':' bolts');
   const idle=()=>{Rally.dismiss();switchMenu('home')};
-  function open(){
+  function open(first=false){
     if(!Trip.career.has('rally')||Rally.running())return;
+    if(first===true)selected=0;
     invalid=false;
     Rally.dismiss();switchMenu('rally')
   }
@@ -236,6 +237,7 @@ const RallyUI=(()=>{
         const ww=compact?68:86,xx=right-ww/2,yy=line+6,side=Special.side(s.i,s.gate+1);
         const {inner,outer}=Special.zone,scale=ww/5.5;
         rect(right-ww,yy,ww,13,'#231b2f');
+        type('gold gate',xx,yy+19,11,gold,ww,.5);
         rect(xx+(side===1?inner:-outer)*scale,yy,(outer-inner)*scale,13,gold);
         rect(xx+s.x*scale-2,yy-3,5,19,Special.onGold(s.x*side)?green:white)
       }else if(s.showSplit){
@@ -365,8 +367,15 @@ const RallyUI=(()=>{
           loot(inner*.48,'nut','+'+result.bolts,green,inner*.26);
           if(result.kit)loot(inner*.74,'garage','+'+result.kit,cyan,inner*.26)
         }else{
-          const prize=result.bolts?'+1 bolt':result.fee?'-'+unit(result.fee):'free practice';
-          type(prize,x,y+110,15,result.win?green:pink,inner)
+          let prize='free practice';
+          if(result.bolts)prize='+1 bolt'+(result.unlocked?'  •  '+Rally.tracks[i+1].name+' unlocked':'');
+          else if(result.fee)prize='-'+unit(result.fee);
+          else if(result.win){
+            const delta=result.time-result.old;
+            prize=delta?lap(Math.abs(delta))+(delta<0?' faster':' off best'):'Matched best'
+          }
+          if(result.bolts)icon('nut',x,y+108-(reduce?0:6*sin(Math.PI*clamp((performance.now()-result.at)/540))),17,gold);
+          type(prize,x+(result.bolts?22:0),y+110,15,result.win?green:pink,inner-22)
         }
         const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':
           !result.win?(i>2&&!result.hits?'gas on the straights':i?'lift before sharp bends':'aim ahead  •  short taps'):
@@ -381,14 +390,18 @@ const RallyUI=(()=>{
           'Time up, '+result.remaining+' metres left.';
         buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report)
       }
-      if(result.unlocked)second('Next course',()=>{selected=i+1;open()},Rally.tracks[i+1].name+' >');
+      if(result.unlocked){
+        const name=Rally.tracks[i+1].name;
+        second('Next course',()=>{selected=i+1;open()},name+' >');
+        if(!ink)buttons.at(-1).setAttribute('aria-description',name+' unlocked')
+      }
       else if(!result.win)second('Retry free practice',()=>{selected=i;begin(false)},'practice');
       else if(result.kit)second('Fit parts in garage',()=>{Rally.dismiss();Book.open(0)},'garage');
 
       return
     }
     const unlocked=Rally.unlocked(i),fee=Rally.fee(i),prize=Rally.prize(i);
-    const ready=d.bolts>=fee;
+    const ready=d.bolts>=fee,firstWin=!d.records[i],practice=firstWin?'First win +1 bolt':'Beat your time';
     touch('prev','Previous course',x,y+34,44,42,()=>choose(-1),null,'','prev');
     touch('next','Next course',r-44,y+34,44,42,()=>choose(1),null,'','next');
     if(ink){
@@ -405,21 +418,19 @@ const RallyUI=(()=>{
       type(d.records[i]?'PB '+lap(d.records[i]):track.limit+'s',r,foot-105,13,white,inner*.34,1);
       goals(foot-83);
       if(unlocked){
-        icon('coin',x+1,foot-48,17,gold);
-        type(Trip.fmt(prize.cr)+' CR',x+24,foot-46,14,gold,inner*.45);
-        icon('nut',r-63,foot-48,16,ash);
-        type('+'+prize.bolts,r,foot-46,14,gold,42,1);
-        const hint=!validContext?'graphics paused':invalid&&!Trip.stored?'save unavailable':!ready?(!d.records[i]?'first practice win  +1 bolt':'earn bolts in jobs'):
-          !d.records[i]?(track.assist?'auto gas  •  steer to finish':'hold gas  •  lift to coast'):
-          d.season>=3&&!d.cut?'paid win  •  -20% tour km':d.rallyWins[i]?'2 gold gates  +1 kit':'clean  +25% CR  +1 kit';
-        type(hint,x,foot-23,12,ash,inner)
+        type(practice,x+width/2,foot-23,13,green,width-6,.5);
+        type(Trip.fmt(prize.cr)+' CR + '+unit(prize.bolts),r-width/2,foot-23,13,gold,width-6,.5);
+        const hint=!validContext?'graphics paused':invalid&&!Trip.stored?'save unavailable':
+          firstWin?(track.assist?'Auto gas  •  steer through gold':'Hold gas  •  lift to coast'):
+          !ready?'Earn bolts in Tasks':d.season>=3&&!d.cut?'paid win  •  -20% tour km':d.rallyWins[i]?'2 gold gates  +1 kit':'clean  +25% CR  +1 kit';
+        type(hint,cx,foot-48,12,ash,inner,.5)
       }else type('beat '+Rally.tracks[i-1].name+' to unlock',cx,foot-36,14,ash,inner,.5)
     }
     if(unlocked){
-      first('Free practice',()=>begin(false),'practice',ready?'#332c45':c);
+      first('Free practice',()=>begin(false),'Free practice',firstWin||!ready?green:'#332c45');
       if(!ink)buttons[buttons.length-1].setAttribute('aria-description',
-        track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. Finish, beat '+track.par+' seconds or take both gold gates.');
-      second('Enter Rally for '+unit(fee),ready?()=>begin(true):null,'race -'+unit(fee),ready?gold:'#75687d');
+        practice+'. '+track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. Finish, beat '+track.par+' seconds or take both gold gates.');
+      second('Enter Rally for '+unit(fee),ready?()=>begin(true):null,'Race -'+unit(fee),ready&&!firstWin?gold:ready?'#332c45':'#75687d');
       if(!ink&&ready)buttons[buttons.length-1].setAttribute('aria-description',
         track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean and precision bonuses available.')
     }else{
