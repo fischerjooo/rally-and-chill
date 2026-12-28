@@ -317,3 +317,17 @@ test('claiming the crate cannot leave controller focus on the next Recon',()=>{
   g.button('send recon').click();
   assert.equal(d.run,0)
 });
+
+test('held collection input cannot Boost or send Crew after the payout',()=>{
+  const g=session({data:{cup:3,km:80,earned:1e6,level:[4,1,1],progress:[7,9,3],charge:100,crate:2,haul:100}});
+  const d=g.Trip.data,total=d.bolts+g.Trip.career.rewards().bolts;
+  g.press(15);g.button('Open quests').click();g.button('Tasks').click();
+  for(let i=0;i<40&&g.focus()!=='Collect all';i++)g.press(7);
+  assert.equal(g.focus(),'Collect all');
+  g.hold(0);g.frames(20);
+  assert.equal(d.bolts,total);
+  assert.equal(d.run,-1);
+  assert.equal(d.boost,0);
+  assert.notEqual(g.focus(),'Boost');
+  assert.notEqual(g.focus(),'View crew')
+});

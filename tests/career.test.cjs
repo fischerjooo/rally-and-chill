@@ -880,3 +880,29 @@ test('Club test hands off to the real distance task without issuing a bonus',()=
     assert.equal(g.reload().Trip.data.jobs[0],3)
   }
 });
+
+test('Club distance reward stays available after failed storage and credits the third task once',()=>{
+  const g=game({width:320,height:568,data:{cup:1,km:24,explored:12,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2],progress:[2],charge:100}});
+  const t=g.Trip,d=t.data,points=t.availablePoints(),pay=t.reward(0);
+  g.placeButtons();g.button('Open quests').click();g.button('Tasks').click();
+  const store=g.window.localStorage,write=store.setItem;
+  store.setItem=()=>{throw Error('quota')};
+  g.button('Claim distance').click();
+  assert.deepEqual([d.wallet,d.bolts,d.jobs[0],t.availablePoints()],[1650,3,2,points]);
+  store.setItem=write;
+  assert.match(g.button('Claim distance')['aria-description'],/Ready/);
+  g.button('Claim distance').click();g.button('Claim distance').click();
+  assert.deepEqual([d.wallet,d.bolts,d.jobs[0],t.availablePoints(),d.boost],[1650+pay,4,3,points+1,0]);
+  assert.match(g.window.document.getElementById('receipt').textContent,/\+1 Skill star/);
+  assert.equal(g.reload().Trip.data.bolts,4)
+});
+
+test('combined Tasks receipt matches the quote with fractional starting credits',()=>{
+  const g=game({data:{wallet:1759.03,tourCR:3000,cup:5,km:240,explored:240,earned:1e7,crate:7,haul:180,charge:100,progress:[12,8,3],level:[1],jobs:[3]}});
+  const t=g.Trip,quote=t.quoteAll(),before=t.data.wallet;
+  g.placeButtons();g.button('Open quests').click();g.button('Tasks').click();
+  g.button('Collect all').click();
+  near(t.data.wallet-before,quote);
+  assert(t.notice.text.startsWith('+'+t.fmt(quote)+' CR'));
+  assert.match(g.window.document.getElementById('receipt').textContent,/\+2 Skill stars/)
+});
