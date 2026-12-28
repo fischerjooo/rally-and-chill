@@ -487,7 +487,7 @@ function inspectCar(L,dt,instant){
   const uni=[[c,0,s,2*cx/W-1],[-s*st,ct,c*st,1-2*cy/H],[-s*ct,-st,c*ct,radius],[2*focal/W,2*focal/H,.89,m],
     [night,drive.weights[5],drive.weights[1],0],[t,reduce?0:drive.style,0,lift]];
   return {uni,unit:H/864,W,H,cx,cy,focal,ratio,landscape,ct,st,yaw,
-    x:s*ct*radius,z:-c*ct*radius,eye:.89+st*radius,focusX:fw*.5/W,focusY:fh*.5/H}
+    x:s*ct*radius,z:-c*ct*radius,eye:.89+st*radius,focusX:fw*.5/W,focusY:cy/H}
 }
 function lens(dt,now,instant=false){
   const panel=typeof Book!=='undefined'&&menu==='book'&&Book.tab()===0&&Book.layout();

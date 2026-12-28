@@ -15,7 +15,7 @@ function chunk(type,data){
 
 // One indexed PNG, with palette index zero reserved for transparency.
 // Keep the original drawing functions in dist for direct local play.
-module.exports=function engineArt(source){
+module.exports=function engineArt(source,icons=[]){
   const start=source.indexOf('// Begin engine painters');
   const end=source.indexOf('// End engine painters');
   assert(start>0&&end>start);
@@ -32,6 +32,8 @@ module.exports=function engineArt(source){
     x+=w
   }
   // Each scanline starts with PNG filter 0.
+  const iconY=height;
+  if(icons.length)height+=14;
   const data=Buffer.alloc((width+1)*height),palette=new Map([[0,0]]);
   for(const [name,sprite] of rows){
     const [u,v,w,h]=rects[name],rgba=Buffer.alloc(w*h*4);
@@ -42,6 +44,18 @@ module.exports=function engineArt(source){
       data[(v+j)*(width+1)+1+u+i]=palette.get(color)
     }
   }
+  // Pair a tintable mask with fixed accent pixels on the last strip.
+  assert(icons.length*28<=width);
+  icons.forEach((pixels,index)=>pixels.forEach((ink,i)=>{
+    if(!ink)return;
+    const mask=ink==='ink';
+    const rgb=mask?'ffffff':ink.slice(1).replace(/^(.)(.)(.)$/,'$1$1$2$2$3$3');
+    assert(/^[0-9a-f]{6}$/i.test(rgb));
+    const color=parseInt(rgb+'ff',16);
+    if(!palette.has(color))palette.set(color,palette.size);
+    const offset=(iconY+Math.floor(i/14))*(width+1)+1+index*28+i%14;
+    data[offset+(mask?0:14)]=palette.get(color)
+  }));
   assert(palette.size<=256);
   const colors=[...palette.keys()].map(word);
   const png=Buffer.concat([

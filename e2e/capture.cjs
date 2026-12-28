@@ -220,6 +220,19 @@ async function desktop(browser, site) {
   await capture(page, site, 'Drive', 'sunset', 'Sunset valley')
   for (const key of ['p','g','w','v','s','r','x','h','f']) await page.keyboard.press(key)
   await checkOpening(page)
+  // Compare every packed icon, including the fallback, with the editable
+  // canvas recipe. Use an isolated cache so neither path can mask a mismatch.
+  const src=fs.readFileSync('dist/hud.js','utf8')
+  const recipe=src.slice(src.indexOf('function glyph('),src.indexOf('function icon('))
+  const mismatches=await page.evaluate(`(()=>{
+    const original=(()=>{const iconCache=new Map();${recipe};return glyph})()
+    const pixels=c=>c.getContext('2d').getImageData(0,0,14,14).data
+    return glyphNames.filter(name=>['#ffc477','#72ecdc'].some(color=>{
+      const expected=pixels(original(name,color)),actual=pixels(glyph(name,color))
+      return expected.some((byte,i)=>byte!==actual[i])
+    }))
+  })()`)
+  assert.deepEqual(mismatches,[])
   await page.evaluate(()=>{while(Trip.data.earned<12) advance(.25);placeButtons()})
   await page.keyboard.press('b')
   await capture(page, site, 'Workshop','first-part','First engine')
@@ -727,11 +740,13 @@ async function mobile(browser, site) {
   await page.waitForFunction(() => buttons.some(b => b.padBox.id==='inspect' && !b.getAttribute('aria-description')?.includes('Refuel')))
   assert.equal(await page.evaluate(()=>document.activeElement.padBox?.id),'inspect')
   await capture(page,site,'Mobile','late','Garage · the next part grade')
+  await tap('Choose parts')
   await tap('rally tyres')
   await page.evaluate(()=>{window.previousMesh=carModel})
   await tap('Buy rally tyres')
   assert(await page.evaluate(()=>Trip.data.level[4]===12 && Trip.tierFor(4)===5 && carModel!==window.previousMesh))
   await capture(page,site,'Mobile','wheels','Tyres · final wheel and trim')
+  await tap('Choose parts')
   await tap('aero wing')
   await capture(page,site,'Mobile','wing','Garage · rear wing inspection')
   await tap('Drive settings')
