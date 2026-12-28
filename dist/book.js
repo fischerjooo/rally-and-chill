@@ -413,8 +413,7 @@ const Book=(()=>{
         const R=[X,by,cut-5,bh];
         if(job)press('firstJob','task ready >',()=>open(2),R,gold,true,'View first task');
         else{
-          const on=hit('firstJob','Drive to first task',R,go);
-          text('Drive >',X,by+3,14,on?white:cyan,cut-10);
+          text('First task',X,by+3,14,cyan,cut-10);
           text(Math.ceil((1-d.progress[0])*1000)+' m to bolt',X,by+22,12,white,cut-10);
           bar(X,by+bh-3,cut-10,d.progress[0],cyan)
         }
@@ -424,7 +423,7 @@ const Book=(()=>{
       if(!draw){
         const info=full?'Fully fitted':price+' credits. Engine level '+next+' adds '+extra+' credits per second. '+
           T.cruiseSpeed()+' kilometres per hour now.'+(bump?' Level '+bump.level+' adds '+bump.gain+' kilometre'+(bump.gain===1?'':'s')+' per hour.':'');
-        buttons.at(-1).setAttribute('aria-description',info)
+        buttons.at(-1).setAttribute('aria-description',info+(first&&!job?' First task: '+Math.ceil((1-d.progress[0])*1000)+' m to a bolt.':''))
       }
       if(!level&&ready&&draw){
         const offset=reduce?0:Math.round(3*sin(now*.007));
@@ -907,8 +906,12 @@ const Book=(()=>{
             const km=T.songKm[next],club=km>20&&d.cup<2&&C.guided();
             const hint=club?'Buy Club cup to explore past 20 km':'Explore '+km+' km to unlock';
             desc('Free: '+tracks[next].title,hint);
-            action('free',club?'View Club cup':'Drive for free song',()=>{if(club){open(2);League.open(2)}else go()},true,null,club?'View Club cup':'Drive for free song');
-            if(!draw)buttons.at(-1).setAttribute('aria-description',tracks[next].title+'. '+hint)
+            if(club)action('free','View Club cup',()=>{open(2);League.open(2)},true,null,'View Club cup');
+            else bar(ix,by+4,iw,d.explored/km,gold);
+            if(!draw){
+              const link=club?buttons.at(-1):buttons.find(b=>b.title==='Get songs');
+              link.setAttribute('aria-description',tracks[next].title+'. '+hint)
+            }
           }
         }
       }else if(!songs){

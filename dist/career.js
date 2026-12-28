@@ -283,11 +283,11 @@ function createCareer(d,saveChange){
       i===7?'Legend unlocks gold trim':i+1===t.requiredCups()?'next  •  '+gifts[d.season]:'win '+cup+' for '+cupGain()+' CR';
     if(t.eligible())return item('cup',cup,d.km,target[0][2],'km','fee  '+t.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts'),
       teaser,'buy '+cup,()=>t.promote(),'buy '+t.series[i]);
-    if(d.newRun&&!i&&!has('garage'))return item('garage0','first engine',d.wallet,12,'CR','Drive to earn 12 CR','Then fit the engine','keep driving',(_,__,go)=>go(),'drive to 12 CR');
+    if(d.newRun&&!i&&!has('garage'))return item('garage0','first engine',d.wallet,12,'CR','Drive to earn 12 CR','Then fit the engine',null,null,'drive to 12 CR');
     if(!d.level[0]&&!i)return item('garage0','fit the engine',d.wallet,12,'CR','engine  •  +'+t.dec(t.gain(0))+' CR/s',
       d.season?'rebuild for the next cup':'next  •  drive 1 km for a bolt','open garage',visit=>visit(0,0),'fit engine');
     if(guided()&&!i&&!d.jobs[0])return item('job0','first kilometre',d.progress[0],1,'km','distance task  •  +1 bolt',
-      'save your bolt for Rookie',t.claimable(0)?'claim task':'keep driving',(_,__,go)=>{if(!t.claim(0))go()},t.claimable(0)?'claim task':'drive 1 km');
+      'save your bolt for Rookie',t.claimable(0)?'claim task':null,()=>t.claim(0),t.claimable(0)?'claim task':'drive 1 km');
     if(t.fuelFactor()<1){
       const loss=Math.round(100*(1-t.fuelFactor()));
       return item('fuel','free pit stop',d.fuel,t.capacity,'L',
@@ -348,7 +348,7 @@ function createCareer(d,saveChange){
       const calls=key==='boost'&&d.level[1];
       const title=calls?'bend calls':name;
       return item(clubPrints?'discoverCrew':'discover',clubPrints?'Unlock crew':'next  •  '+title,d.explored,need,'km',
-        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',clubPrints?'A crew trip earns 2 bolts for Club':calls?'Tap car to get there faster':i?'Crew brings back bolts':'Save your bolt for Rookie',drive.pause?'View road':'Keep driving',(_,__,go)=>go(),(calls?'calls':name)+'  '+need+' km')
+        'Drive '+Math.ceil(Math.max(0,need-d.explored)*1000)+' m more',clubPrints?'A crew trip earns 2 bolts for Club':calls?'Tap car to get there faster':i?'Crew brings back bolts':'Save your bolt for Rookie',null,null,(calls?'calls':name)+'  '+need+' km')
     }
     if(d.bolts<fee){
       const job=[0,1,2].find(t.claimable);
@@ -396,7 +396,7 @@ function createCareer(d,saveChange){
         const air=d.air[d.station],toStar=remaining(air);
         if(toStar<=60)return item('air',t.stations[d.station],Math.floor(air),Math.round(air+toStar),'s',
           '+'+t.dec(t.starGain())+' base CR/s  •  FM star','Drive tuned in  •  music optional',
-          'keep driving',(_,__,go)=>go(),'FM')
+          null,null,'FM')
       }
       if(i>=2&&!saving&&has('pit')&&Service.pending()){
         const j=Service.recommend();
@@ -410,13 +410,13 @@ function createCareer(d,saveChange){
       return item('save',cup+' fund',d.wallet,price,'CR',wait<=120?'save  •  about '+Math.ceil(wait)+'s at cruise':'save for the entry fee',teaser,'milestones',(_,open)=>open(2),t.series[i]+' fund')
     }
     const n=chapter(),attempt=d.cut<count()&&(n!==0||Service.pending());
-    const route=['open pit','take photos','drive events','open Rally'];
+    const route=['open pit','show camera',null,'open Rally'];
     const tip=['finish a repair test','tap camera on green','follow the road prompts','win a paid race'][n];
     const action=(_,open,go)=>{
       if(!attempt)return open(2);
       if(!n)return Pit.open(Math.max(0,Service.recommend()));
       if(n===3)return RallyUI.open();
-      go();t.show(tip)
+      if(n===1){go();t.aimCamera()}
     };
     return item('drive','drive for '+cup,d.km,km,'km',has('pit')?shortcut():'on the road',attempt?tip+' or cruise':teaser,
       attempt?route[n]:'milestones',action,t.series[i]+' '+Math.floor(d.km)+' km')

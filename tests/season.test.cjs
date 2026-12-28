@@ -250,7 +250,7 @@ test('champions can preview Proto or track their sponsor without retiring',()=>{
   g.button('Locked Proto');g.button('Review New Game+');
   click(g,'Quests','Track sponsor stage');
   assert.equal(d.stage,2);
-  click(g,'Quests','Keep driving');
+  click(g,'Quests','Back to drive');
   assert.equal(d.season,3);assert.equal(d.medals,4);assert.equal(d.cup,8);
   assert.equal(d.model,3);assert.equal(d.finishTime,8000);
   assert.equal(g.Trip.legacy.sponsor(),0);
@@ -385,7 +385,7 @@ test('an optional sponsor leaves passive progress and the next season intact',()
   g.placeButtons();click(g,'Open quests');
   assert.match(g.button('View seasons')['aria-description'],/0\/2 clears.*2 Diamonds/);
   assert(!t.career.hud().ready);
-  click(g,'Keep driving');
+  click(g,'Back to drive');
   assert.equal(t.data.stage,1);
   assert.equal(t.data.stageProgress[1],2);
   assert(t.prestige());
@@ -592,7 +592,8 @@ for(const stages of [false,true])test('a repeated stage claim stays on '+(stages
   const g=game({data:{season:4,cup:8,won:true,finishes:[9,0,2],stageProgress:[8],bolts:10}});
   g.placeButtons();click(g,'Open quests');
   if(stages)click(g,'Rally stages');
-  const drive=stages?'Drive stage':'Keep driving';
+  const drive='Back to drive';
+  assert.throws(()=>g.button(stages?'Drive stage':'Keep driving'));
   const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,timeStamp,clientX:254,clientY:530});
   tap('Claim stage',1000);
   tap(drive,1150);
@@ -615,7 +616,8 @@ test('a rejected stage claim stays available on Stages and retries once',()=>{
   storage.setItem=write;
   click(g,'Claim stage');
   assert.equal(g.reload().Trip.data.bolts,16);
-  g.button('Drive stage');
+  assert.throws(()=>g.button('Drive stage'));
+  g.button('Back to drive');
 });
 
 test('ordinary Journey claim cannot spend newly earned bolts on the replacement Club cup',()=>{
@@ -715,7 +717,7 @@ test('Diamond migration is 1:1 even above the obsolete season cap and never repl
   assert.equal(r.gallery(),0);
   for(const k of ['wallet','bolts','cup','earned','explored','trips','km','tourCR'])assert.equal(r.data[k],0,k);
   for(const k of ['skills','crew','map','rally','photo','radio','builds'])assert(!r.career.has(k),k);
-  assert.equal(r.career.goal().action,'keep driving');
+  assert.equal(r.career.goal().action,null);
 });
 
 test('the automatic crew works only beyond the nine kilometre gate on a repeat run',()=>{
@@ -802,7 +804,7 @@ test('the champion quest compares the next income record before and after earnin
   g.placeButtons();
   assert.match(preview(),/2\.05×.*2\.16×.*First-time bonus/);
   assert.equal(t.data.tourGrowth,0);
-  click(g,'Keep driving');
+  click(g,'Back to drive');
   assert.match(t.career.hud().quest[1],/2\.16× after reset/);
   assert.equal(t.data.season,3)
 });

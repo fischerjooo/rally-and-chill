@@ -39,7 +39,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Buy engine').click();
   t.credit(5000,true);
   book.draw();
-  assert.deepEqual(list(''),['Back to drive','Drive to first task','Buy engine'],'cash cannot skip the opening lesson');
+  assert.deepEqual(list(''),['Back to drive','Buy engine'],'cash cannot skip the opening lesson');
 
   play(48,1);
   book.draw();
@@ -332,9 +332,10 @@ test('first bolt separates settings from the return to the road without spending
   assert.equal(new Set(labels()).size,labels().length);
   g.button('Drive settings').click();assert.equal(book.tab(),7);
   g.button('drive pause').click();g.button('Career').click();
-  assert(labels().includes('View road'));
+  assert(!labels().includes('View road'));
+  assert(labels().includes('Back to drive'));
   g.button('Drive settings').click();g.button('drive resume').click();
-  g.button('Career').click();g.button('Keep driving').click();
+  g.button('Career').click();g.button('Back to drive').click();
   assert.equal(vm.runInContext('menu',g.window),'home');
   assert.equal(g.Trip.data.bolts,1);
   assert.equal(g.Trip.data.jobs[0],1);
@@ -345,7 +346,7 @@ test('keyboard return to a paused road focuses Resume without starting the car',
   g.window.bindHUDKeys();g.placeButtons();
   g.button('Drive settings').click();g.button('drive pause').click();
   g.button('Career').click();g.window.emit('keydown',{key:'Tab'});
-  const road=g.button('View road');
+  const road=g.button('Back to drive');
   road.focus();road.click();
   assert.equal(g.drive.pause,true);
   assert.equal(g.window.document.activeElement.title,'Resume drive');
@@ -574,7 +575,8 @@ test('Get separates free exploration from purchases and keeps review stable acro
   button('Play Apex Shift');
   assert.throws(()=>button('Keep It Up • Buy 100 CR'));
   button('Get songs').click();
-  assert.match(button('Drive for free song')['aria-description'],/10 km/);
+  assert.throws(()=>button('Drive for free song'));
+  assert.match(button('Get songs')['aria-description'],/10 km/);
   button('Keep It Up • Buy 100 CR').click();
   const buy=()=>button('Keep It Up • Confirm 100 CR');
   assert.equal(String(buy()['aria-disabled']),'true');
