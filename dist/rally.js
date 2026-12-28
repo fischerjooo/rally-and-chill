@@ -120,12 +120,13 @@ const Rally=(()=>{
     const earned=win?grade(i,time,s.marks):0;
     const fresh=earned&~stars(i);
     if(win)d.stars[i]=earned|stars(i);
-    if(record)d.records[i]=time;
+    const oldGates=d.bestGates[i];
+    if(record){d.records[i]=time;d.bestGates[i]=s.marks}
     if(ranked){
       d.rallyWins[i]++;d.bolts+=bolts;
       Service.state.kits+=kit;Trip.credit(cr,true);Trip.stages.advance(2,1,true)
     }else d.bolts+=bolts;
-    receipt={at:performance.now(),i,win,earned,fresh,marks:s.marks,clean,shortcut,time,record,old,cr,bolts,kit,fee:s.entry,hits:s.hits,
+    receipt={at:performance.now(),i,win,earned,fresh,marks:s.marks,clean,shortcut,time,record,old,oldGates,cr,bolts,kit,fee:s.entry,hits:s.hits,
       remaining:Math.ceil(track.length-s.distance),unlocked:win&&!old&&i+1<tracks.length};
     leave();
     Trip.save();updateMenu()

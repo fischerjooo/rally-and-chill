@@ -524,7 +524,7 @@ const Book=(()=>{
       const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
       const step=maxed?l:1,gain=income(j);
       const hours=min(24,T.cap()+(maxed?0:1)),away=Math.round(min(1,T.awayRate()+(maxed?0:.03))*100);
-      const bonus=C.has('rally')&&(j===1&&!l?'calls':j===4&&l<6?'grip':'');
+      const bonus=C.has('rally')&&(j===1&&!l?'calls':'');
       const effect=gain?'+'+T.dec(gain)+(bonus?' CR/s + '+bonus:' CR/s'):[
         '','','auto shot  '+(28-4*(maxed?l:l+1))+'s','+'+13*step+'% photo CR','','',
         '+'+T.dec(.12*step)+'x boost',away+'% away '+hours+'h','+'+14*step+'% pay  -'+2*step+'% impact'][j];
@@ -546,17 +546,18 @@ const Book=(()=>{
       else text(calls?'Tap bend calls':benefit,ix,line,space>58?14:12,gain&&!maxed?green:white,iw*.47);
       // Keep the new wheels and trim visible on small phones. Put the
       // confirmation in the detail row instead of across the 3D preview.
-      const fresh=(flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
+      const fresh=(j===4||flat||portrait&&y<270)&&T.fitted.i===j&&now-T.fitted.at<1300;
       const evolved=fresh&&l>1&&T.grades(j).includes(l);
       const stepUp=T.speedStep(j);
       const saving=j===0&&pit&&!maxed&&(l+1)%5===0;
       const club=j===0&&clubEngine();
-      const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
+      const tyre=j===4&&C.has('rally');
+      const preview=tyre?(l>=6?'Grip max':'Grip '+l+' > '+(l+1)+'/6'):saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
       const advice=club==='save'?saveClub:club&&!saving&&stepUp?.level!==l+1?'pays in '+payback:'';
       const due=on?T.autoNext():undefined,seconds=Math.ceil(3-d.service)+'s';
       const check=drive.pause?'Auto paused':due!==undefined?badges[due]+' in '+seconds:(T.eligible()?'Cup held':'Need CR')+' • '+seconds;
-      const hint=auto&&on?check:auto&&full?'Free a slot':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
+      const hint=tyre&&fresh&&l<=6?'Grip '+l+'/6':auto&&on?check:auto&&full?'Free a slot':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!failed&&!auto&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,on?due===undefined?light:gold:fresh?shade:goal,iw*.46,1);
       if(auto){
@@ -574,7 +575,7 @@ const Book=(()=>{
         const on=hit('repair',title,[x,auxY,w,bh],()=>active?Service.fit(j):Pit.open(pick>=0?pick:Service.state.selected));
         const ink=active||on?dark:gold;
         box(x,auxY,w,bh,on?white:active?gold:'#3b324e');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+(kit===1?' kit':' kits')+' instead of CR':owned+' of '+kit+' kits • earn more in Pit');
+        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+(kit===1?' kit':' kits')+' instead of CR'+(j===4&&l<6?'. Increases Rally grip to '+(l+1)+' of 6':''):owned+' of '+kit+' kits • earn more in Pit');
         text(active?'Use '+kit+(kit===1?' kit':' kits'):'Earn kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
         text(active?'0 CR':T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }

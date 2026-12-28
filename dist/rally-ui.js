@@ -173,8 +173,8 @@ const RallyUI=(()=>{
     type('km/h',cx+31,cy-9,11,white,33);
     const loss=s.off||s.slip>.3;
     const stopped=!track.assist&&s.speed<3.5&&!input.push;
-    const state=s.impact?'impact':stopped?'hold gas':s.off?'edge':loss?'slide':surface;
-    const tint=s.impact?pink:stopped?green:loss?pink:ash;
+    const state=s.impact?'impact':stopped?'hold gas':s.off?'edge':loss?'slide':surface+(s.bite?' +':'');
+    const tint=s.impact?pink:stopped?green:loss?pink:s.bite?green:ash;
     icon(stopped?'power':'grip',cx-27,cy+7,11,tint);
     type(state,cx-10,cy+7,10,tint,74);
     for(let j=0;j<13;j++)
@@ -295,7 +295,8 @@ const RallyUI=(()=>{
     const s=Rally.state,result=Rally.receipt;
     if(s&&!s.paused){driveHUD(ink,s);return}
     const i=s?.i??result?.i??selected,track=Rally.tracks[i],c=track.color,d=Trip.data;
-    const w=min(430,hw-20),h=min(hh-12,s?258:result?260:398);
+    const compare=result?.win&&result.old;
+    const w=min(430,hw-20),h=min(hh-12,s?258:result?compare?298:260:398);
     const a=hw>=930?hw-w-margin:(hw-w)/2,b=hh>560&&hw<600?hh-h-24:(hh-h)/2;
     const x=a+16,y=b+14,r=a+w-16,inner=w-32;
     const foot=b+h-62,width=(inner-8)*.5;
@@ -364,12 +365,15 @@ const RallyUI=(()=>{
     }
     touch('close','Back to drive',a+w-48,b+3,44,44,idle,null,'','close');
     if(result){
+      const delta=result.time-result.old;
+      const pace=delta?Math.abs(delta)/1000+'s'+(delta<0?' faster':' off best'):'Matched best';
+      const gates=result.oldGates;
       const part=result.kit&&Trip.career.has('pit')?Service.suggested():-1;
       const offer=part>=0&&Service.can(part),name=Trip.upgrades[part];
       const both=offer&&result.unlocked,third=(inner-12)/3;
       if(ink){
-        type(track.name,x,y+41,17,c,inner*.57);
-        type(result.win?lap(result.time):result.remaining+' m left',r,y+40,19,white,inner*.4,1);
+        type(track.name,x,y+41,17,c,inner*.46);
+        type(compare?pace:result.win?lap(result.time):result.remaining+' m left',r,y+42,compare?13:19,result.record?green:white,inner*.51,1);
         goals(y+70);
         if(result.cr){
           const loot=(u,id,label,col,w)=>{
@@ -387,12 +391,9 @@ const RallyUI=(()=>{
           let prize='free practice';
           if(result.bolts)prize='+1 bolt'+(result.unlocked?'  •  '+Rally.tracks[i+1].name+' unlocked':'');
           else if(result.fee)prize='-'+unit(result.fee);
-          else if(result.win){
-            const delta=result.time-result.old;
-            prize=delta?Math.abs(delta)/1000+'s'+(delta<0?' faster':' off best'):'Matched best'
-          }
+          else if(compare)prize=result.hits?'+'+result.hits+'s penalty':'Clean practice'
           if(result.bolts)icon('nut',x,y+108-(reduce?0:6*sin(Math.PI*clamp((performance.now()-result.at)/540))),17,gold);
-          type(prize,x+(result.bolts?22:0),y+110,15,result.win?green:pink,inner-22)
+          type(prize,x+(result.bolts?22:0),y+110,15,result.win&&!(compare&&result.hits)?green:pink,inner-22)
         }
         const tip=!Trip.stored?'save unavailable':result.shortcut?'tour shortcut  •  -20% km':
           !result.win?(i>2&&!result.hits?'gas on the straights':i?'lift before sharp bends':'aim ahead  •  short taps'):
@@ -400,14 +401,27 @@ const RallyUI=(()=>{
           gain?'+'+gain+'% race CR  •  '+(target?'Try '+target:'All stars'):payoff;
         if(gain)rect(x,y+131,inner,24,'#35293a');
         type(tip,x+inner/2,y+138,13,gain?gold:white,inner-8,.5);
-        type(result.cr&&result.marks===2?'2 gates +1 kit':'Lap  '+result.marks+'/2 gates',x,y+162,12,result.marks===2?gold:ash,inner*.53);
-        type(result.hits?'+'+result.hits+'s penalty':result.cr?'Clean +25% +kit':result.record?'Personal best':result.win?'Clean':'',r,y+162,12,result.hits?pink:c,inner*.45,1)
+        if(compare){
+          const row=(dy,label,ms,n,now)=>{
+            type(label,x+3,y+dy,12,now?white:ash,inner*.32);
+            type(ms/1000+'s',x+inner*.61,y+dy,13,now&&delta<0?green:white,inner*.28,1);
+            type(n==null?'Unknown':n+'/2 gates',r-3,y+dy,12,now&&gates!=null&&n>gates?gold:ash,inner*.35,1)
+          };
+          row(161,'Old best',result.old,gates,false);
+          rect(x,y+178,inner,21,'#213440');
+          row(182,'This lap',result.time,result.marks,true)
+        }
+        if(!compare||result.cr){
+          const offset=compare?42:0;
+          type(result.cr&&result.marks===2?'2 gates +1 kit':'Lap  '+result.marks+'/2 gates',x,y+162+offset,12,result.marks===2?gold:ash,inner*.53);
+          type(result.hits?'+'+result.hits+'s penalty':result.cr?'Clean +25% +kit':result.record?'Personal best':result.win?'Clean':'',r,y+162+offset,12,result.hits?pink:c,inner*.45,1)
+        }
       }
       touch('first','Back to Rally',x,foot,both?third:result.win&&!result.unlocked&&!offer?inner:width,46,open,'#332c45',both?'Rally':result.unlocked?track.name:'Back to Rally');
       if(!ink){
-        const report=result.win?lap(result.time)+', '+Rally.count(stars)+' of 3 stars. '+result.marks+' gates this lap. '+result.cr+' CR, '+unit(result.bolts)+', '+result.kit+' kits.':
+        const report=result.win?result.time/1000+'s, '+Rally.count(stars)+' of 3 stars. Gates '+result.marks+' of 2. '+(result.hits?result.hits+'s penalty. ':'')+result.cr+' CR, '+unit(result.bolts)+', kits '+result.kit+'.':
           'Time up, '+result.remaining+' metres left.';
-        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
+        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report+(compare?' Previous best '+result.old/1000+' seconds, '+(gates==null?'gates unknown':'gates '+gates+' of 2')+'. '+pace+'.':'')+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
       }
       if(offer){
         const w=both?third:width;

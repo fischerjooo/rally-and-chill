@@ -143,7 +143,7 @@ function createSeason(d) {
       model:Math.min(models.length-1,season),tourBest:Math.max(d.tourBest,tier()),tourGrowth:growth(tier()),medals:d.medals+award(),perks:d.perks,
       trophies:d.trophies+d.cup,elapsed:d.elapsed+d.tourTime,finishTime:d.finishTime,won:d.won,
       best:d.best?Math.min(d.best,d.tourTime):d.tourTime,pastCR:d.pastCR+d.earned,
-      records:d.records,rallyWins:d.rallyWins,stars:d.stars,recordsBought:s.recordsBought,prints:s.prints,
+      records:d.records,bestGates:d.bestGates,rallyWins:d.rallyWins,stars:d.stars,recordsBought:s.recordsBought,prints:s.prints,
       full:false,passExplore:0,lessons:['plus','ascend'],music:s.music,song:{volume:s.song.volume},
       style:s.style,director:s.director,paused:s.paused,
       repairs:{format:2,records:[],sound:s.repairs.sound}

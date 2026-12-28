@@ -169,7 +169,8 @@ const Special=(()=>{
       const hill=grade(s.i,old),vertical=terrain(s.i,old,2);
       const normal=clamp(1+vertical*u*u/9.81,.76,1.14);
       s.impact=Math.max(0,s.impact-h);
-      const gripLimit=grip[s.surface]*(1+.055*tyre)*(s.off ? .69 : 1)*normal*(1-.5*s.impact*s.shock);
+      const stock=grip[s.surface]*(s.off ? .69 : 1)*normal*(1-.5*s.impact*s.shock);
+      const gripLimit=stock*(1+.055*tyre);
       // Automatic gearbox with separate upshift and kick-down points.
       // Let the clutch interrupt power briefly without interrupting braking.
       s.shift=Math.max(0,s.shift-h);
@@ -193,6 +194,9 @@ const Special=(()=>{
       const capacity=gripLimit*Math.sqrt(1-.68*(longitudinal/gripLimit)**2);
       const demand=s.input*u*u*.035/(1+.00128*u*u);
       const lateral=clamp(demand,-capacity,capacity);
+      // Show the extra cornering force only when the stock limit was exceeded.
+      s.bite=tyre&&lateral*lateral>stock*stock-.68*Math.min(stock,Math.abs(longitudinal))**2
+        ? .45 : Math.max(0,(s.bite||0)-h);
       s.slip=clamp((Math.abs(demand)-capacity)/gripLimit,0,1);
       s.yaw+=(lateral/Math.max(1,u)-s.yaw)*(1-Math.exp(-h*gripLimit));
       s.drift+=(-s.yaw*(.016+.116*s.slip+.082*s.brake)-s.drift)*(1-Math.exp(-h*7));
