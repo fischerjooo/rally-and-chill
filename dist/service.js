@@ -61,7 +61,7 @@ const Service=(()=>{
     }
     return {}
   }
-  const reset=()=>({active:false,wear:0,variant:0,ticket:0,step:0,bits:0,fluid:.18,paid:false,prize:0,perfect:false,installed:-1});
+  const reset=()=>({shortcut:false,active:false,wear:0,variant:0,ticket:0,step:0,bits:0,fluid:.18,paid:false,prize:0,perfect:false,installed:-1});
   const initial=()=>({format:2,next:15,trips:0,wins:0,event:null,selected:0,levels:[0,0,0,0,0],legacy:0,kits:0,clock:0,records:jobs.map(reset),sound:true});
   let s=initial(),finish;
   // Keep a late win visible without extending the live event or saving a second reward.
@@ -318,9 +318,13 @@ const Service=(()=>{
   const pay=()=>Math.ceil(T.baseRate()*T.payout()*[26,21,17,14,30][s.selected]);
   function test(perfect=false){
     const r=record();if(!available()||r.paid||r.step!==job().tasks.length)return false;
-    r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
-    s.levels[s.selected]++;s.kits+=r.bench?2:1;d.bolts+=perfect?2:1;
-    T.credit(r.prize,true);T.stages.advance(3);r.shortcut=T.career.mark(0);T.save();return true
+    const before={...r},j=s.selected,level=s.levels[j];
+    if(T.bankReward(()=>{
+      r.prize=pay();r.perfect=!!perfect;r.paid=true;r.active=false;r.wear=0;
+      s.levels[j]++;s.kits+=r.bench?2:1;d.bolts+=perfect?2:1;
+      T.credit(r.prize,true);T.stages.advance(3);r.shortcut=T.career.mark(0)
+    },true)){T.notice.failed=false;return true}
+    s.levels[j]=level;Object.assign(r,before);return false
   }
   const cost=i=>1+Math.floor(d.level[i]/3)+Math.floor(Math.max(0,d.level[i]-7)**1.4);
   const unlocked=i=>!!T.upgrades[i]&&d.level[i]<T.limit[i]&&T.career.part(i);

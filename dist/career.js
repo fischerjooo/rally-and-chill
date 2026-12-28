@@ -142,8 +142,8 @@ function createCareer(d,saveChange){
   }
   function distance(i){
     const old=[4,10,20,36,60,95,145,210][i];
-    const last=[4,14,65,190,360,465,590,720][i];
-    const km=d.passKm>=old?old:d.oldPlate>=last?last:[4,20,80,200,360,485,610,720][i];
+    const last=[4,14,55,190,360,465,590,720][i];
+    const km=d.passKm>=old?old:d.oldPlate>=last?last:[4,20,55,200,360,485,610,720][i];
     return d.cut>=count()?km*8/10:km
   }
 
@@ -431,7 +431,7 @@ function createCareer(d,saveChange){
     const cruise=t.rate()/boost;
     const wait=(price-d.wallet)/cruise;
     const saving=wait<=60;
-    const quote=(!saving||d.wallet>=price*4/3&&d.km<km)&&pack();
+    const quote=(!saving||i!==2&&d.wallet>=price*4/3&&d.km<km)&&pack();
     if(quote&&!(i<=2&&d.wallet<price&&clubForecast(quote)?.saveFirst))return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
         quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build',i<=2&&quote);
     if(d.wallet<price){
@@ -467,14 +467,14 @@ function createCareer(d,saveChange){
     }
     const n=chapter(),attempt=d.cut<count()&&(n!==0||Service.pending());
     const route=['open pit','show camera',null,'open Rally'];
-    const tip=['finish a repair test','tap camera on green','follow the road prompts','win a paid race'][n];
+    const tip=['Repair for a '+Trip.dec(km*.8)+' km target','tap camera on green','follow the road prompts','win a paid race'][n];
     const action=(_,open,go)=>{
       if(!attempt)return open(2);
       if(!n)return Pit.open(Math.max(0,Service.recommend()));
       if(n===3)return RallyUI.open();
       if(n===1){go();t.aimCamera()}
     };
-    return item('drive','drive for '+cup,d.km,km,'km',has('pit')?shortcut():'on the road',attempt?tip+' or cruise':teaser,
+    return item('drive','drive for '+cup,d.km,km,'km',attempt?shortcut():'Cruise '+Math.ceil(km-d.km)+' km',attempt?tip+' or cruise':teaser,
       attempt?route[n]:'milestones',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   const remaining=t=>([60,300,1200][Trip.grade(t)]||Infinity)-t;
@@ -514,7 +514,7 @@ function createCareer(d,saveChange){
       fuel:['Refuel free','Restore CR/s'],skill:['Torque','1 Skill star • +16%'],stage:['Claim stage','Kit + bolts'],
       collect:['Collect cargo','+'+fmt(d.crate)+' bolts'],send:['Send Recon','+2 bolts • '+cup],
       bolts:[progress+' bolts',cup+' • view tasks'],save:[cup+' fund',progress+' CR'],
-      build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair • cut 20%':'Cup • '+cupGain()+' CR'],
+      build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair > '+t.dec(g.need*.8)+' km':'Cup • '+cupGain()+' CR'],
       plus:[cup+' • next','Race or ascend']
     })[id]||[g.label,g.hint]
   }

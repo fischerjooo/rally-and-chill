@@ -829,7 +829,7 @@ const Pit=(()=>{
       const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':can?'  •  fit a part':'  •  save for parts'):
         !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
         keyboard&&a?'space + arrows':(cause?cause+'  •  ':'')+reward+' for parts';
-      if(r.paid&&T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
+      if(T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
       else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w-space)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;

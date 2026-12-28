@@ -2908,3 +2908,26 @@ Club cruising fits now at 0/180/420/660s. Touring starts at 115/300/485s, still 
 Chromium comparison at 320 reduced motion, 390, 568 landscape and 1280. Reviewed 347 CR, cancelled, fitted, drove the test and checked reload. Older saves retained bolts and skills. Separate new run through first engine, Tasks, photos, Recon and Club with accelerated driving intervals. Blocked write, repeat and mileage regression in career tests. Independent replay rated funding 8.6/10, flagged constant-rate projection and handoff. Revised heading and next threshold accordingly. Whole-game reassessment pending. No physical devices, speech or human comprehension tests.
 
 Candidate 169/300. Check exact validation, main, Pages and live replay. Next address the long funded drive to Touring and whether a deliberate repair shortcut is actually discoverable.
+
+### S170 • Touring after funding
+
+S169 shipped v1.13.238 (#251, b8d7ac34), 169 passes, 300 improvements. High impact. At 46 km with 130k CR and six bolts the Quest proposed another income build even though the only missing requirement was distance. With no repair available, the initial redesign still advertised an impossible shortcut. The independent mobile critique caught this and the revised Quest counts down cruise kilometres instead.
+
+* Touring now takes 55 real kilometres, or 44 with the existing 20% shortcut. Earlier qualified 20 km saves keep that route. Preserve fee, ordinary income, permanent choices and all other current Cup distances.
+* Once funded, show road progress and the available shortcut target instead of another build offer. The existing Pit test and reward animation lead straight to entry when qualified. No new unlock, counter or modal.
+* Bank the repair, stage, shortcut, credits, kit and bolts together. A rejected write rolls them back with the completed repair ready to retest. Preserve session-only guest repairs. Pack five-bit font rows for release, with exact decoded glyph and dial comparison to protect visual fidelity and the existing code budget.
+
+Isolated Touring simulation (seconds since the 24 km funding fixture). Run node scripts/funding.cjs --ten-minute on both versions, copying the updated script to #251. The fit policy checks offers every five seconds while on the road. Away means the first observed ten-minute visit. The --repair alternative completes an available test at funding with zero input time, a best case only.
+
+| Profile with fits | Fee funded | Before eligible | Now eligible | With available repair |
+|---|---:|---:|---:|---:|
+| Cruise | 1164 | 2110 | 1182 | 1164 |
+| Boost and Tasks | 772 | 2020 | 1129 | 772 |
+| Paid Rally | 882 | 2127 | 1199 | 882 |
+| Ten-minute returns | 4800 | 6600 | 4800 | 4800 |
+
+Active post-funding wait falls from 1248 to 357 seconds. At 50 km cruise had already passed the target on funding. At 60 km active still waited 534 seconds. No-fit eligibility unchanged in all four profiles. The 10s–30d economy model advanced active players to three Cups by 30 minutes versus two. Active and occasional finish times remained 115212 and 259230 seconds, with unchanged final wallets. Unattended play did not buy entry. Earlier eligibility does mean fewer incidental Tasks before promotion (22 versus 30 bolts in the active fit fixture).
+
+Chromium disposable saves, 320 reduced motion, 390 portrait, 568 landscape and 1280 desktop. Compare road and Quest, open Pit, script the repair steps, hold and release the engine test, reload, purchase and reload again. Separate fresh engine to practice path uses accelerated driving intervals. Unit regression covers blocked write, repeat, retry, ordinary cruise and grandfathered mileage. No physical-device, speech or human comprehension evidence. Independent pacing assessment 8.7/10, limited to Touring.
+
+Candidate 170/303 pending exact review, CI and public replay. Next investigate subsequent seasons from Touring to Sport (200 km), including first ascension versus continued driving and the cost of skipping income builds.

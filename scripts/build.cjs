@@ -52,6 +52,26 @@ function compact(source,file){
   }).join('');
 }
 
+// Emit a character followed by its 5-bit rows. Keep the editable bitmap
+// tables in type.js and check every encoded row before shipping.
+function packFont(source){
+  const rows=[];
+  const result=source.replace(/const (glyphs|dial) = \{([^}]+)\};/g,(_,name,table)=>{
+    const glyphs=table.trim().replace(/(\[[\d,]*\]),\s*/g,'$1\n').split('\n');
+    const encoded=glyphs.map(line=>{
+      const [,key,bits]=line.match(/^(.+?):\s*(\[.*\])$/);
+      const marks=JSON.parse(bits);
+      const packed=marks.map(n=>n.toString(32)).join('');
+      assert.deepEqual([...packed].map(c=>parseInt(c,32)),marks);
+      return (key.length===1?key:key[1])+packed
+    });
+    rows.push(name);
+    return 'const '+name+'=font('+JSON.stringify(encoded.join('~'))+');'
+  });
+  assert.deepEqual(rows,['glyphs','dial']);
+  return result.replace('const glyphs=',"const font=s=>Object.fromEntries(s.split('~').map(([key,...bits])=>[key,bits.map(c=>parseInt(c,32))]));const glyphs=")
+}
+
 function build(out = '_site', env = process.env) {
   const m = metadata(env);
   const {pr,revision,version} = m;
@@ -103,7 +123,7 @@ function build(out = '_site', env = process.env) {
     const tags=files.map(f=>'<script src="'+f+'"></script>').join('\n');
     const code="'use strict';\n"+files.map(f=>{
       const source=fs.readFileSync(path.join(out,f),'utf8');
-      return f==='motor.js'?compact(source,f):source
+      return f==='type.js'?packFont(source):f==='motor.js'?compact(source,f):source
     }).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
     change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
@@ -136,4 +156,4 @@ function build(out = '_site', env = process.env) {
   return m;
 }
 if (require.main === module) console.log(build());
-module.exports = {build,metadata,compact};
+module.exports = {build,metadata,compact,packFont};
