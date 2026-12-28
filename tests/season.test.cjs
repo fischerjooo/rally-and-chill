@@ -495,7 +495,7 @@ test('a cleared sponsor points to the next medal without switching stages or pay
     const t=g.Trip,award=t.legacy.award();
     g.placeButtons();click(g,'Open quests');
     const hint=g.button('Preview Proto')['aria-description'];
-    assert.match(hint,clears===9?/22t CR for \+1 NG\+ Diamond/:/1 stage for \+1 NG\+ Diamond/);
+    assert.match(hint,clears===9?/2t CR for a stronger reset.*2\.75×.*One Diamond at 25t CR/:/1 stage for \+1 NG\+ Diamond/);
     assert.equal(t.data.stage,0);
     t.stages.advance(0,8);g.placeButtons();
     click(g,'Claim stage');
@@ -800,10 +800,10 @@ test('the champion quest compares the next income record before and after earnin
   assert.match(preview(),/1\.99×.*45b CR.*2\.05×/);
   t.credit(45e9,true);
   g.placeButtons();
-  assert.match(preview(),/2\.05×.*2\.53×.*First-time bonus/);
+  assert.match(preview(),/2\.05×.*2\.16×.*First-time bonus/);
   assert.equal(t.data.tourGrowth,0);
   click(g,'Keep driving');
-  assert.match(t.career.hud().quest[1],/2\.53× after reset/);
+  assert.match(t.career.hud().quest[1],/2\.16× after reset/);
   assert.equal(t.data.season,3)
 });
 
@@ -842,4 +842,46 @@ test('partial record credit survives reload and later ascensions pay only remain
     near(r.legacy.bonus(),preview);
     assert.equal(r.data.tourBest,Math.max(best,cr===250e9?1:0))
   }
+});
+
+test('all three Diamond legs bank partial growth once and keep the original Diamond thresholds',()=>{
+  const stops=[250e9,500e9,1e12,1.5e12,2e12,2.5e12,5e12,10e12,15e12,20e12,25e12];
+  for(const [i,cr] of stops.entries()){
+    const g=game({data:{season:3,cup:8,won:true,tourCR:cr-1,earned:cr-1,medals:25}});
+    const t=g.Trip,L=t.legacy,award=L.award();
+    assert.equal(L.nextStop(),cr);
+    const preview=L.forecast(L.nextTier());
+    t.credit(1,true);
+    assert.equal(L.award(),award+Number(i%5===0));
+    assert.equal(L.step(),5+i);
+    assert.equal(L.nextStop(),stops[i+1]);
+    near(L.forecast(),preview);
+    assert(t.prestige());
+    assert(!t.prestige());
+    const r=g.reload().Trip;
+    near(r.legacy.bonus(),preview);
+    near(r.data.tourGrowth,i<=5?5+2*i:15+6*(i-5));
+    assert.equal(r.data.tourBest,1+i/5);
+    assert.equal(r.data.medals,25+award+Number(i%5===0))
+  }
+});
+
+test('a partial final leg preserves the remaining record gain on the next championship',()=>{
+  const t=game({data:{season:5,cup:8,won:true,tourCR:25e12,earned:25e12,tourBest:2.6,tourGrowth:33}}).Trip;
+  assert(t.prestige());
+  near(t.data.tourGrowth,33+9+4*(9-6.6))
+});
+
+test('scenic activity complements the earnings quest without displacing a chosen sponsor or ready stage',()=>{
+  const g=game({data:{season:3,cup:8,won:true,earned:335e9,tourCR:335e9,visits:[0,36],full:true,pin:3}});
+  const t=g.Trip;
+  assert.equal(t.career.hud().checkpoint,5);
+  assert.match(t.career.hud().quest[0],/165b CR left/);
+  g.placeButtons();click(g,'Open quests');
+  assert.match(g.button('Preview pine forest')['aria-description'],/24s here.*base CR/);
+  assert.equal(t.data.pin,3);
+  click(g,'Track sponsor stage');
+  assert.equal(t.career.hud().id,'stage');
+  t.data.stageProgress[0]=t.stages.target(0);
+  assert.equal(t.career.hud().label,'claim stage')
 });
