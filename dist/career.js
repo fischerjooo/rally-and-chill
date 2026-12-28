@@ -252,7 +252,7 @@ function createCareer(d,saveChange){
   // Recommend a single action. Readiness is evaluated again by the real
   // transaction. A request to spend CR or a bolt always shows the fee first.
   function clubView(){
-    if(d.cup===1&&guided()&&has('map')&&!has('crew')&&Trip.gallery()===1)
+    if(d.cup===1&&guided()&&has('map')&&(!has('crew')||d.explored>=gates.map)&&Trip.gallery()===1)
       return route.find(i=>scene(i)&&!d.cards[d.station*10+i])
   }
   // A preview never changes the station or route. Only count a photo the

@@ -2735,3 +2735,13 @@ High impact guidance conflict. Show camera lit the shutter while the road advert
 Paired Chromium at 320, 390, 568 landscape and 1280. Both distinct prints survived reload. Accelerated automatic collection at 320 and 1280. Real button input with controlled game time. Cancel, expiry, repeat and accounting tests. The original three-day simulation caught a lost Dash cam path. Restored the secondary choice and passed all 467 tests. Existing minifier syntax folding reduced base gzip 204706 to 203390, candidate 203821 of 204800. No speed inference.
 
 Candidate 153/263 including packaging, handoff and receipt. Prior overall 8.2 pending independent assessment. No physical phone, human comprehension or speech testing. Resume with exact revision review, verify, CI and deployed replay, then reassess progression after the second print.
+
+S153 #235 v1.13.222 f2be9c15376502ca39fc2e6f77477147e693b2c2 Validate 52272491746 main ebc199e66a1cb9f75e5208fadeee479d65095833 Validate 52273887478 Pages 52274961252. Five files matched. 203818 gzip. 467 tests, 320 390 568 1280 persisted and 320 1280 passive. 153/263 holistic 8.5 postcard 9.0.
+
+### S154 • Finish the Club pair at your own pace
+
+High guidance impact. At 9.1 km Crew displaced Pine Forest with Dash cam. A controlled crossing of 10 km just after the shutter replaced the framed print with a song title. Preserve the route once Map distance is reached, leave Auto photos secondary and let the existing receipt slot show the latest passive milestone after the manual print. No payout, unlock or storage change.
+
+Paired Chromium 320 reduced motion, 390, 568 landscape and 1280. Real shutter, immediate repeat, route selection on candidate and controlled travel ticks. Before required a fixture route choice. After showed 1/2 and View route, then framed 2/2 followed by Speed Rally. Two prints after reload at all sizes. Automatic first print checked at 320 and 1280. 53 career tests passed including 8.99, 9 and 19 km, original legacy early Map behavior and song ownership after reload.
+
+Candidate 154/265. Prior holistic 8.5 pending independent review. Physical phone, human comprehension and speech unverified. Resume with exact revision checks and live replay then assess Crew handoff.

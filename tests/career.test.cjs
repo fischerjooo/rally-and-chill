@@ -1054,3 +1054,30 @@ test('an automatic first print pays once without a manual postcard overlay',()=>
   assert.equal(d.shot,0);
   assert.match(t.notice.text,/Club prints 1\/2/)
 });
+
+test('Crew unlock preserves the missing Club route and its optional automatic camera',()=>{
+  for(const km of [8.99,9,19]){
+    const g=game({data:{cup:1,passExplore:0,km,explored:km,earned:1850,wallet:730,level:[1],jobs:[1],cards:[1]}});
+    const t=g.Trip;
+    assert.equal(t.career.quest().action,'view route');
+    g.placeButtons();g.button('Open quests').click();
+    g.button('view dash cam');g.button('view route').click();
+    assert.equal(t.data.pin,-1);assert.equal(t.data.wallet,730)
+  }
+});
+
+test('the Club print stays visible before a song and neither reward repeats',()=>{
+  const g=game({data:{cup:1,passExplore:0,km:9.1,explored:9.1,earned:1850,wallet:730,level:[1],jobs:[1],cards:[1]}});
+  const t=g.Trip;
+  assert(t.pin(1));g.play(6);assert(t.snap());assert(!t.snap());
+  const until=t.notice.until;
+  t.tick(.05,10.1-t.data.explored);
+  assert(t.ownsSong(9));assert.equal(t.notice.until,until);
+  assert.match(t.notice.text,/Club prints 2\/2/);
+  g.wait(3.1);t.tick(0,0);
+  assert.match(t.notice.text,/new song/);
+  const end=t.notice.until;
+  g.wait(4);t.tick(0,0);assert.equal(t.notice.until,end);
+  t.save();const r=g.reload().Trip;
+  assert.equal(r.gallery(),2);assert(r.ownsSong(9));assert.equal(r.data.progress[1],1)
+});
