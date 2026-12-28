@@ -938,3 +938,34 @@ test('Skill reward opens a preview only and failed training can retry before rep
     assert.equal(g.reload().Trip.data.tree[0],2)
   }
 });
+
+test('Focus preview matches measured manual timing and changes a real edge shot',()=>{
+  for(let i=0;i<=4;i++){
+    const g=game({unlocked:true,data:{earned:1e7,builds:[[0,i]]}});
+    const t=g.Trip;
+    let ms=0;
+    for(let j=0;j<2000;j++){
+      g.drive.time=j/1000;
+      if(t.perfect())ms++
+    }
+    assert(Math.abs(t.focusMs()-ms)<=1);
+    g.drive.time=Math.acos(.4)/1.52;
+    assert(t.snap());
+    assert.equal(t.data.cards[0],i?2:1)
+  }
+});
+
+test('Reserve credits the forecast share of a matched absence and extends the cap',()=>{
+  function away(rank,seconds){
+    const g=game({unlocked:true,data:{earned:1e6,wallet:0,builds:[[0,0,rank]]}});
+    assert(g.Trip.save());
+    return g.reload(seconds).Trip
+  }
+  const a=away(0,3600),b=away(1,3600);
+  near(a.data.wallet/.35,b.data.wallet/.42);
+  assert.match(b.notice.away.title,/42% away/);
+  assert(b.train(2));
+  assert.match(b.notice.away.title,/42% away/);
+  assert.match(away(0,36000).notice.away.title,/8h credit limit/);
+  assert.match(away(1,36000).notice.away.title,/9h credit limit/)
+});

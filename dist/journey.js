@@ -525,8 +525,10 @@ const Trip=(()=>{
     aimCamera();
     return true
   }
-  const sweep=()=>.5-.5*Math.cos(drive.time*1.52);
-  const band=()=>.18+.035*data.tree[1];
+  const sweepRate=1.52,sweep=()=>.5-.5*Math.cos(drive.time*sweepRate);
+  const band=(rank=data.tree[1])=>.18+.035*rank;
+  // Duration of one pass through the sharp zone, in driving time.
+  const focusMs=rank=>Math.round(2000*Math.asin(2*band(rank))/sweepRate);
   const perfect=()=>Math.abs(sweep()-.5)<=band();
   function snap(automatic=false){
     if(!career.has('photo')||drive.pause||pending||(!automatic&&data.shot>.01))return false;
@@ -781,7 +783,7 @@ const Trip=(()=>{
         const limited=elapsed>active+1;
         const reason=limited?(active>=cap()*3600?'cap':'timer'):'';
         const title=reason==='cap'?Math.floor(elapsed/3600)+'h away  •  '+hours+'h credit limit':
-          duration.trim()+' credited'+(reason?' - timer':'');
+          duration.trim()+' credited'+(reason?' - timer':data.tree[2]?'  •  '+Math.round(awayRate()*1000)/10+'% away':'');
         const gains='+'+fmt(data.wallet-startWallet)+' CR'+(!preWear&&active>=120?'  +'+dec(km)+' km':'')+(prints?'  +'+prints+' prints':'');
         const fuel=startFuel-data.fuel>=.1||fuelFactor()<1?
           (fuelFactor()<1?'Fuel -'+Math.round(100*(1-fuelFactor()))+'%  •  Free fill at Pit':dec(startFuel-data.fuel)+' L used  •  '+rangeKm()+' km left'):'';
@@ -903,5 +905,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,torque,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();
