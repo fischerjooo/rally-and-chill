@@ -337,6 +337,11 @@ const Trip=(()=>{
     if(!paints[i]||i>data.level[9])return false;
     data.paint=i;if(typeof fitCar==='function')fitCar(true);save();return true
   }
+  // The Garage and the three-second check must agree on order and protected fees.
+  function autoNext(){
+    const fee=eligible()?targets()[4][2]:0;
+    return data.autos.find(j=>can(j)&&data.wallet-cost(j)>=fee)
+  }
   function mechanic(i){
     const {autos,tree}=data;
     if(!Number.isInteger(i)||!career.part(i)||data.level[i]>=limit[i]||!tree[8])return false;
@@ -658,8 +663,7 @@ const Trip=(()=>{
     if(data.tree[8]&&data.target>=0&&(data.service+=dt)>=3){
       data.service=0;
       // Preserve the entry fee once all other cup conditions are met.
-      const {autos}=data,fee=eligible()?targets()[4][2]:0;
-      const i=autos.find(j=>can(j)&&data.wallet-cost(j)>=fee);
+      const {autos}=data,i=autoNext();
       if(i!==undefined){
         data.autos=[...autos.filter(j=>j!==i),i];
         if(!buy(i,true))data.autos=autos
@@ -918,5 +922,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,torque,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,autoNext,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

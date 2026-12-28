@@ -41,7 +41,7 @@ test('a short boost cannot flip spending advice near the Rookie fee',()=>{
 test('automatic mechanic keeps the player eligible for a plate',()=>{
   const g=game({unlocked:true,data:{earned:1e6,wallet:1000,jobs:[1],bolts:1,km:4,level:[4,3],builds:[[0,0,1,0,0,1,0,0,1]],target:0}});
   const t=g.Trip;
-  assert(t.eligible());g.play(3,1);assert(t.eligible());assert.equal(t.data.level[0],4);
+  assert(t.eligible());assert.equal(t.autoNext(),undefined);g.play(3,1);assert(t.eligible());assert.equal(t.data.level[0],4);
   t.data.wallet+=500;g.play(3,1);assert.equal(t.data.level[0],5);
 });
 
@@ -516,4 +516,37 @@ test('stage guidance leads to Tasks while the wallet reviews cargo',()=>{
   a.button('Open quests').click();a.button('Tasks').click();
   assert.match(a.button('Collect all')['aria-description'],/stage.*crew/);
   assert.equal(t.data.crate,4)
+});
+
+test('Garage forecasts use the live queue and never promise a purchase with reserved CR',()=>{
+  const g=game({unlocked:true,data:{earned:1e8,wallet:0,level:[40,30],cup:4,
+    builds:[[0,0,1,0,0,1,0,0,2]],autos:[0,1]}});
+  const t=g.Trip,d=t.data;
+  assert.equal(t.autoNext(),undefined);
+  d.wallet=t.cost(1);
+  assert.equal(t.autoNext(),1);
+  g.play(2.8);
+  assert.equal(d.level[1],30);
+  g.play(.3);
+  assert.equal(d.level[1],31);
+  assert.equal(d.level[0],40);
+  assert.equal(t.autoNext(),undefined);
+  d.wallet=t.cost(0);
+  assert.equal(t.autoNext(),0);
+  assert(t.mechanic(0));
+  assert.equal(t.autoNext(),1);
+});
+
+test('last Garage kit cannot turn a repeat tap into a CR purchase',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{full:true,earned:1e8,wallet:1e7,
+    repairs:{format:2,records:[],kits:1},level:[8,4,2,1,1,3,0,1,0,2],builds:[[0,0,1,0,0,1,0,0,1]]}});
+  g.placeButtons();g.button('Garage').click();g.button('livery').click();
+  const kit=g.button('Fit livery with kits'),d=g.Trip.data;
+  const point={clientX:kit.padBox.cx,clientY:kit.padBox.cy,detail:1};
+  kit.emit('click',{...point,timeStamp:1000});
+  assert.equal(g.Service.state.kits,0);
+  g.button('Buy livery').emit('click',{...point,timeStamp:1100});
+  assert.deepEqual([d.level[9],d.wallet],[3,1e7]);
+  g.button('Buy livery').emit('click',{...point,timeStamp:1800});
+  assert.equal(g.reload().Trip.data.level[9],4)
 });
