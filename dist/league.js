@@ -386,7 +386,7 @@ const League=(()=>{
         text(need,x+10,base+space*.54,13,white,w-20);
         desc('Now  •  '+car+' +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
         const link=g.repair?'Repair • cut 20%':details;
-        pair('continue',link,link,g.repair?()=>Pit.open():()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
+        pair('continue',link,link,g.repair?()=>Pit.open(Service.recommend()):()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
         return
       }
       if(compare){

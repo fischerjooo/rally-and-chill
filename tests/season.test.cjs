@@ -922,3 +922,11 @@ test('the next actionable Sport goal precedes passive mileage and respects exist
   g.play(18,5);assert(c.quest().repair);
   d.cut=1;assert(!c.quest().repair);assert.equal(c.quest().need,80)
 });
+
+test('the Sport repair shortcut opens work even when the default Pit would refuel',()=>{
+  const g=game({data:{cup:3,won:false,full:false,passExplore:0,passKm:0,km:55,explored:55,earned:420000,
+    wallet:320000,bolts:9,trips:2,cards:Array(8).fill(1),level:[4,1],jobs:[2],fuel:1}});
+  g.play(18,5);assert(g.Trip.fuelFactor()<1);assert(g.Service.pending());
+  g.placeButtons();click(g,'Open quests','Repair • cut 20%');
+  assert(g.button('pull the plugs up 1'));assert.throws(()=>g.button('Refuel'))
+});
