@@ -239,7 +239,7 @@ test('a sub-nanosecond sprint remainder cannot hold automatic boost for another 
 });
 
 test('a capped return can refuel in place without claiming cargo or paying twice',()=>{
-  const g=game({width:320,height:568,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
+  const g=game({width:320,height:568,unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:120,fuel:1}});
   g.Trip.save();
   const back=g.reload(72*3600),t=back.Trip,d=t.data;
   assert.match(t.notice.away.title,/72h away.*8h.*limit/);
@@ -271,30 +271,31 @@ test('a failed return fill restores the tank and leaves saved cargo intact',()=>
 });
 
 test('a stage-winning sprint preserves both return actions through receipt expiry',()=>{
-  const g=game({width:320,height:568,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1,cut:1,stage:2,stageProgress:[0,0,1]}});
+  const g=game({width:320,height:568,unlocked:true,data:{season:2,cup:3,crate:4,haul:120,fuel:1,cut:1,stage:2,stageProgress:[0,0,1]}});
   g.Trip.save();
   const a=g.reload(3600),s=a.Service,t=a.Trip;
   Object.assign(s.state,{next:.5,trips:0,wins:2,event:null});
   s.tick(.5);a.placeButtons();
-  const y=a.button('Review crew cargo').padBox.cy;
+  const y=a.button('Open quests').padBox.cy;
   assert(s.challenge('boost'));
   assert(t.stages.ready(2));
   assert.equal(t.data.cut,2);
   assert(t.notice.away);
   s.tick(3.7);a.wait(3.7);a.placeButtons();
   assert(s.event().won&&!s.roadCard());
-  assert(a.button('Review crew cargo').padBox.cy<y);
+  assert(a.button('Open quests').padBox.cy===y);
   assert(a.button('Refuel free'));
   const {crate,bolts}=t.data;
-  a.button('Review crew cargo').click();
-  a.button('Collect trip').click();
-  assert.equal(t.data.bolts,bolts+crate);
+  a.button('Open quests').click();
+  const reward=t.career.rewards().bolts;
+  assert(reward>crate);a.button('Collect all').click();
+  assert.equal(t.data.bolts,bolts+reward);
   assert.equal(a.reload().Trip.data.crate,0)
 });
 
 test('short landscape keeps the sprint beside stable fuel and cargo actions',()=>{
   for(const [width,height] of [[528,310],[568,320],[667,375],[844,390]]){
-    const g=game({width,height,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
+    const g=game({width,height,unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:120,fuel:1}});
     g.Trip.save();
     const a=g.reload(3600),s=a.Service;
     Object.assign(s.state,{next:.5,trips:0,event:null});
@@ -413,7 +414,7 @@ test('a trip arriving during the report updates only claimable cargo and keeps F
 
 test('healthy fuel details never displace cargo on wide short screens',()=>{
   for(const [width,height] of [[875,320],[960,360],[1024,375]]){
-    const g=game({width,height,unlocked:true,data:{season:2,fuel:48,crate:4,haul:120}});
+    const g=game({width,height,unlocked:true,data:{cup:8,won:true,season:3,fuel:48,crate:4,haul:120}});
     g.Trip.save();
     const a=g.reload(900);
     a.placeButtons();
@@ -424,18 +425,20 @@ test('healthy fuel details never displace cargo on wide short screens',()=>{
 
 test('Quest, Settings, event, fuel and cargo keep distinct road targets across layout boundaries',()=>{
   for(const [width,height] of [[320,568],[375,812],[390,844],[430,932],[527,400],[528,310],[568,320],[768,1024],[844,390],[875,390],[910,720],[929,720],[930,720],[1024,768],[1176,720],[1177,720],[1280,720],[1366,768],[1440,900],[1920,1080]]){
-    const g=game({width,height,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
-    g.Trip.save();
-    const a=g.reload(3600),s=a.Service;
-    Object.assign(s.state,{next:.5,trips:0,event:null});s.tick(.5);
-    for(const kind of ['sprint','night','dust','rain','heat','gravel']){
-      s.state.event.kind=kind;a.placeButtons();
-      const boxes=vm.runInContext("buttons.map(b=>b.padBox).filter(b=>['title','cash','road','fill','cargo'].includes(b.id))",a.window);
-      assert.equal(boxes.length,5,width+' '+kind);
-      for(const [i,b] of boxes.entries()){
-        if(b.id==='road')assert(b.h*a.scale>=44);
-        for(const q of boxes.slice(i+1)){
-          assert(Math.abs(b.cx-q.cx)>=(b.w+q.w)/2-.001||Math.abs(b.cy-q.cy)>=(b.h+q.h)/2-.001,width+' '+kind+' '+b.id+' '+q.id)
+    for(const won of [true,false]){
+      const g=game({width,height,unlocked:true,data:{cup:won?8:0,won,season:won?3:2,crate:4,haul:120,fuel:1}});
+      g.Trip.save();
+      const a=g.reload(3600),s=a.Service;
+      Object.assign(s.state,{next:.5,trips:0,event:null});s.tick(.5);
+      for(const kind of ['sprint','night','dust','rain','heat','gravel']){
+        s.state.event.kind=kind;a.placeButtons();
+        const boxes=vm.runInContext("buttons.map(b=>b.padBox).filter(b=>['title','cash','road','fill','cargo'].includes(b.id))",a.window);
+        assert.equal(boxes.length,won?5:4,width+' '+kind);
+        for(const [i,b] of boxes.entries()){
+          if(b.id==='road')assert(b.h*a.scale>=44);
+          for(const q of boxes.slice(i+1)){
+            assert(Math.abs(b.cx-q.cx)>=(b.w+q.w)/2-.001||Math.abs(b.cy-q.cy)>=(b.h+q.h)/2-.001,width+' '+kind+' '+b.id+' '+q.id)
+          }
         }
       }
     }

@@ -2839,3 +2839,13 @@ On Pine Bend a 46.558s 2/2 lap followed by 33.192s 1/2 earned a time star but ga
 Chromium trials with disposable first-record and legacy careers, accelerated steering, 320 reduced motion, 390, 568 landscape and 1280. Different throttle policies, no causal speed claim. Check paid prize, tyre fit, second gate left correction, free retry, retirement, reload. No changes to payouts. Use existing minifier constant and syntax simplifications under the same 200 KiB ceiling.
 
 Independent S162 fresh and ten-minute return sample 8.2/10 for idle journey. Physical phones, spoken feedback and human comprehension unverified. Candidate 163/288. Next unify competing Crew cargo and combined collection paths, then surface the actual missing Cup requirement.
+
+### S164 · One return claim and the actual next requirement
+
+A simulated ten-minute return at Sport showed Collect 3 and Crew cargo together. Taking cargo left two more rewards. Even after combined collection the receipt celebrated 15/9 bolts while roughly 292k CR remained. The combined Quest now owns review on the road whenever it includes cargo. A quieter free fill remains independent. Already credited away gains stay banked. Separate cargo review remains available when the Quest has another purpose.
+
+Project pending CR and bolts onto a temporary Cup target table. After the atomic claim, switch the meter to the real outstanding requirement and show the income benefit. Share the Tasks receipt logic for newly earned Skill stars. The check and payout lift once unless motion is reduced. Keep failed writes retryable without clearing cargo. No changes to payout or save format.
+
+Chromium before and after with simulated away time, 320 reduced motion, 390 slow return, 568 landscape Sprint and rejected storage, 1280 keyboard. Sport fixture 7 bolts held, 2,073 CR + 8 bolts + 1 kit quoted, 15 bolts after reload. Additional tests cover cancellation, repeated input, a capped return, and separate vs combined controls across 20 sizes and six events. Independent 390 and desktop replay with 3 starting bolts ended at 11 with no pending cargo. Scoped return assessment 8.7/10. No physical phone, human understanding or speech output measured.
+
+Candidate 164/290. Next address competing Rookie, cockpit and engine guidance after the first bolt. Verify PR, main, deployed files and public replay before counting.

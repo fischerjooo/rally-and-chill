@@ -826,7 +826,7 @@ const Trip=(()=>{
         // The drive payout is historical. Crew trips may finish while it is visible.
         const arriving=data.run>=0&&data.left<=ms/1000||data.season>=2&&journeyTime(0)-data.scout<=ms/1000;
         notice.away={title,gains,fuel,crew,get pending(){return cargo()},arriving,low,ms};
-        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Total ready to collect in Crew. '+pending,fuel].filter(Boolean).join('. ')
+        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Crew total. '+pending,pending&&(career.hud().id==='bank'?'Review all rewards in Quests':'Collect in Crew'),fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }

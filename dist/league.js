@@ -183,6 +183,13 @@ const League=(()=>{
     const featured=L.featured();
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 Diamonds':
       S.names[featured]+'  '+d.finishes[featured]+'/2 clears  •  +2 Diamonds';
+    const collect=fn=>{
+      const points=T.availablePoints();
+      if(!fn())return;
+      const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':'s'):'';
+      banked={amounts:T.notice.text,cup:d.cup,until:T.notice.until,at:performance.now(),stars};
+      if(stars)document.getElementById('receipt').textContent+='. '+stars
+    };
     const payout=()=> '+'+T.fmt(T.quoteAll())+' CR  +'+T.fmt(rewards.bolts)+(rewards.bolts===1?' bolt':' bolts')+(rewards.kits?'  +'+rewards.kits+(rewards.kits===1?' kit':' kits'):'');
     const nav=['Tasks','Rally stages','Milestones','New Game+'];
     const visible=[6,0,2,1,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
@@ -338,29 +345,35 @@ const League=(()=>{
         for(let j=0;j<fee;j++)pic('nut',ix+iw/2+(j-1)*32-10,by+bh/2-10-(reduce?0:6*sin(Math.PI*clamp((performance.now()-r.at-j*90)/450))),20,j<held?gold:muted);
         return
       }
+      // Project the claim on a temporary target table. Held totals stay real.
+      if(bank){
+        target[3][1]+=rewards.bolts;
+        target[4][1]+=T.quoteAll()
+      }
+      const gapToCup=missing(target);
+      const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(Math.ceil(target[gapToCup][2]-target[gapToCup][1]))+' more '+target[gapToCup][0];
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
-        const left=max(0,fee-held-(bank?rewards.bolts:0));
-        const line=bank?rewards.list:'Added to your balance';
-        const outcome=!cup?'All cups won':left?(bank?'After collection  •  ':'')+left+' more bolts for '+cup:'Bolt fee covered'+(bank?' after collection':'');
-        const lift=bank&&!reduce&&elapsed<3?sin(elapsed*6)*2:0;
-        pic(bank?'jobs':'check',x+10,base+space*.14+lift,size,green);
+        const line=bank?rewards.list:banked.stars||'Added to your balance';
+        const outcome=T.notice.failed&&performance.now()<T.notice.until?T.notice.text:'After collection • '+need;
+        const lift=reduce?0:bank?(elapsed<3?sin(elapsed*6)*2:0):6*sin(Math.PI*clamp((performance.now()-banked.at)/540));
+        pic(bank?'jobs':'check',x+10,base+space*.14-lift,size,green);
         text(line,x+size+17,base+space*.13,13,white,w-size-26);
-        text(amounts,x+10,base+space*.52,size,green,w-20);
-        if(cup)bar(x+10,y+h-6,w-20,held/fee,cyan);
-        desc(T.fmt(held)+(cup?' / '+fee:'')+' bolts held',outcome,'',cyan);
+        text(amounts,x+10,base+space*.52-(bank?0:lift),size,green,w-20);
+        const [,have,goal]=target[gapToCup??3];
+        if(cup)bar(x+10,y+h-6,w-20,bank?held/fee:have/goal,cyan);
+        desc(bank?T.fmt(held)+(cup?' / '+fee:'')+' bolts held':need,bank?outcome:cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
         if(bank){
-          action('all','Collect all',()=>{
-            if(T.collectAll())banked={amounts:T.notice.text,cup:d.cup}
-          },true,null,'Collect all');
+          action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
-        }else action('goal',details,()=>open(2),true,null,details);
+        }else{
+          action('goal',details,()=>open(2),true,null,details);
+          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',need)
+        }
         return
       }
       if(next){
         const car=L.models[d.season+1]||'NG+';
-        const gapToCup=missing(target);
-        const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(Math.ceil(target[gapToCup][2]-target[gapToCup][1]))+' more '+target[gapToCup][0];
         text('Keep racing',x+10,base+space*.13,size,green,w-20);
         text(need,x+10,base+space*.54,13,white,w-20);
         desc(car+'  •  +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
@@ -502,13 +515,6 @@ const League=(()=>{
       if(!tools.draw)buttons.at(-1).returnTo='setup'
     }else if(page===0){
       const paid=banked?.until===T.notice.until&&performance.now()<T.notice.until;
-      const collect=fn=>{
-        const points=T.availablePoints();
-        if(!fn())return;
-        const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':'s'):'';
-        banked={until:T.notice.until,at:performance.now(),stars};
-        if(stars)document.getElementById('receipt').textContent+='. '+stars
-      };
       const boost=C.has('boost'),batch=C.stages(),due=rewards.jobs;
       const age=performance.now()-(paid?banked.at:entered);
       const pop=reduce||age>600?0:sin(age*Math.PI/600);

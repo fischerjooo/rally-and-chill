@@ -311,10 +311,12 @@ function reportBox(){
   const stacked=hw<528&&!drive.pause&&Service.roadCard();
   return [hw/2,mt+(stacked?143:86),min(310,hw-32)]
 }
+// The Quest already opens the transactional review of all pending sources.
+const combined=()=>Trip.career.hud().id==='bank';
 function returnActions(){
   const {away,until}=Trip.notice;
   if(!away||performance.now()>=until||hw<242)return;
-  const cargo=Trip.data.crate&&Trip.career.tab(3);
+  const cargo=Trip.data.crate&&Trip.career.tab(3)&&!combined();
   if(!cargo&&!away.low)return;
   const [center,row,width]=reportBox();
   const w=width-8,y=row-6+43;
@@ -379,7 +381,7 @@ function homeBoxes(){
   items.push(['Drive settings',margin-5,mt-6,early&&!Trip.data.season?title+24:wideTitle()?266:44,early&&!Trip.data.season||wideTitle()?max(44,title*.18+20):54,()=>Book.open(7),'title']);
   const {fill,cargo}=returnActions()||{};
   // When the recap leaves, keep the same cargo action on the balance.
-  const pending=!cargo&&Trip.data.crate&&C.tab(3);
+  const pending=!cargo&&Trip.data.crate&&C.tab(3)&&!combined();
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
   const tasks=rewards&&!/^(bank|stage|job)/.test(C.hud().id);
   const dock=pending||tasks?walletWidth()+12:0;
@@ -512,7 +514,7 @@ function money(r,y,maxW,mini=false,heading){
   nameJourney(button,goal);
   const spoken=summary+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
-  rect(x,top,w,48,'#100c22ec');
+  rect(x,top,w,48,goal.id==='bank'?'#104244':'#100c22ec');
   const accent=w>190?40:0;
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
@@ -544,7 +546,8 @@ function toast(now,x,y,w){
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
   const reward=Trip.notice.reward;
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
-    const {title,gains,pending}=Trip.notice.away;
+    const {title,gains}=Trip.notice.away;
+    const batch=combined(),pending=!batch&&Trip.notice.away.pending;
     const fuel=(!pending||Trip.notice.away.low)&&Trip.notice.away.fuel;
     const {fill,cargo}=menu==='home'&&returnActions()||{};
     const h=45+(fuel&&!fill?20:0)+(cargo||fill?roadHeight()+2:pending?22:0);
@@ -553,8 +556,8 @@ function toast(now,x,y,w){
     type(title,x,top+5,12,cyan,width-12,.5);
     if(fill){
       const [u,v,a,b]=fill,low=Trip.fuelFactor()<1;
-      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:cargo?'#38304d':gold);
-      const ink=cargo&&hot!=='fill'?white:'#142124';
+      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:cargo||batch?'#38304d':gold);
+      const ink=(cargo||batch)&&hot!=='fill'?white:'#142124';
       type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?ink:green,a-8,.5);
       type(low?'Fuel -'+Math.round(100*(1-Trip.fuelFactor()))+'%':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?ink:white,a-8,.5)
     }
@@ -573,7 +576,7 @@ function toast(now,x,y,w){
         type(fill?'Crew cargo >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
         type(pending,u+a/2,v+25,12,'#142124',a-10,.5)
       }else line(43,'Crew',pending,'nut',green)
-    }else type(gains,x,top+23,14,gold,width-12,.5);
+    }else type((batch?'Banked ':'')+gains,x,top+23,14,gold,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(Trip.notice.print!=null&&menu==='home'&&w>=210&&y+52<hh-mb-90){
     const id=Trip.notice.print,img=Trip.photo(id),width=min(292,w),left=x-width/2;
