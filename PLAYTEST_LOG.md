@@ -2745,3 +2745,13 @@ High guidance impact. At 9.1 km Crew displaced Pine Forest with Dash cam. A cont
 Paired Chromium 320 reduced motion, 390, 568 landscape and 1280. Real shutter, immediate repeat, route selection on candidate and controlled travel ticks. Before required a fixture route choice. After showed 1/2 and View route, then framed 2/2 followed by Speed Rally. Two prints after reload at all sizes. Automatic first print checked at 320 and 1280. 53 career tests passed including 8.99, 9 and 19 km, original legacy early Map behavior and song ownership after reload.
 
 Candidate 154/265. Prior holistic 8.5 pending independent review. Physical phone, human comprehension and speech unverified. Resume with exact revision checks and live replay then assess Crew handoff.
+
+S154 #236 v1.13.223 013aa04c0d9bfce31305df283786a93852fe54b8 Validate 52276433486 main c56b16acae24e85e6eb248c5ce554f011cabc176 Validate 52277533868 Pages 52279434201. Five files matched. 203857 gzip. 469 tests, 320 390 568 1280 persisted and 320 1280 passive. 154/265 holistic 8.5 postcard 9.1.
+
+### S155 • Recon to Club
+
+High guidance impact. The first Quest showed 0/1 trips without duration or the three-bolt link. A rapid second tap on collected cargo opened Skills. Quote actual Recon time and payout, show the remaining Task opportunity, track held bolts separately from travel progress and keep a brief animated cargo receipt in place before revealing the next action. Reduced motion uses static icons. Dispatch rolls back on failed writes.
+
+Paired Chromium 320 reduced motion, 390, 568 landscape and 1280 with disposable 8.9 km saves and accelerated travel through unlock. Sent Recon, banked one Task bolt, collected two, repeated at the same coordinate, verified three after reload. Cancelled recall, then recalled and resent on 320. Simulated 180s away and waited past shortcut on 390. 54 career tests including faster crew, storage rejection and single payout. Direct Crew preview also names the trip and bolt requirement.
+
+Candidate 155/268. Prior holistic 8.5 pending independent review. Physical phone, human comprehension and speech unverified. Resume with exact revision checks, deployed replay and review of the next decision after cargo.

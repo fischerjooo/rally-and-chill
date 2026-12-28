@@ -761,7 +761,7 @@ const Book=(()=>{
       }
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
-      const sub=curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):T.fmt(d.trips)+' trips completed';
+      const sub=curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed';
       desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':bolts,
         paid?bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan);
       if(paid&&!reduce){

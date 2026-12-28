@@ -20,12 +20,13 @@ const League=(()=>{
   function record(){
     return Trip.career.tab(5)?Radio.tracks.findIndex((_,i)=>Trip.songPrice(i)<=Trip.data.wallet&&!Trip.ownsSong(i)):-1
   }
+  const delivered=()=>page===6&&banked?.cargo&&banked.cargo===Trip.notice.reward&&performance.now()-banked.cargo.at<1600;
   function signature(){
     const C=Trip.career,goal=page===6&&C.quest(),id=goal?.id;
     // The live menu may cross a price or payback threshold before review.
     const offer=(id==='skill'||id==='build'&&Trip.data.cup===1)&&C.pack();
     const f=offer&&C.clubForecast(offer);
-    return [page,goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
+    return [page,!!delivered(),goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -327,6 +328,16 @@ const League=(()=>{
       const base=y+high,space=h-high;
       box(x,base,w,space,low);
       const size=min(18,space*.26);
+      if(delivered()){
+        const r=banked.cargo;
+        tile([ix,by,iw,bh],'banked','Cargo added to balance',()=>{});
+        if(!tools.draw)buttons.at(-1).setAttribute('aria-disabled','true');
+        text(T.notice.text,x+10,base+space*.18,size,green,w-20);
+        text('Club  •  '+held+' / '+fee+' bolts held',x+10,base+space*.54,14,white,w-20);
+        desc('Cargo collected',g.title+' next','',green);
+        for(let j=0;j<fee;j++)pic('nut',ix+iw/2+(j-1)*32-10,by+bh/2-10-(reduce?0:6*sin(Math.PI*clamp((performance.now()-r.at-j*90)/450))),20,j<held?gold:muted);
+        return
+      }
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
         const left=max(0,fee-held-(bank?rewards.bolts:0));
@@ -389,7 +400,10 @@ const League=(()=>{
       text(g.id==='cup'?'Entry ready':g.title,x+size+18,base+space*.12,size,white,w-size-26);
       const value=g.unit==='km'?floor(min(g.have,g.need)*10)/10:g.unit==='L'?T.litres(g.have):T.fmt(min(g.have,g.need));
       text(g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
-      bar(x+10,y+h-7,w-20,frac,green);
+      if(d.cup===1&&g.unit==='bolts held'){
+        for(let j=0;j<fee;j++)pic('nut',x+w-26-(fee-j-1)*20,base+space*.52,14,j<held?gold:muted);
+        if(d.run===0&&!d.crate)bar(x+10,y+h-7,w-20,1-d.left/T.journeyTime(0),cyan)
+      }else bar(x+10,y+h-7,w-20,frac,green);
       if(g.id==='skill'&&build&&!outlook){
         desc(build.price+' CR  •  +'+Math.round((build.ratio-1)*100)+'% income','Or 1 Skill star for Torque','',cyan);
         action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
@@ -400,9 +414,12 @@ const League=(()=>{
         d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
-      const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
+      const tip=layout.flat&&T.notice.failed&&performance.now()<T.notice.until?T.notice.text:recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
       desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
-      if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>g.run(visit,open,go)),true,side)
+      if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
+        if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}
+      }),true,side);
+      if(g.id==='send'&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+g.have+' of '+g.need+' '+g.unit+'. '+g.next)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -739,5 +756,5 @@ const League=(()=>{
       },leave,'Erase all progression','Cancel erase')
     }
   }
-  return {draw,open,reviewing,signature,skillReward:()=>page===0&&banked?.stars,received:()=>page===6&&banked?.amounts===Trip.notice.text||page===0&&banked?.until===Trip.notice.until,title:()=>titles[page]};
+  return {draw,open,reviewing,signature,skillReward:()=>page===0&&banked?.stars,received:()=>delivered()||page===6&&banked?.amounts===Trip.notice.text||page===0&&banked?.until===Trip.notice.until,title:()=>titles[page]};
 })();
