@@ -372,7 +372,7 @@ const RallyUI=(()=>{
           else if(result.fee)prize='-'+unit(result.fee);
           else if(result.win){
             const delta=result.time-result.old;
-            prize=delta?lap(Math.abs(delta))+(delta<0?' faster':' off best'):'Matched best'
+            prize=delta?Math.abs(delta)/1000+'s'+(delta<0?' faster':' off best'):'Matched best'
           }
           if(result.bolts)icon('nut',x,y+108-(reduce?0:6*sin(Math.PI*clamp((performance.now()-result.at)/540))),17,gold);
           type(prize,x+(result.bolts?22:0),y+110,15,result.win?green:pink,inner-22)

@@ -345,5 +345,12 @@ test('Dash cam drivers can preview practice and see the first-win reward end aft
   tap(g,'Previous course');
   assert.match(g.button('Free practice')['aria-description'],/Beat your time/);
   tap(g,'Free practice');assert.equal(finish(g).bolts,0);
+  const back=g.button('Back to Rally');
+  const at=timeStamp=>({...point(timeStamp),clientX:back.padBox.cx+90,clientY:back.padBox.cy});
+  back.emit('click',at(70000));
+  const entry=g.button('Enter Rally for 1 bolt');
+  entry.emit('click',at(70100));
+  entry.emit('pointerdown',at(70200));entry.emit('click',at(70700));
+  assert(!g.Rally.running());assert.equal(g.Trip.data.bolts,3);
   assert.equal(g.reload().Trip.data.bolts,3)
 });
