@@ -14,7 +14,7 @@ const Guide=(()=>{
     radio:'Change songs or tune a station',
     crew:'Send Recon for 2 Club bolts',
     pit:'Fix wear for CR • kits upgrade parts',
-    get skills(){return Trip.availablePoints()+' Skill stars from CR and milestones'},
+    get skills(){return C.tab(1)?Trip.availablePoints()+' Skill stars from CR and milestones':'CR and milestones bank stars for Skills'},
     pace:'FM aerial boosts radio income',
     events:'Follow the prompt for a reward',
     shop:'Spend bolts on crew upgrades',

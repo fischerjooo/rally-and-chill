@@ -338,7 +338,7 @@ function createCareer(d,saveChange){
       if(clubPrints&&d.bolts>=fee&&d.wallet<price)
         return item('skill','Club fund',d.wallet,price,'CR','Save '+Math.ceil(price-d.wallet)+' more CR',
           'Torque  •  1 point, no CR','view skills',view,'Club fund');
-      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','fixed until ascension','view skills',view,'pick a skill')
+      return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','1 Skill star','view skills',view,'pick a skill')
     }
     if(!i&&(d.km<1||d.newRun)&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
       return item('tune','tune your career',d.medals,d.medals,'Diamonds','spend Diamonds or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');

@@ -115,7 +115,8 @@ const Trip=(()=>{
   function veteranPercent(n=veteran()){
     return 2*(Math.min(50,n)+Math.sqrt(Math.max(0,n-50)))
   }
-  const availablePoints=()=>Math.max(0,spare()-veteran());
+  // Keep current-run milestones banked until the tree can actually be used.
+  const availablePoints=()=>career.tab(1)?Math.max(0,spare()-veteran()):0;
   const needed=i=>i>=3&&data.tree[i-3]===0;
   function rankProgress(){
     const level=rank(),end=50*2.04**level,start=level?end/2.04:0;
