@@ -388,7 +388,10 @@ const Trip=(()=>{
   function send(i){
     if(!career.has('crew')||!runs[i]||data.run!==-1||data.crate)return false;
     data.run=i;data.left=journeyTime(i);
-    if(saveChange())return true;
+    if(saveChange()){
+      if(notice.failed&&performance.now()<notice.until)show(runs[i]+" sent");
+      return true
+    }
     data.run=-1;data.left=0;return false
   }
   function dispatch(dt,fm,km=0){

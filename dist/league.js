@@ -335,7 +335,7 @@ const League=(()=>{
         text(T.notice.text,x+10,base+space*.18,size,green,w-20);
         text('Club  •  '+held+' / '+fee+' bolts held',x+10,base+space*.54,14,white,w-20);
         desc('Cargo collected',g.title+' next','',green);
-        for(let j=0;j<fee;j++)pic('nut',x+w/2+(j-1)*32-10,by+bh/2-10-(reduce?0:6*sin(Math.PI*clamp((performance.now()-r.at-j*90)/450))),20,j<held?gold:muted);
+        for(let j=0;j<fee;j++)pic('nut',ix+iw/2+(j-1)*32-10,by+bh/2-10-(reduce?0:6*sin(Math.PI*clamp((performance.now()-r.at-j*90)/450))),20,j<held?gold:muted);
         return
       }
       if(bank||received){
@@ -414,7 +414,7 @@ const League=(()=>{
         d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
-      const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
+      const tip=layout.flat&&T.notice.failed&&performance.now()<T.notice.until?T.notice.text:recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
       desc(g.id==='cup'?'Pay entry fee for '+C.cupGain()+' CR':g.hint,tip,'',cyan);
       if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
         if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}

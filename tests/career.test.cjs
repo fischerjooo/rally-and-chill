@@ -1093,7 +1093,7 @@ test('first Recon quotes real duration, holds no pending funds and survives an a
   storage.setItem=()=>{throw Error('full')};
   assert(!goal().run());assert.equal(d.run,-1);assert.equal(d.left,0);
   storage.setItem=write;
-  assert(goal().run());assert.equal(d.left,120);assert(!t.send(0));
+  assert(goal().run());assert(!t.notice.failed);assert.equal(d.left,120);assert(!t.send(0));
   assert.equal(d.bolts,0);assert.equal(goal().action,'claim task');
   assert(t.claim(0));assert.equal(goal().have,1);
   const h=g.reload(180),r=h.Trip;
