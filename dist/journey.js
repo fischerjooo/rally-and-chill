@@ -65,7 +65,7 @@ const Trip=(()=>{
   const runs=['recon','service','enduro'],minutes=[2,10,60],bolts=[2,7,30],rewards=[28,112,510];
   const shop=['workshop','press','logistics','sponsors'];
   const skills=['torque','focus','reserve','overrun','stereo','scout','recharge','auto DJ','mechanic','auto boost','auto star','relay'];
-  const caps=[5,4,4,3,4,3,3,1,1,1,1,1];
+  const caps=[5,4,4,3,4,3,3,1,upgrades.length,1,1,1];
   const steps=[...musicAt.map((n,i)=>({name:stations[i],at:n,station:i})),
     ...routeAt.map((n,i)=>({name:drive.places[i],at:n,scene:i})),
     ...at.map((n,i)=>({name:upgrades[i],at:n,part:i}))].filter(e=>e.at).sort((a,b)=>a.at-b.at);
@@ -75,8 +75,9 @@ const Trip=(()=>{
   const images=new Map(),zeros=n=>Array(n).fill(0);
   const data={fuel:48,recordsBought:[],earned:0,wallet:0,km:0,level:zeros(10),cards:zeros(albumSize),prints:{},shot:0,auto:0,station:0,pin:-1,
     boost:0,charge:0,streak:0,chain:0,paint:0,cup:0,tree:zeros(12),jobs:zeros(3),progress:zeros(3),
-    bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,target:-1,
+    bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,autos:[],
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
+  Object.defineProperty(data,'target',{get:()=>data.autos[0]??-1});
   const season=createSeason(data),career=createCareer(data,saveChange);
   const {stages,legacy,requiredCups,canPrestige}=season;
   const units=['','k','m','b','t','q'];
@@ -109,14 +110,15 @@ const Trip=(()=>{
   const skillTotal=(cr,jobs=jobsDone())=>rank(cr)+Math.floor(jobs/3)+Math.floor(gallery()/5)+Math.floor(data.trips/5);
   const spare=()=>skillTotal()-data.tree.reduce((a,b)=>a+b,0);
   const skillCapacity=caps.reduce((sum,n)=>sum+n,0);
-  const veteran=()=>Math.max(0,skillTotal()-skillCapacity);
+  // Preserve the original Veteran income threshold alongside the new Mechanic ranks.
+  const veteran=(total=skillTotal())=>Math.max(0,total-31);
   // Overflow still earns income. A point above 50 has diminishing
   // returns so a month of automatic crew trips cannot fill the wallet.
   function veteranPercent(n=veteran()){
     return 2*(Math.min(50,n)+Math.sqrt(Math.max(0,n-50)))
   }
   // Keep current-run milestones banked until the tree can actually be used.
-  const availablePoints=()=>career.tab(1)?Math.max(0,spare()-veteran()):0;
+  const availablePoints=()=>career.tab(1)?Math.max(0,spare()-Math.max(0,skillTotal()-skillCapacity)):0;
   const needed=i=>i>=3&&data.tree[i-3]===0;
   function rankProgress(){
     const level=rank(),end=50*2.04**level,start=level?end/2.04:0;
@@ -147,7 +149,7 @@ const Trip=(()=>{
   function quoteAll(){
     let wallet=data.wallet,cr=data.tourCR,jobs=jobsDone();
     function pay(n){cr=number(cr+n);wallet=number(wallet+n)}
-    const rate=()=>baseRate(undefined,undefined,veteranPercent(Math.max(0,skillTotal(cr,jobs)-skillCapacity)));
+    const rate=()=>baseRate(undefined,undefined,veteranPercent(veteran(skillTotal(cr,jobs))));
     for(let i=0;i<3;i++)if(claimable(i)){
       pay(jobPay(i,rate()));jobs++
     }
@@ -302,7 +304,7 @@ const Trip=(()=>{
   }
   // The caller stages and restores its own payment. Publish the part only after saving.
   function commitFit(i,automatic=false){
-    const before={paint:data.paint,target:data.target},previous={...fitted};
+    const before={paint:data.paint,autos:data.autos},previous={...fitted};
     install(i,true);
     if(!saveChange()){
       data.level[i]--;Object.assign(data,before);Object.assign(fitted,previous);
@@ -328,7 +330,7 @@ const Trip=(()=>{
     data.level[i]++;
     Object.assign(fitted,{i,speed:cruiseSpeed()-before,level:data.level[i],at:performance.now()});
     if(i===9&&data.level[i]<=4)data.paint=data.level[i];
-    if(data.level[i]>=limit[i]&&data.target===i)data.target=-1;
+    if(data.level[i]>=limit[i])data.autos=data.autos.filter(j=>j!==i);
     if(!defer&&typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9)
   }
   function paint(i){
@@ -336,9 +338,13 @@ const Trip=(()=>{
     data.paint=i;if(typeof fitCar==='function')fitCar(true);save();return true
   }
   function mechanic(i){
-    if(!data.tree[8]||!career.part(i)||data.level[i]>=limit[i])return false;
-    data.target=data.target===i?-1:i;
-    save();return true
+    const {autos,tree}=data;
+    if(!Number.isInteger(i)||!career.part(i)||data.level[i]>=limit[i]||!tree[8])return false;
+    if(autos.includes(i))data.autos=autos.filter(j=>j!==i);
+    else if(autos.length<tree[8])data.autos=[...autos,i];
+    else return false;
+    if(saveChange())return true;
+    data.autos=autos;return false
   }
   const retrySave='save failed  •  try again';
   const reserveFull=()=>cap()===24&&awayRate()>=1-1e-9;
@@ -652,7 +658,12 @@ const Trip=(()=>{
     if(data.tree[8]&&data.target>=0&&(data.service+=dt)>=3){
       data.service=0;
       // Preserve the entry fee once all other cup conditions are met.
-      if(can(data.target)&&(!eligible()||data.wallet-cost(data.target)>=targets()[4][2]))buy(data.target,true)
+      const {autos}=data,fee=eligible()?targets()[4][2]:0;
+      const i=autos.find(j=>can(j)&&data.wallet-cost(j)>=fee);
+      if(i!==undefined){
+        data.autos=[...autos.filter(j=>j!==i),i];
+        if(!buy(i,true))data.autos=autos
+      }
     }
     if((fitted.star||fitted.finish)&&driving()&&!rally&&now>=notice.until){
       show([fitted.star,fitted.finish].filter(Boolean).join('\n'));
@@ -852,7 +863,8 @@ const Trip=(()=>{
       return values.reduce((a,b)=>a+b,0)<=skillTotal()?values:zeros(12)
     });
     data.tree=data.builds[data.build].slice();
-    data.target=data.tree[8]&&Number.isInteger(state.target)&&upgrades[state.target]?state.target:-1;
+    const list=Array.isArray(state.autos)?state.autos:[state.target];
+    data.autos=[...new Set(list)].filter(i=>Number.isInteger(i)&&career.part(i)&&data.level[i]<limit[i]).slice(0,data.tree[8]);
     drive.distance=518.7+data.km;drive.time=number(state.seconds,1e10);
     drive.portal=null;drive.pace=int(state.pace,2);drive.pause=state.paused===true;
     if(Number.isFinite(state.style)&&!reduce)drive.style=int(state.style,2);

@@ -317,3 +317,49 @@ test('Auto DJ protects away income and cargo without retuning or duplicating rew
   }
   for(const earned of [1e10,2000])assert.deepEqual(trip(true,earned),trip(false,earned));
 });
+
+test('Mechanic keeps the old target, adds one slot per rank and rotates paid fits transactionally',()=>{
+  const g=game({unlocked:true,data:{earned:1e8,wallet:1e6,cup:4,target:0,builds:[[0,0,1,0,0,1,0,0,1]]}});
+  const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+  const ids=()=>Array.from(d.autos);
+  assert.deepEqual(ids(),[0]);
+  assert(!t.mechanic(1));
+  assert.deepEqual(ids(),[0]);
+  assert(t.train(8));
+  const wallet=d.wallet;
+  store.setItem=()=>{throw Error('quota')};
+  assert(!t.mechanic(1));assert(!t.mechanic(0));
+  assert.deepEqual(ids(),[0]);
+  store.setItem=write;
+  assert(t.mechanic(1));assert.equal(d.wallet,wallet);
+  assert.deepEqual(Array.from(g.saved().autos),[0,1]);
+  store.setItem=()=>{throw Error('quota')};
+  g.play(3.1);
+  assert.deepEqual(Array.from(d.level.slice(0,2)),[0,0]);
+  assert.deepEqual(ids(),[0,1]);
+  store.setItem=write;
+  g.play(3.1);
+  assert.equal(d.level.join(), '1,0,0,0,0,0,0,0,0,0');
+  const h=g.reload(),r=h.Trip;
+  assert.deepEqual(Array.from(r.data.autos),[1,0]);
+  h.play(3.1);
+  assert.equal(r.data.level.join(), '1,1,0,0,0,0,0,0,0,0');
+  assert(r.mechanic(0));assert.deepEqual(Array.from(h.saved().autos),[1]);
+  assert(r.prestige());
+  assert.equal(h.reload().Trip.data.autos.length,0)
+});
+
+test('Auto slots filter duplicate, invalid, capped and excess entries and retain Veteran income',()=>{
+  const g=game({unlocked:true,data:{earned:1e14,tourCR:1e14,wallet:1e14,level:[49,0,6],autos:[2,0,0,1,-1,3],builds:[[0,0,1,0,0,1,0,0,2]]}});
+  const t=g.Trip,d=t.data;
+  assert.equal(t.veteran(),9);
+  assert.equal(t.availablePoints(),36);
+  assert.deepEqual(Array.from(d.autos),[0,1]);
+  assert(t.buy(0));assert.deepEqual(Array.from(d.autos),[1]);
+  while(t.train(8)){}
+  assert.equal(d.tree[8],10);
+  assert.equal(t.veteran(),9);
+  assert.equal(t.caps[8],t.upgrades.length);
+  assert(!t.mechanic(0));assert(!t.mechanic(2));
+  assert(t.reset());assert.equal(g.reload().Trip.data.autos.length,0)
+});
