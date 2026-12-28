@@ -203,7 +203,7 @@ const Book=(()=>{
       (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.autos.join(),Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
-  let pitButton, pitStatus,autoButton,autoStatus;
+  let pitButton,pitStatus,autoButton,autoStatus,lit=-1,until=0;
   function compose(draw){
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
     const color=colors[tab],gap=mh<254?4:6,little=mw<368;
@@ -504,9 +504,19 @@ const Book=(()=>{
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
         if(named)text(a>=116?T.upgrades[i]:badges[i],cx,v+b*.56-6,12,selected?white:light,a-8,.5);
-        if(auto)box(u+3,v+b-18,a-6,15,gold);
+        if(auto)box(u+3,v+b-18,a-6,15,lit===i&&now<until?white:gold);
         text((auto?'Auto ':'')+'L'+lev,cx,v+b-15,11,auto?dark:c,a-6,.5);
         if(done||!lev)pic(done?'check':T.can(i)?'plus':'coin',u+a-13,v+3,10,done||T.can(i)?green:mute)
+      }
+      const toggle=()=>{
+        if(T.mechanic(j)&&!reduce){lit=j;until=performance.now()+350}
+      };
+      if(confirm==='auto'){
+        const rule='Every 3s buy one affordable part with CR',fee='Keeps the fee once a Cup is ready';
+        desc('Auto • '+T.upgrades[j],rule,fee,gold);
+        action('target','Enable Auto',toggle,true,['cancel','Cancel',()=>{}],'Enable Auto for '+T.upgrades[j]);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',rule+'. '+fee);
+        return
       }
       const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
       const step=maxed?l:1,gain=income(j);
@@ -543,17 +553,17 @@ const Book=(()=>{
       const advice=club==='save'?saveClub:club&&!saving&&stepUp?.level!==l+1?'pays in '+payback:'';
       const due=on?T.autoNext():undefined,seconds=Math.ceil(3-d.service)+'s';
       const check=drive.pause?'Auto paused':due!==undefined?badges[due]+' in '+seconds:(T.eligible()?'Cup held':'Need CR')+' • '+seconds;
-      const hint=auto&&on?check:auto&&full?'Turn one off or add':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
+      const hint=auto&&on?check:auto&&full?'Free a slot':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!failed&&!auto&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,on?due===undefined?light:gold:fresh?shade:goal,iw*.46,1);
       if(auto){
-        press('target',full?'Slots +':on?'Auto on':'Auto off',()=>{if(full){skill=8;open(1)}else T.mechanic(j)},[ix,auxY,altW-4,bh],gold,on,full?'View Mechanic slots':'Toggle automatic purchases for '+T.upgrades[j]);
+        press('target',full?'Slots +':on?'Auto on':'Auto off',()=>{if(full){skill=8;open(1)}else if(d.autoKnown)toggle();else confirm='auto'},[ix,auxY,altW-4,bh],gold,on,full?'View Mechanic slots':'Toggle automatic purchases for '+T.upgrades[j]);
         if(!draw){
           autoButton=buttons.at(-1);autoStatus='';
           if(!full)autoButton.setAttribute('aria-pressed',on)
         }
         const status=used+' of '+slots+' Auto slots. '+(full?'Turn off another part or train Mechanic.':
-          'Every 3 seconds Auto buys one affordable part with CR. '+(on?drive.pause?'Paused':due!==undefined?'Next '+T.upgrades[due]:T.eligible()?'Cup fee protected':'Waiting for CR':''));
+          'One affordable part per 3s using CR. '+(on?drive.pause?'Paused':due!==undefined?'Next '+T.upgrades[due]:T.eligible()?'Cup fee protected':'Waiting for CR':''));
         if(status!==autoStatus)autoButton.setAttribute('aria-description',autoStatus=status)
       }
       if(show){
