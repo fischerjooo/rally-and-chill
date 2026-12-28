@@ -433,7 +433,7 @@ const League=(()=>{
       if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
         if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}
       }),true,side);
-      if(g.id==='send'&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+g.have+' of '+g.need+' '+g.unit+'. '+g.next)
+      if((g.id==='send'||g.id==='rookie'&&g.action)&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+T.fmt(g.have)+' of '+g.need+' '+g.unit+'. '+g.next)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));

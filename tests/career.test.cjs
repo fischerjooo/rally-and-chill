@@ -196,7 +196,7 @@ test('a first-time driver following only the suggested actions can finish within
       }else{
         click('Open quests');
         if(goal.action===null){
-          assert(['discoverCrew','air'].includes(id),id);
+          assert(['discoverCrew','air','rookie'].includes(id),id);
           click('Back to drive');continue
         }
         click(goal.action)
@@ -219,6 +219,7 @@ test('a first-time driver following only the suggested actions can finish within
       if(id==='build'){click('Fit team build');orders++}
       if(id==='fuel'){click('Refuel');assert.equal(t.data.fuel,t.capacity)}
       if(id==='skill')click('Learn torque');
+      if(id==='rookie'&&goal.action==='Review engine')click('Buy engine');
       if(id==='tune'){click('Upgrade power');click('Confirm power')}
       const part=/^(?:part|garage)(\d)$/.exec(id);
       if(part)click('Buy '+t.upgrades[part[1]]);
