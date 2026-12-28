@@ -54,7 +54,7 @@ test('returning drivers, offline returns and retirement have no duplicate lesson
   assert.equal(away.menu(),'home');
   assert(away.Trip.career.has('pit'));
   away.tick(.1);
-  assert.match(away.title(),/path|pit stop/);
+  assert.equal(away.title(),'Unlocked crew +5 more. Quests  >  Unlocks');
   assert(away.Trip.data.lessons.includes('pit'));
   const high=boot(game({unlocked:true,data:{season:0,cup:3,records:[44000,50000],stars:[1,3]}}));
   assert(high.Trip.prestige());
@@ -184,7 +184,7 @@ test('a grouped return opens Path on the first new lesson once, then the next go
     g.Trip.save();
     const away=boot(g.reload(3600));
     away.tick(.1);
-    assert.match(away.title(),/crew.*5 more.*path/i);
+    assert.equal(away.title(),'Unlocked crew +5 more. Quests  >  Unlocks');
     const before=JSON.stringify(away.Trip.data);
     away.tap('Open quests');away.tap('Unlock guide');
     assert(away.button('Explain crew'));

@@ -126,7 +126,7 @@ function createCareer(d,saveChange){
   const prize=()=>d.cup===8&&d.won?'world champion  •  gold trim':
     d.cup===1&&guided()?'rookie  •  postcards':
     d.cup===2&&guided()?(has('rally')?'club  •  Rally':'club  •  Rally at 20 km'):
-    Trip.canPrestige()?'ascension ready  •  tap CR':Trip.series[d.cup-1]+' cup  '+cupGain(d.cup-1)+' CR';
+    Trip.canPrestige()?'Ascension ready  •  View NG+':Trip.series[d.cup-1]+' cup  '+cupGain(d.cup-1)+' CR';
 
   // An optional specialist challenge shortens the course. Mileage itself
   // always means real distance. A failed challenge never takes distance away.

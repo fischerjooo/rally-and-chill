@@ -98,7 +98,7 @@ function createSeason(d) {
   function advance(i,amount=1,quiet=false) {
     if (!Trip.career.stages()||i!==d.stage||ready(i)||!Number.isFinite(amount)||amount<=0) return;
     d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
-    if (!quiet&&ready(i)) Trip.show('stage ready  •  tap CR','#ffda89');
+    if (!quiet&&ready(i)) Trip.show('Stage ready  •  Collect in Tasks','#ffda89');
   }
   function claim(i=d.stage,batch=false) {
     if (!ready(i)) return false;

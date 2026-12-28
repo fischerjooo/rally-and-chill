@@ -345,3 +345,27 @@ test('Sprint arrival keeps Quest controller focus and does not consume Boost',()
   g.press(0);g.button('Tasks');
   assert.equal(g.Trip.data.boost,0)
 });
+
+test('parked cargo is reachable by controller without activating the adjacent Quest',()=>{
+  const g=session({width:1280,height:720,data:{cup:3,earned:1e6,km:120,charge:100,crate:4,haul:120}});
+  g.wait(60);g.placeButtons();
+  for(let i=0;i<12&&g.focus()!=='Boost';i++)g.press(15);
+  g.press(12);
+  assert.equal(g.focus(),'Review crew cargo');
+  g.press(0);g.button('Collect trip');
+  assert.equal(g.Trip.data.crate,4);
+  g.press(1);g.button('Open quests');g.button('Review crew cargo')
+});
+
+test('an expired fill shortcut keeps the controller on the Pit instead of triggering Boost',()=>{
+  const g=session({width:1280,height:720,now:2000000,data:{time:1400000,cup:3,km:120,earned:1e6,charge:100,fuel:1}});
+  g.button('Refuel free');
+  for(let i=0;i<12&&g.focus()!=='Boost';i++)g.press(15);
+  g.press(12);
+  g.press(13);
+  assert.equal(g.focus(),'Refuel free');
+  g.wait(30);g.placeButtons();
+  assert.equal(g.focus(),'Pit stop');
+  g.press(0);g.button('Refuel');
+  assert.equal(g.Trip.data.boost,0)
+});

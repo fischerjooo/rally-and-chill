@@ -308,8 +308,9 @@ const Book=(()=>{
         routeCard(T.visible(),X,top,w,area*.34);
         box(X,top,w,area*.34,'#0d1122c7')
       }
-      text('Already banked',mid,top+area*.055,13,cyan,w-18,.5);
-      text(r.gains,mid,top+area*.19,14,white,w-16,.5);
+      const held=r.gains||T.credits()+' CR  '+T.fmt(d.bolts)+' bolts';
+      text(r.gains?'Already banked':'Your balance',mid,top+area*.055,13,cyan,w-18,.5);
+      text(held,mid,top+area*.19,14,white,w-16,.5);
       const row=top+area*.34;
       if(paid){
         const next=T.career.hud(),stage=next.id==='stage'&&next.ready?T.stages.pending():-1;
@@ -339,7 +340,7 @@ const Book=(()=>{
           if(T.collect()){r.paid=T.notice.reward;r.at=performance.now()}
           else r.error=T.notice.text||'Cargo kept'
         },[X,bottom,w,barH],green,true,'Collect trip');
-        if(!draw)buttons.at(-1).setAttribute('aria-description','Already banked '+r.gains+'. '+prompt+'. '+cr+' and '+bolts)
+        if(!draw)buttons.at(-1).setAttribute('aria-description',(r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts)
       }
       return
     }

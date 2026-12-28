@@ -330,6 +330,7 @@ function earlyEngine(){
   return d.level[0]===1&&d.jobs[0]===1&&!d.cup&&Trip.career.guided()&&!d.full&&
     !Trip.career.has('camera')&&!d.level.some((n,i)=>i&&n)&&Trip.can(0)
 }
+const walletWidth=()=>min(235,hw*.425-margin*.35);
 function homeBoxes(){
   // Keep the flag, workshop and condition car together. The same rectangles
   // drive tab order, touch hit tests, hover feedback and the pixel artwork.
@@ -375,13 +376,22 @@ function homeBoxes(){
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
   items.push(['Drive settings',margin-5,mt-6,early&&!Trip.data.season?title+24:wideTitle()?266:44,early&&!Trip.data.season||wideTitle()?max(44,title*.18+20):54,()=>Book.open(7),'title']);
-  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6,56,()=>Book.open(2,false,-1,null,Trip.career.hud().task?0:6),'cash']);
   const {fill,cargo}=returnActions()||{};
+  // When the recap leaves, keep the same cargo action on the balance.
+  const pending=!cargo&&Trip.data.crate&&C.tab(3);
+  const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
+  const tasks=rewards&&!/^(bank|stage|job)/.test(C.hud().id);
+  const dock=pending||tasks?walletWidth()+12:0;
+  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>Book.open(2,false,-1,null,C.hud().task?0:6),'cash']);
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
   },'fill']);
-  if(cargo)items.push(['Review crew cargo',...cargo,()=>{
-    if(returnActions()?.cargo){const report=Trip.notice.away;Trip.notice.until=0;Trip.notice.away=null;Book.open(3,false,-1,report)}
+  if(tasks)items.push(['Review task rewards',right+6-dock,mt-6,dock,64,()=>Book.open(2,false,-1,null,0),'payout']);
+  if(cargo||pending)items.push(['Review crew cargo',...(cargo||[right+6-dock,mt-6,dock,64]),()=>{
+    if(!Trip.data.crate)return;
+    const report=returnActions()?.cargo&&Trip.notice.away;
+    if(report){Trip.notice.until=0;Trip.notice.away=null}
+    Book.open(3,false,-1,report||{})
   },'cargo']);
   return items
 }
@@ -413,7 +423,8 @@ function placeButtons(){
     boxes.forEach(b=>{
       button(...b);
       if(b[6]==='cash')nameJourney(buttons.at(-1),Trip.career.hud());
-      if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',Trip.notice.away.pending+' ready to collect')
+      if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',(Trip.notice.away?.pending||Trip.fmt(Trip.data.crate)+' bolts  '+Trip.fmt(Trip.data.haul)+' CR')+' ready to collect')
+      if(b[6]==='pit'&&Trip.fuelFactor()<1)buttons.at(-1).setAttribute('aria-description','Low fuel. Open for free refuel');
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='garage'&&earlyEngine())buttons.at(-1).setAttribute('aria-description','Review engine. '+Trip.cost(0)+' credits. +'+Trip.dec(Trip.gain(0))+' credits per second.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +'+Trip.dec(Trip.gain(0))+' credits per second and +6 kilometres per hour.');
@@ -428,7 +439,7 @@ function placeButtons(){
     // confirmation on Cancel, including reviews opened from a shortcut.
     const cancel=buttons.find(b=>b.padBox.id==='cancel');
     const preview=buttons.some(b=>b.padBox.id==='car4');
-    const fallback=old==='sponsor'?'stage'+Trip.data.stage:
+    const fallback=old==='fill'?'pit':old==='sponsor'?'stage'+Trip.data.stage:
       old==='cancel'&&menu==='book'&&Book.tab()===7?'close':
       preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
       menu==='welcome'&&old==='prev'?'learn':
@@ -488,6 +499,12 @@ function money(r,y,maxW,mini=false,heading){
     type('Skill '+pts,r-maxW+16,ty,12,pts?lavender:ash,maxW*.47-16)
   }
   if(hidden||screenMode||!button)return;
+  const link=buttons.find(b=>b.padBox.id==='payout'||b.padBox.id==='cargo'&&b.padBox.cy<mt+50);
+  if(link){
+    const left=r-maxW-5;
+    rect(left,ty+14,maxW+10,15,hot===link.padBox.id?white:green);
+    type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+5,ty+16,11,'#142124',maxW)
+  }
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
   const [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
@@ -641,19 +658,18 @@ const statusCar=(()=>{
 function conditionButton(x,y,w,h,small,filling){
   const n=Service.pending(),loss=filling?0:Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
-  statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
-  if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
-  const fuel=Trip.data.fuel/Trip.capacity;
-  if(filling)return;
-  if(Trip.fuelFactor()<1){
-    const lift=reduce?0:Math.round(1.5*sin(performance.now()*.005));
-    const tint=fuel?gold:pink;
-    rect(cx-21,y-20+lift,42,18,'#181420');
-    icon('fuel',cx-18,y-18+lift,13,tint);
-    type('pit',cx-2,y-16+lift,11,tint,21)
+  if(!filling&&Trip.fuelFactor()<1){
+    const tint=Trip.data.fuel?gold:pink;
+    rect(x+1,y+1,w-2,h-2,'#181420');
+    icon('fuel',cx-8,y+3,15,tint);
+    type('Free fill',cx,cy-4,11,tint,w-4,.5);
+    type('-'+Math.round(100*(1-Trip.fuelFactor()))+'% CR',cx,y+h-14,10,pink,w-4,.5)
   }else{
+    statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
+    if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
+    if(filling)return;
     rect(cx-cw/2,y+2,cw,2,'#584660');
-    rect(cx-cw/2,y+2,cw*fuel,2,cyan)
+    rect(cx-cw/2,y+2,cw*Trip.data.fuel/Trip.capacity,2,cyan)
   }
   if(n||Service.state.kits)rect(cx+cw*.35,cy-cw*.224-4,5,5,n?gold:cyan)
 }
@@ -868,12 +884,12 @@ function home(now){
     strip.addColorStop(0,'#100d1c00');strip.addColorStop(.64,'#100d1c9e');strip.addColorStop(1,'#100d1cd9');
     rect(0,hh-mb-76,hw,mb+76,strip)
   }
-  shadow();money(hw-margin,mt+4,min(235,hw*.425-margin*.35));
+  shadow();money(hw-margin,mt+4,walletWidth());
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now,boxes);
   const current=controlKey(boxes);
   if(roadKeys!==current){
-    const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo','fill'].includes(b[6]));
+    const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo','payout','fill'].includes(b[6]));
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
   }
@@ -903,7 +919,7 @@ function home(now){
   const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
   const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};
   for(const [,x,y,w,h,,key] of boxes){
-    if(key==='cargo'||key==='fill')continue;
+    if(key==='cargo'||key==='payout'||key==='fill')continue;
     const hover=hot===key,cx=x+w/2,cy=y+h/2;
     if(newBadge?.key===key){
       const f=clamp((now-newBadge.at)/1050);
