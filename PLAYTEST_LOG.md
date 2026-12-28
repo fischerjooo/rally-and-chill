@@ -2883,3 +2883,28 @@ Disposable Chromium careers at 320 reduced motion, 390, 568 landscape and 1280 e
 Candidate 168/298. Verify exact PR, main, Pages and public replay. Next compare post-win Touring goals with the long low-investment Club wait.
 
 Exact review follow-up. The hidden Club unlock hint still reached the live region. Skip it before announcing and verify both lessons remain recorded. Independent handoff score 9.0/10 before this correction, not a whole-game score.
+
+### S169 • Funding the next entry
+
+S168 shipped v1.13.237 at bbe01a9 (#250), 168 passes and 298 improvements. High impact for early careers. Club's second useful tuning opportunity took 560 seconds. Touring offered no early package and then three within ten seconds. Two changes for review:
+
+* Offer optional four-level fits on the way to both fees. Individual upgrades count toward the same steps. Keep ordinary prices, a quarter-wallet ceiling for early fits, and the existing reviewed transaction. Avoid suggesting an order that delays funding. No change to passive income, paid race rewards, fee, rare resources, save fields or reset.
+* Compare the cost and one-purchase cruise forecast against saving and available Torque. Show the next funding threshold on the road-test invitation when relevant. Existing full team builds stay available. A forecast excludes future purchases, active play, fuel changes and mileage.
+
+Reproduce with node scripts/funding.cjs (also copy it into #250). Start at 900 CR with the required photos, trip and bolts, 13/24 km, no legacy exemptions. Observe at whole seconds on road, including refuel, or first actual five-minute reload for away. Check profitable builds every five seconds until funded. Active adds Boost and Tasks. Rally steers three paid Pine Bend races at 0/300/600 seconds instead. These are isolated simulated decisions, not natural session times.
+
+| Run | No fit, both builds | Tuned funds before → after | Tuned eligibility before → after |
+|---|---:|---:|---:|
+| Club cruise | 4266 | 1301 → 957 | 1301 → 957 |
+| Club active | 2890 | 805 → 567 | 805 → 567 |
+| Club away | 13500 | 4200 → 3300 | 4200 → 3300 |
+| Touring cruise | 6045 | 1281 → 1164 | 2116 → 2110 |
+| Touring active | 3716 | 927 → 772 | 2030 → 2020 |
+| Touring away | 19500 | 4800 → 4500 | 6300 → 6300 |
+| Touring paid | 5711 | 1110 → 882 | 2135 → 2127 |
+
+Club cruising fits now at 0/180/420/660s. Touring starts at 115/300/485s, still clusters at full workshop unlock. Paid driving finished with 15 bolts from six but did not beat Boost plus Tasks to entry. The road to 80 km remains the bottleneck. The unchanged 10s–30d economy profiles had byte-identical outputs with their own purchase policies. Active/occasional first finish at 115212/259230s, unattended never entered.
+
+Chromium comparison at 320 reduced motion, 390, 568 landscape and 1280. Reviewed 347 CR, cancelled, fitted, drove the test and checked reload. Older saves retained bolts and skills. Separate new run through first engine, Tasks, photos, Recon and Club with accelerated driving intervals. Blocked write, repeat and mileage regression in career tests. Independent replay rated funding 8.6/10, flagged constant-rate projection and handoff. Revised heading and next threshold accordingly. Whole-game reassessment pending. No physical devices, speech or human comprehension tests.
+
+Candidate 169/300. Check exact validation, main, Pages and live replay. Next address the long funded drive to Touring and whether a deliberate repair shortcut is actually discoverable.

@@ -1109,10 +1109,10 @@ test('first Recon quotes real duration, holds no pending funds and survives an a
   assert(r.collect());assert(!r.collect());assert.equal(h.reload().Trip.data.bolts,3)
 });
 
-test('Club quarter and halfway tune choices shorten funding at ordinary prices without spending stars or bolts',()=>{
-  const g=game({data:{cup:1,km:24,explored:12,earned:6500,wallet:4999,bolts:3,trips:1,cards:[1,1],level:[4,1],jobs:[2]}});
+test('Club early, quarter and halfway tune choices shorten funding at ordinary prices without spending stars or bolts',()=>{
+  const g=game({data:{cup:1,km:24,explored:12,earned:6500,wallet:1999,bolts:3,trips:1,cards:[1,1],level:[4,1],jobs:[2]}});
   const t=g.Trip,c=t.career,d=t.data;
-  for(const threshold of [5000,10000]){
+  for(const threshold of [2000,5000,10000]){
     d.wallet=threshold-1;assert(!c.pack());
     d.wallet=threshold;
     const offer=c.pack(),points=t.spare(),f=c.clubForecast(offer);
@@ -1137,11 +1137,11 @@ test('short landscape preserves a failed cargo claim with an inline retry state'
 
 test('the Club road quotes the reviewed tune with or without a spent Torque star and still permits saving',()=>{
   for(const trained of [false,true]){
-    const g=game({width:320,height:568,reducedMotion:true,data:{cup:1,km:32,explored:20,earned:8000,wallet:4999,level:[4,1],jobs:[2],cards:[1,1],bolts:3,trips:1}});
+    const g=game({width:320,height:568,reducedMotion:true,data:{cup:1,km:32,explored:20,earned:8000,wallet:1999,level:[4,1],jobs:[2],cards:[1,1],bolts:3,trips:1}});
     const t=g.Trip,d=t.data,c=t.career;
     if(trained)assert(t.train(0));
     assert(!c.hud().fund);
-    for(const [wallet,cost] of [[5000,347],[10000,734]]){
+    for(const [wallet,cost] of [[2000,347],[5000,734],[10000,1247]]){
       d.wallet=wallet;
       const h=c.hud(),offer=c.quest().offer,rate=t.rate();
       assert.equal(offer.price,cost);assert.equal(h.checkpoint,cost);
@@ -1272,4 +1272,21 @@ test('fully funded Club still identifies its required first trip without countin
   assert.match(c.quest().next,/1 trip required/);
   assert(c.quest().run());assert.equal(c.quest().action,'view crew');
   assert.equal(t.data.bolts,3);assert(!t.promote())
+});
+
+test('Touring separates funding from 80 km, protects the entry fee and retries a blocked tune once',()=>{
+  const g=game({data:{cup:2,km:24,passKm:0,oldPlate:0,won:false,full:false,explored:24,earned:24000,wallet:1999,bolts:6,trips:1,cards:[1,1,1,1],level:[4,1],jobs:[2],records:[47000]}});
+  const t=g.Trip,c=t.career,d=t.data,s=g.window.localStorage,write=s.setItem;
+  assert.equal(t.targets()[0][2],80);assert(!c.pack());
+  d.wallet=2000;d.bolts=5;assert(!c.pack());d.bolts=6;
+  const offer=c.quest().offer,f=c.clubForecast(offer);
+  assert.equal(offer.price,347);assert(!f.saveFirst);
+  const before=[...d.level];
+  s.setItem=()=>{throw Error('full')};
+  assert(!c.fitPack(offer));assert.deepEqual([...d.level],before);assert.equal(d.wallet,2000);
+  s.setItem=write;assert(c.fitPack(offer));assert(!c.fitPack(offer));near(t.rate(),f.tuned);
+  const after=g.reload().Trip.data;
+  assert.equal(after.wallet,1653);assert.equal(after.bolts,6);assert.deepEqual([...after.level],[...d.level]);
+  d.wallet=79999;assert(!c.pack());
+  d.wallet=80000;assert(!t.eligible());assert.equal(c.quest().id,'drive')
 });

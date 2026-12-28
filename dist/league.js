@@ -249,7 +249,8 @@ const League=(()=>{
     if(page===6&&fitted){
       const [x,y,w,h]=slot(0,1);
       poster(x,y,w,h,tools,'1 km test','+'+fitted.count+' levels  •  '+(fitted.speed===T.cruiseSpeed()?'':fitted.speed+' > ')+T.cruiseSpeed()+' km/h');
-      desc(fitted.rate,fitted.nav?d.charge>=100&&!d.boost?'Cruise or Boost, then tap Bend':'Cruise or tap Bend for CR':'Cruise or tap to accelerate','',green);
+      const next=!C.has('builds')&&C.clubForecast()&&C.nextTune();
+      desc(fitted.rate,next>d.wallet&&next<T.targets()[4][2]?'Next tune at '+T.fmt(next)+' CR':fitted.nav?d.charge>=100&&!d.boost?'Cruise or Boost, then tap Bend':'Cruise or tap Bend for CR':'Cruise or tap to accelerate','',green);
       action('drive','Test drive 1 km',()=>{T.fitted.lap=null;T.fitted.test={km:0,cr:0};go()},true,null,'Test drive • '+fitted.rate)
     }else if(page===6&&d.cup===8&&C.done()&&featured>=0&&C.stages()){
       // A completed tour stays complete. Both offers open a preview before any spend.
@@ -397,7 +398,7 @@ const League=(()=>{
         if(torque)lines.push(['Torque  1 star',gap/torque,lavender,Math.round(torque*60)]);
         lines.push(['Tune  '+build.price+' CR',(gap+build.price)/tuned,cyan,outlook.net]);
         const heading=min(21,space*.22),step=(space-heading)/lines.length,peak=max(1,...lines.map(row=>row[1]));
-        text('Est. time to Club at cruise',x+8,base+3,min(13,heading*.7),gold,w-16);
+        text(T.fmt(target[4][2])+' CR at these rates',x+8,base+3,min(13,heading*.7),gold,w-16);
         const reveal=reduce?1:smooth(min(1,elapsed*2.8));
         const amount=n=>Math.ceil(n/60)+' min';
         lines.forEach(([label,value,tint],i)=>{
@@ -410,7 +411,7 @@ const League=(()=>{
         const side=torque?['goal','Torque >',()=>visit(1,0),lavender,false,'view skills']:null;
         action('setup','Review tune',()=>open(8),true,side,g.id==='skill'?'Review tune-up':g.action);
         {
-          const note='Net CR in one minute and estimated time to Club funds at cruise including tune cost. '+lines.map(([name,n,,net])=>name+': '+(net>0?'+':'')+net+' CR, '+amount(n)).join('. ');
+          const note='Net CR in one minute and estimated time to '+cup+' funds at cruise including tune cost. '+lines.map(([name,n,,net])=>name+': '+(net>0?'+':'')+net+' CR, '+amount(n)).join('. ');
           const setup=buttons.find(b=>b.padBox.id==='setup');
           if(setup&&setup.getAttribute?.('aria-description')!==note){
             setup.setAttribute('aria-description',note);
@@ -504,7 +505,7 @@ const League=(()=>{
       const failed=layout.flat&&T.notice.failed&&performance.now()<T.notice.until;
       const f=C.clubForecast(offer);
       const summary=f?.tuned?T.dec(f.rate)+' > '+T.dec(f.tuned)+' CR/s at cruise':'';
-      const cost=summary?offer.price+' CR  •  '+(f.saveFirst?'Save for Club first':'pays back in '+Math.ceil(f.payback)+'s'):'';
+      const cost=summary?offer.price+' CR  •  '+(f.saveFirst?'Save for '+(d.cup===1?'Club':'Touring')+' first':'pays back in '+Math.ceil(f.payback)+'s'):'';
       if(summary)desc(failed?T.notice.text:summary,cost,'',failed?pink:green);
       else desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
         offer.count+' upgrades  •  '+offer.price+' CR','',failed?pink:green);
@@ -517,7 +518,7 @@ const League=(()=>{
           fitted={speed,count:offer.count,rate:T.notice.text,nav:d.level[1]&&C.has('boost')}
         }else if(!T.notice.failed)open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
-      if(offer&&d.cup===1){
+      if(offer&&f){
         const fit=buttons.find(b=>b.padBox.id==='fitPack');
         const note=summary?summary+'. '+cost:'Review the changed car before fitting.';
         if(fit&&fit.getAttribute?.('aria-description')!==note)fit.setAttribute('aria-description',note)

@@ -184,12 +184,17 @@ function createCareer(d,saveChange){
     return best
   }
   const buildKey=()=>[d.season,d.level.join(),d.station,d.tree[4]].join('/');
-  // First Club stop: a short, ordinary-price tune-up. Full team builds
-  // still unlock at 38 km. Avoid recommending a slower path to entry.
+  // Short workshop stops before full team builds. A part bought individually
+  // counts toward the same four-level steps. No second reward or save counter.
+  function funding(){
+    return (d.cup===1||d.cup===2)&&guided()&&d.trips&&d.bolts>=d.cup*3&&Trip.gallery()>=d.cup*2
+  }
+  function nextTune(){
+    const levels=parts.reduce((n,i)=>n+d.level[i],0);
+    return [0,2000,5000,10000,20000,40000][Math.floor(levels/4)]
+  }
   function starter(){
-    if(d.cup!==1||!guided()||!d.trips||d.bolts<3||Trip.gallery()<2||has('builds'))return false;
-    const quarter=Trip.targets()[4][2]/4;
-    return d.level[0]<4||parts.reduce((n,i)=>n+d.level[i],0)<(d.wallet>=2*quarter?13:d.wallet>=quarter?9:0)
+    return !has('builds')&&funding()&&(d.level[0]<4||d.wallet>=nextTune())
   }
   function pack(){
     const early=starter();
@@ -213,7 +218,7 @@ function createCareer(d,saveChange){
   // Compare equal windows at current cruise. Ignore transient Boost, future
   // discoveries and claims. A reviewed offer keeps its original price.
   function clubForecast(offer){
-    if(d.cup!==1||!guided()||!d.trips||d.bolts<3||Trip.gallery()<2)return;
+    if(!funding())return;
     const rate=Trip.rate()/(d.boost>0?Trip.surge():1),rank=d.tree[0];
     const gap=Trip.targets()[4][2]-d.wallet;
     const torque=tab(1)&&rank<Trip.caps[0]&&Trip.availablePoints()?rate*Trip.torque(rank+1)/Trip.torque(rank):0;
@@ -427,8 +432,8 @@ function createCareer(d,saveChange){
     const wait=(price-d.wallet)/cruise;
     const saving=wait<=60;
     const quote=(!saving||d.wallet>=price*4/3&&d.km<km)&&pack();
-    if(quote)return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
-        quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build',i===1&&quote);
+    if(quote&&!(i<=2&&d.wallet<price&&clubForecast(quote)?.saveFirst))return item('build',cup+' fund',d.wallet,price,'CR','team build  •  +'+Math.round(100*(quote.ratio-1))+'% income',
+        quote.price+' CR  •  review first','review build',(_,open)=>open(8),'team build',i<=2&&quote);
     if(d.wallet<price){
       const j=[0,1,2].find(t.claimable);
       if(j!==undefined)return claim(j);
@@ -533,7 +538,7 @@ function createCareer(d,saveChange){
     }
     if(g.offer&&clubForecast(g.offer)?.saveFirst===false){
       const o=g.offer,title='Tune '+o.price+' CR';
-      return {id:'build',label:'Club '+title,quest:[title,'+'+Math.round(100*(o.ratio-1))+'% CR/s'],checkpoint:o.price,fund:Trip.fmt(d.wallet)+'/'+Trip.fmt(g.need)+' CR',ratio:d.wallet/g.need}
+      return {id:'build',label:seriesName()+' '+title,quest:[title,'+'+Math.round(100*(o.ratio-1))+'% CR/s'],checkpoint:o.price,fund:Trip.fmt(d.wallet)+'/'+Trip.fmt(g.need)+' CR',ratio:d.wallet/g.need}
     }
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
@@ -555,5 +560,5 @@ function createCareer(d,saveChange){
     }
     return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {guided,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
+  return {guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
 }
