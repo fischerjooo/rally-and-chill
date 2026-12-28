@@ -48,7 +48,7 @@ test('automatic mechanic keeps the player eligible for a plate',()=>{
 test('veteran taper keeps earned ranks and remains monotone',()=>{
   const t=game({unlocked:true}).Trip;
   for(const [n,p] of [[49,98],[50,100],[51,102],[54,104],[150,120]]){
-    t.data.trips=(n+t.caps.reduce((a,b)=>a+b,0))*5;
+    t.data.trips=(n+31)*5;
     assert.equal(t.veteran(),n);
     assert.equal(t.veteranPercent(),p);
     assert(Number.isFinite(t.rate()));

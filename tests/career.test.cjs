@@ -1002,3 +1002,20 @@ test('new-run CR banks progress without advertising inaccessible stars or inheri
   assert(earned>=7&&r.train(0));
   assert.equal(h.reload().Trip.availablePoints(),earned-1)
 });
+
+test('reviewing full Auto slots cannot train Mechanic through a fast repeat or held pointer',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{full:true,cup:4,earned:1e8,wallet:15000,
+    level:[8,4],builds:[[0,0,1,0,0,1,0,0,1]],target:0}});
+  g.placeButtons();g.button('Garage').click();g.button('navigator').click();
+  const review=g.button('View Mechanic slots'),d=g.Trip.data;
+  const tap=timeStamp=>({clientX:review.padBox.cx,clientY:review.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
+  review.emit('click',tap(1000));
+  const learn=g.button('Learn mechanic');
+  learn.emit('click',tap(1100));
+  learn.emit('pointerdown',tap(1200));
+  learn.emit('click',tap(1700));
+  assert.equal(d.tree[8],1);
+  learn.emit('click',tap(2000));
+  assert.equal(g.reload().Trip.data.tree[8],2);
+  assert.deepEqual(Array.from(d.autos),[0])
+});

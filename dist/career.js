@@ -237,11 +237,11 @@ function createCareer(d,saveChange){
       return false
     }
     const cruise=()=>Trip.dec(Trip.rate()/(d.boost>0?Trip.surge():1)),before=cruise();
-    const {wallet,target}=d,levels=d.level.slice(),previous={...Trip.fitted};
+    const {wallet,autos}=d,levels=d.level.slice(),previous={...Trip.fitted};
     d.wallet-=quote.price;
     quote.levels.forEach((n,i)=>{for(let j=0;j<n;j++)Trip.install(i,true)});
     if(!saveChange()){
-      d.wallet=wallet;d.target=target;
+      d.wallet=wallet;d.autos=autos;
       Object.assign(d.level,levels);Object.assign(Trip.fitted,previous);
       return false
     }
