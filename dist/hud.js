@@ -941,7 +941,12 @@ function home(now){
       const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
       rect(left,ty,width,3,'#635976');
       if(d.shot>.01)rect(left,ty,width*(1-d.shot/5),3,lavender);
-      else{rect(cx-width*band,ty,2*width*band,3,green);rect(left-1+width*Trip.sweep(),ty-2,2,7,white)}
+      else{
+        const hit=Trip.perfect();
+        rect(cx-width*band,ty-1,2*width*band,5,green);
+        rect(left-1+width*Trip.sweep(),ty-3,2,9,white);
+        if(hit&&!reduce)rect(cx-9,top+size+1,18,2,green)
+      }
     }
   }
   shortcutHint(boxes);

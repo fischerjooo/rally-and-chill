@@ -106,8 +106,9 @@ const Book=(()=>{
   const percent=n=>Math.round(n*1000)/10+'%';
   let seenFocus,attention=0,skillPulse=null,investment=0,recordReceipt=null;
   function changeSkill(i){
+    const capped=i===2&&T.reserveFull();
     if(!T.train(i))return;
-    const benefit=i===0?'Cruise '+T.dec(T.rate()/(d.boost>0?T.surge():1))+' CR/s':T.skills[i]+' L'+d.tree[i];
+    const benefit=capped?(d.tree[2]===1?'Scout unlocked':'Completion only'):i===0?'Cruise '+T.dec(T.rate()/(d.boost>0?T.surge():1))+' CR/s':i===1?'Photo '+T.focusMs()+' ms':i===2?'Away '+percent(T.awayRate())+' '+T.cap()+'h':T.skills[i]+' L'+d.tree[i];
     skillPulse={i,rank:d.tree[i]-1,at:performance.now(),benefit};
     document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
   }
@@ -574,10 +575,12 @@ const Book=(()=>{
       }
     }else if(tab===1){
       const tree=d.tree,rate=T.awayRate(),hours=T.cap(),blocked=skill===2&&T.reserveBlocked();
+      const nextRate=min(1,rate+.07),zone=T.focusMs(),nextFocus=min(T.caps[1],tree[1]+1);
+      const focusView='Manual photo '+zone+(nextFocus>tree[1]?' to '+T.focusMs(nextFocus):'')+' ms';
       const preview=tree[2]===T.caps[2]?'Away '+percent(rate)+'  '+hours+'h':
         T.reserveFull()?(!tree[2]?'Capped  unlocks Scout only':blocked?'Capped  train others first':'Capped  completion only'):
-        'Away '+percent(rate)+(rate<1?' to '+percent(min(1,rate+.07)):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
-      const descs=['+16% income per level','wider perfect photo zone',preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
+        'Away '+percent(rate)+(rate<1-1e-9?' to '+percent(nextRate):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
+      const descs=['+16% income per level',focusView,preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
       const cruise=points&&tree[0]<T.caps[0]?T.rate()/boost:0;
       if(tree[3]<T.caps[3])descs[3]='Boost '+T.duration()+' to '+(T.duration()+3)+'s';
@@ -599,7 +602,14 @@ const Book=(()=>{
         const total=rank+milestones,spent=total-extra-points;
         const source=extra||spent?total+' earned  •  '+spent+' spent'+(extra?'  •  '+extra+' Veteran':''):
           rank+' from CR'+(milestones?'  •  '+milestones+' from tasks, trips and prints':' ranks');
-        text(spentNow||source,X,top+26,12,spentNow?green:mute,mw)
+        if(!spentNow&&(skill===1||skill===2)){
+          const photo=skill===1,w=mw*.43,x=X+mw-w,y=top+29;
+          const current=photo?2*T.band():rate,next=photo?2*T.band(nextFocus):tree[2]<T.caps[2]?nextRate:rate;
+          text(photo?'Perfect shot':'Away income',X,top+26,12,white,mw-w-6);
+          box(x,y,w,7,edge);
+          for(const f of [next,current])box(x+(photo?w*(1-f)/2:0),y,w*f,7,f===current?green:lavender);
+          if(photo)box(x+w*(reduce?.5:T.sweep())-1,y-3,2,13,white)
+        }else text(spentNow||source,X,top+26,12,spentNow?green:mute,mw)
       }
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
@@ -648,7 +658,9 @@ const Book=(()=>{
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       const f=compare&&C.clubForecast();
       const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],strip===26&&spentNow||gain||tip,hue(i));
+      const example=i===1?'Tap in green for more CR':i===2&&tree[2]<T.caps[2]&&!T.reserveFull()?
+        rate<1-1e-9?'Per 100 CR  '+percent(rate).slice(0,-1)+' to '+percent(nextRate).slice(0,-1)+' CR':'Credit one more hour':'';
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],strip===26&&spentNow||example||gain||tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
@@ -656,7 +668,7 @@ const Book=(()=>{
         const learn=buttons.at(-1);
         learn.setAttribute('aria-disabled',!canLearn);
         const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
-        learn.setAttribute('aria-description',reason+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
+        learn.setAttribute('aria-description',reason+(example?'. '+example:'')+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
