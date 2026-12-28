@@ -91,7 +91,7 @@ const Guide=(()=>{
       const [key,,title,image]=batch[0];
       d.lessons.push(...batch.map(a=>a[0]));
       const name=batch.length>1?title+' +'+(batch.length-1)+' more':title;
-      const hint=batch.length>1?'Tap CR, then path to review':hints[key];
+      const hint=batch.length>1?'Quests  >  Unlocks':hints[key];
       card={name,hint,image,first:batch.length>1?batch[0]:null,key:batch.length===1?key:null};last=now;age=0;
       announce('Unlocked '+name+'. '+hint)
     }

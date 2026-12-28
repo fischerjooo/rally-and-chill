@@ -505,3 +505,15 @@ test('a Cup-ready driver can review pending Tasks without entering or spending',
   assert.throws(()=>a.button('Review task rewards'));
   assert(t.eligible())
 });
+
+test('stage guidance leads to Tasks while the wallet reviews cargo',()=>{
+  const a=game({width:320,height:568,unlocked:true,data:{cup:3,km:120,earned:1e6,crate:4,haul:120,stage:0}});
+  const t=a.Trip;
+  t.stages.advance(0,100);a.placeButtons();
+  assert.match(t.notice.text,/Collect in Tasks/);
+  a.button('Review crew cargo').click();
+  a.button('Collect trip');a.button('Back to drive').click();
+  a.button('Open quests').click();a.button('Tasks').click();
+  assert.match(a.button('Collect all')['aria-description'],/stage.*crew/);
+  assert.equal(t.data.crate,4)
+});
