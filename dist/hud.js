@@ -1007,7 +1007,7 @@ function home(now){
     if(burst)boost.setAttribute('aria-description','Car tap • '+burst+'. Separate from charged boost.')
     else boost.removeAttribute('aria-description')
   }
-  const test=Trip.fitted.test&&!Service.roadCard()&&(call?turn?'Bend':'+CR':charged&&!active?'Boost':'');
+  const test=Trip.fitted.test&&(call?turn?'Bend':'+CR':charged&&!active?'Boost':'');
   const cue=!test&&call&&!bonus&&!active&&!(box('full')?.[2]<y)&&!Service.roadCard();
   if(boost&&!!boost.cue!==!!cue){
     boost.cue=cue;

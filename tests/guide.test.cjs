@@ -290,6 +290,8 @@ test('road test labels the existing Boost control only for an available action',
     t.pace.turn=1;t.pace.window=4;
     draw();assert(words.includes('Boost'));assert(!words.includes('Bend'));
     assert(t.boost());
+    // A concurrent Sprint receipt occupies a separate area.
+    g.Service.roadCard=()=>({kind:'sprint',won:true,left:2});
     draw();assert(words.includes('Bend'));
     t.pace.turn=0;
     draw();assert(!words.includes('Bend'));assert(words.includes('+CR'));
