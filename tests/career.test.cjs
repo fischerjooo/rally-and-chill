@@ -789,3 +789,32 @@ test('collection links name the actual milestone and a champion has no fictitiou
       assert.doesNotMatch(b.title,/view cups?|view jobs|view tour|undefined/i)
   }
 });
+
+test('Tasks docks below collection and separates pending payouts from Crew dispatch',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,data:{cup:2,full:true,earned:1e6,wallet:500,km:60,level:[4,1,1],
+      stageProgress:[4],progress:[12,8,3],bolts:2,crate:7,haul:180}});
+    const t=g.Trip,d=t.data,quote=t.quoteAll(),kits=g.Service.state.kits;
+    g.placeButtons();g.button('Open quests').click();g.button('Tasks').click();
+    const claim=g.button('Collect all'),nav=g.button('Tasks').padBox,action=claim.padBox;
+    assert(nav.h>=44&&nav.w>=44);
+    if(width!==568)assert(nav.cy-nav.h/2>=action.cy+action.h/2);
+    assert.match(claim['aria-description'],/3 tasks.*1 stage.*crew.*CR.*13 bolts.*1 kit/);
+    assert.match(g.button('Claim distance')['aria-description'],/Ready.*CR and 1 bolt/);
+    assert.throws(()=>g.button('Next goal'));
+    const store=g.window.localStorage,save=store.setItem;
+    store.setItem=()=>{throw Error('quota')};
+    claim.click();
+    assert.deepEqual([d.wallet,d.bolts,d.crate,g.Service.state.kits],[500,2,7,kits]);
+    store.setItem=save;
+    const tap=(b,timeStamp)=>b.emit('click',{detail:1,clientX:action.cx,clientY:action.cy,timeStamp});
+    tap(g.button('Collect all'),1000);
+    tap(g.button('View crew'),1100);
+    assert.deepEqual([d.wallet,d.bolts,d.crate,g.Service.state.kits],[500+quote,15,0,kits+1]);
+    assert.equal(g.button('Boost').padBox.cx<action.cx,true);
+    tap(g.button('View crew'),1600);
+    assert.equal(d.run,-1);
+    g.button('Dispatch recon');
+    assert.equal(g.reload().Trip.data.bolts,15)
+  }
+});
