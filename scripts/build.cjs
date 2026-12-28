@@ -93,10 +93,8 @@ function build(out = '_site', env = process.env) {
   fs.writeFileSync(path.join(out,'engine.png'),engine.png);
   change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");
   change('sw.js',"'horizons.webp'","'horizons.webp', 'engine.png'");
-  for (const file of ['sw.js','pwa.js']) {
-    const target=path.join(out,file);
-    fs.writeFileSync(target,compact(fs.readFileSync(target,'utf8'),file));
-  }
+  const worker=path.join(out,'sw.js');
+  fs.writeFileSync(worker,compact(fs.readFileSync(worker,'utf8'),'sw.js'));
   // Compress adjacent scripts together. Keep the PWA entry separate so
   // offline.cjs can substitute its standalone implementation.
   function bundle(name,...rows){
@@ -117,18 +115,20 @@ function build(out = '_site', env = process.env) {
       .filter(([,enabled])=>enabled===true).map(([key])=>[key,false]));
     const result=uglify.minify(code,{
       module:false,rename:false,mangle:{toplevel:false},
-      compress:{...off,reduce_vars:true,collapse_vars:true,unused:true,booleans:true,join_vars:true,sequences:true,if_return:true,conditionals:true},
+      compress:{...off,passes:2,reduce_vars:true,collapse_vars:true,unused:true,booleans:true,join_vars:true,sequences:true,if_return:true,conditionals:true},
       output:{quote_style:1,comments:'some'}
     });
     if(result.error)throw result.error;
     fs.writeFileSync(path.join(out,name),result.code);
   }
-  minify('radio.js',fs.readFileSync(path.join(out,'radio.js'),'utf8'));
+  for(const file of ['radio.js','pwa.js'])minify(file,fs.readFileSync(path.join(out,file),'utf8'));
   bundle('touring.js',
     ['type.js','motor.js','soft.js','inside.js','celica.js'],
     ['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js'],
     ['season.js','career.js','journey.js','service.js','bay.js','wheelbay.js','pit.js']);
   bundle('interface.js',['special.js','rally.js','rally-ui.js','league.js','book.js','gamepad.js','guide.js','hud.js']);
+  // Minify only after both bundles have replaced the worker's source list.
+  minify('sw.js',fs.readFileSync(path.join(out,'sw.js'),'utf8'));
   fs.writeFileSync(path.join(out,'version.json'), JSON.stringify(m,null,2)+'\n');
   return m;
 }

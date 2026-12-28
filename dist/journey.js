@@ -315,7 +315,7 @@ const Trip=(()=>{
   }
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
-    const speed=fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
+    const speed=i===4&&level<=6&&career.has('rally')?'  Grip '+level+'/6':fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
     if(automatic&&reporting())return milestone(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
     if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed+(career.has('boost')?'':'\nTap car to burst'),tints[tier],3.5);
     else if(i===0&&level===2&&!automatic&&!career.has('camera'))show('engine L2  '+dec(rate())+' CR/s',tints[tier],2.5);
@@ -848,6 +848,11 @@ const Trip=(()=>{
       Array.isArray(state.recordsBought)&&state.recordsBought.includes(t.file)).map(t=>t.file);
     season.restore(state,int,number);
     data.records=arr('records',Special.tracks.length,1e6).map(Math.floor);
+    // A legacy time has no gate history. Course stars may span several laps.
+    data.bestGates=data.records.map((time,i)=>{
+      const n=state.bestGates?.[i];
+      return time&&Number.isInteger(n)&&n>=0&&n<=2?n:null
+    });
     data.rallyWins=arr('rallyWins',Special.tracks.length,1e9).map(Math.floor);
     data.stars=arr('stars',Special.tracks.length,7).map(Math.floor);
     data.km=number(state.km,1e8);data.shot=number(state.shot,5);data.auto=number(state.auto,28);

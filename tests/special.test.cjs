@@ -349,3 +349,16 @@ test('a late stage punishes full gas, a paced stock driver can still win on digi
     assert(paced.time<flat.time)
   }
 });
+
+test('extra grip indicator follows loaded cornering and clears after the turn',()=>{
+  for(const grip of [0,1/6,1]){
+    const car=create(3);
+    car.speed=32;car.grip=grip;
+    step(car,.05,0);
+    assert.equal(car.bite,0);
+    step(car,.25,1,1);
+    assert.equal(car.bite>0,grip>0);
+    step(car,1,0);
+    assert.equal(car.bite,0)
+  }
+});

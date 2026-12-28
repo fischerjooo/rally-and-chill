@@ -428,3 +428,38 @@ test('clean driving and both gates independently add one kit only on paid wins',
     assert.equal(g.reload().Service.state.kits,r.receipt.kit)
   }
 });
+
+test('best-lap gates follow the actual time record, never accumulated stars',()=>{
+  let g=game({unlocked:true,data:{cup:3,records:[42000],stars:[7]}});
+  const run=(time,marks)=>{
+    const r=g.Rally;
+    assert(r.start(0,false));
+    Object.assign(r.state,{countdown:0,distance:r.tracks[0].length-.01,time,gate:2,marks});
+    g.play(.05);
+    const result=r.receipt;
+    assert.equal(result.cr+result.bolts+result.kit,0);
+    g=g.reload();
+    return result
+  };
+  const first=run(38,0);
+  assert.equal(first.old,42000);
+  assert.equal(first.oldGates,null);
+  const slower=run(41,2);
+  assert.equal(slower.old,first.time);assert.equal(slower.oldGates,0);
+  const faster=run(36,1);
+  assert.equal(faster.old,first.time);assert.equal(faster.oldGates,0);
+  assert(g.Trip.prestige());
+  assert.equal(g.reload().Trip.data.bestGates[0],1);
+  assert.equal(g.Trip.data.records[0],faster.time)
+});
+
+test('a cancelled retry leaves the benchmark intact and a new game clears it',()=>{
+  const g=game({unlocked:true,data:{cup:3,records:[40500],bestGates:[2]}});
+  assert(g.Rally.start(0,false));
+  g.Rally.retire();
+  assert.equal(g.Trip.data.bestGates[0],2);
+  assert.equal(g.Trip.data.records[0],40500);
+  assert(g.Trip.reset());
+  const d=g.reload().Trip.data;
+  assert.equal(d.bestGates[0],null);assert.equal(d.records[0],0)
+});

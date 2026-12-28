@@ -2821,3 +2821,13 @@ Independent draft critique identified the missing return to driving and ambiguou
 Chromium fixtures with first and legacy Rally records. Scripted steering, accelerated clock, touch and keyboard controls at 320 reduced motion, 390, 568 landscape and 1280. The 320 beta run paid 3232 on a 2585 quote, one win and two kits. Tyres advanced to level 1 with one kit left, six bolts and the PB intact after returning and reloading. Runtime tests cover all four clean/gate combinations, same-position repeats, reload and zero CR spend. Physical devices, speech and human comprehension unverified.
 
 Candidate 161/283. Verify remaining replays, review and exact deployment. Next assess whether the player can feel the benefit of the new tyres on a comparable lap and understand the tradeoff against CR upgrades.
+
+### S162 · Grip and the actual best lap
+
+The S161 HUD showed a road speed receipt after fitting tyres. A faster practice result could celebrate all three career stars while the driver hit fewer gates than before. Pair the current lap with the previous course record, measuring time and gates separately. Preserve the fee, reward, penalty and accumulated-star distinctions. Missing legacy gate counts stay unknown. Only a new fastest finish replaces the saved pair. It survives ascension with the PB, clears on New Game and grants nothing.
+
+Show current and next Rally grip up to level six. Under load, highlight the tyre readout when lateral force exceeds the stock tyre's capacity at equivalent longitudinal load. Impact and slide warnings retain priority. Follow-up critique restored practice penalties, removed duplicate grip text and changed fitting feedback. Keep the surface readable during the brief green plus cue. No steering assist or economy changes.
+
+Chromium 320 reduced motion, 390, 568 landscape and 1280 keyboard. First Pine Bend record 46.558s and 2/2, one kit spent, then 33.192s and 1/2 using a different throttle and steering policy. This is not a tyre speed gain. Older 41s PBs had unknown gates. Repeat practice gave zero CR, kits and bolts and the faster record persisted. Controlled analog simulation with the same policy on twelve courses matched S161 lap times at printed precision. Level 0/1/6 hit 23/24/24 gates out of 24, all twelve finishes each. No physical-device, human learning or speech claim.
+
+Candidate 162/286. Existing minifier also handles PWA and worker after inventory replacement. Verify exact PR, offline upgrade, main and Pages, then look at actionable time loss at the two intermediate gates without inventing earlier splits.
