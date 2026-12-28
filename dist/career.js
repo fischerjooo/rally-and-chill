@@ -205,6 +205,18 @@ function createCareer(d,saveChange){
     }
     return {levels,count,price,ratio,key:buildKey()}
   }
+  // Compare equal windows at current cruise. Ignore transient Boost, future
+  // discoveries and claims. A reviewed offer keeps its original price.
+  function clubForecast(offer){
+    if(d.cup!==1||!guided()||!d.trips||d.bolts<3||Trip.gallery()<2)return;
+    const rate=Trip.rate()/(d.boost>0?Trip.surge():1),rank=d.tree[0];
+    const gap=Trip.targets()[4][2]-d.wallet;
+    const torque=tab(1)&&rank<Trip.caps[0]&&Trip.availablePoints()?rate*Trip.torque(rank+1)/Trip.torque(rank):0;
+    const tuned=offer&&offer.key===buildKey()?rate*offer.ratio:0;
+    const payback=tuned>rate?offer.price/(tuned-rate):Infinity;
+    return {rate,gap,torque,tuned,payback,saveFirst:gap/rate<=payback,
+      net:tuned?Math.round(60*tuned-offer.price):0}
+  }
   function validPack(quote){
     // Production can continue behind the preview. New income should not
     // change the price. A mechanic altering the car invalidates the order.
@@ -434,6 +446,7 @@ function createCareer(d,saveChange){
   function objective(g){
     const t=Trip,id=g.id,fmt=t.fmt,cup=seriesName();
     const progress=fmt(Math.min(g.have,g.need))+'/'+fmt(g.need);
+    if(d.cup===1&&(id==='skill'&&g.unit==='CR'||id==='build'))return ['Club fund',progress+' CR'];
     if(id==='service')return ['Repair','Kit + bolt'];
     if(id==='air')return ['FM '+(g.need-g.have)+'s','+'+t.dec(t.starGain())+' base CR/s'];
     if(id==='scenic')return [g.label.split(' ')[0]+' '+(g.need-g.have)+'s',g.hint.split('  •')[0]];
@@ -478,5 +491,5 @@ function createCareer(d,saveChange){
     }
     return {quest:objective(g),id:g.id,label:g.id==='plus'?Trip.legacy.models[chapter()+1]||g.label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {guided,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
+  return {guided,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,hud}
 }

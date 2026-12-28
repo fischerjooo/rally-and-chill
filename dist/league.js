@@ -22,7 +22,10 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,goal=page===6&&C.goal(),id=goal?.id;
-    return [page,goal?.action,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
+    // The live menu may cross a price or payback threshold before review.
+    const offer=(id==='skill'||id==='build'&&Trip.data.cup===1)&&C.pack();
+    const f=offer&&C.clubForecast(offer);
+    return [page,goal?.action,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -304,7 +307,11 @@ const League=(()=>{
 
     }else if(page===6){
       // Keep the destination in view while the next action changes.
-      const g=C.goal(),[x,y,w,h]=slot(0,1),high=floor(h*.45);
+      const g=C.goal(),[x,y,w,h]=slot(0,1);
+      const build=(g.id==='skill'||g.id==='build'&&d.cup===1)&&C.pack();
+      const outlook=build&&C.clubForecast(build);
+      const compare=outlook?.tuned&&outlook.gap>0&&!outlook.saveFirst;
+      const high=floor(h*(compare?.35:.45));
       const next=g.id==='plus',cup=T.series[d.cup],target=T.targets();
       const bank=g.id==='bank';
       const fee=target[3][2],held=d.bolts;
@@ -315,7 +322,7 @@ const League=(()=>{
       const title=cup?cup+' cup':C.done()?'champion':'All cups won';
       const details=cup?cup+' requirements':'All milestones';
       const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
-      poster(x,y,w,high,tools,title,cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
+      poster(x,y,w,high,tools,title,compare?T.credits()+' / '+T.fmt(target[4][2])+' CR':cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
       text('Unlocks >',x+w-8,y+3,11,white,w*.28,1);
       const base=y+high,space=h-high;
       box(x,base,w,space,low);
@@ -349,15 +356,41 @@ const League=(()=>{
         pair('continue',details,details,()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
         return
       }
+      if(compare){
+        const {rate,torque,net}=outlook,baseCR=Math.round(rate*60);
+        const lines=[['No spend',baseCR,white]];
+        if(torque)lines.push(['Torque  1 star',Math.round(torque*60),lavender]);
+        lines.push(['Tune  '+build.price+' CR',net,cyan]);
+        const heading=min(21,space*.22),step=(space-heading)/lines.length,peak=max(1,...lines.map(row=>row[1]));
+        text('Net CR in 1 min at cruise',x+8,base+3,min(13,heading*.7),gold,w-16);
+        const reveal=reduce?1:smooth(min(1,elapsed*2.8));
+        const amount=n=>(n>0?'+':'')+n+' CR';
+        lines.forEach(([label,value,tint],i)=>{
+          const v=base+heading+i*step,font=min(14,step*.54);
+          text(label,x+8,v+step*.35-font/2,font,tint,w*.56);
+          text(amount(value),x+w-8,v+step*.35-font/2,font,tint,w*.36,1);
+          bar(x+8,v+step-5,w-16,clamp(value/peak)*reveal,tint)
+        });
+        desc('Tune pays back in '+Math.ceil(outlook.payback)+'s',torque?'Torque stacks  •  fixed this run':'Tune cost included','',cyan);
+        const side=torque?['goal','Torque >',()=>visit(1,0),lavender,false,'view skills']:null;
+        action('setup','Review tune',()=>open(8),true,side,g.id==='skill'?'Review tune-up':g.action);
+        {
+          const note='Club fund. Estimated net CR in one minute at cruise including tune cost. '+lines.map(([name,n])=>name+': '+amount(n)).join('. ');
+          const setup=buttons.find(b=>b.padBox.id==='setup');
+          if(setup&&setup.getAttribute?.('aria-description')!==note){
+            setup.setAttribute('aria-description',note);
+            if(side)buttons.find(b=>b.padBox.id==='goal')?.setAttribute('aria-description',note+'. Torque is fixed until ascension or new game.')
+          }
+        }
+        return
+      }
       const frac=g.need?clamp(g.have/g.need):1;
       pic(Guide.symbol(g.id),x+10,base+space*.12,size,cyan);
       text(g.id==='cup'?'Entry ready':g.title,x+size+18,base+space*.12,size,white,w-size-26);
       const value=g.unit==='km'?floor(min(g.have,g.need)*10)/10:g.unit==='L'?T.litres(g.have):T.fmt(min(g.have,g.need));
       text(g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
       bar(x+10,y+h-7,w-20,frac,green);
-      const build=g.id==='skill'&&C.pack();
-
-      if(build){
+      if(g.id==='skill'&&build&&!outlook){
         desc(build.price+' CR  •  +'+Math.round((build.ratio-1)*100)+'% income','Or 1 Skill star for Torque','',cyan);
         action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
         return
@@ -425,7 +458,11 @@ const League=(()=>{
         text('L'+d.level[i]+' > '+(d.level[i]+levels),x+w-11,y+h/2-7,14,tint,w*.31,1)
       });
       const failed=layout.flat&&T.notice.failed&&performance.now()<T.notice.until;
-      desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
+      const f=C.clubForecast(offer);
+      const summary=f?.tuned?T.dec(f.rate)+' > '+T.dec(f.tuned)+' CR/s at cruise':'';
+      const cost=summary?offer.price+' CR  •  '+(f.saveFirst?'Save for Club first':'pays back in '+Math.ceil(f.payback)+'s'):'';
+      if(summary)desc(failed?T.notice.text:summary,cost,'',failed?pink:green);
+      else desc(failed?T.notice.text:'+'+Math.round((offer.ratio-1)*100)+'% drive CR',
         offer.count+' upgrades  •  '+offer.price+' CR','',failed?pink:green);
       press('fitPack','fit build',()=>{
         if(offer!==quote)return;
@@ -435,6 +472,11 @@ const League=(()=>{
           fitted={count:offer.count,rate:T.notice.text,nav:d.level[1]&&C.has('boost')}
         }else if(!T.notice.failed)open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
+      if(offer&&d.cup===1){
+        const fit=buttons.find(b=>b.padBox.id==='fitPack');
+        const note=summary?summary+'. '+cost:'Review the changed car before fitting.';
+        if(fit&&fit.getAttribute?.('aria-description')!==note)fit.setAttribute('aria-description',note)
+      }
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build');
       if(!tools.draw)buttons.at(-1).returnTo='setup'
     }else if(page===0){
