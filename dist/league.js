@@ -483,37 +483,52 @@ const League=(()=>{
     }else if(page===0){
       const paid=banked?.until===T.notice.until&&performance.now()<T.notice.until;
       const collect=fn=>{
-        if(fn())banked={until:T.notice.until,at:performance.now()}
+        const points=T.availablePoints();
+        if(fn())banked={until:T.notice.until,at:performance.now(),stars:T.availablePoints()-points}
       };
+      const boost=C.has('boost'),batch=C.stages(),due=rewards.jobs;
+      const age=performance.now()-(paid?banked.at:entered);
+      const pop=reduce||age>600?0:sin(age*Math.PI/600);
+      const stars=paid&&banked.stars>0?'+'+banked.stars+' Skill star'+(banked.stars===1?'':''):'';
       const jobs=[0,1,2].filter(i=>C.has(['jobs','photo','boost'][i]));
       for(const [j,i] of jobs.entries()){
         const R=slot(j,jobs.length),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);
         const amount=i?floor(min(num,d.progress[i])):(floor(min(num,d.progress[i])*100)/100).toFixed(2);
         const name=['distance','postcards','boost'][i];
-        tile(R,'job'+i,'Claim '+name,()=>collect(()=>T.claim(i)),done,gold);
-        const split=a*.56;
-        if(done)pic('check',u+split-19,v+b*.18,13,green);
+        const lead=done&&!batch,ink=lead?'#141026':white,split=a*.56;
+        tile(R,'job'+i,'Claim '+name,()=>collect(()=>T.claim(i)),done,green);
+        if(lead)box(u+3,v+2,a-5,b-4,green);
+        if(done){
+          const size=min(18,b*.32)+pop*4;
+          pic('check',u+split-13-size/2,v+b/2-size/2,size,lead?ink:green)
+        }
         if(!tools.draw){
           const link=buttons.at(-1);
           link.setAttribute('aria-disabled',!done);
           link.setAttribute('aria-description',(done?'Ready. ':'')+T.fmt(T.reward(i))+' CR and 1 bolt')
         }
-        text(name,u+12,v+b*.17,min(15,b*.25),white,split-14);
-        text(amount+' / '+num+(i?'':' km'),u+12,v+b*.54,min(13,b*.23),muted,split-14);
-        text('+'+T.fmt(T.reward(i))+' CR',u+a-11,v+b*.17,min(14,b*.24),done?green:gold,a*.42,1);
-        text('+1 bolt',u+a-11,v+b*.54,min(12,b*.22),muted,a*.35,1);
-        bar(u+3,v+b-3,a-6,d.progress[i]/num)
+        text(name,u+12,v+b*.17,min(15,b*.25),ink,split-38);
+        text(done?'Collect >':amount+' / '+num+(i?'':' km'),u+12,v+b*.54,min(13,b*.23),lead?ink:done?green:muted,split-38);
+        text('+'+T.fmt(T.reward(i))+' CR',u+a-11,v+b*.17,min(14,b*.24),lead?ink:done?green:gold,a*.42,1);
+        text('+1 bolt',u+a-11,v+b*.54,min(12,b*.22),lead?ink:muted,a*.35,1);
+        if(!done)bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
-      if(!C.has('boost')){
-        if(paid)desc(T.notice.text,T.notice.reward?.tip||'Added to your balance','',green);
-        else desc('Repeat for CR + bolts',T.claimable(0)?'tap distance for +1 bolt':d.bolts?'save bolts for Rookie':'drive to earn');
+      const receipt=balance=>{
+        desc('Collected  '+T.notice.text,stars||T.notice.reward?.tip||balance,'',green);
+        const t=reduce?1:smooth(clamp(age/450)),size=14+pop*5;
+        box(ix,by-5,iw*t,2,green);
+        if(stars)pic('star',ix+iw-size,by-size-7,size,lavender)
+      };
+      if(!boost){
+        if(paid)receipt('Added to your balance');
+        else desc(due?'Distance complete':'Repeat for CR + bolts',d.bolts||due?'Save bolts for Rookie':'Drive to earn');
         return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
       const skill=T.jobsDone()%3+'/3 to '+(T.skillTotal()>=T.skillCapacity?'Veteran':'Skill star');
       const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+skill:'');
       const repeat='Repeat for CR + bolts';
-      if(C.stages()){
+      if(batch){
         const charge=d.boost?'Boost '+Math.ceil(d.boost)+'s':ready?'Boost':'Boost '+floor(d.charge)+'%';
         if(rewards.total){
           const amount=payout();
@@ -523,21 +538,19 @@ const League=(()=>{
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',rewards.list+'. '+amount)
         }else{
           const crew=C.tab(3),away=d.run>=0;
-          if(paid){
-            const t=reduce?1:clamp((performance.now()-banked.at)/450);
-            desc('Collected  '+T.notice.text,T.notice.reward?.tip||balance,'',green);
-            box(ix,by-5,iw*smooth(t),2,green)
-          }else desc(balance,crew?(away?'Crew trip underway':'Send Crew for bolts'):repeat);
-          if(crew)action('trip',away?'View trip >':'Crew trips >',()=>visit(3),!ready,
-            ['boost',charge,()=>T.boost(),ready?green:muted,ready,'Boost'],'View crew');
-          else action('boost',charge,()=>T.boost(),ready,null,'Boost')
+          if(paid)receipt(balance);
+          else desc(balance,crew?(away?'Crew trip underway':'Send Crew for bolts'):repeat);
+          if(crew)action('trip',away?'View trip >':'Crew trips >',()=>visit(3),!paid&&!ready,
+            ['boost',charge,()=>T.boost(),ready?green:muted,!paid&&ready,'Boost'],'View crew');
+          else action('boost',charge,()=>T.boost(),!paid&&ready,null,'Boost')
         }
         if(!tools.draw)buttons.find(b=>b.padBox.id==='boost').setAttribute('aria-disabled',!ready);
         return
       }
-      if(paid)desc(T.notice.text,T.notice.reward?.tip||balance,'',green);
-      else desc(repeat,C.has('skills')?T.jobsDone()%3+'/3 tasks toward a Skill star':'Save bolts for '+T.series[d.cup]+' Cup');
-      action('boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready,null,'Boost')
+      if(paid)receipt(balance);
+      else desc(due?due+(due===1?' task ready':' tasks ready'):repeat,C.has('skills')?skill:'Save bolts for '+T.series[d.cup]+' Cup','',due?green:gold);
+      action('boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready&&!due&&!paid,null,'Boost');
+      if(!tools.draw)buttons.at(-1).setAttribute('aria-disabled',!ready)
     }else if(page===1){
       for(let i=0;i<S.names.length;i++){
         const R=slot(i,4);
