@@ -511,7 +511,7 @@ function createCareer(d,saveChange){
         return {id:'job0',label,quest:[label,'+'+Trip.fmt(Trip.reward(0))+' CR +1 bolt'],ratio:Math.min(1,d.progress[0]/target),task:true,ready}
       }
     }
-    if(g.offer&&guided()){
+    if(g.offer&&clubForecast(g.offer)?.saveFirst===false){
       const o=g.offer,title='Tune '+o.price+' CR';
       return {id:'build',label:'Club '+title,quest:[title,'+'+Math.round(100*(o.ratio-1))+'% CR/s'],checkpoint:o.price,fund:Trip.fmt(d.wallet)+'/'+Trip.fmt(g.need)+' CR',ratio:d.wallet/g.need}
     }

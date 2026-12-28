@@ -1153,3 +1153,27 @@ test('the Club road quotes the reviewed tune with or without a spent Torque star
     g.button('Free practice');assert(!g.Rally.running());assert.equal(d.bolts,0)
   }
 });
+
+test('legacy early builds never displace a faster direct Club saving path',()=>{
+  for(const wallet of [19500,19990]){
+    const g=game({width:320,height:568,data:{cup:1,skillPass:true,km:50,explored:45,earned:26000,wallet,level:[4,1],jobs:[2],cards:[1,1],bolts:3,trips:1}});
+    const c=g.Trip.career;
+    assert(c.clubForecast(c.quest().offer).saveFirst);
+    assert.equal(c.hud().quest[0],'Club fund');
+    assert(!c.hud().fund);
+    g.placeButtons();g.button('Open quests').click();g.button('view skills')
+  }
+});
+
+test('landscape Rally preview absorbs a repeated or held tap over a paid entry',()=>{
+  const g=game({width:568,height:320,data:{cup:2,km:32,explored:20,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:1,trips:1,level:[4,1],jobs:[2]}});
+  g.placeButtons();g.button('Open quests').click();
+  const link=g.button('View Rally practice');
+  const tap=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
+  link.emit('click',tap(1000));
+  const paid=g.button('Enter Rally for 1 bolt');
+  paid.emit('click',tap(1100));
+  paid.emit('pointerdown',tap(1200));paid.emit('click',tap(1800));
+  assert.equal(g.Trip.data.bolts,1);assert(!g.Rally.running());
+  g.button('Free practice').click();assert(g.Rally.running());assert.equal(g.Trip.data.bolts,1)
+});
