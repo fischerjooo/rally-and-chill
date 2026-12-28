@@ -214,6 +214,7 @@ const Special=(()=>{
       if(s.gate<2&&s.distance>=split){
         const lateral=(x+(s.x-x)*(split-old)/(s.distance-old))*side(s.i,++s.gate);
         s.hit=onGold(lateral);
+        s.miss=s.hit?0:(lateral<zone.inner?-1:1)*side(s.i,s.gate);
         if(s.hit)s.marks++
       }
       // Resolve the swept centre at the obstacle, once, at any frame

@@ -238,7 +238,7 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('pointerdown',ev=>{
     keyboard=false;pending=null;
     // A repeat can land on a replacement control and lift after the guard.
-    repeat=ev.button===0&&repeatedReview(ev,true)?ev.pointerId:null;
+    repeat=ev.button===0&&repeatedReview(ev,true,id)?ev.pointerId:null;
     if(ev.button===0&&b.getAttribute?.('aria-disabled')!=='true')b.setAttribute('data-press','')
   });
   b.addEventListener('pointercancel',()=>{repeat=null});
@@ -258,10 +258,10 @@ function button(label,x,y,w,h,action,id){
     if(!buttons.includes(b)||b.getAttribute?.('aria-disabled')==='true')return;
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
-    if(held||repeatedReview(ev))return;
+    if(held||repeatedReview(ev,false,id))return;
     if((id==='garage'&&earlyEngine()||id==='all'||id==='repair'||id==='target'||id==='cancel'&&Book.tab()===0||id==='setup'||id==='fitPack'||id==='viewEngine'||id==='cupGuide'||id==='cup'||id==='entryFee'||id==='rally'||id==='rally-second'||id==='rally-first'||id==='dispatch'||id==='claimStage'||id==='goal'||id==='cargo'||id==='fit'||id==='firstBolt'||id==='payRecord'||id==='endTrip'||id==='setting5'||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       // Rally can put a paid entry under the same finger after a slow scene change.
-      reviewUntil=(ev.timeStamp??performance.now())+(id.startsWith('rally')?1100:480);reviewX=ev.clientX;reviewY=ev.clientY
+      reviewUntil=(ev.timeStamp??performance.now())+480;paidUntil=id.startsWith('rally')?reviewUntil+620:0;reviewX=ev.clientX;reviewY=ev.clientY
     }
     hot='';
     const d=Trip.data,before=[d.season,d.cup,d.model,d.medals,d.won,d.wallet,d.bolts,d.level.slice()];
@@ -290,10 +290,10 @@ function button(label,x,y,w,h,action,id){
   b.addEventListener('blur',()=>{if(hot===id){hot='';dirty=true}});
   buttons.push(b);nav.appendChild(b)
 }
-let reviewUntil=0,reviewX,reviewY;
+let paidUntil=0,reviewUntil=0,reviewX,reviewY;
 // A slow frame can delay delivery of a rapid second tap past the guard.
-function repeatedReview(ev,down=false){
-  return (down||ev.detail)&&(ev.timeStamp??performance.now())<reviewUntil&&
+function repeatedReview(ev,down=false,id){
+  return (down||ev.detail)&&(ev.timeStamp??performance.now())<(id==='rally-paid'?Math.max(reviewUntil,paidUntil):reviewUntil)&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
 // All road prompts share the free space between Settings and the Quest.

@@ -1174,6 +1174,19 @@ test('landscape Rally preview absorbs a repeated or held tap over a paid entry',
   const paid=g.button('Enter Rally for 1 bolt');
   paid.emit('click',tap(1100));
   paid.emit('pointerdown',tap(1200));paid.emit('click',tap(1800));
+  paid.emit('pointerdown',tap(1900));paid.emit('click',tap(2200));
   assert.equal(g.Trip.data.bolts,1);assert(!g.Rally.running());
   g.button('Free practice').click();assert(g.Rally.running());assert.equal(g.Trip.data.bolts,1)
+});
+
+test('the same tap at 600 ms can start free practice but cannot buy a paid race',()=>{
+  const g=game({width:568,height:320,data:{cup:2,km:32,explored:20,passExplore:0,cards:[1,1],earned:25000,wallet:1000,bolts:1,trips:1,level:[4,1],jobs:[2]}});
+  g.placeButtons();g.button('Open quests').click();
+  const link=g.button('View Rally practice');
+  const tap=timeStamp=>({clientX:link.padBox.cx,clientY:link.padBox.cy,detail:1,button:0,pointerId:7,timeStamp});
+  link.emit('click',tap(1000));
+  const free=g.button('Free practice');
+  free.emit('click',tap(1300));assert(!g.Rally.running());
+  g.button('Enter Rally for 1 bolt').emit('click',tap(1600));assert(!g.Rally.running());
+  free.emit('pointerdown',tap(1600));free.emit('click',tap(1650));assert(g.Rally.running());assert.equal(g.Trip.data.bolts,1)
 });
