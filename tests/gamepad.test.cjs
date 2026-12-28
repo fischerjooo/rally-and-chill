@@ -331,3 +331,17 @@ test('held collection input cannot Boost or send Crew after the payout',()=>{
   assert.notEqual(g.focus(),'Boost');
   assert.notEqual(g.focus(),'View crew')
 });
+
+test('Sprint arrival keeps Quest controller focus and does not consume Boost',()=>{
+  const g=session({width:1280,height:720,data:{cup:3,earned:1e6,km:120,charge:100,level:[4,1,1]}});
+  g.press(15);
+  for(let i=0;i<12&&g.focus()!=='Boost';i++)g.press(15);
+  g.press(12);
+  const name=g.focus();
+  assert.match(name,/quest/i);
+  Object.assign(g.Service.state,{next:.5,trips:0,event:null});g.Service.tick(.5);
+  g.placeButtons();g.button('Sprint boost');
+  assert.equal(g.focus(),name);
+  g.press(0);g.button('Tasks');
+  assert.equal(g.Trip.data.boost,0)
+});
