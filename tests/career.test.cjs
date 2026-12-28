@@ -906,3 +906,35 @@ test('combined Tasks receipt matches the quote with fractional starting credits'
   assert(t.notice.text.startsWith('+'+t.fmt(quote)+' CR'));
   assert.match(g.window.document.getElementById('receipt').textContent,/\+2 Skill stars/)
 });
+
+test('Skill reward opens a preview only and failed training can retry before repeat protection',()=>{
+  for(const cup of [1,5]){
+    const g=game({width:320,height:568,data:{cup,km:240,explored:cup===1?12:80,earned:3000,wallet:1650,bolts:3,trips:1,cards:[1,1],level:[1],jobs:[2],progress:[2]}});
+    const t=g.Trip,d=t.data;
+    g.placeButtons();g.button('Open quests').click();g.button('Tasks').click();
+    g.button('Claim distance').click();
+    assert.match(g.button('skills')['aria-description'],/Preview/);
+    const points=t.availablePoints(),wallet=d.wallet;
+    d.boost=10;
+    g.button('skills').click();
+    assert.equal(d.tree[0],0);
+    const current=t.rate()/t.surge(),after=t.dec(current*1.16);
+    assert(g.button('Learn torque')['aria-description'].includes('Cruise '+t.dec(current)+' to '+after+' CR/s'));
+    const tap=timeStamp=>{
+      const b=g.button('Learn torque');
+      b.emit('click',{detail:1,timeStamp,clientX:b.padBox.cx,clientY:b.padBox.cy})
+    };
+    const store=g.window.localStorage,write=store.setItem;
+    store.setItem=()=>{throw Error('quota')};tap(1000);
+    assert.equal(t.availablePoints(),points);
+    assert.equal(d.tree[0],0);
+    store.setItem=write;tap(1100);tap(1200);
+    assert.equal(d.tree[0],1);
+    assert.equal(t.dec(t.rate()/t.surge()),after);
+    assert.equal(t.availablePoints(),points-1);
+    assert.equal(d.wallet,wallet);
+    assert.match(g.window.document.getElementById('receipt').textContent,/Skill star spent/);
+    tap(1900);assert.equal(d.tree[0],2);
+    assert.equal(g.reload().Trip.data.tree[0],2)
+  }
+});

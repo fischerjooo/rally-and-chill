@@ -106,7 +106,10 @@ const Book=(()=>{
   const percent=n=>Math.round(n*1000)/10+'%';
   let seenFocus,attention=0,skillPulse=null,investment=0,recordReceipt=null;
   function changeSkill(i){
-    if(T.train(i)&&!reduce)skillPulse={i,rank:d.tree[i]-1,at:performance.now()}
+    if(!T.train(i))return;
+    const benefit=i===0?'Cruise '+T.dec(T.rate()/(d.boost>0?T.surge():1))+' CR/s':T.skills[i]+' L'+d.tree[i];
+    skillPulse={i,rank:d.tree[i]-1,at:performance.now(),benefit};
+    document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
   }
   function reset(){deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   function layout(){
@@ -347,17 +350,25 @@ const Book=(()=>{
     if(nav)for(const [index,i] of available.entries()){
       const utility=i>=5,tw=utility?44:w/primary,th=utility?head:nav;
       const tx=utility?x+W-47-44*(available.length-index):X+tw*index,ty=utility?y:y+head;
-      const on=hit('tab'+i,titles[i],[tx,ty,tw,th],()=>open(i));
+      const earned=i===1&&tab===2&&focus===1&&League.skillReward();
+      const on=hit('tab'+i,titles[i],[tx,ty,tw,th],()=>{
+        if(earned&&d.tree[0]<T.caps[0])skill=0;
+        open(i)
+      });
+      if(earned){
+        box(tx,ty,tw-2,th,'#543871');
+        box(tx,ty+th-3,tw-2,3,lavender)
+      }
       if(on||i===tab&&tab!==2)box(tx,ty,tw-2,th,i===tab?'#372f4e':'#483956');
       if(i===tab&&tab!==2)box(tx,ty+th-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
       const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
-      const count=i===1?free:0,raise=tab!==2&&i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
-      pic(names[i],center-side/2-(count?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
-      if(count){
+      const count=i===1?free:0,raise=(tab!==2||earned)&&i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
+      pic(names[i],center-side/2-(i===1?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
+      if(count||i===1){
         text(T.fmt(count),center+4,ty+8,12,i===1?lavender:cyan,tw/2-6);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points')
+        if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points'+(earned?'. Preview upgrades without spending':''))
       }
       if(tab===2&&i===3){
         if(d.crate)pic('nut',center+10,ty+5,12,green);
@@ -568,7 +579,12 @@ const Book=(()=>{
         'Away '+percent(rate)+(rate<1?' to '+percent(min(1,rate+.07)):'')+'  '+hours+'h'+(hours<24?' to '+(hours+1)+'h':'');
       const descs=['+16% income per level','wider perfect photo zone',preview,'+3 seconds of boost','+7% FM or more by station','10% faster crew trips','5 seconds less to charge','44s swaps • best FM away','auto buy a part','use boost when charged','auto star photos','repeat trips while away'];
       const hue=i=>T.rankTint(tree[i],T.caps[i]),extra=T.veteran(),points=T.availablePoints();
-      const cruise=d.cup===1&&C.guided()&&points&&tree[0]<T.caps[0]?T.rate()/boost:0;
+      const cruise=points&&tree[0]<T.caps[0]?T.rate()/boost:0;
+      if(tree[3]<T.caps[3])descs[3]='Boost '+T.duration()+' to '+(T.duration()+3)+'s';
+      if(tree[6]<T.caps[6]){
+        const seconds=Math.round(100/T.recharge());
+        descs[6]='Charge '+seconds+' to '+(seconds-5)+'s'
+      }
       if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
@@ -577,12 +593,13 @@ const Book=(()=>{
       pic('skills',X,top+4,16,lavender);
       text('Skill '+points,X+20,top+6,13,lavender,mw*.34-20);
       text('Fixed until ascension',X+mw,top+6,13,white,mw*.63,1);
+      const spentNow=skillPulse&&now-skillPulse.at<2800?'Star spent  •  '+skillPulse.benefit:'';
       if(strip>26){
         const rank=T.rank(),milestones=T.skillTotal()-rank;
         const total=rank+milestones,spent=total-extra-points;
         const source=extra||spent?total+' earned  •  '+spent+' spent'+(extra?'  •  '+extra+' Veteran':''):
           rank+' from CR'+(milestones?'  •  '+milestones+' from tasks, trips and prints':' ranks');
-        text(source,X,top+26,12,mute,mw)
+        text(spentNow||source,X,top+26,12,spentNow?green:mute,mw)
       }
       for(let i=0;i<depth*3;i++){
         const R=rows(i,depth,3,strip+gap,mh-strip-gap);
@@ -597,7 +614,7 @@ const Book=(()=>{
         const y=v+b/2+(b>62?11:0);
         if(b>62)pic(locked?'lock':['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i],
           u+a/2-9,y-34,18,locked?edge:tint);
-        if(draw&&b>=69&&skillPulse?.i===i){
+        if(draw&&!reduce&&b>=69&&skillPulse?.i===i){
           const phase=clamp((now-skillPulse.at)/540);
           if(phase<1)pic('skills',u+a/2-8,v+4+phase*max(0,b*.22-18),16,lavender)
         }
@@ -607,10 +624,9 @@ const Book=(()=>{
         for(let l=0;l<n;l++){
           const left=u+a/2+(bw+3)*(l-n/2);
           box(left,y+8,bw,3,l<tree[i]?tint:edge);
-          if(draw&&skillPulse?.i===i&&skillPulse.rank===l){
+          if(draw&&!reduce&&skillPulse?.i===i&&skillPulse.rank===l){
             const fade=1-(now-skillPulse.at)/540;
-            if(fade<=0)skillPulse=null;
-            else{
+            if(fade>0){
               ui.save();ui.globalAlpha*=fade;
               box(left,y+7,bw,5,white);
               ui.restore()
@@ -625,14 +641,14 @@ const Book=(()=>{
         T.gallery()%5===4&&C.has('photo')?'Get a new print':'';
       const progress=!source&&T.rankProgress();
       // Never expand a permanent purchase over Car as the wallet fills.
-      const compare=!i&&cruise&&!extra&&d.trips;
+      const compare=!i&&cruise&&!extra&&d.trips&&d.cup===1&&C.guided();
       const engine=compare&&clubEngine();
       const tip=engine==='save'?saveClub:engine?'Engine '+T.cost(0)+' CR to '+T.dec(cruise+income(0))+' CR/s':extra?'Veteran +'+T.dec(T.veteranPercent())+'% income':
         T.skillTotal()>=T.skillCapacity?'Next point adds 2% income':
         (source||'Earn '+T.fmt(progress.remaining)+' CR')+' for 1 point';
       const f=compare&&C.clubForecast();
       const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
-      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],gain||tip,hue(i));
+      desc(T.skills[i]+'  '+tree[i]+'/'+T.caps[i]+(complete?'   all max':''),descs[i],strip===26&&spentNow||gain||tip,hue(i));
       const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
@@ -1058,7 +1074,7 @@ const Book=(()=>{
     if(draw){
       const gapTop=portrait?y-(T.notice.plate?42:36):hh-50;
       if(T.notice.away&&performance.now()<T.notice.until)return;
-      if(!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
+      if(!(tab===1&&skillPulse&&now-skillPulse.at<2800&&T.notice.reward)&&!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }
   function mount(){drag=null;lastKey=signature();compose(false)}

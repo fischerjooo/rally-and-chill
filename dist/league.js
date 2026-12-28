@@ -517,10 +517,10 @@ const League=(()=>{
         if(!done)bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
       const receipt=balance=>{
-        desc('Collected  '+T.notice.text,stars||T.notice.reward?.tip||balance,'',green);
+        desc('Collected  '+T.notice.text,stars?stars+(C.tab(1)?'  •  View Skills':d.cup?'  •  Skills at 12 km':'  •  Saved for Skills'):T.notice.reward?.tip||balance,'',green);
         const t=reduce?1:smooth(clamp(age/450)),size=14+pop*5;
         box(ix,by-5,iw*t,2,green);
-        if(stars)pic('star',ix+iw-size,by-size-7,size,lavender)
+        if(stars)pic('skills',ix+iw-size,by-size-7,size,lavender)
       };
       if(!boost){
         if(paid)receipt('Added to your balance');
@@ -737,5 +737,5 @@ const League=(()=>{
       },leave,'Erase all progression','Cancel erase')
     }
   }
-  return {draw,open,reviewing,signature,received:()=>page===6&&banked?.amounts===Trip.notice.text||page===0&&banked?.until===Trip.notice.until,title:()=>titles[page]};
+  return {draw,open,reviewing,signature,skillReward:()=>page===0&&banked?.stars,received:()=>page===6&&banked?.amounts===Trip.notice.text||page===0&&banked?.until===Trip.notice.until,title:()=>titles[page]};
 })();
