@@ -307,7 +307,7 @@ const Book=(()=>{
       if(paid){
         const next=T.career.hud(),stage=next.id==='stage'&&next.ready?T.stages.pending():-1;
         const action=stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
-        const prize=stage>=0?'Collect CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
+        const prize=stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
         text(prompt+'  +'+cr+'  +'+bolts,mid,row+area*.065,14,green,w-14,.5);
         const target=[X+5,row+area*.24,w-10,area*.42-4];
         tile(target,'goal','Continue to quest',()=>{

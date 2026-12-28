@@ -439,6 +439,9 @@ test('return review separates automatic pay from pending cargo and retries a fai
   a.button('Collect trip').click();act.click();
   assert.deepEqual([d.wallet,d.bolts,d.crate,d.haul],[wallet+haul,bolts+crate,0,0]);
   assert.equal(a.button('Crew cargo added to balance')['aria-disabled'],'true');
+  const stage=t.stages.pending();
+  assert(stage>=0);
+  assert(a.button('Continue to quest')['aria-description'].includes(t.fmt(t.stages.reward(stage))+' CR'));
   a.button('Continue to quest').click();
   assert.equal(t.notice.until,0);
   assert.equal(a.reload().Trip.data.bolts,bolts+crate)
