@@ -132,11 +132,11 @@ const Book=(()=>{
     const infoW=flat?w-mainW-13:w,infoH=flat?h:detail;
     return {dock,first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
-  function open(i=0,review=false,print=-1,report=null){
+  function open(i=0,review=false,print=-1,report=null,careerPage=6){
     // Full erase has its own confirmation even before Journey is available.
     if(!review&&!C.tab(i))return;
     deliveryReview=report?{gains:report.gains,at:performance.now()}:null;
-    League.open(review?9:6);
+    League.open(review?9:careerPage);
     if(i===0&&!C.part(part))part=0;
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=owned=true;band=null}

@@ -622,8 +622,14 @@ const Trip=(()=>{
     if(test&&driving()&&!rally){
       test.cr+=value;
       if((test.km+=km)>=1){
-        fitted.finish='1 km  •  earned '+fmt(test.cr)+' CR';
-        if(!fitted.star)fitted.until=now+6000;
+        if(career.canFollowTest()){
+          // Foreground income is already banked. Keep the result clear of bend calls.
+          fitted.lap={at:now,time:data.tourTime,job:data.jobs[0],cr:fmt(test.cr)};
+          $('receipt').textContent='1 km complete. Earned '+fitted.lap.cr+' CR'
+        }else{
+          fitted.finish='1 km  •  earned '+fmt(test.cr)+' CR';
+          if(!fitted.star)fitted.until=now+6000
+        }
         fitted.test=null
       }
     }
@@ -795,7 +801,7 @@ const Trip=(()=>{
   }
   function restore(candidate){
     if(loadedAt)return;
-    fitted.i=-1;fitted.star=fitted.finish=fitted.test=null;
+    fitted.i=-1;fitted.star=fitted.finish=fitted.test=fitted.lap=null;
     const now=loadedAt=Date.now();
     try{
       if(!candidate)lastWrite=window.localStorage.getItem(key);
