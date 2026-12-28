@@ -106,10 +106,14 @@ function build(out = '_site', env = process.env) {
     const code="'use strict';\n"+files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
     change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
-    // Keep shared globals and property names, including save keys. No
-    // expression rewrites. Single-quoted asset paths feed offline.cjs.
-    const result=require('uglify-js').minify(code,{
-      module:false,compress:false,mangle:{toplevel:false},
+    // Only local syntax folding. Keep global names, save keys, asset
+    // strings, evaluation order and side effects across classic scripts.
+    const uglify=require('uglify-js');
+    const off=Object.fromEntries(Object.entries(uglify.default_options().compress)
+      .filter(([,enabled])=>enabled===true).map(([key])=>[key,false]));
+    const result=uglify.minify(code,{
+      module:false,rename:false,mangle:{toplevel:false},
+      compress:{...off,booleans:true,join_vars:true,sequences:true,if_return:true,conditionals:true},
       output:{quote_style:1,comments:'some'}
     });
     if(result.error)throw result.error;

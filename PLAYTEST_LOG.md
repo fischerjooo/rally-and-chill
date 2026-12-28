@@ -2725,3 +2725,13 @@ S151 #233 v1.13.220 head cd69b983c4c8584d224f6017def5801e8613f5a3 Validate 52261
 - Matched before/after Chromium at 320×568 reduced motion, 390×844, 568×320 and 1280×720. Disposable Club-goal saves, 70 m route position, real tune-up, test, Boost and bend inputs with accelerated clock to the actual curve. 320 showed +126 CR and +18% charge. Finish then reload retained Navigator. Regression draws all three states on three layouts and verifies a single follow. Existing passive road-test regression remains.
 - Candidate 152 / 260 pending review and release. Broader 8.2 remains provisional. Next recover compressed headroom and fix first manual postcard guidance versus Dash cam, including the actual captured image and Club payoff. Physical phones, human comprehension and assistive speech unverified.
 - Independent paired replays passed but a desktop Sprint receipt suppressed the still-actionable Bend label. Removed that suppression inside the speed control and tested receipt overlap. Reviewer simulation found identical passive earnings, distance and charge over 45 seconds.
+
+S152 #234 v1.13.221 head 4c7463208ee3fbbe4b4ce1892e59c3a71b70f16e Validate 52267218086 main 54ba10fa7ba05e880ca1b33ab61d1c0f5d027283 Validate 52268738710 Pages 52270556786. Five files matched 204706 gzip. Public 320 390 568 1280 Navigator and reload. 465 tests. 152/260 scoped 8.5 prior holistic 8.2.
+
+### S153 • From shutter to Club postcard
+
+High impact guidance conflict. Show camera lit the shutter while the road advertised buying Dash cam. The first print paid CR with little connection to Club. Keep the free manual Quest and highlighted shutter together during the handoff. Leave automatic photography optional in Quests. Show the captured landscape, actual CR and Club count in the existing receipt, then point toward Map. No payout or timing changes.
+
+Paired Chromium at 320, 390, 568 landscape and 1280. Both distinct prints survived reload. Accelerated automatic collection at 320 and 1280. Real button input with controlled game time. Cancel, expiry, repeat and accounting tests. The original three-day simulation caught a lost Dash cam path. Restored the secondary choice and passed all 467 tests. Existing minifier syntax folding reduced base gzip 204706 to 203390, candidate 203821 of 204800. No speed inference.
+
+Candidate 153/263 including packaging, handoff and receipt. Prior overall 8.2 pending independent assessment. No physical phone, human comprehension or speech testing. Resume with exact revision review, verify, CI and deployed replay, then reassess progression after the second print.

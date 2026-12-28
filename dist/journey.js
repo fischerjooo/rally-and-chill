@@ -159,7 +159,7 @@ const Trip=(()=>{
   }
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
-    notice.diamonds=false;notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.diamonds=false;notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -574,8 +574,13 @@ const Trip=(()=>{
     if(!automatic&&typeof Service!=='undefined')Service.challenge('photo');
     if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'star '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
-      const club=fresh&&data.cup===1&&career.guided()&&gallery()===2;
-      show(club?message+'\nClub prints 2/2':fresh&&setCount(data.station)===10?'set complete  +25%':message,sharp?'#ffda89':'#8de4e4',1.75)
+      const club=fresh&&data.cup===1&&career.guided()&&gallery()<=2;
+      const receipt=club?message+'\nClub prints '+gallery()+'/2':fresh&&setCount(data.station)===10?'set complete  +25%':message;
+      show(receipt,sharp?'#ffda89':'#8de4e4',fresh&&!automatic?3:1.75);
+      if(fresh&&!automatic){
+        notice.print=id;
+        document.getElementById('receipt').textContent=drive.places[scene]+'. '+receipt
+      }
     }
     if(sharp&&!automatic)career.mark(1);
     save();return true

@@ -573,6 +573,17 @@ function toast(now,x,y,w){
       }else line(43,'Crew',pending,'nut',green)
     }else type(gains,x,top+23,14,gold,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
+  }else if(Trip.notice.print!=null&&menu==='home'&&w>=210&&y+52<hh-mb-90){
+    const id=Trip.notice.print,img=Trip.photo(id),width=min(292,w),left=x-width/2;
+    const top=y-10+(reduce?0:9*clamp((Trip.notice.until-now-2700)/300)**2);
+    const [pay,progress]=str.split('\n');
+    rect(left,top,width,58,'#140f20f7');
+    rect(left+5,top+4,82,50,white);
+    if(img)ui.drawImage(img,left+7,top+6,78,46);
+    else icon('camera',left+32,top+15,26,'#142124');
+    type(drive.places[id%10],left+94,top+6,13,white,width-100);
+    type(pay,left+94,top+23,13,Trip.notice.color,width-100);
+    type(progress||'Print earned',left+94,top+40,12,green,width-100)
   }else if(Trip.notice.diamonds){
     const size=reduce?20:20+6*sin(Math.PI*clamp((Trip.notice.until-now-3200)/800));
     rect(x-w/2,y-7,w,37,'#14132bef');
@@ -961,9 +972,10 @@ function home(now){
     if(key==='shot'){
       const aim=Trip.notice.camera;
       if(aim&&now<aim.until&&aim.id===10*d.station+drive.scene&&drive.weights[drive.scene]>=.8&&d.shot<=.01){
-        const edge=reduce?0:1+sin(now*.006);
-        rect(cx-14-edge,top-4-edge,28+2*edge,2,green);
-        rect(cx-14-edge,top+size+10+edge,28+2*edge,2,green)
+        const lift=reduce?0:2+2*sin(now*.006);
+        rect(x+2,y+1,w-4,h-2,'#142124');
+        rect(x+3,y+2,w-6,h-12,green);
+        icon('camera',cx-size/2,top-lift,size,'#142124')
       }
       const ty=top+size+5,band=Trip.band(),width=min(w-6,36),left=cx-width/2;
       rect(left,ty,width,3,'#635976');

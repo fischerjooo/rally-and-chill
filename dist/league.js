@@ -21,7 +21,7 @@ const League=(()=>{
     return Trip.career.tab(5)?Radio.tracks.findIndex((_,i)=>Trip.songPrice(i)<=Trip.data.wallet&&!Trip.ownsSong(i)):-1
   }
   function signature(){
-    const C=Trip.career,goal=page===6&&C.goal(),id=goal?.id;
+    const C=Trip.career,goal=page===6&&C.quest(),id=goal?.id;
     // The live menu may cross a price or payback threshold before review.
     const offer=(id==='skill'||id==='build'&&Trip.data.cup===1)&&C.pack();
     const f=offer&&C.clubForecast(offer);
@@ -307,7 +307,7 @@ const League=(()=>{
 
     }else if(page===6){
       // Keep the destination in view while the next action changes.
-      const g=C.goal(),[x,y,w,h]=slot(0,1);
+      const g=C.quest(),[x,y,w,h]=slot(0,1);
       const build=(g.id==='skill'||g.id==='build'&&d.cup===1)&&C.pack();
       const outlook=build&&C.clubForecast(build);
       const compare=outlook?.tuned&&outlook.gap>0&&!outlook.saveFirst;
@@ -395,7 +395,9 @@ const League=(()=>{
         action('setup','review tune',()=>open(8),true,['goal','skills',()=>g.run(visit),cyan,false,g.action],'Review tune-up');
         return
       }
-      const side=d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
+      const side=g.id==='print0'&&T.notice.camera?.first&&C.part(2)?
+        ['optionalCamera','Auto photos',()=>visit(0,2),cyan,false,'view dash cam']:
+        d.cup===8&&C.done()&&g.id!=='finish'?['podium','finish',()=>open(7),gold,false,'Career finish']:
         null;
       const recon=d.run===0&&d.cup===1&&!d.crate&&g.id!=='trips';
       const tip=recon?'Recon  •  '+timeText(Math.ceil(d.left))+'  •  2 bolts pending':receipt?T.notice.text:g.next;
