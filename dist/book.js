@@ -125,9 +125,12 @@ const Book=(()=>{
     const detail=flat?0:tab===7?C.has('ascend')?93:48:min(158,max(tab>=4&&tab<=6?66+Math.ceil(44/min(1,k)):tab===1&&portrait&&H>=480?106:93,h*.31));
     const mainW=flat?floor(w*.574):w;
     const mainH=flat?h:h-detail-9;
-    const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9;
+    // On stacked Career pages keep the action beside the objective and dock
+    // local navigation below both. Wide layouts use the left column.
+    const dock=tab===2&&!flat&&!League.reviewing()?44+(mainH<254?4:6):0;
+    const infoX=flat?x+pad+mainW+13:x+pad,infoY=flat?top:top+mainH+9-dock;
     const infoW=flat?w-mainW-13:w,infoH=flat?h:detail;
-    return {first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
+    return {dock,first,flat,portrait,W,H,x,y,X:x+pad,top,pad,w,h,mw:mainW,mh:mainH,head,nav,ix:infoX,iy:infoY,iw:infoW,ih:infoH}
   }
   function open(i=0,review=false,print=-1,report=null){
     // Full erase has its own confirmation even before Journey is available.
@@ -193,7 +196,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.target,Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   let pitButton, pitStatus;
@@ -248,7 +251,7 @@ const Book=(()=>{
       text(name,x+left,cy-7,w<170?12.5:14,white,w-left-6)
     }
     const carAction=Math.ceil(44/min(1,k));
-    const bh=tab===0||tab>=3&&tab<=6?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
+    const bh=tab===2&&ih>=103?44:tab===0||tab>=3&&tab<=6?carAction:tab===1&&L.portrait&&!flat&&ih>=106?46:min(43,max(36,ih*.31)),by=iy+ih-bh;
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
@@ -345,16 +348,20 @@ const Book=(()=>{
       const utility=i>=5,tw=utility?44:w/primary,th=utility?head:nav;
       const tx=utility?x+W-47-44*(available.length-index):X+tw*index,ty=utility?y:y+head;
       const on=hit('tab'+i,titles[i],[tx,ty,tw,th],()=>open(i));
-      if(on||i===tab)box(tx,ty,tw-2,th,i===tab?'#372f4e':'#483956');
-      if(i===tab)box(tx,ty+th-3,tw-2,3,color);
+      if(on||i===tab&&tab!==2)box(tx,ty,tw-2,th,i===tab?'#372f4e':'#483956');
+      if(i===tab&&tab!==2)box(tx,ty+th-3,tw-2,3,color);
       if(!draw&&i===tab)buttons.at(-1).setAttribute('aria-current','page');
       const side=min(20,th-25),center=tx+tw/2-1;
       const ink=i===tab?color:on?white:'#c7c0d8';
-      const count=i===1?free:0,raise=i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
+      const count=i===1?free:0,raise=tab!==2&&i===focus&&!reduce&&performance.now()<attention?3*sin(5*performance.now()/1000):0;
       pic(names[i],center-side/2-(count?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
       if(count){
         text(T.fmt(count),center+4,ty+8,12,i===1?lavender:cyan,tw/2-6);
         if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points')
+      }
+      if(tab===2&&i===3){
+        if(d.crate)pic('nut',center+10,ty+5,12,green);
+        if(!draw)buttons.at(-1).setAttribute('aria-description',d.crate?T.fmt(d.crate)+' bolts ready to collect':d.run>=0?'Trip underway':'Send a trip for bolts and CR')
       }
       text(tw>=70?titles[i]:shortTabs[i],center,ty+th-16,tw<=44?11:12,ink,tw-6,.5)
     }

@@ -22,7 +22,7 @@ const League=(()=>{
   }
   function signature(){
     const C=Trip.career,goal=page===6&&C.goal(),id=goal?.id;
-    return [page,goal?.action,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&[0,1,2].some(Trip.claimable),Trip.data.cut].join('.')
+    return [page,goal?.action,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),page===2&&missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),id==='skill'&&!!C.pack(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false){
@@ -66,15 +66,16 @@ const League=(()=>{
       b(hub-1,11,3,3,trim);b(hub,12,1,1,glass)
     }
   }
+  const reviewing=()=>page===5||page>=9;
   function draw(layout,tools){
     const {X,top,mw,mh,ix,iw}=layout;
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
-    const review=page===5||page>=9;
-    const strip=mh>=176?44:min(44,max(34,mh*.16)),offset=review?0:strip+gap;
+    const review=reviewing();
+    const strip=44,offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,0,mh-offset);
     const rewards=C.rewards();
-    const lights=[rewards.jobs,rewards.kits,T.eligible(),T.canPrestige()||d.medals];
+    const lights=[rewards.jobs,rewards.kits,T.eligible()];
     const accents=[gold,cyan,green,lavender];
     const medals=n=>n+(n===1?' Diamond':' Diamonds');
     // Pixel-cut reflections echo the mountain silhouette in the rear window.
@@ -178,6 +179,7 @@ const League=(()=>{
     const featured=L.featured();
     const sponsor=featured<0?'':L.sponsor()?'sponsor clear  +2 Diamonds':
       S.names[featured]+'  '+d.finishes[featured]+'/2 clears  •  +2 Diamonds';
+    const payout=()=> '+'+T.fmt(T.quoteAll())+' CR  +'+T.fmt(rewards.bolts)+(rewards.bolts===1?' bolt':' bolts')+(rewards.kits?'  +'+rewards.kits+(rewards.kits===1?' kit':' kits'):'');
     const nav=['Tasks','Rally stages','Milestones','New Game+'];
     const visible=[6,0,2,1,3].filter(i=>i===6||C.has(['jobs','stages','cups','ascend'][i]));
     // Keep the same three career destinations under the thumb. Give
@@ -186,7 +188,7 @@ const League=(()=>{
     const tw=(mw+3)/visible.reduce((sum,i)=>sum+weights[i],0);
     let left=X;
     if(!review)for(const i of visible){
-      const target=[left,top+mh-strip,tw*weights[i]-3,strip],active=i===(page>=6?6:min(page,3));
+      const target=[left,layout.dock?layout.iy+layout.ih+gap:top+mh-strip,tw*weights[i]-3,strip],active=i===(page>=6?6:min(page,3));
       left+=tw*weights[i];
       tile(target,'league'+i,nav[i]||'Quests',()=>open(i),false,gold,active?'#362945':'#1c1a31');
       text(i===1?'Stages':i===3?'NG+':nav[i]||'Quests',left-tw*weights[i]/2-1,target[1]+strip/2-6,13,active?gold:muted,target[2]-5,.5);
@@ -197,7 +199,6 @@ const League=(()=>{
         link.setAttribute('aria-description',(['Repeat for credits and bolts','Complete driving challenges','Cups won and next entry requirements','Preview your next season'][i]||'Follow the next career objective'))
       }
       if(!active&&lights[i])box(target[0]+target[2]-7,target[1]+2,4,4,accents[i]);
-      if(!active&&i===3)box(target[0],target[1]+strip-2,target[2]*clamp(d.cup/T.requiredCups()),2,lavender)
     }
     const elapsed=reduce?2:max(0,(performance.now()-entered)/1000);
     // Primary actions live on the right. Reviews move the irreversible
@@ -241,6 +242,7 @@ const League=(()=>{
       // A completed tour stays complete. Both offers open a preview before any spend.
       const [x,y,w,h]=slot(0,1),row=min(60,max(44,h*.37));
       const pending=S.pending(),proto=d.season===3,track=!L.sponsor();
+      const previewLabel=proto?'Proto  •  '+L.traits[4]+' >':'Preview reset >';
       const ready=pending>=0,more=L.extra()<3;
       if(ready){
         const amount=T.fmt(S.reward(pending))+' CR + '+S.bolts[pending]+' bolts + 1 kit';
@@ -258,7 +260,7 @@ const League=(()=>{
         tile(R,id,name,fn,false,cyan,'#1c1a31');
         text(label,R[0]+R[2]/2,R[1]+R[3]/2-6,13,white,R[2]-6,.5)
       };
-      if(!ready)secondary('again',proto?'View Proto':'Ascend >',proto?'Preview Proto':'View seasons',[x,y+h-row,w,row],()=>open(3));
+      if(!ready)secondary('again',previewLabel,proto?'Preview Proto':'View seasons',[x,y+h-row,w,row],()=>open(3));
       const sponsorBox=[ix+history+gap,by,iw-history-gap,bh];
       const stageAction=()=>{
         if(star>=0)return visit(4,star);
@@ -280,7 +282,7 @@ const League=(()=>{
       if(ready){
         const height=by-layout.iy-4;
         tile([ix,layout.iy,iw,height],'again',proto?'Preview Proto':'View seasons',()=>open(3),false,cyan,'#1c1a31');
-        text(proto?'Preview Proto >':'View ascension >',ix+iw/2,layout.iy+height*.27-6,13,white,iw-12,.5);
+        text(previewLabel,ix+iw/2,layout.iy+height*.27-6,13,white,iw-12,.5);
         text('+'+medals(L.award())+' on reset',ix+iw/2,layout.iy+height*.72-6,12,cyan,iw-12,.5)
       }
       else if(receipt)showStage();
@@ -295,7 +297,7 @@ const League=(()=>{
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
       if(!tools.draw){
         const preview=buttons.find(b=>b.padBox.id==='again'),describe=()=>preview.setAttribute('aria-description',
-          medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
+          (proto?'Proto: '+L.traits[4]+'. ':'')+medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
       secondary('goal','Finish','view finish',[ix,by,history,bh],()=>open(7));
@@ -319,7 +321,7 @@ const League=(()=>{
       box(x,base,w,space,low);
       const size=min(18,space*.26);
       if(bank||received){
-        const amounts=bank?'+'+T.fmt(T.quoteAll())+' CR   +'+T.fmt(rewards.bolts)+' bolts'+(rewards.kits?'   +'+rewards.kits+(rewards.kits===1?' kit':' kits'):''):banked.amounts;
+        const amounts=bank?payout():banked.amounts;
         const left=max(0,fee-held-(bank?rewards.bolts:0));
         const line=bank?rewards.list:'Added to your balance';
         const outcome=!cup?'All cups won':left?(bank?'After collection  •  ':'')+left+' more bolts for '+cup:'Bolt fee covered'+(bank?' after collection':'');
@@ -436,37 +438,62 @@ const League=(()=>{
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build');
       if(!tools.draw)buttons.at(-1).returnTo='setup'
     }else if(page===0){
+      const paid=banked?.until===T.notice.until&&performance.now()<T.notice.until;
+      const collect=fn=>{
+        if(fn())banked={until:T.notice.until,at:performance.now()}
+      };
       const jobs=[0,1,2].filter(i=>C.has(['jobs','photo','boost'][i]));
       for(const [j,i] of jobs.entries()){
         const R=slot(j,jobs.length),[u,v,a,b]=R,done=T.claimable(i),num=T.goal(i);
         const amount=i?floor(min(num,d.progress[i])):(floor(min(num,d.progress[i])*100)/100).toFixed(2);
         const name=['distance','postcards','boost'][i];
-        tile(R,'job'+i,'Claim '+name,()=>T.claim(i),done,gold);
-        const split=a*.63;
+        tile(R,'job'+i,'Claim '+name,()=>collect(()=>T.claim(i)),done,gold);
+        const split=a*.56;
+        if(done)pic('check',u+split-19,v+b*.18,13,green);
+        if(!tools.draw){
+          const link=buttons.at(-1);
+          link.setAttribute('aria-disabled',!done);
+          link.setAttribute('aria-description',(done?'Ready. ':'')+T.fmt(T.reward(i))+' CR and 1 bolt')
+        }
         text(name,u+12,v+b*.17,min(15,b*.25),white,split-14);
         text(amount+' / '+num+(i?'':' km'),u+12,v+b*.54,min(13,b*.23),muted,split-14);
-        text(done?'claim':'+'+T.fmt(T.reward(i))+' CR',u+a-11,v+b*.17,min(14,b*.24),done?green:gold,a*.36,1);
+        text('+'+T.fmt(T.reward(i))+' CR',u+a-11,v+b*.17,min(14,b*.24),done?green:gold,a*.42,1);
         text('+1 bolt',u+a-11,v+b*.54,min(12,b*.22),muted,a*.35,1);
         bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
       if(!C.has('boost')){
-        desc('Repeat for CR + bolts',T.claimable(0)?'tap distance for +1 bolt':d.bolts?'save bolts for Rookie':'drive to earn');
+        if(paid)desc(T.notice.text,T.notice.reward?.tip||'Added to your balance','',green);
+        else desc('Repeat for CR + bolts',T.claimable(0)?'tap distance for +1 bolt':d.bolts?'save bolts for Rookie':'drive to earn');
         return
       }
       const ready=d.charge>=100&&d.boost<=0&&!drive.pause;
-      const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+T.jobsDone()%3+'/3 skill':'');
+      const skill=T.jobsDone()%3+'/3 to '+(T.skillTotal()>=T.skillCapacity?'Veteran':'Skill star');
+      const balance=T.fmt(d.bolts)+' bolts'+(C.has('skills')?'  •  '+skill:'');
       const repeat='Repeat for CR + bolts';
       if(C.stages()){
-        const list=rewards.list;
-        const cell=(iw-2*gap)/3;
-        desc(repeat,list||balance);
-        press('hint','goal',()=>open(6),[ix,by,cell,bh],cyan,false,'Next goal');
-        press('all',list.length?(cell<86?'all':'collect all'):'none',()=>T.collectAll(),[ix+cell+gap,by,cell,bh],list.length?gold:muted,!!list.length,'Collect all');
-        if(!tools.draw&&!list.length)buttons.at(-1).setAttribute('aria-disabled','true');
-        press('boost',d.boost?Math.ceil(d.boost)+'s':ready?'boost':floor(d.charge)+'%',()=>T.boost(),[ix+2*(cell+gap),by,cell,bh],ready?green:muted,ready,'Boost');
+        const charge=d.boost?'Boost '+Math.ceil(d.boost)+'s':ready?'Boost':'Boost '+floor(d.charge)+'%';
+        if(rewards.total){
+          const amount=payout();
+          desc(paid?'Collected  '+T.notice.text:rewards.list,paid?'Ready  '+amount:amount,'',green);
+          action('all',rewards.total===1?'Collect':'Collect all',()=>collect(T.collectAll),true,
+            ['boost',charge,()=>T.boost(),ready?green:muted,false,'Boost'],'Collect all');
+          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',rewards.list+'. '+amount)
+        }else{
+          const crew=C.tab(3),away=d.run>=0;
+          if(paid){
+            const t=reduce?1:clamp((performance.now()-banked.at)/450);
+            desc('Collected  '+T.notice.text,T.notice.reward?.tip||balance,'',green);
+            box(ix,by-5,iw*smooth(t),2,green)
+          }else desc(balance,crew?(away?'Crew trip underway':'Send Crew for bolts'):repeat);
+          if(crew)action('trip',away?'View trip >':'Crew trips >',()=>visit(3),!ready,
+            ['boost',charge,()=>T.boost(),ready?green:muted,ready,'Boost'],'View crew');
+          else action('boost',charge,()=>T.boost(),ready,null,'Boost')
+        }
+        if(!tools.draw)buttons.find(b=>b.padBox.id==='boost').setAttribute('aria-disabled',!ready);
         return
       }
-      desc(repeat,C.has('skills')?T.jobsDone()%3+'/3 tasks toward a Skill star':'Save bolts for '+T.series[d.cup]+' Cup');
+      if(paid)desc(T.notice.text,T.notice.reward?.tip||balance,'',green);
+      else desc(repeat,C.has('skills')?T.jobsDone()%3+'/3 tasks toward a Skill star':'Save bolts for '+T.series[d.cup]+' Cup');
       action('boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready,null,'Boost')
     }else if(page===1){
       for(let i=0;i<S.names.length;i++){
@@ -651,5 +678,5 @@ const League=(()=>{
       },leave,'Erase all progression','Cancel erase')
     }
   }
-  return {draw,open,signature,received:()=>page===6&&banked?.amounts===Trip.notice.text,title:()=>titles[page]};
+  return {draw,open,reviewing,signature,received:()=>page===6&&banked?.amounts===Trip.notice.text||page===0&&banked?.until===Trip.notice.until,title:()=>titles[page]};
 })();
