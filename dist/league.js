@@ -21,7 +21,7 @@ const League=(()=>{
     // The live menu may cross a price or payback threshold before review.
     const offer=goal?.offer;
     const f=offer&&C.clubForecast(offer);
-    return [page,!!delivered(),goal?.action,!!goal?.repair,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),C.has('rally'),page===2&&C.missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
+    return [page,!!delivered(),goal?.action,!!goal?.repair,goal?.print,id==='plus'&&goal.next,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),C.has('rally'),page===2&&C.missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false,scene=drive.scene){
@@ -359,6 +359,7 @@ const League=(()=>{
       }
       const gapToCup=C.missing(target);
       const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(Math.ceil(target[gapToCup][2]-target[gapToCup][1]))+' more '+target[gapToCup][0];
+      const help=next&&g.next,review=()=>T.fuelFactor()<1?Pit.open():visit(0,0);
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
         const line=bank?rewards.list:banked.stars||'Added to your balance';
@@ -374,7 +375,7 @@ const League=(()=>{
           action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
         }else{
-          action('goal',details,()=>open(2),true,null,details);
+          action('goal',help||details,help?review:()=>open(2),true,null,help||details);
           if(!tools.draw)buttons.at(-1).setAttribute('aria-description',need)
         }
         return
@@ -383,10 +384,11 @@ const League=(()=>{
         const car=L.models[d.season+1]||'NG+';
         text(cup?'After '+cup+'  •  '+medals(L.award()+g.extra):'All cups won',x+10,base+space*.1,size,green,w-20);
         bar(x+10,y+h-6,w-20,g.have/g.need,cyan);
-        text(need,x+10,base+space*.54,13,white,w-20);
+        const photo=g.print>=0,road=g.print%10,fm=floor(g.print/10);
+        text(photo?drive.places[road]+'  •  '+T.stations[fm]:need,x+10,base+space*.54,13,white,w-20);
         desc('Now  •  '+car+' +'+medals(L.award()),'Ascend resets '+T.credits()+' CR','',lavender);
-        const link=g.repair?'Repair • cut 20%':details;
-        pair('continue',link,link,g.repair?()=>Pit.open(Service.recommend()):()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
+        const link=help?help:photo?'Drive for print':g.repair?'Repair • cut 20%':details;
+        pair('continue',link,link,help?review:photo?()=>{if(T.frameShot(road,fm))go()}:g.repair?()=>Pit.open(Service.recommend()):()=>open(2),'goal','Preview NG+','ascension',()=>open(3),lavender);
         return
       }
       if(compare){
@@ -631,13 +633,8 @@ const League=(()=>{
         if(need===3)step=d.crate&&C.tab(3)?['View cargo',()=>visit(3),'View crew cargo']:['View tasks',()=>open(0),'View bolt tasks'];
         if(need===2&&C.tab(3))step=['View crew',()=>visit(3),'View crew trips'];
         if(need===1&&C.tab(6)){
-          const current=d.station*10;
-          const pair=d.cards.findIndex((_,i)=>{
-            const id=(i+current)%d.cards.length;
-            return !d.cards[id]&&C.scene(id%10)&&(C.tab(4)||id%10===drive.scene)&&
-              (floor(id/10)===d.station||C.tab(4)&&C.tab(5)&&C.station(floor(id/10)))
-          });
-          if(pair>=0)step=['Find print',()=>visit(6,(pair+current)%d.cards.length),'Find missing print']
+          const pair=C.nextPrint();
+          if(pair>=0)step=['Find print',()=>visit(6,pair),'Find missing print']
         }
         if(step)action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2]);
         else action('cup','Entry locked',()=>{},false,null,'Buy cup')

@@ -600,8 +600,42 @@ test('one return route banks the exact batch once and shifts the focus from cove
     assert.deepEqual([d.wallet,d.bolts,d.crate,a.Service.state.kits],[wallet,7,4,kits]);
     a.button('Collect all').click();collect.click();
     assert.deepEqual([d.wallet,d.bolts,d.crate,a.Service.state.kits],[wallet+quote,7+reward.bolts,0,kits+1]);
-    assert.equal(a.button('sport requirements')['aria-description'],t.fmt(Math.ceil(300000-d.wallet))+' more CR');
+    const review=a.button('Review engine');
+    assert.equal(review['aria-description'],t.fmt(Math.ceil(300000-d.wallet))+' more CR');
     const saved=a.reload().Trip.data;
-    assert.deepEqual([saved.wallet,saved.bolts,saved.crate],[wallet+quote,d.bolts,0])
+    assert.deepEqual([saved.wallet,saved.bolts,saved.crate],[wallet+quote,d.bolts,0]);
+    a.wait(1);review.click();assert.equal(d.wallet,wallet+quote);assert.equal(d.cup,3)
   }
+});
+
+test('a returning Sport driver can recover first and review a worthwhile engine without spending',()=>{
+  const a=game({unlocked:true,data:{cup:3,km:120,earned:1e6,wallet:1650,bolts:7,crate:4,haul:120,stageProgress:[4],progress:[12],fuel:1,level:[2]}});
+  const t=a.Trip,d=t.data;
+  a.placeButtons();a.button('Open quests').click();a.button('Collect all').click();
+  const cash=d.wallet;
+  a.wait(1);a.button('Refuel free').click();a.button('Refuel').click();
+  assert.equal(t.fuelFactor(),1);assert.equal(d.wallet,cash);
+  assert.equal(t.career.quest().next,'Review engine');
+  d.wallet=299999;assert.equal(t.career.quest().next,'');
+  assert.equal(t.data.cup,3)
+});
+
+test('Rookie task has one collection route even during an unlock',()=>{
+  const g=game({data:{km:5,earned:400,wallet:310,level:[1],progress:[5],jobs:[1],bolts:1}});
+  g.placeButtons();assert.equal(g.Trip.career.quest().action,'claim task');
+  assert.throws(()=>g.button('Review task rewards'));
+  g.button('Open quests').click();g.button('claim task').click();assert.equal(g.Trip.data.bolts,2)
+});
+
+test('the Pro quest offers another station without claiming a print or changing the dial on preview',()=>{
+  const g=game({unlocked:true,data:{cup:4,passKm:0,passExplore:0,full:true,won:false,km:122,explored:86,earned:2500000,wallet:1500000,bolts:20,trips:4,cards:Array(10).fill(1),level:[4,1],jobs:[2]}});
+  const t=g.Trip,d=t.data;
+  g.placeButtons();g.button('Open quests').click();
+  const pair=t.career.quest().print;
+  assert.equal(pair,10);assert.equal(d.station,0);assert.equal(d.pin,-1);
+  g.button('Drive for print').click();
+  assert.equal(d.pin,0);assert.equal(d.station,1);assert.equal(t.gallery(),10);
+  g.play(6,10);assert(t.snap());t.photograph();assert(!t.snap());
+  assert.equal(t.gallery(),11);assert.notEqual(t.career.quest().print,pair);
+  assert.equal(g.reload().Trip.gallery(),11);assert.equal(d.bolts,20);assert.equal(d.cup,4);
 });

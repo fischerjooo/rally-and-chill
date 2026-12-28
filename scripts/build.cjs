@@ -144,9 +144,9 @@ function build(out = '_site', env = process.env) {
     if(result.error)throw result.error;
     fs.writeFileSync(path.join(out,name),result.code);
   }
-  for(const file of ['radio.js','pwa.js'])minify(file,fs.readFileSync(path.join(out,file),'utf8'));
+  minify('pwa.js',fs.readFileSync(path.join(out,'pwa.js'),'utf8'));
   bundle('touring.js',
-    ['type.js','motor.js','soft.js','inside.js','celica.js'],
+    ['radio.js','type.js','motor.js','soft.js','inside.js','celica.js'],
     ['botany.js','route.js','terrain.js','skyline.js','cockpit.js','drive.js'],
     ['season.js','career.js','journey.js','service.js','bay.js','wheelbay.js','pit.js']);
   bundle('interface.js',['special.js','rally.js','rally-ui.js','league.js','book.js','gamepad.js','guide.js','hud.js']);
