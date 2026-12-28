@@ -355,6 +355,13 @@ function createCareer(d,saveChange){
     if(d.crate&&(d.trips<trips||d.bolts<fee||d.wallet<price))
       return item('collect','crew returned',d.crate,d.crate,'bolts','+'+t.fmt(d.haul)+' CR in the crate',
         teaser,'collect crate',()=>t.collect(),'collect crate');
+    if(clubPrints&&d.trips<trips&&d.run<0&&has('crew')&&d.season<2){
+      const time=Math.ceil(t.journeyTime(0)),left=fee-d.bolts-t.bolts[0];
+      return item('send','Club entry fee',d.bolts,fee,'bolts held',
+        'Recon  '+(time%60?time+'s':time/60+' min')+'  •  +'+t.bolts[0]+' bolts + CR',
+        left>0?([0,1,2].some(t.claimable)?'Task ready  •  +1 bolt':'Tasks earn the last bolt'):'Crew works while away',
+        'send recon',()=>t.send(0),'send crew')
+    }
     // A returning crew can cover a missing bolt even after the trip quota.
     if(d.newRun&&d.trips>=trips&&d.bolts<fee&&d.run<0&&has('crew')&&d.season<2&&![0,1,2].some(t.claimable))
       return item('send','fund '+cup,d.bolts,fee,'bolts held','Recon  •  2 bolts and CR','Or wait for a task','send recon',()=>t.send(0),'send crew');

@@ -1081,3 +1081,22 @@ test('the Club print stays visible before a song and neither reward repeats',()=
   t.save();const r=g.reload().Trip;
   assert.equal(r.gallery(),2);assert(r.ownsSong(9));assert.equal(r.data.progress[1],1)
 });
+
+test('first Recon quotes real duration, holds no pending funds and survives an away return',()=>{
+  const g=game({data:{km:9.2,explored:9.2,cup:1,cards:[1,1],level:[1],earned:1400,jobs:[1],progress:[8]}});
+  const t=g.Trip,d=t.data,goal=t.career.quest;
+  assert.equal(goal().have,0);assert.equal(goal().need,3);
+  assert.match(goal().hint,/2 min.*2 bolts/);
+  assert.match(goal().next,/Task ready.*1 bolt/);
+  d.tree[5]=1;assert.match(goal().hint,/108s/);d.tree[5]=0;
+  const storage=g.window.localStorage,write=storage.setItem;
+  storage.setItem=()=>{throw Error('full')};
+  assert(!goal().run());assert.equal(d.run,-1);assert.equal(d.left,0);
+  storage.setItem=write;
+  assert(goal().run());assert.equal(d.left,120);assert(!t.send(0));
+  assert.equal(d.bolts,0);assert.equal(goal().action,'claim task');
+  assert(t.claim(0));assert.equal(goal().have,1);
+  const h=g.reload(180),r=h.Trip;
+  assert.equal(r.data.bolts,1);assert.equal(r.data.crate,2);
+  assert(r.collect());assert(!r.collect());assert.equal(h.reload().Trip.data.bolts,3)
+});
