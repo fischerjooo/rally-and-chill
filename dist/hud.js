@@ -480,22 +480,23 @@ function money(r,y,maxW,mini=false,heading){
   const pulse=reduce?0:sin(Math.PI*clamp((max(flash,Trip.notice.scenic||0)-performance.now())/720));
   if(!mini){
     rect(r-maxW-5,y-5,maxW+10,h+26,'#100c22df');
-    rect(r-maxW-5,y-5,3,h+26,gold)
+    rect(r-maxW-5,y-5,maxW+10,2,gold)
   }
-  if(pulse)rect(r-maxW,y+h+1,maxW*pulse,2,cyan);
+  if(pulse)rect(r-maxW,y+h+2,maxW*pulse,2,cyan);
   const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
   const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(unlocked?held(pts,'skill point')+' (Skill stars)':'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
   if(mini&&button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
+  if(bolts)rect(divide+1,y-2,boltW+2,h+4,'#143a50');
   type(cash,divide,y,h,gold,maxW-boltW,1);
   if(bolts){
     icon('nut',divide+4,y,h,cyan);
     type(n,r,y,h,cyan,boltW-h-6,1)
   }
   const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&League.title()==='milestones'&&d.cup;
-  const detail=parts?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 Cups won':velocity;
+  const detail=parts&&kits?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 Cups won':velocity;
   type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,cups?maxW:heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
   if(mini&&cups)return;
-  if(mini)return type(heading||'',r-maxW,ty,12,lavender,maxW*.48);
+  if(mini)return heading&&!['garage','skills','quests'].includes(heading)&&type(heading,r-maxW,ty,12,lavender,maxW*.48);
   if(unlocked){
     const lift=sin(Math.PI*clamp((skillFlash-performance.now())/900))*3;
     icon('skills',r-maxW-lift,ty-lift,13+2*lift,lavender);
@@ -514,21 +515,18 @@ function money(r,y,maxW,mini=false,heading){
   nameJourney(button,goal);
   const spoken=summary+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
-  rect(x,top,w,48,goal.id==='bank'?'#104244':'#100c22ec');
-  const accent=w>190?40:0;
+  rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
   const age=performance.now()-questAt;
   if(goal.fund&&age>8000){title=Trip.series[d.cup]+' tune';prize=goal.fund}
   const size=w<155?13:17,beat=(goal.ready||goal.checkpoint)&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
-  if(accent){
-    rect(x+3,top+3,36,38,'#302039');
-    icon(Guide.symbol(goal.id),x+9-beat/2,top+10-beat/2,24+beat,tint)
-  }
-  if(!accent)icon(Guide.symbol(goal.id),x+4-beat/2,top+6-beat/2,size+beat,tint);
-  const lead=accent?46:size+8;
-  type(title+' >',x+lead,top+7,accent?16:14,tint,w-lead-4);
-  type(prize,x+accent+5,top+26,13,white,w-accent-10);
+  const side=w<154?0:34;
+  if(side)rect(x+3,top+3,side,38,goal.ready?'#104244':'#313856');
+  if(side)icon(Guide.symbol(goal.id),x+3+side*.15-beat/2,top+22-side*.35-beat/2,side*.7+beat,tint);
+  const lead=side+5;
+  type(title,x+lead,top+7,size,tint,w-lead-4);
+  type(prize,x+lead,top+26,13,white,w-lead-4);
   rect(x,top+45,w,3,'#544960');
   const fill=w*clamp(goal.ratio);
   rect(x,top+45,fill,3,tint);

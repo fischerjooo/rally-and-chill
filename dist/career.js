@@ -321,7 +321,7 @@ function createCareer(d,saveChange){
         '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
     }
     if(t.canPrestige()&&(!d.early||i===8)){
-      const [unit,have,need]=target[missing(target)]||['',1,1];
+      const [unit,have,need]=i<8&&target[missing(target)]||['',1,1];
       const g=item('plus',seriesName(),have,need,unit,'','','ascension',(_,open)=>open(3));
       if(unit==='unique prints')g.print=nextPrint();
       if(unit==='CR')g.next=t.fuelFactor()<1?'Refuel free':engineWorthIt(need)?'Review engine':'';
@@ -531,7 +531,7 @@ function createCareer(d,saveChange){
       collect:['Collect cargo','+'+fmt(d.crate)+' bolts'],send:['Send Recon','+2 bolts • '+cup],
       bolts:[progress+' bolts',cup+' • view tasks'],save:[cup+' fund',progress+' CR'],
       build:['Review build',g.hint.split('•').pop().trim()],drive:[cup+' • '+Math.floor(g.have)+'/'+g.need+' km',g.action==='open pit'?'Repair > '+t.dec(g.need*.8)+' km':'Cup • '+cupGain()+' CR'],
-      plus:[cup+' '+(g.have>=g.need?'ready':fmt(Math.ceil(g.need-g.have))+' '+g.unit+' left'),g.next||(g.repair?'Repair • cut 20%':g.extra?'+'+g.extra+' Diamond'+(g.extra>1?'s':'')+' if won':'Ascend')]
+      plus:[cup+' '+(g.have>=g.need?'ready':progress+' '+g.unit),g.next||(g.repair?'Repair • cut 20%':g.extra?'+'+g.extra+' Diamond'+(g.extra>1?'s':'')+' if won':'Ascend')]
     })[id]||[g.label,g.hint]
   }
   function canFollowTest(){
