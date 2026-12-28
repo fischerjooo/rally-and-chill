@@ -538,7 +538,7 @@ const Book=(()=>{
       const preview=saving?T.consumption(l+1)+' L/100km':stepUp?(stepUp.level===l+1?'':'At L'+stepUp.level+' ')+'+'+stepUp.gain+' km/h':'';
       const payback=T.payback(j);
       const advice=club==='save'?saveClub:club&&!saving&&stepUp?.level!==l+1?'pays in '+payback:'';
-      const hint=auto&&full?'Turn one off or add':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
+      const hint=auto&&on?'Affordable • 3s':auto&&full?'Turn one off or add':calls?'CR + charge':maxed&&j===0&&pit?T.consumption()+' L/100km':fresh&&T.fitted.speed?'+'+T.fitted.speed+' km/h':evolved?(maxed?'mastered':T.parts[j]+' up'):fresh?'fitted L'+l:advice||preview|| (payback?'pays in '+payback:next?T.parts[j]+' L'+next:'fully fitted');
       if(!failed&&!calls&&!club&&!preview&&(next||fresh))pic(evolved?'star':fresh?'check':'next',ix+iw*.49,line,11,fresh?shade:goal);
       if(!failed)text(hint,ix+iw,line,space>58?13:12,fresh?shade:goal,iw*.46,1);
       const split=auto&&paint?altW/2:altW;
@@ -548,7 +548,7 @@ const Book=(()=>{
         if(!draw){
           const btn=buttons.at(-1);
           if(!full)btn.setAttribute('aria-pressed',on);
-          btn.setAttribute('aria-description',used+' of '+slots+' Auto slots. '+(full?'Turn off another part or train Mechanic.':'Auto spends CR every 3 seconds.'))
+          btn.setAttribute('aria-description',used+' of '+slots+' Auto slots. '+(full?'Turn off another part or train Mechanic.':'Every 3 seconds Auto spends CR on the next affordable part.'))
         }
       }
       if(show){
