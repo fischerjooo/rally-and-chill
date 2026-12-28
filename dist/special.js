@@ -217,8 +217,10 @@ const Special=(()=>{
       const split=length*(s.gate+1)/3;
       if(s.gate<2&&s.distance>=split){
         const lateral=(x+(s.x-x)*(split-old)/(s.distance-old))*side(s.i,++s.gate);
+        (s.splits??=[]).push(s.time-s.hits);
         s.hit=onGold(lateral);
         s.miss=s.hit?0:(lateral<zone.inner?-1:1)*side(s.i,s.gate);
+        if(s.miss&&!s.wide)s.wide=s.gate*s.miss;
         if(s.hit)s.marks++
       }
       // Resolve the swept centre at the obstacle, once, at any frame
@@ -232,6 +234,7 @@ const Special=(()=>{
         const crossing=d>old?x+(s.x-x)*(d-old)/(s.distance-old):x;
         if(d>old&&unsafe(obstacle,crossing,u)){
           hit=true;
+          if(!obstacle.speed)s.strike ||= -1-s.gate;
           s.impact=.65;
           const hard=type==='rock',soft=type==='hole'||type==='bump';
           // Suspension cushions potholes and bumps. It cannot save the
@@ -245,6 +248,7 @@ const Special=(()=>{
       const offset=Math.abs(s.x),width=edge(s.i,s.distance);
       if(!s.off&&offset>width)s.off=hit=true;
       if(hit){
+        s.strike ||= s.gate+1;
         s.hits++;
         s.penalty+=1;
         s.time=Math.min(limit,s.time+1)

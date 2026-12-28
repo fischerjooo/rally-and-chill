@@ -2831,3 +2831,11 @@ Show current and next Rally grip up to level six. Under load, highlight the tyre
 Chromium 320 reduced motion, 390, 568 landscape and 1280 keyboard. First Pine Bend record 46.558s and 2/2, one kit spent, then 33.192s and 1/2 using a different throttle and steering policy. This is not a tyre speed gain. Older 41s PBs had unknown gates. Repeat practice gave zero CR, kits and bolts and the faster record persisted. Controlled analog simulation with the same policy on twelve courses matched S161 lap times at printed precision. Level 0/1/6 hit 23/24/24 gates out of 24, all twelve finishes each. No physical-device, human learning or speech claim.
 
 Candidate 162/286. Existing minifier also handles PWA and worker after inventory replacement. Verify exact PR, offline upgrade, main and Pages, then look at actionable time loss at the two intermediate gates without inventing earlier splits.
+
+### S163 · One correction on the next lap
+
+On Pine Bend a 46.558s 2/2 lap followed by 33.192s 1/2 earned a time star but gave no direction for the missed gate. Replace generic result guidance with one correction. First impact or excursion flags its section, otherwise the first missed gate gives a steering correction. Clean accurate finishes can target the largest moving-time regression of at least 0.1s versus the preceding completed lap on this course in memory. Sample at the physics gate crossings, exclude one second per penalty and leave old saves untouched. Official elapsed time still includes penalties. Keep reward and unlock priority. Offer free retry when neither a next course nor a kit action occupies that space.
+
+Chromium trials with disposable first-record and legacy careers, accelerated steering, 320 reduced motion, 390, 568 landscape and 1280. Different throttle policies, no causal speed claim. Check paid prize, tyre fit, second gate left correction, free retry, retirement, reload. No changes to payouts. Use existing minifier constant and syntax simplifications under the same 200 KiB ceiling.
+
+Independent S162 fresh and ten-minute return sample 8.2/10 for idle journey. Physical phones, spoken feedback and human comprehension unverified. Candidate 163/288. Next unify competing Crew cargo and combined collection paths, then surface the actual missing Cup requirement.
