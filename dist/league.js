@@ -368,25 +368,25 @@ const League=(()=>{
         return
       }
       if(compare){
-        const {rate,torque,net}=outlook,baseCR=Math.round(rate*60);
-        const lines=[['No spend',baseCR,white]];
-        if(torque)lines.push(['Torque  1 star',Math.round(torque*60),lavender]);
-        lines.push(['Tune  '+build.price+' CR',net,cyan]);
+        const {rate,torque,gap,tuned}=outlook,cruiseSeconds=gap/rate;
+        const lines=[['No spend',cruiseSeconds,white,Math.round(rate*60)]];
+        if(torque)lines.push(['Torque  1 star',gap/torque,lavender,Math.round(torque*60)]);
+        lines.push(['Tune  '+build.price+' CR',(gap+build.price)/tuned,cyan,outlook.net]);
         const heading=min(21,space*.22),step=(space-heading)/lines.length,peak=max(1,...lines.map(row=>row[1]));
-        text('Net CR in 1 min at cruise',x+8,base+3,min(13,heading*.7),gold,w-16);
+        text('Est. time to Club at cruise',x+8,base+3,min(13,heading*.7),gold,w-16);
         const reveal=reduce?1:smooth(min(1,elapsed*2.8));
-        const amount=n=>(n>0?'+':'')+n+' CR';
+        const amount=n=>Math.ceil(n/60)+' min';
         lines.forEach(([label,value,tint],i)=>{
           const v=base+heading+i*step,font=min(14,step*.54);
           text(label,x+8,v+step*.35-font/2,font,tint,w*.56);
           text(amount(value),x+w-8,v+step*.35-font/2,font,tint,w*.36,1);
           bar(x+8,v+step-5,w-16,clamp(value/peak)*reveal,tint)
         });
-        desc('Tune pays back in '+Math.ceil(outlook.payback)+'s',torque?'Torque stacks  •  fixed this run':'Tune cost included','',cyan);
+        desc('Tune pays back in '+Math.ceil(outlook.payback)+'s',torque?'Torque stacks with tuning':'Tune cost included','',cyan);
         const side=torque?['goal','Torque >',()=>visit(1,0),lavender,false,'view skills']:null;
         action('setup','Review tune',()=>open(8),true,side,g.id==='skill'?'Review tune-up':g.action);
         {
-          const note='Club fund. Estimated net CR in one minute at cruise including tune cost. '+lines.map(([name,n])=>name+': '+amount(n)).join('. ');
+          const note='Net CR in one minute and estimated time to Club funds at cruise including tune cost. '+lines.map(([name,n,,net])=>name+': '+(net>0?'+':'')+net+' CR, '+amount(n)).join('. ');
           const setup=buttons.find(b=>b.padBox.id==='setup');
           if(setup&&setup.getAttribute?.('aria-description')!==note){
             setup.setAttribute('aria-description',note);
