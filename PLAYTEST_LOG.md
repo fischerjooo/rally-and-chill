@@ -2865,3 +2865,11 @@ The first manual hint expired into an equipment offer. A Dash cam owner instead 
 Disposable 4.2 km Chromium saves at 320 reduced motion, 390, 568 landscape and 1280 covered shutter, rapid repeat, Map preview, switching, second shot, song overlap and reload. Automatic first photo checked at 320 and 1280. In 20 Hz fixture simulation from 4.2 km with Engine 1 and automatic touring, first/second photos arrived at 0/82 s with immediate manual shots and 24/96 s with level-one Dash cam. Same two Club collectibles. No changes to prices, payouts or save format. Existing minifier folds more local expressions under the same budget. No speed claim.
 
 Candidate 166/294. Physical touch, speech and human comprehension unverified. Verify exact beta, release and public replay. Next evaluate how a slow return to the tour handles a missed scene and a pending Task.
+
+### S167 · One Club bolt goal
+
+At 320 px the second postcard led to three prompts for Recon and Tasks. Show the held fraction and one action on the road. The required first trip leads even with three bolts already owned. During Recon a needed Task can be claimed immediately. Cargo stays pending until collection. The Quest shows the shortfall, amount ready and delivery timing, and the last filled bolt lifts briefly on collection (static with reduced motion). Tasks and Crew remain available separately. Kept costs, transactions, save format and the code limit. Applied the existing shader whitespace and comment cleanup to motor.js.
+
+Chromium at 320 reduced motion, 390, 568 landscape and 1280 covered dispatch, Task first, 122 simulated seconds or a backdated return, immediate repeat, collection and reload. Fresh 320 run through Rookie and postcards used accelerated follow-up driving. Reverse-order entry fixture at 320 and 1280 started with enough CR, blocked the crate write, retried, claimed the Task and spent three bolts. Tests check the exact 20,000 CR debit, both orders, no duplicate shortcuts, failed storage and the fully funded trip requirement. 494 tests passed. Independent replay from second photo to entry rated this flow 8.8/10. No physical hardware, speech or human learning assessment.
+
+Candidate 167/296. Verify exact PR, main and Pages. Next make earned free Rally practice the payoff after Club instead of immediately promoting another purchase.

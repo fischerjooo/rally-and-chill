@@ -97,7 +97,7 @@ const Guide=(()=>{
     }
     age+=max(0,min(250,now-last));last=now;
     if(age>=5100){card=null;announce('');return}
-    if(card.key==='garage'||card.key==='jobs'&&firstPayout())return;
+    if(card.key==='crew'&&C.hud().club||card.key==='garage'||card.key==='jobs'&&firstPayout())return;
     const {name,hint,image}=card;
     const w=min(368,hw-2*margin),room=headerRoom(),fits=room>=w;
     const x=floor(fits?headerStart()+(room-w)/2:(hw-w)/2);

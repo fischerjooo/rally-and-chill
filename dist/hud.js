@@ -314,7 +314,10 @@ function reportBox(){
   return [hw/2,mt+(stacked?143:86),min(310,hw-32)]
 }
 // The Quest already opens the transactional review of all pending sources.
-const combined=()=>Trip.career.hud().id==='bank';
+const combined=()=>{
+  const g=Trip.career.hud();
+  return g.id==='bank'||g.club&&g.id==='collect'
+};
 function returnActions(){
   const {away,until}=Trip.notice;
   if(!away||performance.now()>=until||hw<242)return;
@@ -380,7 +383,7 @@ function homeBoxes(){
   // When the recap leaves, keep the same cargo action on the balance.
   const pending=!cargo&&Trip.data.crate&&C.tab(3)&&!combined();
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
-  const tasks=rewards&&!/^(bank|stage|job)/.test(C.hud().id);
+  const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|discoverCrew)/.test(goal.id);
   const dock=pending||tasks?walletWidth()+12:0;
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>Book.open(2,false,-1,null,C.hud().task?0:6),'cash']);
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{

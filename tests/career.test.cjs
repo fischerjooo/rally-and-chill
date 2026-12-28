@@ -1225,3 +1225,49 @@ test('a photo unlocking the dash cam credits once and leads the unlock receipt',
   assert.match(t.notice.text,/dash cam/);
   t.save();assert.equal(g.reload().Trip.data.wallet,40+pay)
 });
+
+test('one Club action spans dispatch, Task, away cargo and entry with no shortcut race',()=>{
+  for(const first of [true,false]){
+    const a=game({width:320,height:568,data:{cup:1,km:20,explored:20,earned:23000,wallet:21000,level:[1],jobs:[1],progress:[8],cards:[1,1]}});
+    const t=a.Trip,c=t.career;
+    a.placeButtons();
+    assert.throws(()=>a.button('Review task rewards'));
+    assert.equal(c.hud().quest[0],'Club 0/3');
+    assert(c.quest().run());assert(!t.send(0));
+    assert.equal(c.quest().action,'claim task');
+    assert.equal(c.hud().ready,true);
+    if(first){
+      assert(c.quest().run());assert(!t.claim(0));
+      assert.match(c.hud().quest[1],/2 pending/);
+      assert.equal(c.hud().ready,false)
+    }
+    const back=a.reload(180),r=back.Trip,d=r.data;
+    back.placeButtons();
+    assert.equal(d.bolts,Number(first));assert.equal(d.crate,2);
+    assert.equal(r.career.hud().quest[1],'Collect +2');
+    assert.throws(()=>back.button('Review crew cargo'));
+    const storage=back.window.localStorage,write=storage.setItem;
+    storage.setItem=()=>{throw Error('full')};
+    assert(!r.career.quest().run());assert.equal(d.bolts,Number(first));assert.equal(d.crate,2);
+    storage.setItem=write;
+    assert(r.career.quest().run());assert(!r.collect());
+    if(!first){
+      assert.equal(r.career.hud().quest[0],'Club 2/3');
+      assert(r.career.quest().run())
+    }
+    assert.equal(d.bolts,3);
+    const wallet=d.wallet;
+    assert(r.promote());assert(!r.promote());near(d.wallet,wallet-20000);
+    const saved=back.reload().Trip.data;
+    assert.equal(saved.bolts,0);assert.equal(saved.cup,2)
+  }
+});
+
+test('fully funded Club still identifies its required first trip without counting a fourth bolt',()=>{
+  const g=game({data:{cup:1,km:20,explored:20,earned:23000,wallet:21000,level:[1],jobs:[1],progress:[8],cards:[1,1],bolts:3}});
+  const t=g.Trip,c=t.career;
+  assert(!t.eligible());assert.equal(c.hud().quest[0],'Club trip');
+  assert.match(c.quest().next,/1 trip required/);
+  assert(c.quest().run());assert.equal(c.quest().action,'view crew');
+  assert.equal(t.data.bolts,3);assert(!t.promote())
+});

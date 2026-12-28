@@ -101,7 +101,10 @@ function build(out = '_site', env = process.env) {
     // Rows mirror the worker inventory. Keep classic script execution order.
     const files=rows.flat();
     const tags=files.map(f=>'<script src="'+f+'"></script>').join('\n');
-    const code="'use strict';\n"+files.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n;\n');
+    const code="'use strict';\n"+files.map(f=>{
+      const source=fs.readFileSync(path.join(out,f),'utf8');
+      return f==='motor.js'?compact(source,f):source
+    }).join('\n;\n');
     change('index.html',tags,'<script src="'+name+'"></script>');
     change('sw.js',rows.map(row=>row.map(f=>"'"+f+"'").join(', ')).join(',\n'),"'"+name+"'");
     minify(name,code);

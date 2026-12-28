@@ -414,7 +414,8 @@ const League=(()=>{
       const value=g.unit==='km'?floor(min(g.have,g.need)*10)/10:g.unit==='L'?T.litres(g.have):T.fmt(min(g.have,g.need));
       text(g.id==='cup'?'Keep prints, trips and km':value+' / '+(g.unit==='km'?g.need:T.fmt(g.need))+' '+g.unit,x+10,base+space*.52,14,green,w-20);
       if(d.cup===1&&g.unit==='bolts held'){
-        for(let j=0;j<fee;j++)pic('nut',x+w-26-(fee-j-1)*20,base+space*.52,14,j<held?gold:muted);
+        const pop=reduce?0:5*sin(Math.PI*clamp((performance.now()-T.notice.reward?.at)/540)||0);
+        for(let j=0;j<fee;j++)pic('nut',x+w-26-(fee-j-1)*20,base+space*.52-(j===held-1?pop:0),14,j<held?gold:muted);
         if(d.run===0&&!d.crate)bar(x+10,y+h-7,w-20,1-d.left/T.journeyTime(0),cyan)
       }else bar(x+10,y+h-7,w-20,frac,green);
       if(g.id==='skill'&&build&&!outlook){
@@ -433,7 +434,7 @@ const League=(()=>{
       if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
         if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}
       }),true,side);
-      if((g.id==='send'||g.id==='rookie'&&g.action)&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+T.fmt(g.have)+' of '+g.need+' '+g.unit+'. '+g.next)
+      if(g.action&&(g.unit==='bolts held'||g.id==='rookie')&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+T.fmt(g.have)+' of '+g.need+' '+g.unit+'. '+g.next)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
