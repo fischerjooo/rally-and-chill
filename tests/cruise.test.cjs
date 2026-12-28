@@ -63,7 +63,7 @@ test('away receipt separates new crew cargo from spendable income',()=>{
   assert.equal(t.data.crate,64);
   assert.equal(t.notice.away.pending,'64 bolts  '+t.fmt(t.data.haul)+' CR');
   const spoken=back.window.document.getElementById('receipt').textContent;
-  assert.match(spoken,/Banked .*New crew cargo .*60 bolts.*Total ready to collect in Crew.*64 bolts/);
+  assert.match(spoken,/Banked .*New crew cargo .*60 bolts.*Crew total.*64 bolts.*Review all rewards in Quests/);
   assert.equal(t.data.bolts,0);
   assert(t.collect());assert(!t.collect());assert.equal(back.reload().Trip.data.crate,0);
 });
@@ -173,7 +173,7 @@ test('same-tab boost feedback survives resume and includes reduced away credit o
 });
 
 test('return shortcut reviews pending cargo without collecting or sending',()=>{
-  const g=game({unlocked:true,data:{season:2,crate:4,haul:120}});
+  const g=game({unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:120}});
   g.Trip.save();
   const back=g.reload(3600),d=back.Trip.data;
   back.placeButtons();
@@ -462,7 +462,7 @@ test('keyboard return review enters safely and leaves a focused quest after coll
 
 test('expired return keeps cargo separate from Quest through later receipts, cancellation and save retry',()=>{
   for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
-    const g=game({width,height,unlocked:true,data:{cup:3,km:120,earned:1e6,crate:4,haul:120,fuel:1}});
+    const g=game({width,height,unlocked:true,data:{cup:3,km:120,earned:1e6,jobs:[20],stage:2,crate:4,haul:120,fuel:1}});
     g.Trip.save();
     const a=g.reload(600),t=a.Trip,d=t.data,w=a.window,store=w.localStorage,write=store.setItem;
     w.bindHUDKeys();a.placeButtons();w.emit('keydown',{key:'Tab'});
@@ -506,13 +506,13 @@ test('a Cup-ready driver can review pending Tasks without entering or spending',
   assert(t.eligible())
 });
 
-test('stage guidance leads to Tasks while the wallet reviews cargo',()=>{
+test('stage and crew share the Quest review with optional Tasks access',()=>{
   const a=game({width:320,height:568,unlocked:true,data:{cup:3,km:120,earned:1e6,crate:4,haul:120,stage:0}});
   const t=a.Trip;
   t.stages.advance(0,100);a.placeButtons();
   assert.match(t.notice.text,/Collect in Tasks/);
-  a.button('Review crew cargo').click();
-  a.button('Collect trip');a.button('Back to drive').click();
+  assert.throws(()=>a.button('Review crew cargo'));
+  a.button('Open quests').click();assert.match(a.button('Collect all')['aria-description'],/stage.*crew/);a.button('Back to drive').click();
   a.button('Open quests').click();a.button('Tasks').click();
   assert.match(a.button('Collect all')['aria-description'],/stage.*crew/);
   assert.equal(t.data.crate,4)
@@ -579,4 +579,28 @@ test('first Auto review protects CR, retries failed writes and only repeats on a
   assert.equal(h.Trip.data.target,0);
   assert(h.Trip.prestige());assert(!h.Trip.data.autoKnown);
   assert.equal(h.reload().Trip.data.autos.length,0)
+});
+
+test('one return route banks the exact batch once and shifts the focus from covered bolts to remaining CR',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{cup:3,km:120,earned:1e6,wallet:1650,bolts:7,crate:4,haul:120,stageProgress:[4],progress:[12],fuel:1}});
+    g.Trip.save();
+    const a=g.reload(600),t=a.Trip,d=t.data,store=a.window.localStorage,write=store.setItem;
+    const wallet=d.wallet,quote=t.quoteAll(),reward=t.career.rewards(),kits=a.Service.state.kits;
+    assert.equal(reward.total,3);
+    a.placeButtons();assert.throws(()=>a.button('Review crew cargo'));
+    a.button('Refuel free').click();a.wait(12);a.placeButtons();
+    a.button('Open quests').click();a.button('Back to drive').click();
+    assert.equal(d.wallet,wallet);assert.equal(d.crate,4);
+    a.button('Open quests').click();
+    const collect=a.button('Collect all');
+    assert.match(collect['aria-description'],/task.*stage.*crew.*7 bolts held.*more CR/);
+    store.setItem=()=>{throw Error('quota')};collect.click();store.setItem=write;
+    assert.deepEqual([d.wallet,d.bolts,d.crate,a.Service.state.kits],[wallet,7,4,kits]);
+    a.button('Collect all').click();collect.click();
+    assert.deepEqual([d.wallet,d.bolts,d.crate,a.Service.state.kits],[wallet+quote,7+reward.bolts,0,kits+1]);
+    assert.equal(a.button('sport requirements')['aria-description'],t.fmt(Math.ceil(300000-d.wallet))+' more CR');
+    const saved=a.reload().Trip.data;
+    assert.deepEqual([saved.wallet,saved.bolts,saved.crate],[wallet+quote,d.bolts,0])
+  }
 });
