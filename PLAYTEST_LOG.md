@@ -3009,3 +3009,5 @@ Before at 320×568 the advanced Quest filled 500px, Garage 420 and four Skill ro
 * Road drops the repeated Diamond teaser and redundant ready cues. Panels drop secondary rate lines on the main three pages and remove three repeated utility labels while retaining named direct controls.
 
 Inspected compact, typical portrait, short landscape and desktop, including 320 reduced motion. Disposable saves and browser emulation. Added compact Pro navigation, 44px purchase and no-spend regressions. Verified 5km post-task part comparison. No changed prices, save schema, reset or automatic purchase behavior. Independent final review, CI, public replay and human assessment pending. Next check whether a novice can read the selected effect and navigate the remaining grid without repeated explanation.
+
+S175 review correction. Validate 52402403271 caught lost Pit focus when fuel crossed the refuel threshold on a touch device. Keep the same target and change its live status in place. Existing browser assertion retained.

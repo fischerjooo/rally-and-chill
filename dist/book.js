@@ -205,7 +205,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===0&&T.fuelFactor()<1,tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.autos.join(),Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   let pitButton,pitStatus,autoButton,autoStatus,lit=-1,until=0;
@@ -461,7 +461,7 @@ const Book=(()=>{
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;
       const paint=j===9&&l,swatch=(d.paint+1)%(min(l,4)+1);
       const colorButton=R=>press('paint',T.paints[swatch],()=>T.paint(swatch),R,swatches[swatch],true,'Change paint');
-      const rail=pit&&!paint&&!rallyReturn&&count>2&&!Service.pending()&&T.fuelFactor()===1&&mw>=carAction*6+gap*5?carAction+gap:0;
+      const rail=pit&&!paint&&!rallyReturn&&count>2&&!Service.pending()&&mw>=carAction*6+gap*5?carAction+gap:0;
       const startY=!rail&&(pit||paint)?carAction+gap:0;
       if(paint)colorButton([X+mw-80,top,80,carAction]);
       if(rallyReturn){
@@ -480,7 +480,7 @@ const Book=(()=>{
         if(rail){
           const center=X+mw-carAction/2;
           if(draw)statusCar(center-17,top+mh/2-18,34);
-          text('Pit',center,top+mh/2+3,12,light,carAction,.5)
+          text(lowFuel?'Refuel':'Pit',center,top+mh/2+3,12,lowFuel?gold:light,carAction-4,.5)
         }else{
           text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,pw*.29);
           if(wear)bar(X+pw*.48,top+strip*.5,pw*.22,1-wear/100,wear>10?gold:green);
