@@ -295,21 +295,27 @@ function repeatedReview(ev,down=false){
   return (down||ev.detail)&&(ev.timeStamp??performance.now())<reviewUntil&&
     Math.hypot(ev.clientX-reviewX,ev.clientY-reviewY)<28
 }
-// Keep the two touch surfaces in separate columns even as either
-// timer expires. All coordinates are inside the safe-area insets.
-const splitRoad=()=>hw>=528&&hw<875&&hh<=440;
+// All road prompts share the free space between Settings and the Quest.
+const wideTitle=()=>hw>=930;
+const questLeft=()=>max(margin+39,hw-margin-578);
+const headerStart=()=>margin+(wideTitle()?271:49);
+const headerRoom=()=>questLeft()-headerStart()-10;
+const splitRoad=()=>hw>=528&&headerRoom()<250;
 const roadHeight=()=>Math.ceil(44/min(1,k));
 function reportBox(){
-  const w=min(310,hw-282);
-  return [hw-10-w/2,mt+80,w]
+  if(splitRoad()){
+    const w=min(310,hw-282);
+    return [hw-10-w/2,mt+80,w]
+  }
+  const stacked=hw<528&&!drive.pause&&Service.roadCard();
+  return [hw/2,mt+(stacked?143:86),min(310,hw-32)]
 }
 function returnActions(){
   const {away,until}=Trip.notice;
   if(!away||performance.now()>=until||hw<242)return;
   const cargo=Trip.data.crate&&Trip.career.tab(3);
   if(!cargo&&!away.low)return;
-  const event=!drive.pause&&Service.roadCard();
-  const [center,row,width]=splitRoad()?reportBox():[hw/2,mt+(event&&hw<875?135:86),min(310,hw-32)];
+  const [center,row,width]=reportBox();
   const w=width-8,y=row-6+43;
   if(y+roadHeight()+4>=hh-mb-(splitRoad()?94:120))return;
   const x=center-w/2,a=(cargo||away.arriving)&&away.low?(w-4)/2:w;
@@ -341,7 +347,7 @@ function homeBoxes(){
   const rest=space-(C.has('rally')?flag:0)-(C.has('pit')?pit:0);
   const col=min(sz,rest/max(1,count- +C.has('rally')- +C.has('pit'))),seat=max(32/k,col);
   const slot=col-(seat-col)/4;
-  const cashX=max(margin+39,right-578);
+  const cashX=questLeft();
   const items=[];
   let x=left;
   function add(label,id,w,action){
@@ -368,7 +374,7 @@ function homeBoxes(){
     if(drive.pause)setPause(false);
     else if(!Trip.boost()&&!Trip.follow())Trip.show(Trip.data.boost?'boost active':'boost '+floor(Trip.data.charge)+'%')
   },'boost']);
-  items.push(['Drive settings',margin-5,mt-6,early&&!Trip.data.season?title+24:hw>=910?266:44,early&&!Trip.data.season||hw>=910?max(44,title*.18+20):54,()=>Book.open(7),'title']);
+  items.push(['Drive settings',margin-5,mt-6,early&&!Trip.data.season?title+24:wideTitle()?266:44,early&&!Trip.data.season||wideTitle()?max(44,title*.18+20):54,()=>Book.open(7),'title']);
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6,56,()=>Book.open(2,false,-1,null,Trip.career.hud().task?0:6),'cash']);
   const {fill,cargo}=returnActions()||{};
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
@@ -513,7 +519,7 @@ function money(r,y,maxW,mini=false,heading){
 }
 function toast(now,x,y,w){
   if(now>=Trip.notice.until)return Guide.popup(now);
-  if(splitRoad()&&(Trip.notice.away||Service.roadCard()))[x,y,w]=reportBox();
+
   if(w<90)return;
   let str=Trip.notice.text,b=min(str.length*11+23,w);
   ui.save();shadow(false);ui.globalAlpha=clamp((Trip.notice.until-now)/380);
@@ -666,8 +672,13 @@ function rallyButton(x,y,w,h,hover){
 }
 let controlEvent=null,clearEventControl=null;
 function roadBox(){
-  const compact=hw<875,W=min(hw-2*margin,compact?250:275);
-  return {W,X:splitRoad()?10:(hw-W)/2,Y:compact?mt+(hw<452?64:74):mt}
+  const room=headerRoom();
+  if(room>=250){
+    const W=min(room,275);
+    return {W,X:headerStart()+(room-W)/2,Y:mt}
+  }
+  const W=min(hw-2*margin,250);
+  return {W,X:splitRoad()?10:(hw-W)/2,Y:mt+64}
 }
 function burstLabel(){
   return drive.burst&&!drive.burstWait?'Burst':drive.burstCooldown?'Tap in '+Math.ceil(drive.burstCooldown)+'s':''
@@ -686,7 +697,7 @@ function eventControl(e){
   const live=()=>Service.event()===e&&!e.won&&driving();
   if(!target){
     const sprint=e.kind==='sprint';
-    button(sprint?'Sprint boost':'Night photo',X,Y,W,sprint?roadHeight():38,()=>{
+    button(sprint?'Sprint boost':'Night photo',X,Y,W,roadHeight(),()=>{
       if(!live())return;
       if(sprint){if(!Trip.boost())quickBurst()}
       else if(!Trip.snap()&&Trip.data.shot>.01)Trip.show('camera  '+Math.ceil(Trip.data.shot)+'s')
@@ -735,7 +746,7 @@ function roadPrompt(e){
   const word=target?lineCue(target,coast,sign):'photo';
   const {W,X,Y}=roadBox();
   const sprint=!e.won&&e.kind==='sprint';
-  const h=sprint?roadHeight():!e.won&&target?53:35;
+  const h=e.won?35:target?53:roadHeight();
   const win=e.won;
   const iconName=win?'check':target?'grip':e.kind==='sprint'?'bolt':'camera';
   ui.save();shadow(false);
@@ -866,7 +877,7 @@ function home(now){
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
   }
-  if(box('cash')&&hw<910){
+  if(box('cash')&&!wideTitle()){
     rect(margin-5,mt-1,41,48,'#100c22e8');
     icon('settings',margin+4,mt+4,23,hot==='title'?white:lavender);
     type(!Trip.stored?'NO SAVE':GamepadInput.active?'R3':'Set',margin+15,mt+31,11,Trip.stored?lavender:pink,40,.5)
@@ -954,7 +965,7 @@ function home(now){
     if(drive.burstCooldown)type(burstLabel(),r,hh-mb-47,12,green,80,1);
     if(!Trip.career.tab(2)&&!box('fit'))firstMiles(now,!!box('garage'));
     else type(Math.round(drive.speed)+' km/h',r,hh-mb-28,small?14:19,cyan,105,1);
-    toast(now,hw/2,mt+86,min(315,hw-32));return
+    toast(now,...reportBox());return
   }
   const [,x,y,w,h]=box('boost'),cy=y+h*.5;
   const active=d.boost>0,charged=d.charge>=100,sz=small?21:32;
@@ -963,7 +974,7 @@ function home(now){
     rect(x,cy-18,w-2,36,hot==='boost'?white:green);
     icon('play',x+6,cy-7,14,'#142124');
     type('resume',x+24,cy-7,14,'#142124',w-31);
-    toast(now,hw/2,mt+86,min(315,hw-32))
+    toast(now,...reportBox())
     return
   }
   const speed=Math.round(drive.speed)+'';
@@ -1024,10 +1035,8 @@ function home(now){
       rect(ux+4,uy+3,uw-8,2,e.kind==='sprint'?gold:cyan)
     }
   }
-  // Notifications have their own row on compact screens.
-  const stacked=box('full')?.[2]<y;
-  const row=e&&(stacked||(Trip.notice.away&&hw<875))?mt+135:Trip.notice.away?mt+86:hw>=1230?hh-mb-31:e?hh-mb-77:mt+86;
-  toast(now,hw/2,row,min(315,hw-32))
+  if(e||Trip.notice.away)toast(now,...reportBox());
+  else toast(now,hw/2,mt+86,min(315,hw-32))
 }
 function renderHUD(now,force=false){
   const tabMoving=menu==='book'&&!reduce&&tabAt>=0&&now-tabTime<190;

@@ -421,3 +421,23 @@ test('healthy fuel details never displace cargo on wide short screens',()=>{
     assert(cargo.h*vm.runInContext('k',a.window)>=44)
   }
 });
+
+test('Quest, Settings, event, fuel and cargo keep distinct road targets across layout boundaries',()=>{
+  for(const [width,height] of [[320,568],[375,812],[390,844],[430,932],[527,400],[528,310],[568,320],[768,1024],[844,390],[875,390],[910,720],[929,720],[930,720],[1024,768],[1176,720],[1177,720],[1280,720],[1366,768],[1440,900],[1920,1080]]){
+    const g=game({width,height,unlocked:true,data:{season:2,crate:4,haul:120,fuel:1}});
+    g.Trip.save();
+    const a=g.reload(3600),s=a.Service;
+    Object.assign(s.state,{next:.5,trips:0,event:null});s.tick(.5);
+    for(const kind of ['sprint','night','dust','rain','heat','gravel']){
+      s.state.event.kind=kind;a.placeButtons();
+      const boxes=vm.runInContext("buttons.map(b=>b.padBox).filter(b=>['title','cash','road','fill','cargo'].includes(b.id))",a.window);
+      assert.equal(boxes.length,5,width+' '+kind);
+      for(const [i,b] of boxes.entries()){
+        if(b.id==='road')assert(b.h*a.scale>=44);
+        for(const q of boxes.slice(i+1)){
+          assert(Math.abs(b.cx-q.cx)>=(b.w+q.w)/2-.001||Math.abs(b.cy-q.cy)>=(b.h+q.h)/2-.001,width+' '+kind+' '+b.id+' '+q.id)
+        }
+      }
+    }
+  }
+});

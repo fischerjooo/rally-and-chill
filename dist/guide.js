@@ -99,9 +99,10 @@ const Guide=(()=>{
     if(age>=5100){card=null;announce('');return}
     if(card.key==='garage'||card.key==='jobs'&&firstPayout())return;
     const {name,hint,image}=card;
-    const w=min(368,hw-2*margin),x=floor(hw/2-w/2);
+    const w=min(368,hw-2*margin),room=headerRoom(),fits=room>=w;
+    const x=floor(fits?headerStart()+(room-w)/2:(hw-w)/2);
     const t=reduce?1:smooth(age/270)*smooth((5100-age)/320);
-    const y=(hw>=1020?mt:mt+(hh<390?65:76))+floor((t-1)*9);
+    const y=(fits?mt:mt+76)+floor((t-1)*9);
     ui.save();shadow(false);
     ui.globalAlpha=t;
     rect(x+4,y,w-8,56,'#141121ed');rect(x,y+4,4,48,'#141121ed');rect(x+w-4,y+4,4,48,'#141121ed');
