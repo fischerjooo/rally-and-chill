@@ -783,7 +783,7 @@ test('Quests, Tasks and Milestones stay in place and distinguish rewards from Cu
 test('collection links name the actual milestone and a champion has no fictitious next entry',()=>{
   for(const cup of [0,1,8]){
     const g=game({width:320,height:568,data:{full:true,cup,won:cup===8,season:cup===8?3:0,
-      km:900,earned:5e7,crate:22,haul:360000,trips:102,jobs:[40,20,11],progress:[999,999],level:[22,11]}});
+      km:900,earned:5e7,crate:22,haul:360000,trips:cup===1?0:102,jobs:[40,20,11],progress:[999,999],level:[22,11]}});
     g.placeButtons();g.button('Open quests').click();
     if(cup===8)g.button('view finish');
     else{
@@ -1310,4 +1310,28 @@ test('funded Touring leads to a repair or a 55 km cruise and a failed repair nev
   const idle=game({data:{...data,km:54.99}});
   assert(!idle.Trip.eligible());idle.play(1,10);assert(idle.Trip.eligible());
   assert.equal(game({data:{...data,passKm:21}}).Trip.career.distance(2),20)
+});
+
+test('after collection a sole Sport blocker goes straight to its activity without spending',()=>{
+  for(const [change,label] of [
+    [{cards:Array(7).fill(1)},'Find missing print'],
+    [{trips:0},'View crew trips'],
+    [{bolts:0},'View bolt tasks'],
+    [{},'sport requirements']
+  ]){
+    const g=game({width:320,height:568,unlocked:true,data:{full:true,cup:3,earned:1e8,wallet:30300000,
+      bolts:20,km:180,trips:4,level:[36,28,6,12,12,12],cards:Array(8).fill(1),progress:[99,99,99],...change}});
+    g.placeButtons();g.button('Open quests').click();g.button('Collect all').click();
+    const d=g.Trip.data,held=()=>[d.wallet,d.bolts,d.cup,d.pin,d.station,d.trips,d.left,g.Trip.gallery()];
+    const before=held();
+    g.button(label).click();
+    assert.deepEqual(held(),before);
+    if(change.cards)g.button('Drive for print');
+    if(!Object.keys(change).length)g.button('Buy cup')
+  }
+});
+
+test('station titles resolve to the original ordered save keys',()=>{
+  const files='velocity-drift speed-trial midnight-ridge street-arcade midnight-drift ridge-racer blue-bird-flight street-deck apex-shift speed-rally cyber-scene daybreak distant-surface drifting-currents dusty-groove fast-rally funk-royale human-unity keep-it-up kick-drum-pulse atmospheric-drift cyber-pulse dark-flow drift-away glitch-dream resonant-horizon'.split(' ');
+  assert.deepEqual(Array.from(game().Radio.tracks,t=>t.file),files.map(key=>'music/'+key+'.mp3'))
 });

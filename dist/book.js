@@ -68,7 +68,7 @@ const routeCard=(()=>{
 })();
 const Book=(()=>{
   let deliveryReview;
-  let reveal=0,more=false,rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,confirm='',lastKey='';
+  let reveal=0,more=false,rallyReturn=false,collected=false,tab=0,part=0,skill=0,road=0,band=null,songs=true,owned=false,page=0,card=0,guidedPrint=false,confirm='',lastKey='';
   const names=['garage','skills','jobs','crew','map','FM','album','settings'];
   const titles=['garage','skills','Career','crew','routes','FM radio','Photos','Drive settings'];
   const shortTabs=['Car','Skill','Career','Crew','Map','FM','Photos','Settings'];
@@ -156,6 +156,7 @@ const Book=(()=>{
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=owned=true;band=null}
     if(i===6){
+      guidedPrint=print>=0;
       page=print<0?d.station:floor(print/10);
       card=print>=0?print%10:C.scene(T.visible())?T.visible():0
     }
@@ -1065,7 +1066,7 @@ const Book=(()=>{
     }else if(tab===6){
       const scenes=routes(),id=page*10+card,pair=C.tab(5)&&C.tab(4);
       const pg=pair?min(44,mh*.22):0;
-      function turn(step){const a=stations();page=a[mod(a.indexOf(page)+step,a.length)]}
+      function turn(step){guidedPrint=false;const a=stations();page=a[mod(a.indexOf(page)+step,a.length)]}
       if(pair)press('prev','<',()=>turn(-1),[X,top,43,pg],color,false,'Previous station');
       if(pair)press('next','>',()=>turn(1),[X+mw-43,top,43,pg],color,false,'Next station');
       if(pair)text(T.stations[page]+'  '+T.setCount(page)+'/10',X+mw/2,top+pg/2-7,14,white,mw-98,.5);
@@ -1080,7 +1081,7 @@ const Book=(()=>{
       const bands=count>5?2:1;
       for(const [n,i] of scenes.entries()){
         const j=10*page+i,R=rows(n,bands,Math.ceil(count/bands),py,thumbH),[u,v,a,b]=R,img=draw&&T.photo(j);
-        tile(R,'card'+j,drive.places[i],()=>{card=i},i===card);
+        tile(R,'card'+j,drive.places[i],()=>{guidedPrint=false;card=i},i===card);
         if(!draw){
           const control=buttons.at(-1);
           control.setAttribute('aria-pressed',i===card);
@@ -1149,7 +1150,14 @@ const Book=(()=>{
       if(!(tab===1&&skillPulse&&now-skillPulse.at<2800&&T.notice.reward)&&!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||investment===T.notice.until))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }
-  function mount(){drag=null;lastKey=signature();compose(false)}
+  function mount(){
+    // Dash cam may collect the suggested view during preview. Never move a manual selection.
+    if(tab===6&&guidedPrint&&d.cards[10*page+card]&&d.cup<T.series.length&&T.gallery()<T.targets()[1][2]){
+      const pair=C.nextPrint();
+      if(pair>=0){page=floor(pair/10);card=pair%10}
+    }
+    drag=null;lastKey=signature();compose(false)
+  }
   let describedAt=-1;
   function draw(){
     if(lastKey!==signature())placeButtons();

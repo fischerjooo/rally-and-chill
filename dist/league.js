@@ -24,7 +24,7 @@ const League=(()=>{
     // The live menu may cross a price or payback threshold before review.
     const offer=goal?.offer;
     const f=offer&&C.clubForecast(offer);
-    return [page,!!delivered(),goal?.action,!!goal?.repair,goal?.print,id==='plus'&&goal.next,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),C.has('rally'),page===2&&C.missing(Trip.targets()),page===2&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
+    return [page,!!delivered(),goal?.action,!!goal?.repair,goal?.print,id==='plus'&&goal.next,offer?.price,f?.saveFirst,!!f?.torque,Trip.legacy.tier(),id==='finish'&&C.nextStar(),!!fitted,page===3&&record(),Trip.data.cup,C.stages(),Trip.data.medals,C.done(),C.has('cups'),C.has('boost'),C.has('photo'),C.has('ascend'),C.has('rally'),(page===2||banked)&&C.gaps(Trip.targets()),(page===2||banked)&&Trip.gallery(),id,id==='scenic'&&Trip.visible(),id==='service'&&Service.recommend(),page===0&&Trip.data.charge>=100&&Trip.data.boost<=0,Trip.data.cut].join('.')
   }
   // Use the actual road panorama and chassis. A slow drift stops on reduced motion.
   function poster(x,y,w,h,{draw,box,text},title,caption,model=Trip.data.model,scenic=false,scene=drive.scene){
@@ -73,6 +73,19 @@ const League=(()=>{
     const {X,top,mw,mh,ix,iy,iw}=layout;
     const {rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,visit,go,muted,low}=tools;
     const T=Trip,d=T.data,S=T.stages,L=T.legacy,C=T.career;
+    const entry=(cr,bolts)=>T.fmt(cr)+' CR + '+bolts+(bolts===1?' bolt':' bolts');
+    function guide(need,locked){
+      const link=(label,run,title)=>{
+        action('cupGuide',label,run,true,locked?['cup','locked',()=>{},muted,false,'Buy cup']:null,title);
+        return true
+      };
+      if(need===3&&!(d.crate&&C.tab(3)))return link('View tasks',()=>open(0),'View bolt tasks');
+      if((need===2||need===3)&&C.tab(3))return link(need===2?'View crew':'View cargo',()=>visit(3),need===2?'View crew trips':'View crew cargo');
+      if(need===1&&C.tab(6)){
+        const pair=C.nextPrint();
+        if(pair>=0)return link('Find print',()=>visit(6,pair),'Find missing print')
+      }
+    }
     const review=reviewing();
     const strip=44,offset=review?0:strip+gap;
     const slot=(i,n,columns=1)=>rows(i,n,columns,0,mh-offset);
@@ -329,7 +342,7 @@ const League=(()=>{
       tile(path,'path','Unlock guide',()=>open(12),false,cyan);
       const title=cup?cup+' cup':C.done()?'champion':'All cups won';
       const details=cup?cup+' requirements':'All milestones';
-      const price=T.fmt(target[4][2])+' CR + '+fee+(fee===1?' bolt':' bolts');
+      const price=entry(target[4][2],fee);
       poster(x,y,w,high,tools,title,next&&cup?'+'+medals(g.extra):compare?T.credits()+' / '+T.fmt(target[4][2])+' CR':cup?(early&&g.id!=='cup'?'Next milestone':price):C.chapters[C.chapter()],d.model,true);
       pic('next',x+w-19,y+5,13,white);
       const base=y+high,space=h-high;
@@ -350,26 +363,27 @@ const League=(()=>{
         target[3][1]+=rewards.bolts;
         target[4][1]+=T.quoteAll()
       }
-      const gapToCup=C.missing(target);
-      const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(Math.ceil(target[gapToCup][2]-target[gapToCup][1]))+' more '+target[gapToCup][0];
+      const gaps=C.gaps(target),gapToCup=gaps[0];
+      const [unit,have,goal]=target[gapToCup??3],left=Math.ceil(goal-have);
+      const need=!cup?'All cups won':gapToCup===undefined?'Entry ready':T.fmt(left)+' more '+(left===1?unit.replace(/s$/,''):unit);
       const help=next&&g.next,review=()=>T.fuelFactor()<1?Pit.open():visit(0,0);
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
         const line=bank?rewards.list:banked.stars||banked.bank?.line||'Added to your balance';
         const outcome=T.notice.failed&&performance.now()<T.notice.until?T.notice.text:need;
-        const offer=received&&!help&&!T.eligible()&&tools.workshop();
+        const direct=received&&cup&&gaps.length===1&&guide(gapToCup);
+        const offer=received&&!direct&&!help&&!T.eligible()&&tools.workshop();
         const lift=reduce?0:bank?(elapsed<3?sin(elapsed*6)*2:0):6*sin(Math.PI*clamp((performance.now()-banked.at)/540));
         pic(bank?'jobs':'check',x+10,base+space*.14-lift,size,green);
         text(line,x+size+17,base+space*.13,13,white,w-size-26);
         text(amounts,x+10,base+space*.52-(bank?0:lift),size,green,w-20);
-        const [,have,goal]=target[gapToCup??3];
         if(cup)bar(x+10,y+h-6,w-20,bank?held/fee:have/goal,cyan);
         desc(bank?T.fmt(held)+' held'+(cup?'  •  '+cup+' '+fee:''):need,bank?outcome:offer?tools.quote():cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
         if(bank){
           action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
           if(!tools.draw)describeLast(line+'. '+amounts+'. '+held+' bolts held. '+outcome)
         }else{
-          action('goal',offer?'Review workshop':help||details,offer?tools.review:help?review:()=>open(2));
+          if(!direct)action('goal',offer?'Review workshop':help||details,offer?tools.review:help?review:()=>open(2));
           if(!tools.draw)describeLast(offer?tools.quote():need)
         }
         return
@@ -384,6 +398,7 @@ const League=(()=>{
         const photo=g.print>=0,road=g.print%10,fm=floor(g.print/10);
         text(photo?drive.places[road]+'  •  '+T.stations[fm]:g.have<g.need?T.fmt(g.have)+' / '+T.fmt(g.need)+' '+g.unit:need,x+w/2,base+space*.25-7,size,white,w-20,.5);
         bar(x+12,base+space*.63,w-24,g.have/g.need,cyan);
+        if(!photo&&gaps.length===1&&guide(gapToCup))return;
         const link=help|| (photo?'Drive for print':g.repair?'Repair • cut 20%':details);
         action('continue',link,help?review:photo?()=>{if(T.frameShot(road,fm))go()}:g.repair?()=>Pit.open(Service.recommend()):()=>open(2));
         return
@@ -616,7 +631,7 @@ const League=(()=>{
         progress(R,label,have,need,['flag','camera','crew'][i],gold,done)
       });
       const ready=lights[2],fee=targets[3][2],price=targets[4][2];
-      const pay='Pay '+T.fmt(price)+' CR + '+fee+(fee===1?' bolt':' bolts');
+      const pay='Pay '+entry(price,fee);
       const hint=()=>d.bolts<fee?(d.crate?'Cargo • need ':'Tasks: earn ')+(fee-d.bolts)+' more bolt'+(fee-d.bolts===1?'':'s'):
         d.wallet<price?'Earn '+T.fmt(Math.ceil(price-d.wallet))+' more CR':
         d.trips<targets[2][2]?'Finish Crew trips':T.gallery()<targets[1][2]?'new photos • vary road or FM':
@@ -625,18 +640,7 @@ const League=(()=>{
       if(ready){
         action('cup','buy cup',()=>advance(T.promote),true,
           T.canPrestige()?['ng','NG+ ready',()=>open(3),lavender,true,'Season goals']:['hint','next goal',()=>open(6),cyan,false,'Next goal'],'Buy cup')
-      }else{
-        const need=C.missing(targets);
-        let step;
-        if(need===3)step=d.crate&&C.tab(3)?['View cargo',()=>visit(3),'View crew cargo']:['View tasks',()=>open(0),'View bolt tasks'];
-        if(need===2&&C.tab(3))step=['View crew',()=>visit(3),'View crew trips'];
-        if(need===1&&C.tab(6)){
-          const pair=C.nextPrint();
-          if(pair>=0)step=['Find print',()=>visit(6,pair),'Find missing print']
-        }
-        if(step)action('cupGuide',step[0],step[1],true,['cup','locked',()=>{},muted,false,'Buy cup'],step[2]);
-        else action('cup','Entry locked',()=>{},false,null,'Buy cup')
-      }
+      }else if(!guide(C.gaps(targets)[0],true))action('cup','Entry locked',()=>{},false,null,'Buy cup')
       if(!tools.draw){
         const b=controlById('cup');
         disableControl(b,!ready);
