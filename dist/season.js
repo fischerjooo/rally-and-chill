@@ -109,7 +109,7 @@ function createSeason(d) {
   function receipt(previous){
     const gain=driveFactor()>previous;
     if(gain)Trip.notice.training=driveFactor().toFixed(1)+'× drive CR active';
-    $('receipt').textContent=Trip.notice.text+(gain?'. '+Trip.notice.training+'. +1 Diamond on ascension':'')
+    $('receipt').textContent=Trip.notice.text+(gain?'. '+Trip.notice.training+'. '+award()+' Diamonds total on ascension':'')
   }
   function claim(i=d.stage,batch=false) {
     if (!ready(i)) return false;

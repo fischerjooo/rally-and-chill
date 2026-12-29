@@ -950,11 +950,13 @@ test('champion sets use only banked stages, cap at nine and end on retirement',(
 });
 
 test('a multi-stage bank quotes the next rate in order and a rejected bank keeps the prior set',()=>{
-  const g=game({data:{season:3,cup:8,won:true,earned:5e8,tourCR:5e8,wallet:500,finishes:[2],stageProgress:[5,5,2]}});
+  const g=game({data:{season:3,cup:8,won:true,earned:5e8,tourCR:5e8,wallet:500,finishes:[2],stageProgress:[5,5,2,2]}});
   const t=g.Trip,quote=t.quoteAll(),ls=g.window.localStorage,write=ls.setItem;
   ls.setItem=()=>{throw Error('quota')};
   assert(!t.collectAll());assert.equal(t.data.wallet,500);assert.equal(t.stages.driveFactor(),1);
   assert.equal(t.quoteAll(),quote);
   ls.setItem=write;assert(t.collectAll());assert.equal(t.data.wallet,500+quote);
-  assert(!t.collectAll());assert.equal(g.reload().Trip.stages.driveFactor(),1.1)
+  assert(!t.collectAll());assert.equal(g.reload().Trip.stages.driveFactor(),1.2);
+  assert.equal(t.legacy.award(),5);
+  assert.match(g.window.document.getElementById('receipt').textContent,/1.2× drive CR active.*5 Diamonds total on ascension/)
 });
