@@ -791,11 +791,11 @@ const Book=(()=>{
         const factor=i===1?T.photoFactor:T.payout;
         const effect=maxed?'':i===2?'Away '+percent(T.awayRate())+' > '+percent(min(1,T.awayRate()+.025)):
           !i?gainText():'+'+percent(factor(d.shop[i]+1)/factor()-1)+(i===1?' photo CR':' reward CR');
-        const cost=(ok?'Spend ':'Need ')+T.fmt(price)+' bolts',loss=ok&&price>spare;
+        const cost=(ok?'Spend ':'Need ')+price+' bolts',loss=ok&&price>spare;
         const after='Cup '+(price-spare)+' short';
         tile(R,'shop'+i,'Invest in '+T.shop[i],()=>{
           if(T.invest(i)){
-            T.show(T.shop[i]+' L'+d.shop[i]+'  -'+T.fmt(price)+' bolts');
+            T.show(T.shop[i]+' L'+d.shop[i]+'  -'+price+' bolts');
             investment=T.notice.until;
             $('receipt').textContent=T.notice.text
           }

@@ -1008,7 +1008,11 @@ test('completed Workshop keeps all levels inspectable and releases space for the
     const g=game({width,height,unlocked:true,data:{full:true,earned:1e9,cup:4,shop:[30,30,30,29],bolts:1e7}});
     g.placeButtons();g.button('Garage').click();g.button('crew').click();
     const before=g.button('Back to drive').padBox.cy;
-    g.button('Invest in sponsors').click();
+    const buy=g.button('Invest in sponsors'),price=g.Trip.shopCost(3);
+    assert(buy['aria-description'].includes('Spend '+price+' bolts'));
+    buy.click();
+    assert.equal(g.Trip.data.bolts,1e7-price);
+    assert(g.Trip.notice.text.includes('-'+price+' bolts'));
     assert.equal(g.Trip.data.shop[3],30);
     if(width<height)assert(g.button('Back to drive').padBox.cy>before+65);
     for(const name of g.Trip.shop){
