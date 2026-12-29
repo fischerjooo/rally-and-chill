@@ -575,14 +575,15 @@ function createCareer(d,saveChange){
       if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){
         const j=l.sponsor()?nextStar():-1;
         const task=j>=0&&routeTask(j),target=l.nextStop();
-        // Keep a close earnings record and a selected sponsor ahead of training.
-        if(s.training()){
-          const i=d.stage,total=s.target(i),n=d.stageProgress[i];
+        const i=d.stage,total=s.target(i),n=d.stageProgress[i],p=target&&l.pace();
+        // Keep a record within ten base-income minutes ahead of repeat Long Road.
+        const training=s.training(),leg=!i&&l.sponsor()&&n>0&&p&&p.left>Trip.baseRate()*600;
+        if(training||leg){
           const title=i?['','Perfect','Wins','Repairs'][i]+' '+n+'/'+total:'Drive '+(Math.ceil((total-n)*10)/10)+' km';
-          return {id:'stage',checkpoint:l.step(),label:title,quest:[title,s.count()%3+'/3 > '+s.nextSet()],ratio:n/total,ready:false}
+          const prize=training?s.count()%3+'/3 > '+s.nextSet():'+'+s.bolts[i]+' bolts +1 kit';
+          return {id:'stage',leg:!training,checkpoint:l.step(),label:title,quest:[title,prize],ratio:n/total,ready:false}
         }
-        if(target){
-          const p=l.pace();
+        if(p){
           return {checkpoint:l.tier()*5,quest:[Trip.fmt(p.left)+' CR left',p.quote+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:p.part,ready:false}
         }
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
