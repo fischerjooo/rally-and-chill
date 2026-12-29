@@ -531,6 +531,7 @@ function money(r,y,maxW,mini=false,heading){
   }
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
   let [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
+  if(Trip.notice.training&&performance.now()<Trip.notice.until&&goal.id==='stage'&&!goal.ready)prize=Trip.notice.training;
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
   const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
@@ -1161,7 +1162,7 @@ function bindHUDKeys(){
     const key=e.key.toLowerCase();
     if(menu==='welcome'){
       if(key==='tab'){Guide.hold();keyboard=true;return}
-      if((key==='enter'||key===' ')&&keyboard&&buttons.includes(document.activeElement))return;
+      if((key==='enter'||key===' ')&&buttons.includes(document.activeElement)){Guide.hold();keyboard=true;return}
       if(e.repeat)return;
       if(key==='escape')Guide.skip();
       else if(key==='arrowleft')Guide.previous();

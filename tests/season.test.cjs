@@ -930,3 +930,31 @@ test('the Sport repair shortcut opens work even when the default Pit would refue
   g.placeButtons();click(g,'Open quests','Repair • cut 20%');
   assert(g.button('pull the plugs up 1'));assert.throws(()=>g.button('Refuel'))
 });
+
+test('champion sets use only banked stages, cap at nine and end on retirement',()=>{
+  const data={season:3,cup:8,won:true,earned:5e8,tourCR:5e8,finishes:[2],stageProgress:[5]};
+  const g=game({data}),t=g.Trip,base=t.baseRate(),quote=t.legacy.award();
+  assert.equal(t.career.hud().label,'claim stage');
+  assert(t.stages.claim());assert(!t.stages.claim());
+  near(t.baseRate(),base*1.1);
+  assert.equal(t.legacy.award(),quote+1);
+  const back=g.reload().Trip;
+  near(back.baseRate(),base*1.1);
+  assert.match(back.career.hud().quest[1],/0\/3 > 1.2×/);
+  assert(back.prestige());assert.equal(back.stages.driveFactor(),1);
+  for(const n of [0,2,3,6,9,99]){
+    const u=game({data:{...data,finishes:[n]}}).Trip;
+    near(u.baseRate(),base*(1+Math.min(3,Math.floor(n/3))/10))
+  }
+  for(const opts of [{season:2},{cup:7}])assert.equal(game({data:{...data,...opts,finishes:[9]}}).Trip.stages.driveFactor(),1)
+});
+
+test('a multi-stage bank quotes the next rate in order and a rejected bank keeps the prior set',()=>{
+  const g=game({data:{season:3,cup:8,won:true,earned:5e8,tourCR:5e8,wallet:500,finishes:[2],stageProgress:[5,5,2]}});
+  const t=g.Trip,quote=t.quoteAll(),ls=g.window.localStorage,write=ls.setItem;
+  ls.setItem=()=>{throw Error('quota')};
+  assert(!t.collectAll());assert.equal(t.data.wallet,500);assert.equal(t.stages.driveFactor(),1);
+  assert.equal(t.quoteAll(),quote);
+  ls.setItem=write;assert(t.collectAll());assert.equal(t.data.wallet,500+quote);
+  assert(!t.collectAll());assert.equal(g.reload().Trip.stages.driveFactor(),1.1)
+});

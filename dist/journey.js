@@ -147,20 +147,20 @@ const Trip=(()=>{
   // Quotes follow the same order as collectAll. Earlier payments can
   // cross a veteran threshold and raise the next job or stage payout.
   function quoteAll(){
-    let wallet=data.wallet,cr=data.tourCR,jobs=jobsDone();
+    let wallet=data.wallet,cr=data.tourCR,jobs=jobsDone(),clears=stages.count();
     function pay(n){cr=number(cr+n);wallet=number(wallet+n)}
-    const rate=()=>baseRate(undefined,undefined,veteranPercent(veteran(skillTotal(cr,jobs))));
+    const rate=()=>baseRate(undefined,undefined,veteranPercent(veteran(skillTotal(cr,jobs))),clears);
     for(let i=0;i<3;i++)if(claimable(i)){
       pay(jobPay(i,rate()));jobs++
     }
-    stages.names.forEach((_,i)=>{if(stages.ready(i))pay(stages.reward(i,rate()))});
+    stages.names.forEach((_,i)=>{if(stages.ready(i)){pay(stages.reward(i,rate()));clears++}});
     if(data.crate)pay(data.haul);
     return Math.round(wallet-data.wallet)
   }
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
     notice.waiting=null;
-    notice.diamonds=false;notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.diamonds=false;notice.training=notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
@@ -184,8 +184,8 @@ const Trip=(()=>{
     const car=(1+.65*l[0])*(1+.2*l[1])*(1+.12*l[4]+.08*l[9])*torque(s[0]);
     return (car+(data.newRun?legacy.support()*torque(s[0]):0))*radio
   }
-  function baseRate(fm,journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery(),veteranBonus=veteranPercent()){
-    return motor(data.level,fm)*journal*legacy.bonus()*(1+.22*data.shop[0])*(1+veteranBonus/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
+  function baseRate(fm,journal=1+.032*gallery()+.016*stars()+.08*tier()+.25*fullSets()+.025*mastery(),veteranBonus=veteranPercent(),clears){
+    return motor(data.level,fm)*journal*legacy.bonus()*stages.driveFactor(clears)*(1+.22*data.shop[0])*(1+veteranBonus/100)*(1+.25*data.cup)*(typeof Service==='undefined'?1:Service.bonus())
   }
   // Quote the same per-star increment for a preview and a completed drive.
   const starGain=()=>baseRate(undefined,.025);
@@ -468,7 +468,7 @@ const Trip=(()=>{
   }
   function collectAll(){
     if(!career.stages())return false;
-    const {wallet,bolts:initial}=data,kits=Service.state.kits;
+    const {wallet,bolts:initial}=data,kits=Service.state.kits,previous=stages.driveFactor();
     if(!bankReward(()=>{
       for(let i=0;i<3;i++)claim(i,true);
       stages.names.forEach((_,i)=>stages.claim(i,true));
@@ -476,7 +476,7 @@ const Trip=(()=>{
     }))return false;
     const bolts=data.bolts-initial,parts=Service.state.kits-kits;
     show('+'+fmt(Math.round(data.wallet-wallet))+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
-    $('receipt').textContent=notice.text;
+    stages.receipt(previous);
     return true
   }
   const shopFull=i=>data.shop[i]>=30||i===2&&awayRate()>=1-1e-9;
