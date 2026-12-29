@@ -102,7 +102,7 @@ const League=(()=>{
       const b=controlById(id),award=L.award();
       if(!b||b.award===award&&b.level===L.tier())return;
       b.award=award;b.level=L.tier();
-      b.setAttribute('aria-description',forecast()+' before car and part bonuses. '+d.medals+' held plus '+award+' on ascension gives '+medals(d.medals+award)+'. '+L.prizes().map(([name,n])=>name+' +'+n).join(', ')+'. '+benefits()+'. Resets wallet and skills, parts, tasks, crew, kits, bolts, Cups, workshop XP, routes, FM and print progress. Keeps Diamonds, permanent upgrades, cars, purchased songs, photos and records. No undo.')
+      describeControl(b,forecast()+' before car and part bonuses. '+d.medals+' held plus '+award+' on ascension gives '+medals(d.medals+award)+'. '+L.prizes().map(([name,n])=>name+' +'+n).join(', ')+'. '+benefits()+'. Resets wallet and skills, parts, tasks, crew, kits, bolts, Cups, workshop XP, routes, FM and print progress. Keeps Diamonds, permanent upgrades, cars, purchased songs, photos and records. No undo.')
     }
     const tourHint=()=>L.nextStop()!==L.nextTour()?'Earn '+T.fmt(L.pace().left)+' CR for a stronger reset':L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextTour()-d.tourCR))+' CR for +1 NG+ Diamond':
       'Season CR  +'+medals(L.tourBonus())+' included';
@@ -143,8 +143,7 @@ const League=(()=>{
       tile([ix,y,iw,h],'scenic','Preview '+name,()=>visit(4,i),false,cyan,'#162239');
       if(!tools.draw){
         const link=buttons.at(-1);
-        const describe=()=>{const t=C.routeTask(i);link.setAttribute('aria-description',t.label+' for '+t.detail+'. Preview only.')};
-        describe();link.addEventListener('focus',describe);
+        liveDescription(link,()=>{const t=C.routeTask(i);return t.label+' for '+t.detail+'. Preview only.'});
         return
       }
       routeCard(i,ix,y,w,h);
@@ -186,7 +185,7 @@ const League=(()=>{
       if(!tools.draw){
         const link=buttons.at(-1);
         if(active)link.setAttribute('aria-current','page');
-        link.setAttribute('aria-description',(['Repeat for credits and bolts','Complete driving challenges','Cups won and next entry requirements','Preview your next season'][i]||'Follow the next career objective'))
+        describeControl(link,(['Repeat for credits and bolts','Complete driving challenges','Cups won and next entry requirements','Preview your next season'][i]||'Follow the next career objective'))
       }
       if(!active&&lights[i])box(target[0]+target[2]-7,target[1]+2,4,4,accents[i]);
     }
@@ -300,9 +299,8 @@ const League=(()=>{
       else desc(track?'Sponsor':L.nextTour()?'Away CR counts too':'Earnings complete',
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
       if(!tools.draw){
-        const preview=controlById('again'),describe=()=>preview.setAttribute('aria-description',
+        liveDescription(controlById('again'),()=>
           (proto?'Proto: '+L.traits[4]+'. ':'')+medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.pace().quote+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
-        describe();preview.addEventListener('focus',describe)
       }
       secondary('goal','Finish','view finish',[ix,by,history,bh],()=>open(7));
 
@@ -340,7 +338,7 @@ const League=(()=>{
       if(delivered()){
         const r=banked.cargo;
         tile([ix,by,iw,bh],'banked','Cargo added to balance',()=>{});
-        if(!tools.draw)buttons.at(-1).setAttribute('aria-disabled','true');
+        if(!tools.draw)disableControl(buttons.at(-1),'true');
         text(T.notice.text,x+10,base+space*.18,size,green,w-20);
         text('Club  •  '+held+' / '+fee+' bolts held',x+10,base+space*.54,14,white,w-20);
         desc('Cargo collected',g.title+' next','',green);
@@ -366,7 +364,7 @@ const League=(()=>{
         text(amounts,x+10,base+space*.52-(bank?0:lift),size,green,w-20);
         const [,have,goal]=target[gapToCup??3];
         if(cup)bar(x+10,y+h-6,w-20,bank?held/fee:have/goal,cyan);
-        desc(bank?T.fmt(held)+(cup?' / '+fee:'')+' bolts held':need,bank?outcome:offer?tools.quote():cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
+        desc(bank?T.fmt(held)+' held'+(cup?'  •  '+cup+' '+fee:''):need,bank?outcome:offer?tools.quote():cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
         if(bank){
           action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
           if(!tools.draw)describeLast(line+'. '+amounts+'. '+held+' bolts held. '+outcome)
@@ -412,7 +410,7 @@ const League=(()=>{
           const note='Net CR in one minute and estimated time to '+cup+' funds at cruise including tune cost. '+lines.map(([name,n,,net])=>name+': '+(net>0?'+':'')+net+' CR, '+amount(n)).join('. ');
           const setup=controlById('setup');
           if(setup&&setup.getAttribute?.('aria-description')!==note){
-            setup.setAttribute('aria-description',note);
+            describeControl(setup,note);
             if(side)controlById('goal')?.setAttribute('aria-description',note+'. Torque is fixed until ascension or new game.')
           }
         }
@@ -519,7 +517,7 @@ const League=(()=>{
       if(offer&&f){
         const fit=controlById('fitPack');
         const note=summary?summary+'. '+cost:'Review the changed car before fitting.';
-        if(fit&&fit.getAttribute?.('aria-description')!==note)fit.setAttribute('aria-description',note)
+        if(fit)describeControl(fit,note)
       }
       press('cancel','cancel',()=>open(6),[ix+iw*.5,by,iw*.5,bh],white,false,'Cancel team build');
       if(!tools.draw)buttons.at(-1).returnTo='setup'
@@ -543,8 +541,8 @@ const League=(()=>{
         }
         if(!tools.draw){
           const link=buttons.at(-1);
-          link.setAttribute('aria-disabled',!done);
-          link.setAttribute('aria-description',(done?'Ready. ':'')+T.fmt(T.reward(i))+' CR and 1 bolt')
+          disableControl(link,!done);
+          describeControl(link,(done?'Ready. ':'')+T.fmt(T.reward(i))+' CR and 1 bolt')
         }
         text(name,u+12,v+b*.17,min(15,b*.25),ink,split-38);
         text(done?'Collect >':amount+' / '+num+(i?'':' km'),u+12,v+b*.54,min(13,b*.23),lead?ink:done?green:muted,split-38);
@@ -583,13 +581,13 @@ const League=(()=>{
             ['boost',charge,()=>T.boost(),ready?green:muted,!paid&&ready,'Boost'],'View crew');
           else action('boost',charge,()=>T.boost(),!paid&&ready,null,'Boost')
         }
-        if(!tools.draw)controlById('boost').setAttribute('aria-disabled',!ready);
+        if(!tools.draw)disableControl(controlById('boost'),!ready);
         return
       }
       if(paid)receipt(balance);
       else desc(due?due+(due===1?' task ready':' tasks ready'):repeat,C.has('skills')?skill:'Save bolts for '+T.series[d.cup]+' Cup','',due?green:gold);
       action('boost',ready?'Boost':'Boost '+floor(d.charge)+'%',()=>T.boost(),ready&&!due&&!paid,null,'Boost');
-      if(!tools.draw)buttons.at(-1).setAttribute('aria-disabled',!ready)
+      if(!tools.draw)disableControl(buttons.at(-1),!ready)
     }else if(page===1){
       for(let i=0;i<S.names.length;i++){
         const R=slot(i,4);
@@ -640,11 +638,10 @@ const League=(()=>{
         else action('cup','Entry locked',()=>{},false,null,'Buy cup')
       }
       if(!tools.draw){
-        const b=controlById('cup'),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
-        b.setAttribute('aria-disabled',!ready);
+        const b=controlById('cup');
+        disableControl(b,!ready);
         if(!ready&&buttons.at(-1)!==b)describeLast(hint());
-        describe();
-        b.addEventListener('focus',describe)
+        liveDescription(b,()=>pay+'. '+hint()+'. '+C.cupGain()+' CR.')
       }
     }else if(page===3){
       const unlocked=L.unlocked(),ready=T.canPrestige(),next=min(unlocked+1,L.models.length-1);
@@ -708,7 +705,7 @@ const League=(()=>{
         press('upgrade',maxed?'MAX':(ok?'review ':'need ')+medals(cost),()=>{if(ok)open(11)},
           [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
         if(!tools.draw){
-          buttons.at(-1).setAttribute('aria-disabled',!ok);
+          disableControl(buttons.at(-1),!ok);
           describeLast(maxed?'Max level':quote)
         }
       }else{
@@ -729,7 +726,7 @@ const League=(()=>{
           }
         },()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
         if(!tools.draw){
-          buttons.at(-2).setAttribute('aria-description',quote);
+          describeControl(buttons.at(-2),quote);
           buttons.at(-1).returnTo='perk'+perk
         }
       }

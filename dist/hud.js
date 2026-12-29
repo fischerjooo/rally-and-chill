@@ -232,7 +232,17 @@ function celebrate(now){
 }
 // One lookup for pointer, keyboard, gamepad and live HUD updates.
 function controlById(id){return buttons.find(b=>b.padBox.id===id)}
-function describeLast(text){buttons.at(-1).setAttribute('aria-description',text)}
+function liveDescription(button,read){
+  const update=()=>describeControl(button,read());
+  update();
+  button.addEventListener('focus',update);
+  return update
+}
+function describeLast(text){describeControl(buttons.at(-1),text)}
+function describeControl(button,text){
+  if(button.getAttribute?.('aria-description')!==text)button.setAttribute('aria-description',text)
+}
+function disableControl(button,off){button.setAttribute('aria-disabled',off)}
 function button(label,x,y,w,h,action,id){
   const b=document.createElement('button');
   b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
@@ -410,8 +420,9 @@ function fuelGap(){
 }
 function nameFuel(button){
   if(!button)return;
-  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':'';
-  if(button.fuel!==note)button.setAttribute('aria-description',button.fuel=note)
+  const wear=Service.loss();
+  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':wear?'Wear -'+wear+'% CR':'';
+  describeControl(button,note)
 }
 let fuelStart=0;
 let roadKeys='',newBadge=null,questKey,questAt;
@@ -503,7 +514,7 @@ function money(r,y,maxW,mini=false,heading){
   if(pulse)rect(r-maxW,y+h+2,maxW*pulse,2,cyan);
   const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
   const summary=cash+(bolts?held(d.bolts,'bolt'):'')+(unlocked?held(pts,'skill point')+' (Skill stars)':'')+(kits?held(kits,'kit'):'')+(d.cup?held(d.cup,'cup'):'');
-  if(mini&&button&&button.balance!==summary)button.setAttribute('aria-description',button.balance=summary);
+  if(mini&&button)describeControl(button,summary);
   if(bolts)rect(divide+1,y-2,boltW+2,h+4,'#143a50');
   type(cash,divide,y,h,gold,maxW-boltW,1);
   if(bolts){
@@ -535,7 +546,7 @@ function money(r,y,maxW,mini=false,heading){
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
   const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.direct?'. Review permanent upgrades':goal.task?'. Open tasks':'. Open quests');
-  if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
+  describeControl(button,spoken);
   rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
@@ -690,7 +701,7 @@ const statusCar=(()=>{
   }
 })();
 function conditionButton(x,y,w,h,small,filling){
-  const n=Service.pending(),loss=filling?0:Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
+  const n=Service.pending(),loss=filling?0:Service.loss(),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
   const low=Trip.fuelFactor()<1;
   if(!low)fuelStart=0;
@@ -707,7 +718,7 @@ function conditionButton(x,y,w,h,small,filling){
     return
   }else{
     statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
-    if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
+    if(loss)type('Wear -'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
     if(filling)return;
     rect(cx-cw/2,y+2,cw,2,'#584660');
     rect(cx-cw/2,y+2,cw*Trip.data.fuel/Trip.capacity,2,cyan)
@@ -818,8 +829,8 @@ function roadPrompt(e){
     const b=controlById('road');
     if(b&&b.sprintAction!==action){
       b.sprintAction=action;
-      b.setAttribute('aria-disabled',String(wait));
-      b.setAttribute('aria-description',wait?action:action==='burst'?'Quick burst without spending charge':'Activate charged boost')
+      disableControl(b,String(wait));
+      describeControl(b,wait?action:action==='burst'?'Quick burst without spending charge':'Activate charged boost')
     }
     type('sprint  '+Math.ceil(e.left)+'s',X+36,Y+14,13,white,W-144);
     rect(x,Y+6,94,30,wait?'#40384c':hot==='road'?white:gold);
@@ -832,7 +843,7 @@ function roadPrompt(e){
       const control=controlById('road');
       if(control&&control.cue!==word){
         control.cue=word;
-        control.setAttribute('aria-description',{release:'Release steering',coasting:'Coasting to center',hold:'Hold position',press:'Press and hold in green','< drag':'Drag left','drag >':'Drag right'}[word])
+        describeControl(control,{release:'Release steering',coasting:'Coasting to center',hold:'Hold position',press:'Press and hold in green','< drag':'Drag left','drag >':'Drag right'}[word])
       }
       const width=W-32;
       const pos=x=>X+16+width*(sign>0?(x+.69)/3.9:(3.21-x)/3.9);
@@ -934,9 +945,7 @@ function home(now){
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
   }
-  if(Trip.fuelFactor()<1){
-    for(const b of buttons)if(b.padBox.id==='pit'||b.padBox.id==='fill')nameFuel(b)
-  }
+  for(const b of buttons)if(b.padBox.id==='pit'||b.padBox.id==='fill')nameFuel(b)
   if(box('cash')&&!wideTitle()){
     rect(margin-5,mt-1,41,48,'#100c22e8');
     icon('settings',margin+4,mt+4,23,hot==='title'?white:lavender);
@@ -1038,7 +1047,7 @@ function home(now){
   const burst=burstLabel();
   if(boost&&(boost.burst||'')!==burst){
     boost.burst=burst;
-    if(burst)boost.setAttribute('aria-description','Car tap • '+burst+'. Separate from charged boost.')
+    if(burst)describeControl(boost,'Car tap • '+burst+'. Separate from charged boost.')
     else boost.removeAttribute('aria-description')
   }
   const test=Trip.fitted.test&&(call?turn?'Bend':'+CR':charged&&!active?'Boost':'');

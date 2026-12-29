@@ -173,7 +173,7 @@ const Book=(()=>{
     b.setAttribute('aria-valuemin',id==='volume'?5:0);
     b.setAttribute('aria-valuemax',100);
     b.setAttribute('aria-valuenow',Math.round(read()*100));
-    b.setAttribute('aria-disabled',!enabled);
+    disableControl(b,!enabled);
     b.style.touchAction='none';
     function change(next){
       if(!enabled||!buttons.includes(b))return;
@@ -211,7 +211,7 @@ const Book=(()=>{
       (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.autos.join(),Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
-  let pitButton,pitStatus,autoButton,autoStatus,lit=-1,until=0;
+  let pitButton,autoButton,lit=-1,until=0;
   function compose(draw){
     const L=layout(),{flat,portrait,W,H,x,y,X,top,pad,w,h,mw,mh,head,nav,ix,iy,iw,ih}=L;
     const color=colors[tab],gap=mh<254?4:6,little=mw<368;
@@ -309,7 +309,8 @@ const Book=(()=>{
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
     // Preview a purchase only from surplus bolts. Manual spending stays unrestricted.
-    const workshop=()=>d.cup>=2&&T.fuelFactor()===1&&C.has('shop')&&!T.shopFull(0)&&d.bolts>=T.shopCost(0)+(d.cup<8?T.targets()[3][2]:0);
+    const fee=(tab===2||tab===3)&&d.cup<8?T.targets()[3][2]:0,spare=d.bolts-fee;
+    const workshop=()=>d.cup>=2&&T.fuelFactor()===1&&C.has('shop')&&!T.shopFull(0)&&spare>=T.shopCost(0);
     const gainText=()=> '+'+percent(.22/(1+.22*d.shop[0]))+' drive CR';
     const quote=()=>T.shopCost(0)+' bolts  •  '+gainText();
     function review(){open(3);confirm='shop'}
@@ -365,7 +366,7 @@ const Book=(()=>{
         hit('banked','Crew cargo added to balance',[X,bottom,w,barH],()=>{});
         text(auto.fit||'Added to balance',mid,bottom+barH/2-7,13,white,w-16,.5);
         if(!draw){
-          buttons.at(-1).setAttribute('aria-disabled','true');
+          disableControl(buttons.at(-1),'true');
           describeLast(cr+' + '+bolts+'. '+scope+' '+(auto.fit||''))
         }
         if(lift)box(X,y+head-3,w*lift/5,3,green)
@@ -393,7 +394,7 @@ const Book=(()=>{
       if(!draw){
         const b=buttons.at(-1);
         b.setAttribute('aria-expanded',String(more));
-        b.setAttribute('aria-description',(more?available.slice(0,primary):tools).map(i=>shortTabs[i]).join(', '))
+        describeControl(b,(more?available.slice(0,primary):tools).map(i=>shortTabs[i]).join(', '))
       }
       if(more||lit)box(tx,y+4,74,head-8,low);
       text(more?'< Back':'More >',tx+37,y+head/2-7,13,lit?white:more||tab>=5?color:light,67,.5)
@@ -523,9 +524,9 @@ const Book=(()=>{
         tile(rail?[X+mw-carAction,top,carAction,mh]:[X,top,pw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
         if(!rail&&draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
         const loss=wear?'-'+wear+'% CR':'';
-        if(!draw){pitButton=buttons.at(-1);pitStatus=''}
+        if(!draw)pitButton=buttons.at(-1);
         const status=Math.round(Service.condition()*100)+'% condition. '+alert+' '+loss;
-        if(status!==pitStatus)pitButton.setAttribute('aria-description',pitStatus=status);
+        describeControl(pitButton,status);
         if(rail){
           const center=X+mw-carAction/2;
           if(draw)statusCar(center-17,top+mh/2-18,34);
@@ -554,7 +555,7 @@ const Book=(()=>{
         if(!draw){
           const b=buttons.at(-1);
           b.setAttribute('aria-pressed',String(selected));
-          b.setAttribute('aria-description',(auto?'Auto on. ':'')+'Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i?'. Bend calls'+(calling?'':' at 2.6 km')+'. Tap the prompt for credits and charge':''):'')))
+          describeControl(b,(auto?'Auto on. ':'')+'Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i?'. Bend calls'+(calling?'':' at 2.6 km')+'. Tap the prompt for credits and charge':''):'')))
         }
         if(compare){
           const step=T.speedStep(i);
@@ -623,12 +624,12 @@ const Book=(()=>{
         press('target',full?'Slots +':(on?'Auto ':'+ Auto ')+used+'/'+slots,()=>{if(full){skill=8;open(1)}else if(d.autoKnown)toggle();else confirm='auto'},[ix,auxY,altW-4,bh],cyan,false,full?'View Mechanic slots':'Toggle automatic purchases for '+T.upgrades[j]);
         if(on)box(ix+6,auxY+bh-5,altW-16,2,cyan);
         if(!draw){
-          autoButton=buttons.at(-1);autoStatus='';
+          autoButton=buttons.at(-1);
           if(!full)autoButton.setAttribute('aria-pressed',on)
         }
         const status=used+' of '+slots+' Auto slots. '+(full?'Turn off another part or train Mechanic.':
           'One affordable part per 3s using CR. '+(on?drive.pause?'Paused':due!==undefined?'Next '+T.upgrades[due]:T.eligible()?'Cup fee protected':'Waiting for CR':''));
-        if(status!==autoStatus)autoButton.setAttribute('aria-description',autoStatus=status)
+        describeControl(autoButton,status)
       }
       if(show){
         const x=ix+altW,w=kitW-4,title=active?'Fit '+T.upgrades[j]+' with kits':'Open repair bay';
@@ -647,8 +648,8 @@ const Book=(()=>{
         if(hit('buy',T.upgrades[j]+' fully fitted',[x,by,width,bh],()=>{}))box(x,by,width,bh,low);
         if(!draw){
           const status=buttons.at(-1);
-          status.setAttribute('aria-disabled',true);
-          status.setAttribute('aria-description',n+' of '+total+' parts mastered. '+benefit)
+          disableControl(status,true);
+          describeControl(status,n+' of '+total+' parts mastered. '+benefit)
         }
         text(n===total?'All parts mastered':n+'/'+total+' mastered',x+width/2,by+bh*.25-5,13,n===total?gold:green,width-6,.5);
         const step=width/total;
@@ -695,7 +696,7 @@ const Book=(()=>{
           const button=buttons.at(-1);
           button.setAttribute('aria-pressed',i===skill);
           const requirement=locked?' Requires '+T.skills[i-3]+'.':'';
-          button.setAttribute('aria-description','Level '+tree[i]+' of '+T.caps[i]+'. '+descs[i]+'.'+requirement)
+          describeControl(button,'Level '+tree[i]+' of '+T.caps[i]+'. '+descs[i]+'.'+requirement)
         }
         const n=T.caps[i],z=min(25,b*.5,a*.3);
         const lift=skillPulse?.i===i&&!reduce?sin(Math.PI*clamp((now-skillPulse.at)/480))*4:0;
@@ -728,9 +729,9 @@ const Book=(()=>{
       if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);
-        learn.setAttribute('aria-disabled',!canLearn);
+        disableControl(learn,!canLearn);
         const reason=T.needed(i)?'Requires '+T.skills[i-3]:tree[i]===T.caps[i]?'Maximum level':descs[i];
-        learn.setAttribute('aria-description',reason+(example?'. '+example:'')+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
+        describeControl(learn,reason+(example?'. '+example:'')+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
       }
     }else if(tab===2){
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,workshop,quote,review,
@@ -756,6 +757,7 @@ const Book=(()=>{
       const scouting=()=>'Auto recon  +'+T.bolts[0]+' bolts  '+timeText(eta());
       const first=auto&&curr>=0&&eta()<Math.ceil(d.left);
       const height=mh-(shop?carAction+gap:0);
+      const split=browse&&fee?T.series[d.cup]+' '+fee+' bolts • '+(spare<0?-spare+' short':T.fmt(spare)+' spare'):'';
       const bolts=T.fmt(d.bolts)+' bolts available',pay=T.fmt(d.haul)+' CR + '+T.fmt(d.crate)+' bolts';
       if(shop)press('confirmShop',browse?delivery?'< Delivery':'< Crew trips':'Crew upgrades >',()=>{
         confirm=browse?'':'shop'
@@ -779,21 +781,21 @@ const Book=(()=>{
           confirm='shop'
         },!i&&workshop(),cyan);
         if(!draw){
-          buttons.at(-1).setAttribute('aria-disabled',!ok);
-          describeLast(cost+'. '+effect)
+          disableControl(buttons.at(-1),!ok);
+          describeLast(cost+'. '+effect+(split?'. '+split:''))
         }
         text(T.shop[i]+' L'+d.shop[i],u+8,v+b*.18-6,13,white,a-16);
         text(effect,u+8,v+b*.5-6,12,light,a-16);
-        text(cost,u+8,v+b*.82-6,13,ok?cyan:mute,a-16)
+        text(cost,u+8,v+b*.82-6,13,ok?price>spare?gold:cyan:mute,a-16)
       }else for(let i=0;i<3;i++){
         const R=rows(i,1,3,0,height),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0?mute:white;
         const time=on?timeText(Math.ceil(d.left)):Math.round(T.journeyTime(i)/6)/10+' min',pay='+'+T.bolts[i]+' bolts';
         tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
         if(!draw){
           const button=buttons.at(-1),earn='. Earn CR and '+T.bolts[i]+' bolts';
-          button.setAttribute('aria-disabled',String(curr>=0));
-          button.setAttribute('aria-description',(on?'On tour':time)+earn);
-          if(on)button.addEventListener('focus',()=>button.setAttribute('aria-description',timeText(Math.ceil(d.left))+' left'+earn))
+          disableControl(button,String(curr>=0));
+          describeControl(button,(on?'On tour':time)+earn);
+          if(on)button.addEventListener('focus',()=>describeControl(button,timeText(Math.ceil(d.left))+' left'+earn))
         }
         text((on&&auto?'My ':'')+T.runs[i],u+a/2,v+b*.18-6,14,c,a-8,.5);
         text(time,u+a/2,v+b*.39-6,13,on&&first?white:c,a-8,.5);
@@ -804,8 +806,8 @@ const Book=(()=>{
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
       const sub=delivery&&arrivals()||(auto?scouting():curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed');
-      desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':bolts,
-        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan,by,first&&!paid?gold:white);
+      desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':split||bolts,
+        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'':sub,'',paid?green:cyan,by,first&&!paid?gold:white);
       if(paid&&!reduce){
         const pulse=sin(Math.PI*clamp((now-reward.at)/540));
         box(ix,by-4,iw*pulse,2,cyan);
@@ -821,25 +823,17 @@ const Book=(()=>{
       else if(busy||receipt&&!browse){
         action('collect',busy?'on tour':'choose a route',()=>{},false,alt,
           busy?'Crew on tour':'Trip collected. Choose a route');
-        if(!draw)buttons.at(-1).setAttribute('aria-disabled','true')
+        if(!draw)disableControl(buttons.at(-1),'true')
       }else if(!browse)action('dispatch','send recon',()=>T.send(0),true,null,'Dispatch recon')
       if(!draw&&auto){
         const button=buttons.at(-1);
         describeLast(sub);
-        button.addEventListener('focus',()=>button.setAttribute('aria-description',scouting()))
+        button.addEventListener('focus',()=>describeControl(button,scouting()))
       }
     }else if(tab===4){
       const scenes=routes(),name=drive.places[road],here=drive.scene===road;
       // Keep mounted controls stable across star thresholds and automatic photos.
-      const describeRoute=(button,read)=>{
-        const refresh=()=>{
-          const label=read();
-          if(button.routeLabel!==label)button.setAttribute('aria-description',button.routeLabel=label)
-        };
-        button.refreshRoute=refresh;
-        button.addEventListener('focus',refresh);
-        refresh()
-      };
+      const describeRoute=(button,read)=>{button.refreshRoute=liveDescription(button,read)};
       const cols=flat&&count>8?3:count<2?1:2,nrows=Math.ceil(count/cols);
       const mission=C.routeTask(road),club=C.clubView(),seconds=d.visits[road],grade=T.grade(seconds);
       const benefit=()=>'+'+T.dec(T.starGain())+' base CR/s';
@@ -906,7 +900,7 @@ const Book=(()=>{
         drive.auto?null:['tour','Resume auto tour',()=>setRoute(-1),green,false,'Resume auto tour'],(here?'Stay here':'Drive here')+' — '+name);
       if(!draw){
         describeRoute(buttons.at(-1),()=>(drive.auto?'Auto tour':'Driving')+' · '+drive.places[drive.scene]+'. '+hint(true));
-        if(!drive.auto&&!here)buttons.at(-2).setAttribute('aria-description',tour)
+        if(!drive.auto&&!here)describeControl(buttons.at(-2),tour)
       }
     }else if(tab===5){
       const on=Radio.playing&&!drive.pause,tracks=Radio.tracks,dial=songs?null:stations();
@@ -997,8 +991,8 @@ const Book=(()=>{
           },ok,['cancel','Cancel',()=>{},light,false,'Cancel purchase'],title+' • Confirm '+cost);
           if(!draw){
             buttons.at(-2).returnTo='confirmSong'+i;
-            const b=buttons.at(-1),describe=()=>b.setAttribute('aria-description',detail());
-            b.setAttribute('aria-disabled',!ok);describe();b.addEventListener('focus',describe)
+            const b=buttons.at(-1);
+            disableControl(b,!ok);liveDescription(b,detail)
           }
         }else{
           const next=freeSongs.find(i=>!T.ownsSong(i));
@@ -1013,7 +1007,7 @@ const Book=(()=>{
             else bar(ix,by+4,iw,d.explored/km,gold);
             if(!draw){
               const link=club?buttons.at(-1):buttons.find(b=>b.title==='Get songs');
-              link.setAttribute('aria-description',tracks[next].title+'. '+hint)
+              describeControl(link,tracks[next].title+'. '+hint)
             }
           }
         }
@@ -1082,7 +1076,7 @@ const Book=(()=>{
         if(!draw){
           const control=buttons.at(-1);
           control.setAttribute('aria-pressed',i===card);
-          control.setAttribute('aria-description',T.stations[page]+'. '+status(j)+(d.cards[j]&&!d.prints[j]?' earned, no photo':''))
+          describeControl(control,T.stations[page]+'. '+status(j)+(d.cards[j]&&!d.prints[j]?' earned, no photo':''))
         }
         if(img)print(img,u+4,v+4,a-8,b-8);
         else if(a<=62&&b>=48){
