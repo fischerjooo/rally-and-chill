@@ -515,3 +515,27 @@ test('failed return fill keeps the retry receipt clear before Sprint and cannot 
   assert(!s.event()&&!s.challenge('boost'));
   assert.equal(t.data.crate,4)
 });
+
+test('champion stage and cargo share one deliberate bank with retry and no second payout',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,stageProgress:[8],finishes:[9,0,2],trips:28,cup:8,won:true,season:3,km:3200,
+      earned:24.8e9,tourCR:24.8e9,wallet:628000,bolts:15,crate:6,haul:20100,progress:[9,9,4]}});
+    const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+    const before=[d.wallet,d.bolts,g.Service.state.kits],rewards=t.career.rewards(),owed=t.quoteAll();
+    g.placeButtons();
+    assert.equal(t.career.hud().id,'bank');
+    assert.throws(()=>g.button('Review crew cargo'));
+    g.button('Open quests').click();
+    const claim=g.button('Collect all');
+    store.setItem=()=>{throw Error('quota')};claim.click();store.setItem=write;
+    assert.deepEqual([d.wallet,d.bolts,g.Service.state.kits],before);
+    assert.equal(d.crate,6);
+    g.button('Collect all').click();claim.click();
+    const total=[before[0]+owed,before[1]+rewards.bolts,before[2]+rewards.kits];
+    assert.deepEqual([d.wallet,d.bolts,g.Service.state.kits],total);
+    const back=g.reload();
+    assert.equal(back.Trip.data.crate,0);
+    assert.equal(back.Trip.data.bolts,total[1]);
+    assert.equal(back.Trip.data.cup,8)
+  }
+});
