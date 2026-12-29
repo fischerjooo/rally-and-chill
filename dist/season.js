@@ -92,6 +92,15 @@ function createSeason(d,saveChange) {
     const hours=Trip.cap()<24?'+1h':'',points=pct(Math.min(.04,1-Trip.awayRate()));
     return (hours+(points?' +'+points+' pt':'')).trim()
   }
+  // Compare like-for-like. Existing manual trips keep their countdown.
+  function outlook(i,offset){
+    const rank=d.perks[i];
+    if(!i||rank>=limits[i]||i===1&&Trip.reserveFull())return effect(i);
+    const value=n=>i===1?Math.round(Trip.awayRate(n)*1000)/10+'% '+Trip.cap(n)+'h':
+      Math.round(Trip.journeyTime(0,n)*100)/100+'s';
+    if(offset!==undefined)return (i===1?'Away ':'Recon ')+value(rank+offset);
+    return (i===1?'Away CR ':'Next Recon ')+value(rank)+' > '+value(rank+1)
+  }
   function train(i) {
     if (!Number.isInteger(i)||!perks[i]||d.perks[i]>=limits[i]||d.medals<cost(i)) return false;
     const price=cost(i);
@@ -207,7 +216,7 @@ function createSeason(d,saveChange) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,affordable,effect,limits,train,cost,bonus,comparison,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
+    legacy:{models,traits,perks,affordable,effect,outlook,limits,train,cost,bonus,comparison,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
     stages:{offer,receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }
