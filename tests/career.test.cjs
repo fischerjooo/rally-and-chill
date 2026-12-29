@@ -1331,7 +1331,9 @@ test('after collection a sole Sport blocker goes straight to its activity withou
   }
 });
 
-test('station titles resolve to the original ordered save keys',()=>{
+test('station save keys preserve the original ordered titles',()=>{
   const files='velocity-drift speed-trial midnight-ridge street-arcade midnight-drift ridge-racer blue-bird-flight street-deck apex-shift speed-rally cyber-scene daybreak distant-surface drifting-currents dusty-groove fast-rally funk-royale human-unity keep-it-up kick-drum-pulse atmospheric-drift cyber-pulse dark-flow drift-away glitch-dream resonant-horizon'.split(' ');
-  assert.deepEqual(Array.from(game().Radio.tracks,t=>t.file),files.map(key=>'music/'+key+'.mp3'))
+  const tracks=game().Radio.tracks;
+  assert.deepEqual(Array.from(tracks,t=>t.title),'Velocity Drift|Speed Trial|Midnight Ridge|Street Arcade|Midnight Drift|Ridge Racer|Blue Bird Flight|Street Deck|Apex Shift|Speed Rally|Cyber Scene|Daybreak|Distant Surface|Drifting Currents|Dusty Groove|Fast Rally|Funk Royale|Human Unity|Keep It Up|Kick Drum Pulse|Atmospheric Drift|Cyber Pulse|Dark Flow|Drift Away|Glitch Dream|Resonant Horizon'.split('|'));
+  assert.deepEqual(Array.from(tracks,t=>t.file),files.map(key=>'music/'+key+'.mp3'))
 });

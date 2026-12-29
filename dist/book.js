@@ -1112,7 +1112,7 @@ const Book=(()=>{
         text(T.stars()+(T.stars()===1?' star':' stars'),px,y+h*.57,13,gold,space)
       }
       const rank=d.cards[id],missing=rank&&!d.prints[id];
-      const guide=rank===0?'Tap camera for a new print':rank===1?'Shoot on green for a star':
+      const guide=rank===0?guidedPrint?T.series[d.cup]+'  •  '+T.gallery()+'/'+T.targets()[1][2]+' prints':'Tap camera for a new print':rank===1?'Shoot on green for a star':
         missing?'Take a photo for this stamp':'Best print earned';
       const label=['Drive for print','Drive for star',missing?'Drive for photo':'Revisit road'][rank];
       desc(drive.places[card]+'  •  '+status(id),guide,
