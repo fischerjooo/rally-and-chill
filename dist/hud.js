@@ -397,7 +397,7 @@ function homeBoxes(){
   // When the recap leaves, keep the same cargo action on the balance.
   const pending=!cargo&&Trip.data.crate&&C.tab(3)&&!combined();
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
-  const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id);
+  const goal=C.hud(),tasks=rewards&&(goal.leg||!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id));
   const dock=pending||tasks?walletWidth()+12:0;
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:g.leg?1:6)},'cash']);
   if(fill)items.push(['Refuel free',...fill,()=>{

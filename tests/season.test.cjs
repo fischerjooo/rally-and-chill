@@ -1243,6 +1243,8 @@ test('champion follows the next Long Road leg without losing a near reset record
   const goal=t.career.hud();
   assert.equal(goal.quest[0],'Drive 4.5 km');
   assert.equal(goal.quest[1],'+6 bolts +1 kit');
+  t.data.progress[0]=t.goal(0);g.placeButtons();
+  assert(g.button('Review task rewards'));
   near(goal.ratio,3.5/8);
   g.placeButtons();click(g,'Open quests');
   assert(g.button('Track long road'));
