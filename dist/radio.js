@@ -24,35 +24,35 @@
   }
   // A station is part of the postcard collection. Auto DJ can move
   // the dial without interrupting the song playing over it.
-  const recording = (title, file, bpm, frames) =>
-    ({title,file,bpm,seconds:frames/48000,plays:frames<48000*170?3:2});
+  const recording = (file, bpm, frames) =>
+    ({title:file.slice(6,-4).replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase()),file,bpm,seconds:frames/48000,plays:frames<48000*170?3:2});
   const tracks = [
-    recording('Velocity Drift','music/velocity-drift.mp3',87,10593103),
-    recording('Speed Trial','music/speed-trial.mp3',110,11729455),
-    recording('Midnight Ridge','music/midnight-ridge.mp3',120,8832000),
-    recording('Street Arcade','music/street-arcade.mp3',96,9480000),
-    recording('Midnight Drift','music/midnight-drift.mp3',88,8378182),
-    recording('Ridge Racer','music/ridge-racer.mp3',120,8448000),
-    recording('Blue Bird Flight','music/blue-bird-flight.mp3',120,9600000),
-    recording('Street Deck','music/street-deck.mp3',120,5760000),
-    recording('Apex Shift','music/apex-shift.mp3',135,5461333),
-    recording('Speed Rally','music/speed-rally.mp3',85,8673882),
-    recording('Cyber Scene','music/cyber-scene.mp3',115,10728448),
-    recording('Daybreak','music/daybreak.mp3',130,6523904),
-    recording('Distant Surface','music/distant-surface.mp3',128,8852480),
-    recording('Drifting Currents','music/drifting-currents.mp3',88,10541056),
-    recording('Dusty Groove','music/dusty-groove.mp3',120,8627200),
-    recording('Fast Rally','music/fast-rally.mp3',152,4661248),
-    recording('Funk Royale','music/funk-royale.mp3',118,9498624),
-    recording('Human Unity','music/human-unity.mp3',143,11806720),
-    recording('Keep It Up','music/keep-it-up.mp3',88,10128384),
-    recording('Kick Drum Pulse','music/kick-drum-pulse.mp3',120,7784448),
-    recording('Atmospheric Drift','music/atmospheric-drift.mp3',109,9735168),
-    recording('Cyber Pulse','music/cyber-pulse.mp3',88,9147392),
-    recording('Dark Flow','music/dark-flow.mp3',120,9296896),
-    recording('Drift Away','music/drift-away.mp3',78,8011776),
-    recording('Glitch Dream','music/glitch-dream.mp3',167,11022336),
-    recording('Resonant Horizon','music/resonant-horizon.mp3',87,6705152)
+    recording('music/velocity-drift.mp3',87,10593103),
+    recording('music/speed-trial.mp3',110,11729455),
+    recording('music/midnight-ridge.mp3',120,8832000),
+    recording('music/street-arcade.mp3',96,9480000),
+    recording('music/midnight-drift.mp3',88,8378182),
+    recording('music/ridge-racer.mp3',120,8448000),
+    recording('music/blue-bird-flight.mp3',120,9600000),
+    recording('music/street-deck.mp3',120,5760000),
+    recording('music/apex-shift.mp3',135,5461333),
+    recording('music/speed-rally.mp3',85,8673882),
+    recording('music/cyber-scene.mp3',115,10728448),
+    recording('music/daybreak.mp3',130,6523904),
+    recording('music/distant-surface.mp3',128,8852480),
+    recording('music/drifting-currents.mp3',88,10541056),
+    recording('music/dusty-groove.mp3',120,8627200),
+    recording('music/fast-rally.mp3',152,4661248),
+    recording('music/funk-royale.mp3',118,9498624),
+    recording('music/human-unity.mp3',143,11806720),
+    recording('music/keep-it-up.mp3',88,10128384),
+    recording('music/kick-drum-pulse.mp3',120,7784448),
+    recording('music/atmospheric-drift.mp3',109,9735168),
+    recording('music/cyber-pulse.mp3',88,9147392),
+    recording('music/dark-flow.mp3',120,9296896),
+    recording('music/drift-away.mp3',78,8011776),
+    recording('music/glitch-dream.mp3',167,11022336),
+    recording('music/resonant-horizon.mp3',87,6705152)
   ];
   const presets=[0,4,9,2,4,3,6,0,3,6,8,1,7,2,5,9];
   const featured=station=>presets[station];

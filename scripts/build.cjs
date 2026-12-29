@@ -38,9 +38,25 @@ function compact(source,file){
   // Preserve the worker inventory and GLSL directives. Keep JavaScript
   // comments and boundaries where automatic semicolon insertion might split statements.
   if(file==='sw.js')return clean;
-  if(clean.includes('`'))return clean.replace(/`[^`]*`/g,shader=>
-    /#|\/[*/]/.test(shader)?shader:
-      shader.replace(/\s*([;,(){}=])\s*/g,'$1'));
+  if(clean.includes('`')){
+    // Use spare uppercase letters only for local GLSL bindings. Reserve all
+    // existing symbols and verify exact reversibility before whitespace removal.
+    return clean.replace(/`[^`]*`/g,shader=>{
+      if(/#|\/[*/]/.test(shader))return shader;
+      const tokens=/\b\w+\b/g,used=new Set(shader.match(tokens));
+      const spare=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!used.has(c));
+      const aliases=new Map(),originals=new Map();
+      for(const [,name] of shader.matchAll(/\b(?:float|vec[234])\s+(\w{3,})\s*=/g)){
+        if(!spare.length||aliases.has(name)||shader.includes('.'+name))continue;
+        const key=spare.pop();
+        aliases.set(name,key);
+        originals.set(key,name)
+      }
+      const packed=shader.replace(tokens,key=>aliases.get(key)||key);
+      assert.equal(packed.replace(tokens,key=>originals.get(key)||key),shader);
+      return packed.replace(/\s*([;,(){}=])\s*/g,'$1')
+    })
+  }
   return clean.split('\n').map((line,i,lines)=>{
     // Only trim around separators on literal-free lines. Keep operators,
     // ASI boundaries, regexps, comments and player-facing spacing intact.

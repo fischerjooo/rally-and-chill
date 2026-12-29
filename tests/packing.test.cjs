@@ -69,3 +69,8 @@ test('packed service scenery preserves every panel pixel for all five paints',()
   const direct=panel(source),packed=panel(code);
   for(let paint=0;paint<5;paint++)assert(packed(paint).equals(direct(paint)),'paint '+paint)
 });
+
+test('shader aliases leave external inputs and existing single-letter symbols untouched',()=>{
+  const src='const VERTEX=`uniform float light;varying float depth;void main(){float Z=1.;float brightness=Z*light;depth=brightness;}`';
+  assert.equal(compact(src,'motor.js'),src.replaceAll('brightness','Y'))
+});

@@ -286,7 +286,7 @@ function createCareer(d,saveChange){
     return -1
   }
   const engineWorthIt=price=>Trip.can(0)&&Trip.cost(0)*Trip.rate()<(price-d.wallet)*Trip.gain(0);
-  const missing=targets=>[3,4,2,1,0].find(i=>targets[i][1]<targets[i][2]);
+  const gaps=targets=>[3,4,2,1,0].filter(i=>targets[i][1]<targets[i][2]);
   const seriesName=()=>Trip.series[d.cup]||'World';
   function rewards(){
     const jobs=[0,1,2].filter(Trip.claimable).length,s=Trip.stages;
@@ -303,7 +303,7 @@ function createCareer(d,saveChange){
   // The camera hint expires. The two Club photos still count.
   function quest(){
     const g=goal();
-    if(d.cup===2&&!d.practiceSeen&&!d.records[0]&&has('rally')&&!['bank','collect','cup','fuel','send'].includes(g.id))
+    if(d.cup===2&&!d.practiceSeen&&!d.records[0]&&has('rally')&&!/^print/.test(g.id)&&!['bank','collect','cup','fuel','send'].includes(g.id))
       return item('practice','Free Rally',1,1,'','First win +1 bolt','Auto gas  •  steer','Free practice',RallyUI.practice);
     if(d.cup!==1||!guided()||!has('photo')||g.id==='fuel'||g.id==='bank')return g;
     const n=Trip.gallery();
@@ -321,7 +321,7 @@ function createCareer(d,saveChange){
         '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
     }
     if(t.canPrestige()&&(!d.early||i===8)){
-      const [unit,have,need]=i<8&&target[missing(target)]||['',1,1];
+      const [unit,have,need]=i<8&&target[gaps(target)[0]]||['',1,1];
       const g=item('plus',seriesName(),have,need,unit,'','',i<8?'New Game+':'ascension',(_,open)=>open(3));
       if(unit==='unique prints')g.print=nextPrint();
       if(unit==='CR')g.next=t.fuelFactor()<1?'Refuel free':engineWorthIt(need)?'Review engine':'';
@@ -598,5 +598,5 @@ function createCareer(d,saveChange){
     }
     return {quest:objective(g),id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
-  return {nextPrint,missing,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
+  return {nextPrint,gaps,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
 }

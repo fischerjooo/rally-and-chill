@@ -1061,3 +1061,17 @@ test('the side panel keeps the road visible and the utility switch stays free',(
     }
   }
 });
+
+test('Dash cam advances only an unfinished guided preview and respects manual card selection',()=>{
+  for(const manual of [false,true]){
+    const g=game({unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:226,km:180,trips:102,cards:[1]}});
+    const d=g.Trip.data,book=roadbook(g.window);
+    book.open(2);g.button('Milestones').click();g.button('Find missing print').click();
+    if(manual)g.button(g.drive.places[1]).click();
+    const pin=d.pin;
+    d.cards[1]=1;book.draw();
+    assert.equal(d.pin,pin);
+    g.button(manual?'Drive for star':'Drive for print').click();
+    assert.equal(d.pin,manual?1:2)
+  }
+});
