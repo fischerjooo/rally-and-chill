@@ -220,7 +220,7 @@ const Service=(()=>{
     T.career.mark(2,returning);
     finish={...e,until:performance.now()+3600};
     const title=names[e.kind];
-    document.getElementById('receipt').textContent=title[0].toUpperCase()+title.slice(1)+' won. +'+T.fmt(e.prize)+' CR, +1 bolt'+(e.kit?', +1 kit':'');
+    $('receipt').textContent=title[0].toUpperCase()+title.slice(1)+' won. +'+T.fmt(e.prize)+' CR, +1 bolt'+(e.kit?', +1 kit':'');
     T.save();return true
   }
   // Targets are measured across the tarmac in the same units as steering.

@@ -178,8 +178,8 @@ function switchMenu(which){
   if(entering)bookOrigin=document.activeElement?.padBox?.id;
   cursor=-1;hot='';menu=which;hidden=false;asleep=false;placeButtons();dirty=true;
   if(keyboard&&!GamepadInput.active&&(entering||returning&&(bookOrigin||drive.pause))&&document.activeElement?.padBox?.id!=='cancel'){
-    const target=entering?buttons.find(b=>b.padBox.id==='tab'+Book.tab()):
-      buttons.find(b=>b.padBox.id===(drive.pause?'boost':bookOrigin))||buttons.find(b=>b.padBox.id==='garage');
+    const target=entering?controlById('tab'+Book.tab()):
+      controlById(drive.pause?'boost':bookOrigin)||controlById('garage');
     (target||buttons[0])?.focus({preventScroll:true})
   }
 }
@@ -230,6 +230,9 @@ function celebrate(now){
   }
   ui.restore()
 }
+// One lookup for pointer, keyboard, gamepad and live HUD updates.
+function controlById(id){return buttons.find(b=>b.padBox.id===id)}
+function describeLast(text){buttons.at(-1).setAttribute('aria-description',text)}
 function button(label,x,y,w,h,action,id){
   const b=document.createElement('button');
   b.padBox={id,cx:x+w/2,cy:y+h/2,w,h};b.type='button';b.title=label;b.setAttribute('aria-label',label);
@@ -282,7 +285,7 @@ function button(label,x,y,w,h,action,id){
     else if(d.season>season||d.cup>cup||d.model!==model||d.medals!==medals){
       spark={time:performance.now(),big:d.season>season||won!==d.won,c:gold}
     }else if(i>=0&&d.level[i]>levels[i]&&menu==='book'){
-      const tile=buttons.find(b=>b.padBox.id==='part'+i)?.padBox;
+      const tile=controlById('part'+i)?.padBox;
       spark={time:performance.now(),x:tile?.cx||x+w/2,y:tile?.cy||y,c:Trip.tints[Trip.tierFor(i)],part:true}
     }else if(d.season===season&&(wallet!==d.wallet||bolts!==d.bolts)&&menu==='book'){
       const reward=d.wallet>wallet||d.bolts>bolts;
@@ -418,7 +421,7 @@ function nameJourney(b,goal){
 }
 function placeButtons(){
   const old=keyboard&&document.activeElement?.padBox?.id;
-  const previousReview=keyboard&&buttons.find(b=>b.padBox.id==='cancel');
+  const previousReview=keyboard&&controlById('cancel');
   clearEventControl?.();clearEventControl=null;controlEvent=null;
   nav.replaceChildren();buttons=[];
   if(menu==='welcome')Guide.draw(false);
@@ -438,11 +441,11 @@ function placeButtons(){
     boxes.forEach(b=>{
       button(...b);
       if(b[6]==='cash')nameJourney(buttons.at(-1),Trip.career.hud());
-      if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',(Trip.notice.away?.pending||Trip.fmt(Trip.data.crate)+' bolts  '+Trip.fmt(Trip.data.haul)+' CR')+' ready to collect')
+      if(b[6]==='cargo')describeLast((Trip.notice.away?.pending||Trip.fmt(Trip.data.crate)+' bolts  '+Trip.fmt(Trip.data.haul)+' CR')+' ready to collect')
 
       if(b[6]==='pit'||b[6]==='fill')nameFuel(buttons.at(-1));
-      if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
-      if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +'+Trip.dec(Trip.gain(0))+' credits per second and +6 kilometres per hour.');
+      if(b[6]==='firstBolt')describeLast(Trip.fmt(Trip.reward(0))+' credits and one bolt.');
+      if(b[6]==='fit')describeLast('12 credits. +'+Trip.dec(Trip.gain(0))+' credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
     });
     const e=Service.event();
@@ -452,20 +455,20 @@ function placeButtons(){
   else if(keyboard){
     // Keep focus on the same action as the book grows. Enter every
     // confirmation on Cancel, including reviews opened from a shortcut.
-    const cancel=buttons.find(b=>b.padBox.id==='cancel');
+    const cancel=controlById('cancel');
     const preview=buttons.some(b=>b.padBox.id==='car4');
     const fallback=old==='fill'?'pit':old==='sponsor'?'stage'+Trip.data.stage:
       old==='cancel'&&menu==='book'&&Book.tab()===7?'close':
       preview&&(old==='again'||old==='cancel')?'car'+(Trip.data.season===3?4:Trip.data.model):
       menu==='welcome'&&old==='prev'?'learn':
       menu==='home'&&drive.pause&&old==='goal'?'boost':'goal';
-    const target=menu==='rally'&&Rally.state?.paused&&old!=='rally-first'?buttons.find(b=>b.padBox.id==='rally-second'):
+    const target=menu==='rally'&&Rally.state?.paused&&old!=='rally-first'?controlById('rally-second'):
       cancel&&previousReview?.title!==cancel.title?cancel:
-      buttons.find(b=>b.padBox.id===old)||
-      buttons.find(b=>b.padBox.id===previousReview?.returnTo)||
-      buttons.find(b=>b.padBox.id===(old==='picker'?Book.selection():'picker'))||
-      buttons.find(b=>b.padBox.id===fallback)||
-      (menu==='book'&&old?buttons.find(b=>b.padBox.id==='close'):null);
+      controlById(old)||
+      controlById(previousReview?.returnTo)||
+      controlById(old==='picker'?Book.selection():'picker')||
+      controlById(fallback)||
+      (menu==='book'&&old?controlById('close'):null);
     target?.focus({preventScroll:true})
   }
 }
@@ -474,11 +477,13 @@ function boltBalance(d){return d.bolts||d.seenBolts||d.cup||d.season||d.shop.som
 let totals,flash=0,skillBalance,skillFlash=0;
 function money(r,y,maxW,mini=false,heading){
   const d=Trip.data,kits=Service.state.kits,small=mini||maxW<202;
-  const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':'+'+Trip.dec(Trip.rate())+'/s';
+  // Borrow the rate slot briefly. The live wallet and pending rewards stay put.
+  const fit=Trip.fitted,debit=!mini&&!drive.pause&&fit.debit&&performance.now()-fit.at<1400;
+  const cash=Trip.credits()+' CR',velocity=drive.pause?'paused':debit?'Auto -'+fit.debit:'+'+Trip.dec(Trip.rate())+'/s';
   const bolts=boltBalance(d);
   const h=small?15:19,n=Trip.fmt(d.bolts),boltW=bolts?min(maxW*.46,20+n.length*h*.83):0;
   const divide=r-boltW;
-  const button=buttons.find(b=>b.padBox.id===(mini?menu==='pit'?'leave':'close':'cash'));
+  const button=controlById(mini?menu==='pit'?'leave':'close':'cash');
   const pts=Trip.availablePoints(),unlocked=pts>0||Trip.career.has('skills');
   if(pts!==skillBalance){
     if(skillBalance!=null&&!reduce)skillFlash=performance.now()+900;
@@ -508,7 +513,7 @@ function money(r,y,maxW,mini=false,heading){
   const ty=y+h+5,parts=mini&&(menu==='pit'||Book.tab()===0&&Trip.career.has('pit')),cups=mini&&menu==='book'&&Book.tab()===2&&League.title()==='milestones'&&d.cup;
   const detail=parts&&kits?Trip.fmt(kits)+(kits===1?' kit':' kits'):cups?d.cup+'/8 Cups won':velocity;
   if(mini&&['garage','skills','quests'].includes(heading)&&!(parts&&kits))return;
-  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star?gold:green,cups?maxW:heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
+  type(detail,r,ty,12,parts?green:cups?lavender:drive.pause?ash:star||debit?gold:green,cups?maxW:heading?maxW*.48:!mini&&unlocked?maxW*.51:maxW,1);
   if(mini&&cups)return;
   if(mini)return !parts&&type(heading,r-maxW,ty,12,lavender,maxW*.48);
   if(unlocked){
@@ -528,7 +533,7 @@ function money(r,y,maxW,mini=false,heading){
   let [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
+  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
   rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
@@ -817,7 +822,7 @@ function roadPrompt(e){
   if(win)type(winLabel,X+36,Y+10,13,green,W-47);
   else if(sprint){
     const action=sprintAction(),wait=action.startsWith('wait'),x=X+W-100;
-    const b=buttons.find(b=>b.padBox.id==='road');
+    const b=controlById('road');
     if(b&&b.sprintAction!==action){
       b.sprintAction=action;
       b.setAttribute('aria-disabled',String(wait));
@@ -831,7 +836,7 @@ function roadPrompt(e){
     type(title,X+36,Y+10,13,white,W*.48);
     type(word,X+W-11,Y+10,13,inside&&word==='hold'?green:accent,W*.32,1);
     if(target){
-      const control=buttons.find(b=>b.padBox.id==='road');
+      const control=controlById('road');
       if(control&&control.cue!==word){
         control.cue=word;
         control.setAttribute('aria-description',{release:'Release steering',coasting:'Coasting to center',hold:'Hold position',press:'Press and hold in green','< drag':'Drag left','drag >':'Drag right'}[word])
@@ -1034,7 +1039,7 @@ function home(now){
   const bonus=now<Trip.notice.bonusUntil&&Trip.notice.bonus;
   const turn=Trip.pace.turn,call=Trip.pace.window&&!charged;
   // Change the action in place so a bend never steals focus or a press.
-  const boost=buttons.find(b=>b.padBox.id==='boost');
+  const boost=controlById('boost');
   const name=call?'Boost: '+(turn?'follow '+(turn<0?'left':'right')+' bend for ':'claim ')+'charge and credits':'Boost';
   if(boost&&boost.title!==name){boost.title=name;boost.setAttribute('aria-label',name)}
   const burst=burstLabel();
@@ -1115,7 +1120,7 @@ function renderHUD(now,force=false){
         tabOrigin=tabPosition;tabAt=Book.tab();tabTime=now
       }
       const q=clamp((now-tabTime)/185);
-      const to=buttons.find(b=>b.padBox.id==='tab'+tabAt)?.padBox;
+      const to=controlById('tab'+tabAt)?.padBox;
       if(to){
         const from=tabOrigin?.row===to.cy?tabOrigin.x:to.cx;
         const x=mix(from,to.cx,1-(1-q)**3);
@@ -1174,7 +1179,7 @@ function bindHUDKeys(){
     if(key==='tab'){keyboard=true;if(hidden)toggleHUD();return}
     if(key==='escape'){
       if(e.repeat)return;
-      const cancel=menu==='book'&&buttons.find(b=>b.padBox.id==='cancel');
+      const cancel=menu==='book'&&controlById('cancel');
       if(cancel){keyboard=true;cancel.click()}else switchMenu('home');
       return
     }

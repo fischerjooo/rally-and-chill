@@ -765,7 +765,7 @@ const Pit=(()=>{
           sound('tap')
         }
       },canFill&&low?green:null,'Refuel');
-      const fillButton=buttons.find(b=>b.padBox.id==='refuel');
+      const fillButton=controlById('refuel');
       if(fillButton){
         if(!draw&&!canFill)fillButton.setAttribute('aria-disabled','true');
         const label=gain?(low?'Free fill. ':'Tank full. ')+gain+'. '+remaining:!canFill?'Tank full':'Optional free top-up';
@@ -774,7 +774,7 @@ const Pit=(()=>{
       if(due>=0&&!low){
         const part=S.jobs[due];
         press('next','fix '+part.short,[sx+bw*.55,bottom,bw*.45,height],()=>open(due),gold,'Next repair');
-        if(!draw)buttons.at(-1).setAttribute('aria-description','Repair '+part.name+'. Wear can reduce income even with fuel above reserve.')
+        if(!draw)describeLast('Repair '+part.name+'. Wear can reduce income even with fuel above reserve.')
       }else if(drive.pause)press('drive','resume',[sx+bw*.55,bottom,bw*.45,height],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Resume drive');
       return
     }

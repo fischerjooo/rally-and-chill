@@ -161,7 +161,7 @@ const Rally=(()=>{
     if(s.gate>gate){
       s.split=track.limit*s.gate/3-s.time;s.showSplit=1.6;
       s.call=s.hit?'Gold':s.miss>0?'Too far right':'Too far left';
-      document.getElementById('receipt').textContent='Gate '+s.gate+'. '+s.call
+      $('receipt').textContent='Gate '+s.gate+'. '+s.call
     }
     s.showSplit=max(0,(s.showSplit||0)-dt);
     position(s,dt);

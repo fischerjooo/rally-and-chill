@@ -40,17 +40,16 @@ const GamepadInput=(()=>{
       hot=focus.padBox.id;dirty=true
     }
   }
-  const byId=id=>buttons.find(b=>b.padBox.id===id);
   function panel(){
     if(menu==='rally')return Rally.running()?Rally.state.paused?'pause':'race':Rally.receipt?'result':'courses';
-    if(menu==='book')return byId('cancel')?.title||'book'+Book.tab();
+    if(menu==='book')return controlById('cancel')?.title||'book'+Book.tab();
     if(menu==='pit')return 'pit'+Service.state.selected;
     return menu
   }
   function initial(){
-    if(menu==='rally')return byId(Rally.state?.paused?'rally-second':'rally-first')||byId('rally-locked');
-    if(menu==='pit')return buttons.find(b=>b.padGrab)||byId('next')||byId('slot'+Service.state.selected);
-    if(menu==='book')return byId('cancel')||byId('claimStage')||byId('scenic')||byId('sponsor')||byId('goal')||byId('picker')||byId(Book.selection())||byId('part0')||byId('skill0')||byId('tab'+Book.tab())||byId('close');
+    if(menu==='rally')return controlById(Rally.state?.paused?'rally-second':'rally-first')||controlById('rally-locked');
+    if(menu==='pit')return buttons.find(b=>b.padGrab)||controlById('next')||controlById('slot'+Service.state.selected);
+    if(menu==='book')return controlById('cancel')||controlById('claimStage')||controlById('scenic')||controlById('sponsor')||controlById('goal')||controlById('picker')||controlById(Book.selection())||controlById('part0')||controlById('skill0')||controlById('tab'+Book.tab())||controlById('close');
     return buttons[0]
   }
   // Match a rebuilt panel by action, never by the old numeric position.
@@ -58,7 +57,7 @@ const GamepadInput=(()=>{
   function layout(){
     if(!active)return;
     if(grab&&!buttons.includes(grab))stopGrab();
-    const page=panel(),keep=screen===page&&focus&&(byId(focus.padBox.id)||focus.padBox.id==='fill'&&byId('pit'));
+    const page=panel(),keep=screen===page&&focus&&(controlById(focus.padBox.id)||focus.padBox.id==='fill'&&controlById('pit'));
     if(screen!==page){
       // Holding left into a pause must never select Retire. The same
       // rule keeps an exit turn from navigating the finish receipt.
@@ -112,7 +111,7 @@ const GamepadInput=(()=>{
   function turnPage(dir){
     if(menu==='book')Book.cycle(dir);
     else if(menu==='pit')Pit.change(dir);
-    else if(screen==='courses')byId(dir<0?'rally-prev':'rally-next')?.click();
+    else if(screen==='courses')controlById(dir<0?'rally-prev':'rally-next')?.click();
     else if(menu==='home'){
       select(null);nextCamera(mod(drive.cam+dir,drive.cameras.length));updateMenu()
     }
@@ -169,7 +168,7 @@ const GamepadInput=(()=>{
       }
       if(screenMode||hidden)return
     }else if(edge(1)){
-      if(menu==='book'&&byId('cancel')){byId('cancel').click();return}
+      if(menu==='book'&&controlById('cancel')){controlById('cancel').click();return}
       if(menu==='rally')Rally.dismiss();
       switchMenu('home');return
     }
