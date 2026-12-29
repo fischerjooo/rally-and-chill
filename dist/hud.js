@@ -534,7 +534,7 @@ function money(r,y,maxW,mini=false,heading){
   if(Trip.notice.training&&performance.now()<Trip.notice.until&&goal.id==='stage'&&!goal.ready)prize=Trip.notice.training;
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
+  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.direct?'. Review permanent upgrades':goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
   rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
