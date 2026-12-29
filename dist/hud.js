@@ -399,7 +399,7 @@ function homeBoxes(){
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
   const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id);
   const dock=pending||tasks?walletWidth()+12:0;
-  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:6)},'cash']);
+  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:g.leg?1:6)},'cash']);
   if(fill)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.refuel()){
       if(!Trip.data.crate||combined())Trip.notice.until=performance.now()+1500;
@@ -547,14 +547,14 @@ function money(r,y,maxW,mini=false,heading){
   if(Trip.notice.training&&performance.now()<Trip.notice.until&&goal.id==='stage'&&!goal.ready)prize=Trip.notice.training;
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.direct?'. Review permanent upgrades':goal.task?'. Open tasks':'. Open quests');
+  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.direct?'. Review permanent upgrades':goal.task?'. Open tasks':goal.leg?'. Open stages':'. Open quests');
   describeControl(button,spoken);
   rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
   if(questKey!==key){questKey=key;questAt=performance.now()}
   const age=performance.now()-questAt;
   if(goal.fund&&age>8000){title=Trip.series[d.cup]+' tune';prize=goal.fund}
-  const size=w<155?13:17,beat=(goal.ready||goal.checkpoint)&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
+  const size=w<155?13:17,beat=(goal.ready||goal.checkpoint)&&!Service.roadCard()&&!reduce&&age<2400?sin(age*Math.PI/800)**2*3:0;
   const side=w<154?0:34;
   if(side)rect(x+3,top+3,side,38,goal.ready?'#104244':'#313856');
   if(side)icon(Guide.symbol(goal.id),x+3+side*.15-beat/2,top+22-side*.35-beat/2,side*.7+beat,tint);
@@ -700,7 +700,7 @@ const statusCar=(()=>{
 function conditionButton(x,y,w,h,small,filling){
   const j=Service.recommend(),low=Trip.fuelFactor()<1,cx=x+w/2,cw=min(w-3,small?58:64);
 
-  if(!filling&&(low||j>=0)){
+  if(!filling&&(low||j>=0&&(hot==='pit'||!Service.roadCard()||Service.loss()))){
     const lit=hot==='pit',ink=low||lit?'#171628':cyan;
     shadow(false);
     rect(x+1,y+1,w-2,h-2,lit?white:low?gold:'#171628');
@@ -1084,7 +1084,7 @@ function home(now){
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
     roadPrompt(e);
-
+    if(League.received())return
   }
   if(e||Trip.notice.away)toast(now,...reportBox());
   else toast(now,hw/2,mt+86,min(315,hw-32))

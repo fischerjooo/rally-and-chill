@@ -1236,3 +1236,24 @@ test('Scout and Pit Crew preserve elapsed time on longer manual routes in either
     t.dispatch(.2);assert.equal(t.data.crate,t.bolts[route])
   }
 });
+
+test('champion follows the next Long Road leg without losing a near reset record',()=>{
+  const data={season:3,cup:8,won:true,earned:24.8e9,tourCR:24.8e9,finishes:[9,0,2],stageProgress:[3.5],bolts:30};
+  const g=game({data}),t=g.Trip,s=t.stages;
+  const goal=t.career.hud();
+  assert.equal(goal.quest[0],'Drive 4.5 km');
+  assert.equal(goal.quest[1],'+6 bolts +1 kit');
+  near(goal.ratio,3.5/8);
+  g.placeButtons();click(g,'Open quests');
+  assert(g.button('Track long road'));
+  assert.equal(t.data.bolts,30);
+  s.advance(0,4.5);
+  assert(t.career.hud().ready);
+  const kits=g.Service.state.kits;
+  assert(s.claim());assert(!s.claim());
+  const back=g.reload();
+  assert.equal(back.Trip.data.bolts,36);
+  assert.equal(back.Service.state.kits,kits+1);
+  const nearStop=game({data:{...data,tourCR:25.2e9-1,earned:25.2e9}});
+  assert.match(nearStop.Trip.career.hud().quest[1],/after reset/)
+});
