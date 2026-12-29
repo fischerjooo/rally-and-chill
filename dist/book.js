@@ -212,7 +212,7 @@ const Book=(()=>{
   const appAction=()=>typeof RallyApp==='undefined'?'':RallyApp?.action()||'';
   function signature(){
     return [tab,tabs().join(),catalog(),C.has('pit'),C.has('builds'),C.has('shop'),C.has('ascend'),C.has('rally'),
-      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
+      (tab===5||tab===6)&&stations().length,tab===2&&League.signature(),tab===2&&!!League.received(),tab===6&&guidedPrint&&T.gallery(),tab===6&&d.cards.slice(page*10,page*10+10).join(''),tab===6&&!!d.prints[page*10+card],tab===7&&appAction(),d.run,tab===3||tab===2?d.crate:!!d.crate,d.tree[8],d.paint,d.level.join(),d.station,drive.auto,drive.cam,drive.director,drive.scene,Radio.playing,tab===5&&library().key,tab===5&&confirm&&d.wallet>=T.songPrice(confirm),tab===5&&Radio.index,tab===5&&Radio.loading,tab===5&&Radio.unavailable,T.next()?.at,T.stages.ready(),T.canPrestige(),T.eligible(),
       d.tree.join(),T.availablePoints(),drive.pause,d.autos.join(),Service.state.kits,Service.pending(),...[0,1,2].map(T.claimable)].join('/')
   }
   let pitButton,autoButton,lit=-1,until=0;
@@ -1069,7 +1069,7 @@ const Book=(()=>{
       function turn(step){guidedPrint=false;const a=stations();page=a[mod(a.indexOf(page)+step,a.length)]}
       if(pair)press('prev','<',()=>turn(-1),[X,top,43,pg],color,false,'Previous station');
       if(pair)press('next','>',()=>turn(1),[X+mw-43,top,43,pg],color,false,'Next station');
-      if(pair)text(T.stations[page]+'  '+T.setCount(page)+'/10',X+mw/2,top+pg/2-7,14,white,mw-98,.5);
+      if(pair)text(T.stations[page]+(guidedPrint?'':'  '+T.setCount(page)+'/10'),X+mw/2,top+pg/2-7,14,white,mw-98,.5);
       const compact=flat||mh<226||count<=5;
       const thumbH=compact?mh-pg-6:max(96,(mh-pg-6)*.45);
       const py=pg+6;
@@ -1099,27 +1099,31 @@ const Book=(()=>{
         }else pic(d.cards[j]?'check':'camera',u+a/2-8,v+b/2-8,16,d.cards[j]?color:mute);
         if(d.cards[j]===2)pic('star',u+a-17,v+4,13,gold)
       }
-      if(!compact){
-        const y=top+py+thumbH+6,h=mh-py-thumbH-6,a=Math.min(mw*.56,h*5/3);
-        const img=draw&&T.photo(id);
-        if(img)print(img,X,y,a,h);else{
-          box(X,y,a,h,'#20192d');
-          const size=min(a,h)-8;
-          if(draw)landscape(card,X+(a-size)/2,y+h/2,size)
-        }
-        const px=X+a+11,space=mw-a-12;
-        text(T.gallery()+(T.gallery()===1?' print':' prints'),px,y+h*.18,14,white,space);
-        text(T.stars()+(T.stars()===1?' star':' stars'),px,y+h*.57,13,gold,space)
+      if(draw&&!compact){
+        const y=top+py+thumbH+6,h=mh-py-thumbH-6,img=T.photo(id);
+        if(img)print(img,X,y,mw,h);
+        else routeCard(card,X,y,mw,h)
       }
-      const rank=d.cards[id],missing=rank&&!d.prints[id];
-      const guide=rank===0?guidedPrint?T.series[d.cup]+'  •  '+T.gallery()+'/'+T.targets()[1][2]+' prints':'Tap camera for a new print':rank===1?'Shoot on green for a star':
+      const rank=d.cards[id],missing=rank&&!d.prints[id],place=drive.places[card];
+      const goal=guidedPrint&&T.targets()[1][2],n=T.gallery();
+      const objective=goal&&T.series[d.cup]+' '+n+'/'+goal+' prints • +CR/s';
+      const shot=T.autoPeriod()?'Dash cam':'Tap camera';
+      if(guidedPrint){
+        desc(n>=goal?place:place+'  •  '+shot,objective,'',green);
+        bar(ix,by-6,iw,n/goal,green);
+        if(n>=goal){
+          action('cupGuide','Milestones',()=>open(2,false,-1,null,2));
+          if(!draw)describeLast(objective);
+          return
+        }
+      }
+      const guide=!rank?'Tap camera for a new print':rank===1?'Shoot on green for a star':
         missing?'Take a photo for this stamp':'Best print earned';
+      if(!guidedPrint)desc(place+'  •  '+status(id),guide,n+' print'+(n===1?'':'s')+'  •  '+T.stars()+' star'+(T.stars()===1?'':'s'));
       const label=['Drive for print','Drive for star',missing?'Drive for photo':'Revisit road'][rank];
-      desc(drive.places[card]+'  •  '+status(id),guide,
-        rank===2?'New shots still pay CR':rank?'Star adds a CR bonus':'New prints boost income');
       action(pair?'pair':'back',label,()=>{if(T.frameShot(card,page))go()},true);
       if(!draw)describeLast(
-        'Drive '+drive.places[card]+(pair?' with '+T.stations[page]:'')+'. '+guide)
+        'Drive '+place+(pair?' with '+T.stations[page]:'')+'. '+(goal?objective+'. '+shot:guide))
     }else{
       // A deliberately short dashboard. The second group contains only
       // save and app actions, visually separated from driving controls.

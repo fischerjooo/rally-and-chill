@@ -614,8 +614,9 @@ const Trip=(()=>{
     const unlock=!manual&&credit(amount,quiet);
     if(!quiet&&!unlock&&(!automatic||fresh)){
       const message=(sharp?'Perfect '+(data.streak>1&&!automatic?'x'+data.streak+' ':''):fresh?'new print ':'')+'+'+fmt(amount)+' CR';
-      const club=fresh&&data.cup===1&&career.guided()&&gallery()<=2;
-      const receipt=club?message+'\nClub prints '+gallery()+'/2':fresh&&setCount(data.station)===10?'set complete  +25%':message;
+      const goal=fresh&&data.cup<series.length&&targets()[1][2];
+      const line=fresh&&setCount(data.station)===10?'set complete  +25%':message;
+      const receipt=goal&&gallery()<=goal?line+'\n'+(data.cup===1?'Club':series[data.cup])+' prints '+gallery()+'/'+goal:line;
       show(receipt,sharp?'#ffda89':'#8de4e4',fresh&&!automatic?3:1.75);
       if(fresh&&!automatic){
         notice.print=id;
