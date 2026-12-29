@@ -161,7 +161,10 @@ const Service=(()=>{
     return best
   }
   const wait=()=>Math.ceil(s.next);
-  const event=()=>Rally.running()||!T.career.events()?null:s.event;
+  // Hold only an unfinished challenge carried in from offline play.
+  // Wear, income and the next incident retain their own clocks.
+  const queued=()=>s.event&&!s.event.won&&T.notice.waiting===s.event&&performance.now()<T.notice.until;
+  const event=(includeQueued=false)=>!includeQueued&&queued()||Rally.running()||!T.career.events()?null:s.event;
   const names={sprint:'sprint',night:'night run',rain:'rain line',dust:'dust cloud',heat:'heat wave',gravel:'loose gravel'};
   const roadOrder=[0,3,4,1,2],weather=['sprint','night','dust','heat','gravel'];
   const favoured=[0,2,4,3,1,1,3,4,2,1];
@@ -204,7 +207,7 @@ const Service=(()=>{
   // photos or boost never spend a manual challenge on the player's behalf.
   function challenge(action){
     const e=s.event;
-    if(!T.career.events()||!e||e.won||e.left<=0||drive.pause)return false;
+    if(queued()||!T.career.events()||!e||e.won||e.left<=0||drive.pause)return false;
     const goal=e.kind==='sprint'?'boost':e.kind==='night'?'photo':['rain','dust','gravel','heat'].includes(e.kind)?'line':'';
     if(goal!==action)return false;
     e.won=true;e.wonAt=e.left;
@@ -274,7 +277,7 @@ const Service=(()=>{
     while(dt>0){
       const block=Math.min(s.next,dt);
       creditTime+=wearFor(block);
-      if(s.event){
+      if(s.event&&(away||!queued())){
         if(!away&&!Rally.running())line(Math.min(s.event.left,block));
         s.event.left-=block;
         if(s.event.left<1e-8)s.event=null

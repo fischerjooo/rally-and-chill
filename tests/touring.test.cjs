@@ -466,3 +466,52 @@ test('return pump quotes only recoverable fuel income and keeps cargo separate o
     assert.equal(a.reload(0).Trip.data.crate,4);
   }
 });
+
+test('a returning challenge waits offstage with its play time intact, then pays just once',()=>{
+  for(const kind of ['heat','sprint','night','rain','dust','gravel']){
+    const g=game({width:320,height:568,unlocked:true,data:{season:3,cup:8,won:true,crate:4,haul:120,fuel:0}});
+    g.Trip.save();
+    const a=g.reload(65),s=a.Service,t=a.Trip,d=t.data,e=s.state.event;
+    assert(e);
+    e.kind=kind;
+    const {left}=e,{next}=s.state,{bolts,crate}=d;
+    const action=kind==='sprint'?'boost':kind==='night'?'photo':'line';
+    a.placeButtons();
+    assert(a.button('Refuel free')&&a.button('Review crew cargo'));
+    assert(!s.event()&&!s.roadCard()&&!s.challenge(action));
+    s.tick(9);a.wait(9);
+    assert.equal(e.left,left);
+    assert.equal(s.state.next,next-9);
+    a.wait(1.1);a.placeButtons();
+    assert.equal(s.roadCard(),e);
+    assert(s.challenge(action));
+    assert(!s.challenge(action));
+    assert.equal(d.bolts,bolts+1);
+    assert.equal(d.crate,crate);
+    const back=a.reload();
+    assert(!back.Service.challenge(action));
+    assert.equal(back.Trip.data.bolts,bolts+1);
+    s.tick(left+.01);a.wait(left+.01);
+    assert(!s.roadCard());
+  }
+});
+
+test('failed return fill keeps the retry receipt clear before Sprint and cannot extend its play time',()=>{
+  const g=game({unlocked:true,data:{season:3,cup:8,won:true,crate:4,haul:120,fuel:0}});
+  g.Trip.save();
+  const a=g.reload(16),s=a.Service,t=a.Trip,store=a.window.localStorage,write=store.setItem;
+  const e=s.state.event,{left}=e;
+  assert.equal(e.kind,'sprint');
+  store.setItem=()=>{throw Error('quota')};
+  assert(!t.refuel());
+  store.setItem=write;
+  assert(t.notice.failed&&!s.roadCard());
+  a.wait(2);s.tick(2);
+  assert.equal(e.left,left);
+  a.wait(1);
+  assert.equal(s.roadCard(),e);
+  assert(t.refuel());
+  s.tick(left+.1);
+  assert(!s.event()&&!s.challenge('boost'));
+  assert.equal(t.data.crate,4)
+});
