@@ -1022,6 +1022,9 @@ test('income steps pay only at retirement and never advance Diamond or sponsor e
   }
   assert.equal(L.pace().left,130e9);
   assert.equal(L.tier(),.8)
+  t.credit(25e12,true);
+  assert.equal(L.pace(),undefined);
+  assert.equal(L.tier(),3)
 });
 
 test('daily record can retry a failed ascension and reload with exactly the quoted benefit',()=>{

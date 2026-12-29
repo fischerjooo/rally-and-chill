@@ -40,6 +40,7 @@ function createSeason(d,saveChange) {
   }
   const tier=()=>segment().level;
   function pace(){
+    if(!nextStop())return;
     const {level,end,span,n}=segment(),left=end-d.tourCR;
     const quote=forecast(level+.2/n).toFixed(2);
     // A veteran's single increment may round away. Point to the full stop.
