@@ -331,7 +331,7 @@ function returnActions(){
   const w=width-8,y=row-6+43;
   if(y+roadHeight()+4>=hh-mb-(splitRoad()?94:120))return;
   const x=center-w/2,a=(cargo||away.arriving)&&away.low?(w-4)/2:w;
-  return {fill:away.low&&[x,y,a,roadHeight()],cargo:cargo&&[x+w-a,y,a,roadHeight()]}
+  return {fill:away.low&&Trip.fuelFactor()<1&&[x,y,a,roadHeight()],cargo:cargo&&[x+w-a,y,a,roadHeight()]}
 }
 function firstPayout(){
   const d=Trip.data;
@@ -390,8 +390,8 @@ function homeBoxes(){
   const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id);
   const dock=pending||tasks?walletWidth()+12:0;
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:6)},'cash']);
-  if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
-    if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
+  if(fill)items.push(['Refuel free',...fill,()=>{
+    if(returnActions()?.fill&&Trip.refuel())placeButtons()
   },'fill']);
   if(tasks)items.push(['Review task rewards',right+6-dock,mt-6,dock,64,()=>Book.open(2,false,-1,null,0),'payout']);
   if(cargo||pending)items.push(['Review crew cargo',...(cargo||[right+6-dock,mt-6,dock,64]),()=>{
@@ -568,36 +568,25 @@ function toast(now,x,y,w){
   if(Trip.notice.away&&w>=210&&y>35&&y+39<=hh){
     const {title,gains}=Trip.notice.away;
     const batch=combined(),pending=!batch&&Trip.notice.away.pending;
-    const fuel=(!pending||Trip.notice.away.low)&&Trip.notice.away.fuel;
+    const fuel=(!pending||Trip.fuelFactor()<1)&&Trip.notice.away.fuel;
     const {fill,cargo}=menu==='home'&&returnActions()||{};
     const h=45+(fuel&&!fill?20:0)+(cargo||fill?roadHeight()+2:pending?22:0);
     const width=min(310,w),left=x-width/2,top=min(y-6,hh-h-4);
     rect(left,top,width,h,'#140f20ed');
     type(title,x,top+5,12,cyan,width-12,.5);
-    if(fill){
-      const [u,v,a,b]=fill,low=Trip.fuelFactor()<1;
-      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:gold);
-      const ink='#142124';
-      type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?ink:green,a-8,.5);
-      type(low?'+'+fuelGap()+' CR/s':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?ink:white,a-8,.5)
+    type('Banked '+gains,x,top+23,13,gold,width-12,.5);
+    function prompt([u,v,a,b],id,label,value,c,quiet=false){
+      const ink=quiet?cyan:'#142124';
+      rect(u,v,a,b,quiet?'#223448':hot===id?white:c);
+      type(label,u+a/2,v+5,14,ink,a-10,.5);
+      type(value,u+a/2,v+25,12,ink,a-10,.5)
     }
-    if(fill&&!pending&&Trip.notice.away.arriving)type('Crew en route',x+width/4,fill[1]+15,12,white,width/2-12,.5);
-    if(pending){
-      const line=(dy,label,value,symbol,c)=>{
-        rect(left+4,top+dy,width-8,19,'#292338');
-        icon(symbol,left+9,top+dy+3,12,c);
-        type(label,left+26,top+dy+3,12,c,60);
-        type(value,left+width-9,top+dy+3,12,white,width-99,1)
-      };
-      line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
-      if(cargo){
-        const [u,v,a,b]=cargo;
-        const wait=fill&&Trip.fuelFactor()<1&&hot!=='cargo',ink=wait?cyan:'#142124';
-        rect(u,v,a,b,wait?'#223448':hot==='cargo'?white:green);
-        type(fill?'Crew cargo >':'Review crew cargo >',u+a/2,v+5,14,ink,a-14,.5);
-        type(pending,u+a/2,v+25,12,ink,a-10,.5)
-      }else line(43,'Crew',pending,'nut',green)
-    }else type((batch?'Banked ':'')+gains,x,top+23,14,gold,width-12,.5);
+    if(fill){
+      prompt(fill,'fill','Fill free','+'+fuelGap()+' CR/s',gold);
+      if(!pending&&Trip.notice.away.arriving)type('Crew en route',x+width/4,fill[1]+15,12,white,width/2-12,.5)
+    }
+    if(cargo)prompt(cargo,'cargo','Crew cargo >',pending,green,fill&&hot!=='cargo');
+    else if(pending)type('Crew pending  '+pending,x,top+45,12,green,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
   }else if(Trip.notice.print!=null&&menu==='home'&&w>=210&&y+52<hh-mb-90){
     const d=Trip.data,id=Trip.notice.print,img=Trip.photo(id),width=min(292,w),left=x-width/2;

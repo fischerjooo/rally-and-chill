@@ -308,6 +308,11 @@ const Book=(()=>{
     }
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
+    // Preview a purchase only from surplus bolts. Manual spending stays unrestricted.
+    const workshop=()=>d.cup>=2&&T.fuelFactor()===1&&C.has('shop')&&!T.shopFull(0)&&d.bolts>=T.shopCost(0)+(d.cup<8?T.targets()[3][2]:0);
+    const gainText=()=> '+'+percent(.22/(1+.22*d.shop[0]))+' drive CR';
+    const quote=()=>T.shopCost(0)+' bolts  •  '+gainText();
+    function review(){open(3);confirm='shop'}
     const eta=()=>Math.max(0,Math.ceil(T.journeyTime(0)-d.scout));
     const arrivals=()=>[d.run>=0&&T.runs[d.run]+' '+timeText(Math.ceil(d.left)),d.season>=2&&'Auto '+timeText(eta())].filter(Boolean).join('  •  ');
     function cargo(left,top,width,height){
@@ -343,17 +348,18 @@ const Book=(()=>{
       const row=top+area*.34;
       if(paid){
         const next=T.career.hud(),stage=next.id==='stage'&&next.ready?T.stages.pending():-1;
-        const action=stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
-        const prize=stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
+        const offer=!next.ready&&workshop();
+        const action=offer?'Workshop':stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
+        const prize=offer?quote():stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
         const pop=spent&&!reduce?4*sin(Math.PI*clamp((now-auto.pulse)/480)):0;
         const scope=spent?(auto.returned?'Auto since return':'Auto since collection')+auto.debit:arrivals();
         text(scope,mid,row+area*.065-pop,14,gold,w-14,.5);
         const target=[X+5,row+area*.24,w-10,area*.42-4];
-        tile(target,'goal','Continue to quest',()=>{
+        tile(target,'goal',offer?'Review workshop':'Continue to quest',()=>{
           if(T.notice.reward===paid)T.notice.until=0;
-          open(2)
-        },false,cyan,'#252f47');
-        text('Quest  •  '+action+' >',mid,target[1]+target[3]*.21,14,cyan,w-26,.5);
+          if(offer)review();else open(2)
+        },offer,cyan,'#252f47');
+        text((offer?'Review ':'Quest  •  ')+action+' >',mid,target[1]+target[3]*.21,14,cyan,w-26,.5);
         text(prize,mid,target[1]+target[3]*.61,13,white,w-24,.5);
         if(!draw)describeLast(action+'. '+prize);
         hit('banked','Crew cargo added to balance',[X,bottom,w,barH],()=>{});
@@ -727,7 +733,7 @@ const Book=(()=>{
         learn.setAttribute('aria-description',reason+(example?'. '+example:'')+'. Fixed until ascension or a new game. Points available: '+points+'. '+tip+(gain?'. '+gain:''))
       }
     }else if(tab===2){
-      League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,
+      League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,workshop,quote,review,
         visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i,false,i===6?j:-1);if(i===4&&C.scene(j))road=j;if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
       const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
@@ -762,7 +768,7 @@ const Book=(()=>{
       }else if(browse)for(let i=0;i<4;i++){
         const R=rows(i,2,2,0,height),[u,v,a,b]=R,price=T.shopCost(i);
         const maxed=T.shopFull(i),ok=!maxed&&d.bolts>=price;
-        const effect=['+22% base CR','+25% photo CR','Away '+percent(T.awayRate())+(maxed?'':' > '+percent(min(1,T.awayRate()+.025))),'+20% reward CR'][i];
+        const effect=[gainText(),'+25% photo CR','Away '+percent(T.awayRate())+(maxed?'':' > '+percent(min(1,T.awayRate()+.025))),'+20% reward CR'][i];
         const cost=maxed?'Capped':(ok?'Spend ':'Need ')+T.fmt(price)+' bolts';
         tile(R,'shop'+i,'Invest in '+T.shop[i],()=>{
           if(T.invest(i)){
@@ -771,7 +777,7 @@ const Book=(()=>{
             $('receipt').textContent=T.notice.text
           }
           confirm='shop'
-        },false,cyan);
+        },!i&&workshop(),cyan);
         if(!draw){
           buttons.at(-1).setAttribute('aria-disabled',!ok);
           describeLast(cost+'. '+effect)
