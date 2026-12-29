@@ -444,3 +444,25 @@ test('Quest, Settings, event, fuel and cargo keep distinct road targets across l
     }
   }
 });
+
+test('return pump quotes only recoverable fuel income and keeps cargo separate on write failure',()=>{
+  for(const boost of [0,8]){
+    const g=game({width:320,height:568,unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:120,fuel:0}});
+    g.Trip.save();
+    const a=g.reload(65),t=a.Trip,d=t.data,store=a.window.localStorage,write=store.setItem;
+    d.boost=boost;
+    a.placeButtons();
+    const fill=a.button('Refuel free'),before=t.rate(),balances=()=>[d.wallet,d.bolts,d.crate,d.haul],prior=balances();
+    const quote=fill['aria-description'];
+    store.setItem=()=>{throw Error('quota')};
+    fill.click();
+    store.setItem=write;
+    assert.equal(t.rate(),before);
+    assert.deepEqual(balances(),prior);
+    assert(t.refuel());
+    assert.equal(quote,'Low fuel. A free refuel restores '+t.dec(t.rate()-before)+' CR/s');
+    assert(!t.refuel());
+    assert.deepEqual(balances(),prior);
+    assert.equal(a.reload(0).Trip.data.crate,4);
+  }
+});

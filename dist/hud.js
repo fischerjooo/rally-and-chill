@@ -400,6 +400,17 @@ function homeBoxes(){
   return items
 }
 const controlKey=boxes=>boxes.map(b=>b[6]==='garage'&&b[3]>54?'garage.wide':b[6]==='cargo'?'cargo'+b[2]+'-'+Trip.data.crate:b[6]==='fill'?'fill'+b[2]:b[6]).join('.');
+// Compare at this frame's boost and wear, never against a new car.
+function fuelGap(){
+  const rate=Trip.rate();
+  return Trip.dec(rate/Trip.fuelFactor()-rate)
+}
+function nameFuel(button){
+  if(!button)return;
+  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':'';
+  if(button.fuel!==note)button.setAttribute('aria-description',button.fuel=note)
+}
+let fuelStart=0;
 let roadKeys='',newBadge=null,questKey,questAt;
 function nameJourney(b,goal){
   const name='Quest • '+(Trip.fitted.test?'Road test':goal.label);
@@ -428,7 +439,8 @@ function placeButtons(){
       button(...b);
       if(b[6]==='cash')nameJourney(buttons.at(-1),Trip.career.hud());
       if(b[6]==='cargo')buttons.at(-1).setAttribute('aria-description',(Trip.notice.away?.pending||Trip.fmt(Trip.data.crate)+' bolts  '+Trip.fmt(Trip.data.haul)+' CR')+' ready to collect')
-      if(b[6]==='pit'&&Trip.fuelFactor()<1)buttons.at(-1).setAttribute('aria-description','Low fuel. Open for free refuel');
+
+      if(b[6]==='pit'||b[6]==='fill')nameFuel(buttons.at(-1));
       if(b[6]==='firstBolt')buttons.at(-1).setAttribute('aria-description',Trip.fmt(Trip.reward(0))+' credits and one bolt.');
       if(b[6]==='fit')buttons.at(-1).setAttribute('aria-description','12 credits. +'+Trip.dec(Trip.gain(0))+' credits per second and +6 kilometres per hour.');
       if(shortcuts[b[6]])buttons.at(-1).setAttribute('aria-keyshortcuts',shortcuts[b[6]])
@@ -508,8 +520,9 @@ function money(r,y,maxW,mini=false,heading){
   const link=buttons.find(b=>b.padBox.id==='payout'||b.padBox.id==='cargo'&&b.padBox.cy<mt+50);
   if(link){
     const left=r-maxW-5;
-    rect(left,ty+14,maxW+10,15,hot===link.padBox.id?white:green);
-    type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+5,ty+16,11,'#142124',maxW)
+    const waiting=Trip.fuelFactor()<1&&hot!==link.padBox.id;
+    rect(left,ty+14,maxW+10,15,waiting?'#223448':hot===link.padBox.id?white:green);
+    type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+5,ty+16,11,waiting?cyan:'#142124',maxW)
   }
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
   let [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
@@ -557,10 +570,10 @@ function toast(now,x,y,w){
     type(title,x,top+5,12,cyan,width-12,.5);
     if(fill){
       const [u,v,a,b]=fill,low=Trip.fuelFactor()<1;
-      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:cargo||batch?'#38304d':gold);
-      const ink=(cargo||batch)&&hot!=='fill'?white:'#142124';
+      rect(u,v,a,b,!low?'#292338':hot==='fill'?white:gold);
+      const ink='#142124';
       type(low?'Fill free':'Tank full',u+a/2,v+5,14,low?ink:green,a-8,.5);
-      type(low?'Fuel -'+Math.round(100*(1-Trip.fuelFactor()))+'%':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?ink:white,a-8,.5)
+      type(low?'+'+fuelGap()+' CR/s':Trip.dec(Trip.rate())+' CR/s',u+a/2,v+25,12,low?ink:white,a-8,.5)
     }
     if(fill&&!pending&&Trip.notice.away.arriving)type('Crew en route',x+width/4,fill[1]+15,12,white,width/2-12,.5);
     if(pending){
@@ -573,9 +586,10 @@ function toast(now,x,y,w){
       line(21,'Banked',gains.replaceAll('  +','  ').slice(1),'coin',gold);
       if(cargo){
         const [u,v,a,b]=cargo;
-        rect(u,v,a,b,hot==='cargo'?white:green);
-        type(fill?'Crew cargo >':'Review crew cargo >',u+a/2,v+5,14,'#142124',a-14,.5);
-        type(pending,u+a/2,v+25,12,'#142124',a-10,.5)
+        const wait=fill&&Trip.fuelFactor()<1&&hot!=='cargo',ink=wait?cyan:'#142124';
+        rect(u,v,a,b,wait?'#223448':hot==='cargo'?white:green);
+        type(fill?'Crew cargo >':'Review crew cargo >',u+a/2,v+5,14,ink,a-14,.5);
+        type(pending,u+a/2,v+25,12,ink,a-10,.5)
       }else line(43,'Crew',pending,'nut',green)
     }else type((batch?'Banked ':'')+gains,x,top+23,14,gold,width-12,.5);
     if(fuel&&!fill)type(fuel,x,top+(pending&&!cargo?66:44),13,Trip.fuelFactor()<1?gold:white,width-12,.5)
@@ -680,13 +694,19 @@ const statusCar=(()=>{
 function conditionButton(x,y,w,h,small,filling){
   const n=Service.pending(),loss=filling?0:Math.round(100*(1-Service.output()*Trip.fuelFactor())),cw=min(w-3,small?58:64);
   const cx=x+w/2,cy=y+h/2;
-  if(!filling&&Trip.fuelFactor()<1){
-    const tint=Trip.data.fuel?gold:pink;
-    rect(x+1,y+1,w-2,h-2,'#181420');
-    const tight=w<60;
-    icon('fuel',cx-8,y+3,15,tint);
-    type(tight?'Free':'Free fill',cx,cy-4,12,white,w-4,.5);
-    type('-'+Math.round(100*(1-Trip.fuelFactor()))+(tight?'%':'% CR'),cx,y+h-14,11,pink,w-4,.5)
+  const low=Trip.fuelFactor()<1;
+  if(!low)fuelStart=0;
+  if(!filling&&low){
+    if(!fuelStart)fuelStart=performance.now();
+    const age=performance.now()-fuelStart,lift=reduce||age>1800?0:2*sin(age*Math.PI/600)**2;
+    const ink='#171628';
+    shadow(false);
+    rect(x+1,y+1,w-2,h-2,hot==='pit'?white:gold);
+    icon('fuel',cx-7,y+4-lift,14,ink);
+    type('Free',cx,cy-4,12,ink,w-5,.5);
+    type('+'+fuelGap()+'/s',cx,y+h-14,11,ink,w-5,.5);
+    shadow();
+    return
   }else{
     statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
     if(loss)type('-'+loss+'% CR',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
@@ -915,6 +935,9 @@ function home(now){
     const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo','payout','fill'].includes(b[6]));
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
     placeButtons()
+  }
+  if(Trip.fuelFactor()<1){
+    for(const b of buttons)if(b.padBox.id==='pit'||b.padBox.id==='fill')nameFuel(b)
   }
   if(box('cash')&&!wideTitle()){
     rect(margin-5,mt-1,41,48,'#100c22e8');
