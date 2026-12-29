@@ -78,7 +78,7 @@ const Trip=(()=>{
     bolts:0,shop:zeros(4),run:-1,left:0,haul:0,crate:0,trips:0,dj:0,service:0,autos:[],
     visits:zeros(10),air:zeros(stations.length),build:0,builds:[zeros(12),zeros(12),zeros(12)]};
   Object.defineProperty(data,'target',{get:()=>data.autos[0]??-1});
-  const season=createSeason(data),career=createCareer(data,saveChange);
+  const season=createSeason(data,saveChange),career=createCareer(data,saveChange);
   const {stages,legacy,requiredCups,canPrestige}=season;
   const units=['','k','m','b','t','q'];
   const fmt=v=>{
@@ -468,7 +468,7 @@ const Trip=(()=>{
   }
   function collectAll(){
     if(!career.stages())return false;
-    const {wallet,bolts:initial}=data,kits=Service.state.kits,previous=stages.driveFactor();
+    const {wallet,bolts:initial}=data,kits=Service.state.kits,previous=stages.driveFactor(),priorSponsor=legacy.sponsor();
     if(!bankReward(()=>{
       for(let i=0;i<3;i++)claim(i,true);
       stages.names.forEach((_,i)=>stages.claim(i,true));
@@ -476,7 +476,7 @@ const Trip=(()=>{
     }))return false;
     const bolts=data.bolts-initial,parts=Service.state.kits-kits;
     show('+'+fmt(Math.round(data.wallet-wallet))+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
-    stages.receipt(previous);
+    stages.receipt(previous,priorSponsor);
     return true
   }
   const shopFull=i=>data.shop[i]>=30||i===2&&awayRate()>=1-1e-9;

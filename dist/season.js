@@ -1,7 +1,7 @@
 'use strict';
 // Career progress lives in the same save as the car. Never award anything
 // for opening a panel or for looking at a New Game+ preview.
-function createSeason(d) {
+function createSeason(d,saveChange) {
   const models = ['Works','Club Hatch','Alpine Raid','Evo GT','Proto'];
   const traits = ['+15% drive CR in NG+','+50% photo CR','+20% away rate','+0.8x boost','+25% payouts'];
   const perks = ['power','endurance','pit crew'];
@@ -94,11 +94,24 @@ function createSeason(d) {
   const reward = (i,rate=Trip.baseRate()) => multiplier()*Math.ceil(rate*[55,30,85,65][i]*Trip.payout());
   const bolts = () => [3,2,5,4].map(n=>n*multiplier());
   const training=()=>nextSet()&&!tourBonus()&&fraction()<.95;
+  // One optional sponsor. Two clears, each with its own banked progress.
+  function offer(){
+    const i=featured();
+    if(!champion()||extra()<3||sponsor()||i!==d.stage&&(tourBonus()||fraction()>=.95))return;
+    const done=d.finishes[i],n=d.stageProgress[i],need=target(i);
+    // The target grows only after two clears, when this offer ends.
+    const unit=['km','perfect shots','wins','repairs'][i];
+    const left=Math.ceil(((2-done)*need-n)*10)/10;
+    const title=i?unit+' '+n+'/'+need:'Drive '+Math.ceil((need-n)*10)/10+' km';
+    return {title,left:left+' '+(left===1&&i?unit.slice(0,-1):unit),done,ratio:(done+n/need)/2,prize:award()+2}
+  }
   function choose(i) {
     if (!Trip.career.stages()||!Number.isInteger(i)||!names[i]) return false;
+    const old=d.stage;
     d.stage=i;
-    Trip.save();
-    return true;
+    if(saveChange())return true;
+    d.stage=old;
+    return false;
   }
   // One live contract. Changing focus banks partial work. No deadline.
   function advance(i,amount=1,quiet=false) {
@@ -106,18 +119,19 @@ function createSeason(d) {
     d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
     if (!quiet&&ready(i)) Trip.show(champion()?'Stage ready  •  Open Quests':'Stage ready  •  Collect in Tasks','#ffda89');
   }
-  function receipt(previous){
+  function receipt(previous,priorSponsor){
     const gain=driveFactor()>previous;
     if(gain)Trip.notice.training=driveFactor().toFixed(1)+'× drive CR active';
-    $('receipt').textContent=Trip.notice.text+(gain?'. '+Trip.notice.training+'. '+award()+' Diamonds total on ascension':'')
+    if(!gain&&champion()&&sponsor()>priorSponsor)Trip.notice.training='Sponsor +2 on reset';
+    $('receipt').textContent=Trip.notice.text+(Trip.notice.training?'. '+Trip.notice.training+'. '+award()+' Diamonds total on ascension':'')
   }
   function claim(i=d.stage,batch=false) {
     if (!ready(i)) return false;
-    const pay=reward(i),previous=driveFactor();
+    const pay=reward(i),previous=driveFactor(),priorSponsor=sponsor();
     if(!batch){
       if(!Trip.bankReward(()=>claim(i,true)))return false;
       Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts()[i]+' bolts  +1 kit','#ffda89');
-      receipt(previous);
+      receipt(previous,priorSponsor);
       return true;
     }
     d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts()[i];
@@ -163,6 +177,6 @@ function createSeason(d) {
   return {
     restore,restart,requiredCups,canPrestige,
     legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction},
-    stages:{receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
+    stages:{offer,receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

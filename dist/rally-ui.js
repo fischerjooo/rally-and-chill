@@ -443,6 +443,7 @@ const RallyUI=(()=>{
     }
     const unlocked=Rally.unlocked(i),fee=Rally.fee(i),prize=Rally.prize(i);
     const delta=target&&unlocked?Rally.prize(i,3).cr-prize.cr:0;
+    const sponsor=d.stage===2&&Trip.legacy.featured()===2&&!Trip.stages.ready()&&Trip.stages.offer();
     const ready=d.bolts>=fee,firstWin=!d.records[i],practice=firstWin?'First win +1 bolt':'Beat your time';
     touch('prev','Previous course',x,y+34,44,42,()=>choose(-1),null,'','prev');
     touch('next','Next course',r-44,y+34,44,42,()=>choose(1),null,'','next');
@@ -470,7 +471,9 @@ const RallyUI=(()=>{
         }
         const hint=!validContext?'graphics paused':invalid&&!Trip.stored?'save unavailable':
           d.season>=3&&!d.cut?'paid win  •  -20% tour km':'All course stars earned';
-        if(target&&validContext&&!(invalid&&!Trip.stored)){
+        if(sponsor&&validContext&&!(invalid&&!Trip.stored))
+          type('Sponsor: '+sponsor.left+' left • paid races only',cx,base-48,12,cyan,inner,.5);
+        else if(target&&validContext&&!(invalid&&!Trip.stored)){
           rect(x,base-53,inner,22,'#35293a');
           type('Each',x+4,base-48,12,gold,34);
           icon('star',x+40,base-50,15,gold);
@@ -482,10 +485,10 @@ const RallyUI=(()=>{
     if(unlocked){
       first('Free practice',()=>begin(false),'Free practice',firstWin||!ready?green:'#332c45');
       if(!ink)describeLast(
-        practice+'. '+(target?'Aim for '+target+'. ':'')+track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. '+rule());
+        (sponsor?'Practice does not count toward the sponsor. '+sponsor.left+' left. ':'')+practice+'. '+(target?'Aim for '+target+'. ':'')+track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. '+rule());
       touch('paid','Enter Rally for '+unit(fee),r-width,foot,width,46,ready?()=>begin(true):null,ready&&!firstWin?gold:'#332c45',ready?'Race -'+unit(fee):'Need '+unit(fee));
       if(!ink&&ready)describeLast(
-        track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean wins add 25% CR and one kit. Both gold gates add another kit independently. Kits replace CR on Garage upgrades. '+rule())
+        (sponsor?'Sponsor: '+sponsor.left+' left. ':'')+track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean wins add 25% CR and one kit. Both gold gates add another kit independently. Kits replace CR on Garage upgrades. '+rule())
     }else{
       touch('locked','Previous Rally',x,foot,inner,46,()=>choose(-1),'#332c45','previous course')
     }
