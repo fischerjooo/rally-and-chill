@@ -686,7 +686,9 @@ const League=(()=>{
     }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
       const capped=perk===1&&T.reserveFull();
-      const hint=capped?'Helps after NG+':perk===2&&!C.has('crew')?'Crew: Rookie + '+C.gates.crew+' km':perk===2?d.run>=0?'Current trip unchanged':'Faster trips • Recon +'+T.bolts[0]+' bolts':'';
+      const cut=perk===2&&d.run>=0?T.journeyTime(d.run)-T.journeyTime(d.run,d.perks[2]+1):0;
+      const hint=capped?'Helps after NG+':perk!==2?'':!C.has('crew')?'Crew: Rookie + '+C.gates.crew+' km':
+        cut?T.runs[d.run]+(d.left<=cut?' finishes now':' now -'+Math.round(cut*100)/100+'s'):'Faster trips • Recon +'+T.bolts[0]+' bolts';
       const gain=L.outlook(perk);
       const quote=medals(cost)+' • '+gain+' • '+hint+' permanent, no refund';
       if(page===4){
@@ -720,6 +722,7 @@ const League=(()=>{
           const applied=L.outlook(perk,1);
           if(L.train(perk)){
             T.show(capped?hint:'Applied • '+applied,green);
+            T.notice.purchase=true;
             $('receipt').textContent=L.perks[perk]+'. '+T.notice.text+'. '+medals(d.medals)+' held';
             open(4)
           }

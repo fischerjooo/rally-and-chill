@@ -160,14 +160,14 @@ const Trip=(()=>{
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
     notice.waiting=null;
-    notice.diamonds=false;notice.training=notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
+    notice.purchase=notice.diamonds=false;notice.training=notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
   const reporting=()=>notice.away&&performance.now()<notice.until;
   function milestone(...args){
     // Keep only the latest passive message. Leaving the report discards it.
     if(reporting())notice.away.after=args;
-    else if((notice.reward||notice.print!=null)&&performance.now()<notice.until)notice.after=args;
+    else if((notice.purchase||notice.reward||notice.print!=null)&&performance.now()<notice.until)notice.after=args;
     else show(...args)
   }
   function showReward(cr,bolts,tip=''){
@@ -374,16 +374,24 @@ const Trip=(()=>{
   const reserveFull=()=>cap()===24&&awayRate()>=1-1e-9;
   // Keep the Scout prerequisite and let completionists finish the tree last.
   const reserveBlocked=()=>data.tree[2]>0&&reserveFull()&&data.tree.some((n,i)=>i!==2&&n<caps[i]);
+  // Like automatic scouting, a live trip keeps every second already driven.
+  // Only dispatch grants cargo, including when the shorter trip is already due.
+  function retime(previous){
+    if(data.run>=0)data.left=Math.max(0,data.left-(previous-journeyTime(data.run)))
+  }
   function train(i){
     if(i===2&&reserveBlocked())return false;
     if(!Number.isInteger(i)||!caps[i]||!career.tab(1)||needed(i)||data.tree[i]>=caps[i]||spare()<1)return false;
+    const {left,run}=data,previous=run>=0&&journeyTime(run);
     data.tree[i]++;
+    if(i===5)retime(previous);
     if(saveChange()){
       const rank=skills[i]+' '+data.tree[i]+'/'+caps[i];
       if(notice.text===retrySave&&performance.now()<notice.until)show(rank);
       $('receipt').textContent=rank+'. '+availablePoints()+' unspent.';
       return true
     }
+    data.left=left;
     data.tree[i]--;
     data.builds[data.build]=data.tree.slice();
     return false
@@ -964,5 +972,5 @@ const Trip=(()=>{
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,torque,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
     tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
-    journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,autoNext,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
+    retime,journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,autoNext,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

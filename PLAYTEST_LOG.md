@@ -3122,3 +3122,15 @@ Independent 320 and 1280 fresh and ascended prototype assessment 7.3 → 8.6/10 
 Accelerated season-four fixture, first Engine, Rookie, full access and 15 Diamonds. One hour away produced 3,370.8 banked CR and 60 pending bolts. Power yielded 3,668.2 and 60. Endurance yielded 3,756 and 60 and extended the limit from eight to nine hours. Pit Crew yielded 3,370.8 and 62 from 31 automatic trips instead of 30. At nine hours Endurance yielded 30,108 CR and 540 pending bolts versus 24,565.5 and 500 for Pit Crew. Long unattended returns favor Endurance, while shorter or foreground Crew sessions can gain deliveries with Pit Crew. Manual Recon already underway retained 120s, then the next took 115.2s. No reason here to increase rewards. Check the value of manual trips alongside automatic scouting next.
 
 Candidate 187 / 343, local 537 passed. Exact CI, independent final review and public replay pending.
+
+### S188 · Two crews, one timing rule
+
+S187 shipped in #269 at 82cff1704c1a6e2da1611a0cbb947997367ac806. Main 52458365459 and Pages 52459434138 green, public replay passed. 187 verified / 343 improvements.
+
+A manual Recon halfway through a trip got no benefit from Pit Crew while automatic scouting immediately used the new duration. Medium severity for a permanent purchase. Keep seconds already driven on both clocks. Pit Crew and Scout now subtract the actual duration saving from a dispatched trip. Only the normal dispatch tick creates cargo, even when already due. The price, payouts, reset and stored fields stay unchanged. The review shows the live trip saving. Passive unlocks wait for the purchase receipt. The Crew summary replaces a repeated timer with the separate automatic arrival and bolt value.
+
+Matched ascended saves, controlled game clock, 320 reduced motion, 390, 568 landscape and 1280 desktop. At 63.2 seconds elapsed the displayed manual timer fell from 57 to 52 seconds after buying rank one. Independent prototype review 8.3/10 scoped. Separate 320 replay had 70s manual and 90s auto, then two completed trips and four pending bolts after simulated time. Revised manual naming and earlier arrival emphasis after the reviewer found the parallel timers ambiguous. Replaced an obstructing Violet FM unlock with the applied 115.2s receipt during the purchase. No extra controls.
+
+Regression coverage includes season one, automatic season two, Scout stacking on Service and Enduro, cancellation, failed purchase, retry at 119s, reload, one claim for both cargoes and no repeat. First-rank saving 4.8s per full Recon, 24s Service, 144s Enduro before Scout. No sustained rate change versus starting the next trip with the upgrade already owned. No physical device, spoken assistive technology or human comprehension evidence. Whole-game score unchanged pending broader testing.
+
+Candidate 188 / 345. Check independent final review, exact CI, deployment and public replay before counting. Next inspect collecting the first of two staggered deliveries while the other remains in progress.

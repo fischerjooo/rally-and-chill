@@ -87,26 +87,28 @@ function createSeason(d,saveChange) {
     const level=d.perks[i],pct=n=>Math.round(n*10000)/100;
     if(level>=limits[i])return 'Max level';
     if(i===0)return 'Drive +'+pct(bonus(level+1)/bonus()-1)+'%';
-    if(i===2)return 'Next trips -'+pct(1-Trip.journeyTime(0,level+1)/Trip.journeyTime(0))+'%';
+    if(i===2)return 'Trips -'+pct(1-Trip.journeyTime(0,level+1)/Trip.journeyTime(0))+'%';
     if(Trip.reserveFull())return '24h 100% cap';
     const hours=Trip.cap()<24?'+1h':'',points=pct(Math.min(.04,1-Trip.awayRate()));
     return (hours+(points?' +'+points+' pt':'')).trim()
   }
-  // Compare like-for-like. Existing manual trips keep their countdown.
+  // Compare like-for-like. Use a full Recon as the shared reference.
   function outlook(i,offset){
     const rank=d.perks[i];
     if(!i||rank>=limits[i]||i===1&&Trip.reserveFull())return effect(i);
     const value=n=>i===1?Math.round(Trip.awayRate(n)*1000)/10+'% '+Trip.cap(n)+'h':
       Math.round(Trip.journeyTime(0,n)*100)/100+'s';
     if(offset!==undefined)return (i===1?'Away ':'Recon ')+value(rank+offset);
-    return (i===1?'Away CR ':'Next Recon ')+value(rank)+' > '+value(rank+1)
+    return (i===1?'Away CR ':'Recon ')+value(rank)+' > '+value(rank+1)
   }
   function train(i) {
     if (!Number.isInteger(i)||!perks[i]||d.perks[i]>=limits[i]||d.medals<cost(i)) return false;
-    const price=cost(i);
+    const price=cost(i),{left,run}=d,previous=run>=0&&Trip.journeyTime(run);
     d.medals-=price;
     d.perks[i]++;
+    if(i===2)Trip.retime(previous);
     if(Trip.save())return true;
+    d.left=left;
     d.perks[i]--;
     d.medals+=price;
     Trip.show('save failed  •  Diamonds kept','#ffb18e');
