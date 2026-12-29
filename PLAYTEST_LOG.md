@@ -3170,3 +3170,15 @@ The reported stale loss was real wear, not a stale fuel multiplier. Prior and re
 Independent no-hint Chromium sample correctly interpreted wear and 93 held minus 9 for Sport as 84 spare, and identified the Workshop and Logistics tradeoff. Fresh Engine and veteran stage paths intact. Sample clarity 8 → 8.3, overall 8.4 unchanged. Other categories not rescored. No physical phone, human or spoken screen-reader test. Short landscape still tight, shortened separator after critique. Next compare competing veteran sponsor and ascension choices and their actual payout timing.
 
 Candidate 191 / 351. Exact review, CI and public replay pending.
+
+### S192 · One repair, one real income gain
+
+S191 verified in #273 at c9c9e0de86f342ab1f50cc6bfda18cbdee4ba9ac. Validate 52474175435 / 52475433529 and Pages 52476394797 passed. Public four-width replay verified. 191 passes / 351 improvements.
+
+The 320px wear percentage was hard to read and gave no estimate of what one repair could restore. Reuse the existing Pit target for the recommended part icon and the current marginal driving gain. Fuel still takes priority. Share the compact fuel and repair presentation and reuse the short unlock animation after refueling with static reduced motion. The selected task previews the gain plus kits. The result now identifies the repaired part and remaining count instead of implying every fault was fixed. No change to payout, saves or minigames.
+
+Matched one-hour return, Chromium 320×568 reduced, 390×844, 568×320, 1280×720. Income 7183 → 9209 after filling, then 10698 CR/s for perfect plugs. Display +1488 uses the existing integer formatter for the 1488.836 delta. Wear 40% → 32%, four orders still due. Closed and reopened Pit, advanced tool steps through Service.act, exercised touch and mouse starter with controlled rev clock, earned two bolts and one kit, fitted suspension deliberately and verified reload. Earlier harness sampled a detached control, so final replay reads the mounted target at clock freeze. Gesture coverage in automated tests. Added 24 fuel, boost and training cap comparisons plus failed payout and kit write retries. 550 tests passed. Local code excluding inventory 204182 → prototype 204277 → revised 204224, still 42 bytes above baseline.
+
+No-hint local review of fresh, returning and veteran paths plus matched repair screenshots scored overall 8.4 and scoped clarity 8.5. Reviewer identified the ambiguous 100% receipt and competing prompts. Revised receipt after critique. Other categories, physical devices, human comprehension and spoken accessibility unverified. Next show the concrete part benefit before spending the earned kit within the existing choice.
+
+Candidate 192 / 353. Independent exact review, CI, published replay pending.

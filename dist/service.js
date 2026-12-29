@@ -126,7 +126,7 @@ const Service=(()=>{
     }
   }
   const total=()=>s.levels.reduce((a,b)=>a+b,s.legacy);
-  const bonus=()=>1+.025*Math.min(60,total());
+  const bonus=(plus=0)=>1+.025*Math.min(60,total()+plus);
   const crew=()=>Math.min(...s.levels);
   const period=()=>Math.max(90,240-15*Math.max(0,crew()-1));
   // Road time is the only source of new service orders. Keep unfinished
@@ -247,7 +247,10 @@ const Service=(()=>{
     }
   }
   const defence=i=>1+.09*Math.min(10,d.level[i])+.08*Math.min(5,crew());
-  const output=()=>!T.career.pitCount()?1:1-s.records.reduce((sum,r)=>sum+(r.active?Math.max(0,r.wear-.2)*.1:0),0);
+  const penalty=r=>r.active?Math.max(0,r.wear-.2)*.1:0;
+  const output=()=>!T.career.pitCount()?1:1-s.records.reduce((sum,r)=>sum+penalty(r),0);
+  // Compare one completed order with the same fuel, boost and other faults.
+  const gain=j=>available(j)?T.rate()*((1+penalty(s.records[j])/output())*bonus(1)/bonus()-1):0;
   const loss=()=>Math.round((1-output())*100);
   // Integrate each linear wear ramp up to saturation. Foreground and
   // offline CR use the same area, even when a session crosses many faults.
@@ -351,6 +354,6 @@ const Service=(()=>{
       filter:item(2,1),clips:clips.map((p,i)=>!f(2,0,i)||f(2,3,i)),cap:+(!f(3,0)||f(3,2)),fluid:available(3)&&!s.records[3].bench?s.records[3].fluid:1,
       tyre:item(4,1),nuts:nuts.map((p,i)=>!f(4,0,i)||f(4,3,i)),paint:d.paint}
   }
-  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,roadResult,roadCard,gate,names,challenge,defence,output,loss,
+  return {enabled,openCount,roadOrder,bench,available,variant,reason,health,color,condition,pending,recommend,wait,event,roadResult,roadCard,gate,names,challenge,defence,output,gain,loss,
     jobs,load,bonus,crew,period,tick,accrueKits,select,record,job,task,targets,count,act,test,pay,cost,can,fit,suggested,parts,total,get state(){return s}}
 })();

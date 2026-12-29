@@ -420,11 +420,11 @@ function fuelGap(){
 }
 function nameFuel(button){
   if(!button)return;
-  const wear=Service.loss();
-  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':wear?'Wear -'+wear+'% CR':'';
+  const wear=Service.loss(),j=Service.recommend();
+  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':j<0?'':(wear?'Wear -'+wear+'% CR. ':'')+Service.jobs[j].short+' +'+Trip.dec(Service.gain(j))+' CR/s';
   describeControl(button,note)
 }
-let fuelStart=0;
+let fuelLow=false;
 let roadKeys='',newBadge=null,questKey,questAt;
 function nameJourney(b,goal){
   const name='Quest • '+(Trip.fitted.test?'Road test':goal.label);
@@ -701,29 +701,25 @@ const statusCar=(()=>{
   }
 })();
 function conditionButton(x,y,w,h,small,filling){
-  const n=Service.pending(),loss=filling?0:Service.loss(),cw=min(w-3,small?58:64);
-  const cx=x+w/2,cy=y+h/2;
-  const low=Trip.fuelFactor()<1;
-  if(!low)fuelStart=0;
-  if(!filling&&low){
-    if(!fuelStart)fuelStart=performance.now();
-    const age=performance.now()-fuelStart,lift=reduce||age>1800?0:2*sin(age*Math.PI/600)**2;
-    const ink='#171628';
+  const j=Service.recommend(),low=Trip.fuelFactor()<1,cx=x+w/2,cw=min(w-3,small?58:64);
+
+  if(!filling&&(low||j>=0)){
+    const lit=hot==='pit',ink=low||lit?'#171628':cyan;
     shadow(false);
-    rect(x+1,y+1,w-2,h-2,hot==='pit'?white:gold);
-    icon('fuel',cx-7,y+4-lift,14,ink);
-    type('Free',cx,cy-4,12,ink,w-5,.5);
-    type('+'+fuelGap()+'/s',cx,y+h-14,11,ink,w-5,.5);
+    rect(x+1,y+1,w-2,h-2,lit?white:low?gold:'#171628');
+    icon(low?'fuel':Service.jobs[j].symbol,cx-19,y+3,11,ink);
+    type(low?'Free':'Fix',cx+6,y+3,11,ink,w-16,.5);
+    type('+'+(low?fuelGap():Trip.dec(Service.gain(j))),cx,y+h/2-6,13,ink,w-4,.5);
+    type('CR/s',cx,y+h-14,11,ink,w-4,.5);
     shadow();
     return
-  }else{
-    statusCar(cx-cw/2,cy-cw*.224-(loss?5:2),cw);
-    if(loss)type('Wear -'+loss+'%',cx,cy+cw*.224-2,small?10:11,pink,w-3,.5);
-    if(filling)return;
-    rect(cx-cw/2,y+2,cw,2,'#584660');
-    rect(cx-cw/2,y+2,cw*Trip.data.fuel/Trip.capacity,2,cyan)
   }
-  if(n||Service.state.kits)rect(cx+cw*.35,cy-cw*.224-4,5,5,n?gold:cyan)
+  statusCar(cx-cw/2,y+h/2-cw*.224-2,cw);
+  if(!filling){
+    rect(cx-cw/2,y+2,cw,2,'#584660');
+    rect(cx-cw/2,y+2,cw*Trip.data.fuel/Trip.capacity,2,cyan);
+    if(Service.state.kits)rect(cx+cw*.35,y+h/2-cw*.224-4,5,5,cyan)
+  }
 }
 function rallyButton(x,y,w,h,hover){
   const wide=w>70,W=w-(wide?8:4),H=min(W,36),X=x+(w-W)/2,Y=y+(h-H)/2-1;
@@ -939,7 +935,9 @@ function home(now){
   shadow();money(hw-margin,mt+4,walletWidth());
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now,boxes);
-  const current=controlKey(boxes);
+  const current=controlKey(boxes),low=Trip.fuelFactor()<1;
+  if(fuelLow&&!low&&!reduce&&Service.pending())newBadge={key:'pit',at:now};
+  fuelLow=low;
   if(roadKeys!==current){
     const fresh=boxes.find(b=>!roadKeys.split('.').includes(b[6])&&!['title','cash','full','cargo','payout','fill'].includes(b[6]));
     if(fresh&&!reduce)newBadge={key:fresh[6],at:now};
