@@ -101,7 +101,7 @@ const Book=(()=>{
   const catalog=()=>tab===0?parts().length:
     tab===1?2*skillRows()+1:
     tab===3&&!C.has('shop')?2:tab===6||tab===4?routes().length:tab===5?perPage:
-    tab===7?1+2*C.has('camera'):10;
+    tab===7?2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const percent=n=>Math.round(n*1000)/10+'%';
   let seenFocus,attention=0,skillPulse=null,investment=0,recordReceipt=null;
@@ -113,22 +113,21 @@ const Book=(()=>{
     $('receipt').textContent+='. Skill star spent. '+benefit
   }
   function reset(){more=false;rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
-  const choosing=()=>confirm==='pick';
-  const compact=()=>tab===0?parts().length>2:tab===1&&skillRows()>1;
+  const readySkill=i=>d.tree[i]<T.caps[i]&&!T.needed(i)&&(i!==2||!T.reserveBlocked());
   function layout(){
     const count=catalog(),first=tab===0&&count===1;
     const navOpen=!deliveryReview&&tabs().length>2;
     const settings=114+52*(Math.ceil(count/2)+Number(C.has('ascend')))+(navOpen?40:0);
     const quest=tab===2&&League.title()==='quests'&&d.cup<8;
     const simple=quest&&C.quest().id==='plus'&&!League.received();
-    const side=hw>=555&&hh>=310&&hw>hh*1.3&&(simple||compact()&&!choosing());
+    const side=hw>=555&&hh>=310&&hw>hh*1.3&&(simple||tab<2&&!first);
     const flat=!side&&!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
     const W=side?min(412,max(332,hw*.44)):first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Grow Skills with the tree. Keep the bottom career dock anchored as
     // the shorter objective replaces a full Tasks or Milestones page.
     const slim=!flat&&!first&&!deliveryReview&&(quest||tab===1||tab===0&&count>1);
-    const H=slim?min(hh-12,compact()&&!choosing()?tab?270:318:simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
+    const H=slim?min(hh-12,simple?328:quest?402:tab===1?226+skillRows()*52:376):deliveryReview?min(hh-10,344):tab===2&&!flat?min(hh-12,max(naturalH,500)):tab===4&&!flat?min(hh-12,max(naturalH,400+min(5,Math.ceil(count/2))*37)):portrait&&!flat&&(tab===1||tab===6&&count>5)?min(hh-12,max(naturalH,496)):naturalH;
     const x=flat||portrait?(hw-W)/2:hw-W-min(32,hw*.022);
     const y=flat?5:portrait?hh-H-6:quest?(hh+min(hh-12,max(naturalH,500)))/2-H:(hh-H)/2;
     const pad=W<355||tab!==2&&H<424?9:14,touch=side?Math.ceil(44/min(1,k)):44,head=H<425?touch:57,nav=!navOpen?0:side?touch:H<425?(portrait&&hh>=480?46:hh>=320?44:37):48;
@@ -150,6 +149,10 @@ const Book=(()=>{
     deliveryReview=report?{gains:report.gains,at:performance.now()}:null;
     League.open(review?9:careerPage);
     if(i===0&&!C.part(part))part=0;
+    if(i===1&&!readySkill(skill)){
+      const next=T.skills.findIndex((_,j)=>readySkill(j));
+      if(next>=0)skill=next
+    }
     if(i===4)road=C.scene(drive.scene)?drive.scene:0;
     if(i===5){songs=owned=true;band=null}
     if(i===6){
@@ -262,13 +265,9 @@ const Book=(()=>{
     const carAction=Math.ceil(44/min(1,k));
     const bh=tab===2&&ih>=44?44:tab<2||tab>=3&&tab<=6?carAction:min(43,max(36,ih*.31)),by=iy+ih-bh;
     const skillArt=i=>['bolt','camera','sleep','timer','FM','crew','power','tune','garage','play','star','map'][i];
-    function picker(name,level,offset=0,width=mw){
-      const label=tab?'Skills':'Parts',size=min(54,mh-offset-40),cy=top+offset+(mh-offset)/2+(size>30?size/2:0);
-      tile([X,top+offset,width,mh-offset],'picker','Choose '+label.toLowerCase(),()=>{confirm='pick'},false,color);
-      if(size>30)pic(tab?skillArt(skill):part===0?'engine':part===2?'camera':T.actions[part],X+(width-size)/2,cy-size-12,size,color);
-      text(name+' L'+level,X+9,cy-7,14,white,width*.64-13);
-      text(label+' >',X+width-10,cy-6,12,color,width*.32-6,1);
-      if(!draw)describeLast(name+' level '+level)
+    function mark(x,y,done,ready){
+      if(done)pic('check',x-6,y-6,12,white);
+      else text(ready?'+':'-',x,y-6,13,ready?green:mute,12,.5)
     }
     function desc(name,sub,extra='',c=color,bottom=by,ink=white){
       const extent=bottom-iy-4,p=extent<70?1:6;
@@ -511,9 +510,10 @@ const Book=(()=>{
       const pit=C.has('pit'),pick=pit?Service.recommend(j):-1;
       const paint=j===9&&l,swatch=(d.paint+1)%(min(l,4)+1);
       const colorButton=R=>press('paint',T.paints[swatch],()=>T.paint(swatch),R,swatches[swatch],true,'Change paint');
-      const rail=pit&&!paint&&!rallyReturn&&count>2&&!Service.pending()&&mw>=carAction*6+gap*5?carAction+gap:0;
+      const rail=pit&&!rallyReturn&&count>2&&(mh<150||!paint&&!Service.pending())&&mw>=carAction*6+gap*5?carAction+gap:0;
       const startY=!rail&&(pit||paint)?carAction+gap:0;
-      if(paint)colorButton([X+mw-80,top,80,carAction]);
+      const pitH=rail&&paint?mh-carAction-gap:mh;
+      if(paint)colorButton(rail?[X+mw-carAction,top+mh-carAction,carAction,carAction]:[X+mw-80,top,80,carAction]);
       if(rallyReturn){
         press('rally','Back to '+rallyReturn,()=>RallyUI.open(),[X,top,paint?mw-84:mw,startY-gap],cyan,true,'Back to '+rallyReturn)
       }else if(pit){
@@ -521,7 +521,7 @@ const Book=(()=>{
         const openJobs=Service.pending(),lowFuel=T.fuelFactor()<1,wear=Math.round(100*(1-Service.output()*T.fuelFactor()));
         const strip=startY-gap,hue=openJobs||lowFuel?gold:green,carW=min(pw*.22,64,strip*1.95);
         const alert=lowFuel?'Refuel':openJobs?openJobs+' due':'';
-        tile(rail?[X+mw-carAction,top,carAction,mh]:[X,top,pw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
+        tile(rail?[X+mw-carAction,top,carAction,pitH]:[X,top,pw,strip],'inspect','Pit stop',()=>T.fuelFactor()<1?Pit.open():Pit.open(pick>=0?pick:Service.state.selected),false,hue,'#232335');
         if(!rail&&draw)statusCar(X+6,top+(strip-carW*17/38)/2,carW);
         const loss=wear?'-'+wear+'% CR':'';
         if(!draw)pitButton=buttons.at(-1);
@@ -529,8 +529,8 @@ const Book=(()=>{
         describeControl(pitButton,status);
         if(rail){
           const center=X+mw-carAction/2;
-          if(draw)statusCar(center-17,top+mh/2-18,34);
-          text(lowFuel?'Refuel':'Pit',center,top+mh/2+3,12,lowFuel?gold:light,carAction-4,.5)
+          if(draw)statusCar(center-17,top+pitH/2-18,34);
+          text(lowFuel?'Refuel':openJobs?'Pit!':'Pit',center,top+pitH/2+3,12,lowFuel?gold:light,carAction-4,.5)
         }else{
           text(wear?'Pit':'Pit stop',X+carW+12,top+strip*.5-6,13,hue,pw*.29);
           if(wear)bar(X+pw*.48,top+strip*.5,pw*.22,1-wear/100,wear>10?gold:green);
@@ -542,20 +542,19 @@ const Book=(()=>{
       const pair=count===2&&C.part(0)&&C.part(1)&&mh-startY>=90&&mw-gap>=192;
       const calling=C.has('boost');
       const inventory=parts(),lines=count<=5?1:2,cols=Math.ceil(count/lines);
-      if(compact()&&!choosing())picker(T.upgrades[j],l,startY,mw-rail);
-      else for(let index=0;index<count;index++){
+      for(let index=0;index<count;index++){
         const i=inventory[index],R=rows(index,lines,cols,startY,mh-startY,mw-rail),[u,v,a,b]=R;
         const auto=d.autos.includes(i),lev=d.level[i],done=lev===T.limit[i],selected=i===j;
-        const c=selected?green:lev?light:mute;
+        const c=tint(i),ready=!done&&(T.can(i)||C.has('pit')&&Service.can(i));
         const compare=pair&&!done;
         const quote=compare?T.dec(income(i)):'';
         const named=b>=66&&a>=43;
         const side=min(32,a*.51,b*(named?.29:.44))*(1+pulse(i)*.19),cx=u+a/2,cy=v+b*(named?.26:.36);
-        tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,c);
+        tile(R,'part'+i,T.upgrades[i],()=>{part=i;asleep=false},selected,green);
         if(!draw){
           const b=buttons.at(-1);
           b.setAttribute('aria-pressed',String(selected));
-          describeControl(b,(auto?'Auto on. ':'')+'Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':'. Next upgrade '+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i?'. Bend calls'+(calling?'':' at 2.6 km')+'. Tap the prompt for credits and charge':''):'')))
+          liveDescription(b,()=>(auto?'Auto on. ':'')+'Level '+lev+' of '+T.limit[i]+(done?'. Fully fitted':(T.can(i)?'. Ready. Next upgrade ':C.has('pit')&&Service.can(i)?'. Kit ready. Next upgrade ':'. Need funds. Next upgrade ')+T.cost(i)+' credits'+(compare?'. +'+quote+' credits per second'+(i?'. Bend calls'+(calling?'':' at 2.6 km')+'. Tap the prompt for credits and charge':''):'')))
         }
         if(compare){
           const step=T.speedStep(i);
@@ -568,10 +567,9 @@ const Book=(()=>{
         }
         pic(i===0?'engine':i===2?'camera':T.actions[i],cx-side/2,cy-side/2,side,c);
         if(named)text(badges[i],cx,v+b*.54-6,12,selected?white:light,a-5,.5);
-        const tag=lit===i&&now<until?white:auto?gold:selected?green:low;
-        box(cx- min(19,a*.43),v+b-17,min(38,a*.86),14,tag);
-        if(auto)pic('power',cx-16,v+b-16,11,dark);
-        text('L'+lev,cx+(auto?6:0),v+b-15,11,tag===low?white:dark,auto?21:a-6,.5);
+        mark(u+a-9,v+10,done,ready);
+        if(auto)pic('power',u+3,v+4,11,lit===i&&now<until?white:gold);
+        text('L'+lev,cx,v+b-16,12,c,a-4,.5);
       }
       const toggle=()=>{
         if(T.mechanic(j)&&!reduce){lit=j;until=performance.now()+350}
@@ -596,7 +594,7 @@ const Book=(()=>{
       const auxY=flat?by-bh-5:by,altW=auto?iw*(show?flat?.45:.32:.38):0;
       const kitW=show?(flat?iw-altW:iw*.31):0;
       const space=(auto||show?auxY:by)-iy,shelf=iy+space*.2,scale=min(124,iw*.34);
-      text((compact()&&!choosing()?maxed?'MAX':'Next':T.upgrades[j])+(maxed?'':'  > L'+(l+1)),ix,shelf-6,space>58?16:13,shade,iw-scale-9);
+      text(T.upgrades[j]+(maxed?'':'  > L'+(l+1)),ix,shelf-6,space>58?16:13,shade,iw-scale-9);
       if(!slots&&C.tab(1)&&!maxed)text('Auto needs Mechanic',ix+iw,shelf-6,11,mute,scale,1);
       const line=iy+space*.66-6;
       const calls=pair&&j===1&&!maxed;
@@ -684,28 +682,27 @@ const Book=(()=>{
       if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
-      const depth=skillRows();
+      const depth=skillRows(),tight=mh<depth*48-4;
       if(skill>=depth*3)skill=0;
       const spentNow=skillPulse?.i===skill&&now-skillPulse.at<1800?'Now  '+skillPulse.benefit:'';
-      if(compact()&&!choosing())picker(T.skills[skill],tree[skill]+'/'+T.caps[skill]);
-      else for(let i=0;i<depth*3;i++){
-        const R=rows(i,depth,3,0,mh);
+      for(let i=0;i<depth*3;i++){
+        const R=tight?rows(i,Math.ceil(depth/2),6):rows(i,depth,3);
         const [u,v,a,b]=R,tint=hue(i),locked=T.needed(i);
         tile(R,'skill'+i,T.skills[i],()=>{skill=i},i===skill,lavender,locked?'#211d31':low);
         if(!draw){
           const button=buttons.at(-1);
           button.setAttribute('aria-pressed',i===skill);
-          const requirement=locked?' Requires '+T.skills[i-3]+'.':'';
+          const requirement=locked?' Requires '+T.skills[i-3]+'.':tree[i]===T.caps[i]?' Maxed.':!readySkill(i)?' Capped.':points?' Ready.':' Needs a Skill star.';
           describeControl(button,'Level '+tree[i]+' of '+T.caps[i]+'. '+descs[i]+'.'+requirement)
         }
-        const n=T.caps[i],z=min(25,b*.5,a*.3);
+        const n=T.caps[i],z=min(21,b*.42,a*.38),done=tree[i]===n;
         const lift=skillPulse?.i===i&&!reduce?sin(Math.PI*clamp((now-skillPulse.at)/480))*4:0;
-        const cy=v+(b-6)/2;
-        pic(locked?'lock':skillArt(i),
-          u+5,cy-z/2-lift,z,locked?mute:i===skill?lavender:colors[i%3]);
-        text(T.skills[i],u+z+9,cy-6,12,locked?mute:white,a-z-14);
-        const bw=(a-14)/n;
-        for(let j=0;j<n;j++)box(u+7+j*bw,v+b-8,bw-2,4,j<tree[i]?lavender:edge)
+        const cy=v+b*.36;
+        pic(skillArt(i),a<72?u+(a-z)/2:u+4,cy-z/2-lift,z,locked?mute:tint);
+        if(a>=72)text(T.skills[i],u+z+7,cy-6,12,locked?mute:white,a-z-10);
+        text('L'+tree[i]+(a<72?'':'/'+n),u+a/2-(a<72?6:0),v+b-16,11,tint,a-(a<72?17:33),.5);
+        if(locked)pic('lock',u+a-16,v+b-17,12,mute);
+        else mark(u+a-10,v+b-11,done,points&&readySkill(i))
       }
       const i=skill;
       const complete=tree.every((n,k)=>n===T.caps[k]);
@@ -723,10 +720,12 @@ const Book=(()=>{
       const gain=f?.torque&&f.gap>0?'+'+(Math.round(60*f.torque)-Math.round(60*f.rate))+' CR/min  •  no CR cost':'';
       const example=i===1?'Tap in green for more CR':i===2&&tree[2]<T.caps[2]&&!T.reserveFull()?
         rate<1-1e-9?'Per 100 CR  '+percent(rate).slice(0,-1)+' to '+percent(nextRate).slice(0,-1)+' CR':'Credit one more hour':'';
-      desc(spentNow||descs[i],gain||(points?complete?'All max':'':tip),'',lavender);
-      const canLearn=!blocked&&!T.needed(i)&&T.spare()>0&&tree[i]<T.caps[i];
+      const rank=tight?T.skills[i]+' L'+tree[i]+'/'+T.caps[i]:'';
+      const hint=gain||(complete?'All max':points?'':tip);
+      desc(spentNow||((hint&&rank?rank+'  ':'')+descs[i]),hint||rank,'',lavender);
+      const canLearn=readySkill(i)&&T.spare()>0;
       action('learn',T.needed(i)?'needs '+T.skills[i-3]:tree[i]===T.caps[i]?'MAX':blocked?'Capped':compare?'Torque • 1 Skill star':points?'Spend 1 Skill star':'No Skill stars',()=>changeSkill(i),canLearn,compare?['viewEngine','Car >',()=>{part=0;open(0)},cyan,false,'Car: view engine']:null,'Learn '+T.skills[i]);
-      if(!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
+      if(!complete&&!points&&progress)bar(ix,by+bh-3,iw,progress.fraction,color);
       if(!draw){
         const learn=buttons.at(-1);
         disableControl(learn,!canLearn);
@@ -1114,25 +1113,17 @@ const Book=(()=>{
     }else{
       // A deliberately short dashboard. The second group contains only
       // save and app actions, visually separated from driving controls.
-      const camera=C.has('camera'),paused=drive.pause;
-      const [u,v,w,h]=rows(0,camera?2:1,1);
-      const note=paused?'Offline income stopped':'Stops offline income';
-      tile([u,v,w,h],'setting5',paused?'drive resume':'drive pause',()=>setPause(!paused),paused,green);
-      if(!draw)describeLast(note);
-      pic(paused?'play':'pause',u+10,v+h/2-9,18,green);
-      text(paused?'Resume':'Pause',u+35,v+h/2-7,14,green,w*.28);
-      text(note,u+w-9,v+h/2-6,12,light,w*.58,1);
-      if(camera){
+      if(C.has('camera')){
         const on=drive.director,cam=drive.cameras[drive.cam];
         const control=(i,id,name,fn,label,value)=>{
-          const R=rows(i,2),[x,y,a,b]=R;
+          const R=rows(i,1),[x,y,a,b]=R;
           tile(R,id,name,fn,false,cyan);
           text(label,x+a/2,y+b/2-15,11,light,a-10,.5);
           text(value,x+a/2,y+b/2+1,13,cyan,a-10,.5)
         };
-        control(2,'director','Auto camera',()=>{setDirector(!on);T.save()},'Auto camera',on?'On':'Off');
+        control(0,'director','Auto camera',()=>{setDirector(!on);T.save()},'Auto camera',on?'On':'Off');
         if(!draw)buttons.at(-1).setAttribute('aria-pressed',String(on));
-        control(3,'setting1','Change view '+cam,changeCamera,'Change view',cam+' >')
+        control(1,'setting1','Change view '+cam,changeCamera,'Change view',cam+' >')
       }
       const app=appAction(),update=app==='update',asc=C.has('ascend');
       const dy=min(50,asc?(ih-6)/2:ih),sy=iy+ih/2+(asc?3:-dy/2);
