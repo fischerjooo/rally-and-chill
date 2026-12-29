@@ -786,13 +786,14 @@ const Trip=(()=>{
   }
   function prestige(){
     if(!canPrestige()||document.hidden||!loadedAt)return false;
-    const medals=legacy.award();
+    const medals=legacy.award(),factor=legacy.comparison()[1];
     const next=season.restart(snapshot(Date.now()));
     if(!adopt(next,true)){show('save failed  •  season kept','#ffb18e');return false}
     const message=legacy.models[data.model]+'  •  +'+medals+(medals===1?' Diamond':' Diamonds');
-    show(message,'#75edff',4);
-    notice.diamonds=true;
-    $('receipt').textContent=message+'. Balance '+data.medals+' Diamonds.'
+    show(message+' ('+data.medals+' held)','#75edff',4);
+    const pay=rate();
+    notice.diamonds='Base '+dec(pay/legacy.bonus())+' ×'+factor+' • '+dec(pay)+' CR/s';
+    $('receipt').textContent=message+'. Balance '+data.medals+' Diamonds. Starting CR per second with career bonus: '+notice.diamonds
     return true
   }
   function settle(now){

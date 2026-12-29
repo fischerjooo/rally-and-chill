@@ -91,7 +91,7 @@ const League=(()=>{
       box(x,y+h-3,w,3,'#446b98')
     }
     function forecast(){
-      const now=L.careerFactor(d.season).toFixed(2),next=L.forecast().toFixed(2);
+      const [now,next]=L.comparison();
       return 'Career CR  '+(now===next?'':now+'× > ')+next+'×'
     }
     const benefits=()=> '+'+L.support(d.trophies+d.cup)+' base CR/s  •  2x away km';
@@ -117,7 +117,7 @@ const League=(()=>{
         text(forecast(),mid,y+h*.67,font,white,w*.69,.5);
         return
       }
-      const p=L.pace(),left=T.fmt(p.left)+' CR',now=L.forecast().toFixed(2);
+      const p=L.pace(),left=T.fmt(p.left)+' CR',now=p.now;
       text(activated?T.notice.training:training?(3-S.count()%3)+' stage'+(S.count()%3===2?'':'s')+' > '+S.nextSet():now+'× career CR',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
       text(training?'Ascend now  +'+medals(L.award()):'Keep driving',mid,y+h*.55,font,cyan,w-12,.5);
       text(left+' more  >  '+p.quote+'× on reset',mid,y+h*.76,font,gold,w-12,.5);
@@ -722,7 +722,7 @@ const League=(()=>{
       pic('diamond',x+6,y+(height-size)/2-bob,size,cyan);
       const left=x+size+12,span=w*.68-size-13;
       text('+'+medals(L.award()),left,y+height*.24,min(20,height*.28),cyan,span);
-      text(d.medals+' > '+(d.medals+L.award())+' • '+L.forecast().toFixed(2)+'× CR',left,y+height*.61,min(13,height*.23),white,span);
+      text(d.medals+' > '+(d.medals+L.award())+' • '+L.comparison()[1]+'× CR',left,y+height*.61,min(13,height*.23),white,span);
       badge(box,x+w*.84,y+height*.35,max(1,min(4,floor(min(w*.3/36,height*.6/17)))),model,elapsed);
       text(L.models[model],x+w*.84,y+height*.68,11,paint[model],w*.3,.5);
       const song=record();
