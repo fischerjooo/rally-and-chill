@@ -159,6 +159,7 @@ const Trip=(()=>{
   }
   const notice={text:'',until:0,color:''};
   function show(text,color='#a6f1c0',seconds=2.7){
+    notice.waiting=null;
     notice.diamonds=false;notice.after=notice.print=notice.road=null;notice.scenic=notice.failed=false;notice.away=null;notice.reward=null;notice.plate=0;notice.text=text;notice.color=color;notice.until=performance.now()+seconds*1000;
     if(typeof dirty!=='undefined')dirty=true
   }
@@ -666,7 +667,7 @@ const Trip=(()=>{
     // Earn four points over a full burst. Reloading cancels any unearned time.
     const bonus=Math.max(0,burstTime-over)*4/2.4;
     if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge()+bonus);
-    if(data.tree[9]&&data.charge>=100&&!(typeof Service!=='undefined'&&Service.event()?.kind==='sprint'&&!Service.event().won))boost(true);
+    if(data.tree[9]&&data.charge>=100&&!(typeof Service!=='undefined'&&Service.event(true)?.kind==='sprint'&&!Service.event(true).won))boost(true);
     data.chain=Math.max(0,data.chain-dt);if(!data.chain)data.streak=0;
     data.shot=Math.max(0,data.shot-dt);
     if(!rally&&period()&&(data.auto+=dt)>=period()&&data.shot<.1)snap(true);
@@ -728,8 +729,9 @@ const Trip=(()=>{
   function saveChange(allowGuest=true){
     if(guest&&allowGuest)return true;
     const next=snapshot(Date.now());
+    const waiting=performance.now()<notice.until&&notice.waiting;
     if(persist(next,true)){state=next;return true}
-    notice.failed=true;
+    notice.waiting=waiting;notice.failed=true;
     document.getElementById('receipt').textContent=notice.text;return false
   }
   function save(now=Date.now()){
@@ -824,6 +826,7 @@ const Trip=(()=>{
         notice.until=performance.now()+ms;
         // The drive payout is historical. Crew trips may finish while it is visible.
         const arriving=data.run>=0&&data.left<=ms/1000||data.season>=2&&journeyTime(0)-data.scout<=ms/1000;
+        notice.waiting=typeof Service!=='undefined'&&Service.state.event;
         notice.away={title,gains,fuel,crew,get pending(){return cargo()},arriving,low,ms};
         document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Crew total. '+pending,pending&&(career.hud().id==='bank'?'Review all rewards in Quests':'Collect in Crew'),fuel].filter(Boolean).join('. ')
       }
