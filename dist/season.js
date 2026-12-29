@@ -10,7 +10,12 @@ function createSeason(d) {
   const canPrestige = () => d.cup>=requiredCups();
   const unlocked = () => Math.min(d.season,models.length-1);
   const stageCount = () => d.finishes.reduce((n,x)=>n+x,0);
-  const extra = () => Math.min(3,Math.floor(stageCount()/3));
+  const extra = (count=stageCount()) => Math.min(3,Math.floor(count/3));
+  // Existing three-stage sets double as run-only champion tuning.
+  // Derive from banked finishes so reload, rollback and reset agree.
+  const champion=()=>d.season>=3&&d.cup===8;
+  const driveFactor=count=>champion()?1+extra(count)/10:1;
+  const nextSet=()=>champion()&&extra()<3?driveFactor(stageCount()+3).toFixed(1)+'× drive CR':'';
   // After unlocking World Tour, rotate a bonus stage each season. The
   // finish counters are already saved and are cleared on retirement.
   const featured = () => d.season<3 ? -1 : [2,0,1,3][(d.season-3)%4];
@@ -88,6 +93,7 @@ function createSeason(d) {
   const multiplier = () => d.season>=3?2:1;
   const reward = (i,rate=Trip.baseRate()) => multiplier()*Math.ceil(rate*[55,30,85,65][i]*Trip.payout());
   const bolts = () => [3,2,5,4].map(n=>n*multiplier());
+  const training=()=>nextSet()&&!tourBonus()&&fraction()<.95;
   function choose(i) {
     if (!Trip.career.stages()||!Number.isInteger(i)||!names[i]) return false;
     d.stage=i;
@@ -98,15 +104,20 @@ function createSeason(d) {
   function advance(i,amount=1,quiet=false) {
     if (!Trip.career.stages()||i!==d.stage||ready(i)||!Number.isFinite(amount)||amount<=0) return;
     d.stageProgress[i]=Math.min(target(i),d.stageProgress[i]+amount);
-    if (!quiet&&ready(i)) Trip.show('Stage ready  •  Collect in Tasks','#ffda89');
+    if (!quiet&&ready(i)) Trip.show(champion()?'Stage ready  •  Open Quests':'Stage ready  •  Collect in Tasks','#ffda89');
+  }
+  function receipt(previous){
+    const gain=driveFactor()>previous;
+    if(gain)Trip.notice.training=driveFactor().toFixed(1)+'× drive CR active';
+    $('receipt').textContent=Trip.notice.text+(gain?'. '+Trip.notice.training+'. '+award()+' Diamonds total on ascension':'')
   }
   function claim(i=d.stage,batch=false) {
     if (!ready(i)) return false;
-    const pay=reward(i);
+    const pay=reward(i),previous=driveFactor();
     if(!batch){
       if(!Trip.bankReward(()=>claim(i,true)))return false;
       Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts()[i]+' bolts  +1 kit','#ffda89');
-      $('receipt').textContent=Trip.notice.text;
+      receipt(previous);
       return true;
     }
     d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts()[i];
@@ -152,6 +163,6 @@ function createSeason(d) {
   return {
     restore,restart,requiredCups,canPrestige,
     legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction},
-    stages:{names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
+    stages:{receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

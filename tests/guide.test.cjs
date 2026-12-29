@@ -311,3 +311,14 @@ test('Club skips duplicate practice and prestige hints in the live region while 
   assert(d.lessons.includes('rally')&&d.lessons.includes('ascend'));
   assert.equal(g.Trip.career.quest().id,'practice')
 });
+
+test('direct focus on Skip intro preserves native Enter and Space without a prior Tab',()=>{
+  for(const key of ['Enter',' ']){
+    const g=boot(),skip=g.button('Skip intro');
+    skip.focus();
+    g.window.emit('keydown',{key,preventDefault(){assert.fail('native button activation intercepted')}});
+    assert.match(g.title(),/Welcome/);
+    skip.click();
+    assert.equal(g.menu(),'home')
+  }
+});

@@ -36,7 +36,7 @@ const League=(()=>{
     const dash=w/9;
     for(let i=0;i<9;i++)box(x+((i+t*1.5)%9)*dash,y+h*.83,dash*.44,2,'#ffd48577');
     badge(box,x+w*.79,y+h*.59,max(1,floor(min(w*.01,h/25))),model,t);
-    text(caption,x+10,y+h*.18,12,gold,w*.59);
+    text(caption,x+10,y+h*.18,12,gold,scenic?w-20:w*.59);
     text(title.toUpperCase(),x+10,y+h*.51,min(22,h*.24),white,w*.59)
   }
   // Pixel garage badges, drawn at integral scale. The road moves under
@@ -106,13 +106,14 @@ const League=(()=>{
     function stretch(x,y,w,h){
       if(featured<0)return poster(x,y,w,h,tools,'champion','8/8  •  +'+medals(L.award()));
       night(x,y,w,h);
-      const goal=L.nextStop(),tier=L.tier(),mid=x+w/2;
+      const goal=L.nextStop(),tier=L.tier(),mid=x+w/2,training=S.training();
+      const activated=T.notice.training&&performance.now()<T.notice.until;
       const font=min(14,h*.16);
       if(goal&&tier>=1){
         text('Leg '+(L.tourBonus()+1)+'  '+L.step()%5+'/5',x+7,y+h*.04,font,cyan,w*.39);
         text(T.fmt(L.nextTour())+' CR  +1',x+w-24,y+h*.04,font,gold,w*.43,1);
         pic('diamond',x+w-21,y+h*.02,min(16,h*.21),cyan)
-      }else text('Champion  •  '+(goal?'Checkpoint '+L.step()+'/5':tier>d.tourBest?'First-time bonus':'All goals met'),mid,y+h*.04,font,gold,w-10,.5);
+      }else text(activated?'Stage set complete':training?'Champion  •  '+S.driveFactor().toFixed(1)+'× drive CR':'Champion  •  '+(goal?'Checkpoint '+L.step()+'/5':tier>d.tourBest?'First-time bonus':'All goals met'),mid,y+h*.04,font,gold,w-10,.5);
       if(!goal){
         const size=min(44,h*.48);
         pic('diamond',x+w*.06,y+h*.35,size,cyan);
@@ -121,14 +122,14 @@ const League=(()=>{
         return
       }
       const left=T.fmt(Math.ceil(goal-d.tourCR));
-      text(left+' CR to go',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
-      text('Reset now '+L.forecast(tier).toFixed(2)+'× • later '+L.forecast(L.nextTier()).toFixed(2)+'×',mid,y+h*.55,font,gold,w-12,.5);
+      text(activated?T.notice.training:training?(3-S.count()%3)+' stage'+(S.count()%3===2?'':'s')+' > '+S.nextSet():left+' CR to go',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
+      text(training?left+' CR to '+L.forecast(L.nextTier()).toFixed(2)+'× reset':'Reset now '+L.forecast(tier).toFixed(2)+'× • later '+L.forecast(L.nextTier()).toFixed(2)+'×',mid,y+h*.55,font,gold,w-12,.5);
       text('Ascend now  +'+medals(L.award()),mid,y+h*.76,font,cyan,w-12,.5);
-      const reached=L.step()%5;
-      const pitch=(w+4)/5;
-      for(let i=0;i<5;i++){
+      const total=training?3:5,reached=training?S.count()%3:L.step()%5;
+      const pitch=(w+4)/total;
+      for(let i=0;i<total;i++){
         const u=x+i*pitch,done=i<reached;
-        bar(u,y+h-4,pitch-4,done?1:i===reached?L.fraction():0,done?cyan:gold);
+        bar(u,y+h-4,pitch-4,done?1:i===reached?training?d.stageProgress[d.stage]/S.target(d.stage):L.fraction():0,done?cyan:gold);
         if(done&&i===reached-1&&!reduce&&elapsed<.8){
           const k=elapsed/.8;
           box(u+(pitch-4)*k,y+h-6,3,6,white)
@@ -140,8 +141,8 @@ const League=(()=>{
       if(h<44)return desc(first?'First-time bonus':'Away CR counts','Diamond at '+T.fmt(L.nextTour())+' CR','',gold);
       night(ix,y,iw,h);
       const a=ix+20,b=ix+iw-16,v=y+h*.69;
-      text(first?'New best':'Away counts',ix+6,y+4,12,cyan,iw*.5-6);
-      text(T.fmt(L.nextTour())+' CR  +1',ix+iw-25,y+4,12,white,iw*.41,1);
+      text(first?'New best':'Away CR',ix+6,y+4,12,cyan,iw*.5-18);
+      text(T.fmt(L.nextTour())+' CR +1',ix+iw-25,y+4,12,white,iw*.5-22,1);
       pic('diamond',ix+iw-20,y+2,16,cyan);
       box(a,v,b-a,2,'#6578a6');
       for(let j=1;j<=5;j++){
@@ -255,7 +256,7 @@ const League=(()=>{
       const ready=pending>=0,more=L.extra()<3;
       if(ready){
         const amount=T.fmt(S.reward(pending))+' CR + '+S.bolts[pending]+' bolts + 1 kit';
-        const headline=receipt?T.notice.text:more&&S.count()%3===2?'Stage clear  •  +1 NG+ Diamond':'Stage complete';
+        const headline=receipt?T.notice.text:more&&S.count()%3===2?S.nextSet()+' +1 NG+ Diamond':'Stage complete';
         poster(x,y,w,h-row-gap,tools,S.names[pending],headline,d.model,true);
         press('claimStage','Collect '+amount,()=>claimStage(pending),[x,y+h-row,w,row],green,true,'Claim stage');
         if(!tools.draw)describeLast(S.names[pending]+'. '+headline+'. '+amount)
@@ -602,7 +603,7 @@ const League=(()=>{
       }
       const i=d.stage;
       if(receipt)showStage();
-      else desc(S.tasks[i]+'  •  '+d.finishes[i]+' clear',
+      else desc(S.tasks[i]+'  •  '+(S.nextSet()||d.finishes[i]+' clear'),
         '+'+T.fmt(S.reward(i))+' CR  +'+S.bolts[i]+' bolts  +1 kit',
         i===featured&&!L.sponsor()?sponsor:L.extra()===3?'NG+ bonus  +3 Diamonds':stageHint(),cyan);
       if(S.ready())action('claimStage','claim stage',()=>claimStage(i),true,null,'Claim stage');

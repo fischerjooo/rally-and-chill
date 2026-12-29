@@ -561,6 +561,12 @@ function createCareer(d,saveChange){
       if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){
         const j=l.sponsor()?nextStar():-1;
         const task=j>=0&&routeTask(j),target=l.nextStop();
+        // Keep a close earnings record and a selected sponsor ahead of training.
+        if(s.training()){
+          const i=d.stage,total=s.target(i),n=d.stageProgress[i];
+          const title=i?['','Perfect','Wins','Repairs'][i]+' '+n+'/'+total:'Drive '+(Math.ceil((total-n)*10)/10)+' km';
+          return {id:'stage',checkpoint:l.step(),label:title,quest:[title,s.count()%3+'/3 > '+s.nextSet()],ratio:n/total,ready:false}
+        }
         if(target)return {checkpoint:l.step(),quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.nextTier()).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:l.fraction(),ready:false};
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
