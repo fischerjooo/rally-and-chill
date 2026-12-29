@@ -887,3 +887,28 @@ test('batch recommendations leave enough bolts for Sport and retire the fuel con
     }
   }
 });
+
+test('Workshop compares the current Cup fee with banked bolts without locking spending',()=>{
+  for(const [cup,bolts,status] of [[3,12,'sport 9 bolts • 3 spare'],[3,9,'sport 9 bolts • 0 spare'],[4,12,'pro 16 bolts • 4 short'],[8,12,'']]){
+    const g=game({unlocked:true,data:{full:true,season:2,cup,won:cup===8,bolts,crate:30,haul:1000,earned:1e9}});
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();g.button('Crew upgrades').click();
+    const buy=g.button('Invest in workshop');
+    if(status)assert(buy['aria-description'].endsWith(status));
+    else assert.doesNotMatch(buy['aria-description'],/spare|short/);
+    buy.click();buy.click();
+    const d=g.reload().Trip.data;
+    assert.deepEqual([d.cup,d.bolts,d.crate,d.shop[0]],[cup,bolts-3,30,1])
+  }
+});
+
+test('a full tank leaves only the actual wear penalty on the Pit control',()=>{
+  const g=game({unlocked:true,data:{full:true,cup:3,season:2,fuel:1,earned:1e9}});
+  g.Trip.save();
+  const a=g.reload(3600),t=a.Trip,s=a.Service;
+  a.placeButtons();a.button('Refuel free').click();a.placeButtons();
+  assert.equal(t.fuelFactor(),1);assert.equal(s.loss(),40);
+  assert.equal(a.button('Pit stop')['aria-description'],'Wear -40% CR');
+  assert.equal(t.rate(),t.baseRate()*s.output());
+  for(const r of s.state.records)r.wear=0;
+  a.placeButtons();assert.equal(a.button('Pit stop')['aria-description'],'')
+});

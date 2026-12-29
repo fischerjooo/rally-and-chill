@@ -3158,3 +3158,15 @@ Independent matched Chromium sample, prior → revised. Fresh 390×844 Engine 12
 Independent sampled overall 8.3 → 8.4/10, clarity 7.5 → 8, progression 8 → 8.2, fun 8, art 9, motion 8.2. Other categories unscored. No physical phone, human comprehension or assistive speech testing. Next investigate lingering −40% after filling, ambiguous held/required bolts and competing veteran goals.
 
 Candidate 190 / 349. Local 546 passed. Independent exact review, CI and live replay pending.
+
+### S191 · Cup fee versus spare bolts, fuel versus wear
+
+S190 verified in #272 at 88b4daa51f64404d3dd87ac5c370f0fd40d348d0. Validate 52469435686 / 52470830142 and production Pages 52472017791 green. Published assets and four-width replay passed after waiting for desktop button readiness. 190 verified / 349 improvements.
+
+Returning drivers saw their whole wallet twice and no guidance on how much could go to Workshop without delaying entry. Replace the repeated balance and spend instruction with the actual next Cup bolt fee and surplus or shortage. Amber affordable costs dip into the fee. Spending remains voluntary, with no forced reserve. The final Cup has no future fee. Pending cargo never counts. Simplify live descriptions across road, Map, Crew and Career and preserve their focus updates.
+
+The reported stale loss was real wear, not a stale fuel multiplier. Prior and revised one-hour return fixtures at 320×568 reduced motion, 390×844, 568×320 and 1280×720: fuel factor .78 → 1, income 7183 → 9209 CR/s against 15349 unpenalized. Name the remaining 40% wear on the car and Pit description. Five healthy parts clear it. First prototype and baseline transaction comparison included blocked save, repeat, reload, 21 banked → 18 after a deliberate 3-bolt purchase, Sport fee 9 unchanged. Tests cover insufficient, exact, surplus, later Pro and champion, with pending cargo excluded. Local tests 548 passed. Compressed code excluding production inventory 204210 → 204185 bytes after sharing control updates (first prototype 204319). No performance claim.
+
+Independent no-hint Chromium sample correctly interpreted wear and 93 held minus 9 for Sport as 84 spare, and identified the Workshop and Logistics tradeoff. Fresh Engine and veteran stage paths intact. Sample clarity 8 → 8.3, overall 8.4 unchanged. Other categories not rescored. No physical phone, human or spoken screen-reader test. Short landscape still tight, shortened separator after critique. Next compare competing veteran sponsor and ascension choices and their actual payout timing.
+
+Candidate 191 / 351. Exact review, CI and public replay pending.
