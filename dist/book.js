@@ -122,7 +122,7 @@ const Book=(()=>{
     const simple=quest&&C.quest().id==='plus'&&!League.received();
     const side=hw>=555&&hh>=310&&hw>hh*1.3&&(simple||tab<2&&!first);
     const flat=!side&&!first&&(tab!==7||settings>=hh-10)&&(hh<386||hh<=410&&hw>=650&&hh*k<354),portrait=hw<hh*1.03||hw<555;
-    const W=side?min(412,max(332,hw*.44)):first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
+    const W=side?min(412,max(332,Math.ceil(308/k),hw*.44)):first||tab===7&&!flat?min(hw-12,382):flat?min(hw-12,tab===7?656:800):min(hw-12,portrait?482:max(334,min(499,hw*.465)));
     const naturalH=first?min(hh-12,190+(navOpen?42:0)):flat?hh-10:min(hh-12,tab===7?settings:298+45*Math.ceil(count/2),portrait?min(588,max(420,hh*.556)):min(620,hh-(hh<475?12:30)));
     // Grow Skills with the tree. Keep the bottom career dock anchored as
     // the shorter objective replaces a full Tasks or Milestones page.
@@ -682,7 +682,7 @@ const Book=(()=>{
       if(cruise){
         descs[0]='Cruise '+T.dec(cruise)+' to '+T.dec(cruise*T.torque(tree[0]+1)/T.torque(tree[0]))+' CR/s'
       }
-      const depth=skillRows(),tight=mh<depth*48-4;
+      const depth=skillRows(),tight=mh<depth*(carAction+4)-4;
       if(skill>=depth*3)skill=0;
       const spentNow=skillPulse?.i===skill&&now-skillPulse.at<1800?'Now  '+skillPulse.benefit:'';
       for(let i=0;i<depth*3;i++){

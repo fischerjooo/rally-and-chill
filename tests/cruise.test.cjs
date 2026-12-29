@@ -689,9 +689,12 @@ test('compact Pro keeps one progression action, stable access to retirement and 
 });
 
 test('direct grids keep all twelve Skills reachable and repeats cannot spend a star',()=>{
-  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+  for(const [width,height] of [[480,320],[320,568],[390,844],[568,320],[1280,720]]){
     const g=game({width,height,unlocked:true,data:{full:true,cup:4,earned:1e8,wallet:628000,level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]]}});
-    g.placeButtons();g.button('Garage').click();g.button('skills').click();
+    g.placeButtons();g.button('Garage').click();
+    const part=g.button('navigator').padBox;
+    assert(Math.min(part.w,part.h)*g.scale>=44);
+    g.button('skills').click();
     const t=g.Trip,stars=t.spare();
     assert(stars>0);
     for(const [i,name] of t.skills.entries()){
