@@ -1259,3 +1259,43 @@ test('champion follows the next Long Road leg without losing a near reset record
   const nearStop=game({data:{...data,tourCR:25.2e9-1,earned:25.2e9}});
   assert.match(nearStop.Trip.career.hud().quest[1],/after reset/)
 });
+
+test('NG+ cannot offer a paid Rally shortcut to unlock Rally itself',()=>{
+  for(const [cup,km] of [[1,18.1],[2,19.9],[2,20]]){
+    const g=game({data:{season:2,won:true,cup:8,earned:1e10,km:900,full:true,medals:4}});
+    assert(g.Trip.prestige());
+    const d=g.Trip.data;
+    Object.assign(d,{cup,km,explored:km,wallet:238000,earned:250000,bolts:10,trips:3,skillTip:true,practiceSeen:true});
+    d.level[0]=4;d.jobs[0]=1;d.cards.fill(1,0,5);
+    g.Trip.save();
+    const a=g.reload(),t=a.Trip,c=t.career;
+    assert(t.data.newRun);
+    const ready=cup===2&&km>=20;
+    assert.equal(c.has('rally'),ready);
+    const before=[t.data.wallet,t.data.bolts,t.data.medals,t.data.cut];
+    a.placeButtons();click(a,'Open quests');
+    if(ready){
+      click(a,'open Rally');
+      a.button('Free practice')
+    }else{
+      assert.throws(()=>a.button('open Rally'));
+      assert.match(c.quest().next,/Club.*20 km/);
+      assert.doesNotMatch(c.shortcut(),/Rally win/);
+      click(a,'milestones');
+      a.button('Buy cup')
+    }
+    assert.deepEqual([t.data.wallet,t.data.bolts,t.data.medals,t.data.cut],before)
+    if(cup===1){
+      assert(!t.promote());
+      t.data.km=t.data.explored=20;
+      assert(!c.has('rally'));
+      assert(t.promote());
+      assert.equal(t.data.bolts,7);
+      assert.equal(t.data.wallet,218000);
+      const restored=a.reload();
+      assert(restored.Trip.career.has('rally'));
+      restored.placeButtons();click(restored,'Open quests','open Rally');
+      restored.button('Free practice')
+    }
+  }
+});
