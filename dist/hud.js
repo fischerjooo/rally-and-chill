@@ -389,7 +389,7 @@ function homeBoxes(){
   const rewards=!Trip.data.crate&&!fill&&C.tab(2)&&(Trip.stages.ready()||[0,1,2].some(Trip.claimable));
   const goal=C.hud(),tasks=rewards&&!goal.club&&!/^(bank|stage|job|rookie|discoverCrew|practice|bolts)/.test(goal.id);
   const dock=pending||tasks?walletWidth()+12:0;
-  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>Book.open(2,false,-1,null,C.hud().task?0:6),'cash']);
+  if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:6)},'cash']);
   if(fill&&Trip.fuelFactor()<1)items.push(['Refuel free',...fill,()=>{
     if(returnActions()?.fill&&Trip.fuelFactor()<1&&Trip.refuel())placeButtons()
   },'fill']);
@@ -534,7 +534,7 @@ function money(r,y,maxW,mini=false,heading){
   if(Trip.notice.training&&performance.now()<Trip.notice.until&&goal.id==='stage'&&!goal.ready)prize=Trip.notice.training;
   const x=max(margin+39,r-578)+2,w=r-maxW-11-x,top=y-5;
   nameJourney(button,goal);
-  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.task?'. Open tasks':'. Open quests');
+  const spoken=summary+(debit?'. Auto spent '+fit.debit+' CR on '+Trip.upgrades[fit.i]:'')+'. '+(goal.fund?goal.fund+'. ':'')+title+'. '+prize+(goal.direct?'. Review permanent upgrades':goal.task?'. Open tasks':'. Open quests');
   if(button.balance!==spoken)button.setAttribute('aria-description',button.balance=spoken);
   rect(x,top,w,48,'#101429f7');
   const key=goal.id+goal.ready+(goal.checkpoint??'');
