@@ -40,13 +40,10 @@ function createSeason(d,saveChange) {
   }
   const tier=()=>segment().level;
   function pace(){
-    if(!nextStop())return;
-    const {level,end,span,n}=segment(),left=end-d.tourCR;
-    const quote=forecast(level+.2/n).toFixed(2);
-    // A veteran's single increment may round away. Point to the full stop.
-    if(n>1&&quote===forecast(level).toFixed(2))
-      return {part:fraction(),left:Math.ceil(nextStop()-d.tourCR),quote:forecast(nextTier()).toFixed(2)};
-    return {part:1-left/span,left:Math.ceil(left),quote}
+    if(!champion()||!nextStop())return;
+    const {end,span}=segment(),left=end-d.tourCR;
+    const [,now,quote]=comparison();
+    return {part:1-left/span,left:Math.ceil(left),now,quote}
   }
   const nextTier=()=>Math.min(3,(step()+1)/5);
   const nextStop=()=>stops[step()];
@@ -67,6 +64,22 @@ function createSeason(d,saveChange) {
   const growth=tier=>rounded(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
   const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
   const forecast=(level=tier())=>careerFactor(d.season+1,d.perks[0],growth(level));
+  // Price each outcome at the same precision before and after crossing it.
+  function comparison(){
+    const current=careerFactor(d.season);
+    function quote(i){
+      const value=forecast(i/25);
+      let gap=value-current;
+      if(champion()){
+        if(i>0)gap=Math.min(gap,value-forecast((i-(i>5&&i<=20?1:5))/25));
+        if(i<75)gap=Math.min(gap,forecast((i+(i>=5&&i<20?1:5))/25)-value)
+      }
+      const digits=gap>0?Math.min(12,Math.max(2,Math.ceil(-Math.log10(gap)))):2;
+      return [current.toFixed(digits),value.toFixed(digits)]
+    }
+    const {level,n}=segment(),i=Math.round(level*25),now=quote(i);
+    return [...now,champion()&&nextStop()?quote(i+5/n)[1]:now[1]]
+  }
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
   function effect(i) {
@@ -193,7 +206,7 @@ function createSeason(d,saveChange) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,comparison,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
     stages:{offer,receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

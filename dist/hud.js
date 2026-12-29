@@ -616,9 +616,12 @@ function toast(now,x,y,w){
     }
   }else if(Trip.notice.diamonds){
     const size=reduce?20:20+6*sin(Math.PI*clamp((Trip.notice.until-now-3200)/800));
-    rect(x-w/2,y-7,w,37,'#14132bef');
-    icon('diamond',x-w/2+18-size/2,y+11-size/2,size,cyan);
-    type(str,x-w/2+35,y+4,14,cyan,w-42)
+    const top=y-10,progress=reduce?1:smooth(clamp((now-Trip.notice.until+4000)/700));
+    rect(x-w/2,top,w,49,'#14132bef');
+    rect(x-w/2,top+47,w*progress,2,cyan);
+    icon('diamond',x-w/2+18-size/2,top+15-size/2,size,cyan);
+    type(str,x-w/2+35,top+7,14,cyan,w-42);
+    type(Trip.notice.diamonds,x,top+27,13,white,w-12,.5)
   }else if(Trip.notice.plate&&w>=210&&y>=20){
     const cup=Trip.notice.plate,width=min(310,w),left=x-width/2,top=y-18;
     rect(left,top,width,47,'#150f23f7');

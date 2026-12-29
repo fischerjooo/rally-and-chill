@@ -1059,3 +1059,49 @@ test('a close income step hands back to the optional sponsor without changing th
   assert.equal(t.data.stage,0);
   assert.equal(t.legacy.award(),6)
 });
+
+test('only a committed ascension shows the opening rate with its actual career factor',()=>{
+  for(const [season,cup] of [[0,3],[3,8],[24,8]]){
+    const g=game({data:{season,cup,won:cup===8,tourCR:24.8e9,earned:24.8e9,tourBest:3,tourGrowth:9*season}});
+    const t=g.Trip,L=t.legacy,storage=g.window.localStorage,write=storage.setItem;
+    const award=L.award(),quoted=L.comparison()[1];
+    storage.setItem=()=>{throw Error('quota')};
+    assert(!t.prestige());
+    assert(!t.notice.diamonds);
+    storage.setItem=write;
+    assert(t.prestige());
+    assert.equal(t.notice.diamonds,'Base '+t.dec(t.rate()/L.bonus())+' ×'+quoted+' • '+t.dec(t.rate())+' CR/s');
+    assert.equal(t.data.medals,award);
+    assert(!t.prestige());
+    const next=g.reload().Trip;
+    assert(!next.notice.diamonds);
+    near(next.rate(),t.rate());
+    assert.equal(next.data.medals,award)
+  }
+});
+
+test('tiny veteran income increments remain distinct through the decision and receipt',()=>{
+  const g=game({data:{season:24,cup:8,won:true,earned:24.8e9,tourCR:24.8e9,tourBest:3,tourGrowth:216}});
+  const t=g.Trip,L=t.legacy,p=L.pace();
+  assert.equal(p.left,4e8);
+  assert.equal(p.now,'6.4384');
+  assert.equal(p.quote,'6.4389');
+  t.credit(p.left,true);
+  assert.equal(L.comparison()[1],p.quote);
+  assert(t.prestige());
+  assert(t.notice.diamonds.includes('×'+p.quote));
+  near(L.bonus(),1+.35*Math.sqrt(25+216.48))
+});
+
+test('the quoted career multiplier keeps its precision on arrival at every veteran stop',()=>{
+  for(const season of [3,24,1000]){
+    const t=game({data:{season,cup:8,won:true,tourBest:3,tourGrowth:season*9}}).Trip;
+    for(let i=0;i<27;i++){
+      const {left,now,quote}=t.legacy.pace();
+      assert(Number(quote)>Number(now));
+      t.credit(left,true);
+      assert.equal(t.legacy.comparison()[1],quote)
+    }
+    assert(!t.legacy.pace())
+  }
+});
