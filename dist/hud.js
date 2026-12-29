@@ -852,6 +852,7 @@ function driveMeter(x,line,w,part,symbol,now){
   rect(u+9,y+12+bob,5,3,'#504264');rect(u,y+16+bob,3,2,pink);
   rect(u+2,y+18+bob,4,4,'#35253b');rect(u+14,y+18+bob,4,4,'#35253b');
 }
+function engineBenefit(){return '+'+Trip.dec(Trip.gain(0))+' CR/s  +6 km/h'}
 function firstMiles(now,garage){
   const d=Trip.data;
   if(garage&&!d.level[0])return;
@@ -974,7 +975,7 @@ function home(now){
       rect(x,cy-22,w,44,hover?white:green);
       icon(job?'nut':'garage',x+7,cy-11,22,'#142124');
       type(job?'Claim bolt':'Fit engine  12 CR',x+36,cy-16,14,'#142124',w-43);
-      type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':'+'+Trip.dec(Trip.gain(0))+' CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
+      type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':engineBenefit(),x+36,cy+3,12,'#142124',w-43);
       shadow();continue
     }
     if(key!=='pit'&&!icons[key])continue;

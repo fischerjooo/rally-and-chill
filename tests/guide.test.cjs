@@ -331,6 +331,7 @@ test('the lesson keeps one deliberate engine purchase separate from navigating t
   d.earned=d.wallet=12;g.tick(.1);
   assert.equal(d.level[0],0);
   const buy=g.button('Fit engine 12 CR');
+  assert.match(buy['aria-description'],/0[.]65 CR[/]s.*6 km/);
   buy.click();buy.click();
   assert.equal(g.menu(),'home');
   assert.equal(d.wallet,0);

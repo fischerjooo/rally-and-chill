@@ -160,7 +160,7 @@ const Guide=(()=>{
       const side=min(90,floor((w-a-18)/2)),left=mid-a/2-side-9;
       button(play,back?mid-a/2+side+9:mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
       if(back){
-        if(fit)button('Fit engine 12 CR',mid-95,yy,190,46,()=>{if(!d.level[0]){announce('');Trip.buy(0);switchMenu('home')}},'fit');
+        if(fit){button('Fit engine 12 CR',mid-95,yy,190,46,()=>{if(!d.level[0]){announce('');Trip.buy(0);switchMenu('home')}},'fit');describeLast(engineBenefit())}
         button('Previous tip',left,y,side,h,previous,'prev');
         if(!done)button('Skip intro',left+side+9,y,side,h,skip,'skip')
       }else button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
@@ -204,7 +204,8 @@ const Guide=(()=>{
       ui.globalAlpha=1;
       if(fit){
         rect(mid-95,yy,190,46,hot==='fit'?white:gold);
-        type('Fit engine 12 CR',mid,yy+15,16,'#21172b',175,.5)
+        type('Fit engine 12 CR',mid,yy+6,15,'#21172b',175,.5);
+        type(engineBenefit(),mid,yy+26,12,'#21172b',175,.5)
       }else{
         type(floor(d.wallet)+' / 12 CR',mid,yy,15,color,240,.5);
         driveMeter(mid-120,yy+36,240,d.wallet/12,'garage',now)
