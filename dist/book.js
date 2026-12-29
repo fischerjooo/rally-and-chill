@@ -100,7 +100,7 @@ const Book=(()=>{
   const skillRows=()=>min(4,1+Math.ceil((d.tree.findLastIndex(Boolean)+1)/3));
   const catalog=()=>tab===0?parts().length:
     tab===1?2*skillRows()+1:
-    tab===3&&!C.has('shop')?2:tab===6||tab===4?routes().length:tab===5?perPage:
+    tab===3&&(!C.has('shop')||[0,1,2,3].every(T.shopFull))?2:tab===6||tab===4?routes().length:tab===5?perPage:
     tab===7?2*C.has('camera'):10;
   const lines=n=>n<=3?n:Math.ceil(n/2);
   const percent=n=>Math.round(n*1000)/10+'%';
@@ -755,7 +755,9 @@ const Book=(()=>{
       const auto=d.season>=2&&!delivery;
       const scouting=()=>'Auto recon  +'+T.bolts[0]+' bolts  '+timeText(eta());
       const first=auto&&curr>=0&&eta()<Math.ceil(d.left);
-      const height=shop?floor((mh-gap*2)/3):mh,span=shop?w:mw;
+      const complete=shop&&count===2&&!flat;
+      const height=!shop?mh:complete?mh-64:floor((mh-gap*2)/3),span=shop?w:mw;
+      const pick=curr<0&&spare<0?T.bolts.findIndex(n=>n>=min(30,-spare)):-1;
       const rate=delivery?0:T.baseRate()*T.payout();
       const split=shop&&fee?T.series[d.cup]+' '+fee+' bolts • '+(spare<0?-spare+' short':T.fmt(spare)+' spare'):'';
       const bolts=T.fmt(d.bolts)+' bolts available',pay=T.fmt(d.haul)+' CR + '+T.fmt(d.crate)+' bolts';
@@ -768,7 +770,7 @@ const Book=(()=>{
         const R=rows(i,1,3,0,height,span),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0?mute:white;
         const time=on?timeText(Math.ceil(d.left)):Math.round(T.journeyTime(i)/6)/10+' min';
         const estimate=T.fmt(Math.ceil(rate*T.rewards[i]));
-        tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
+        tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on||pick===i,on?gold:cyan);
         if(!draw){
           const button=buttons.at(-1),earn='. Earn CR and '+T.bolts[i]+' bolts';
           disableControl(button,String(curr>=0));
@@ -787,26 +789,33 @@ const Book=(()=>{
         const R=rows(i,2,2,height+gap,mh-height-gap),[u,v,a,b]=R,price=T.shopCost(i);
         const maxed=T.shopFull(i),ok=!maxed&&d.bolts>=price;
         const factor=i===1?T.photoFactor:T.payout;
-        const effect=i===2?'Away '+percent(T.awayRate())+(maxed?'':' > '+percent(min(1,T.awayRate()+.025))):
-          maxed?'':!i?gainText():'+'+percent(factor(d.shop[i]+1)/factor()-1)+(i===1?' photo CR':' reward CR');
-        const cost=maxed?'Capped':(ok?'Spend ':'Need ')+T.fmt(price)+' bolts';
+        const effect=maxed?'':i===2?'Away '+percent(T.awayRate())+' > '+percent(min(1,T.awayRate()+.025)):
+          !i?gainText():'+'+percent(factor(d.shop[i]+1)/factor()-1)+(i===1?' photo CR':' reward CR');
+        const cost=(ok?'Spend ':'Need ')+T.fmt(price)+' bolts',loss=ok&&price>spare;
+        const after='Cup '+(price-spare)+' short';
         tile(R,'shop'+i,'Invest in '+T.shop[i],()=>{
           if(T.invest(i)){
             T.show(T.shop[i]+' L'+d.shop[i]+'  -'+T.fmt(price)+' bolts');
             investment=T.notice.until;
             $('receipt').textContent=T.notice.text
           }
-        },!delivery&&!i&&workshop(),cyan);
+        },!delivery&&curr<0&&!i&&workshop(),cyan,ok?'#1b1a30':dark);
         if(!draw){
           disableControl(buttons.at(-1),!ok);
-          describeLast('Level '+d.shop[i]+'. '+cost+'. '+effect+(split?'. '+split:''))
+          describeLast('Level '+d.shop[i]+'. '+(maxed?'Capped':cost+'. '+effect+(loss?'. After purchase '+after:''))+(split?'. '+split:''))
         }
-        const c=T.rankTint(d.shop[i],30);
-        text(T.shop[i],u+6,v+b*.18-6,13,white,a-60);
-        text('L'+d.shop[i],u+a-21,v+b*.18-6,12,c,30,1);
-        mark(u+a-11,v+b*.18,maxed,ok);
-        if(effect)text(effect,u+6,v+b*.5-6,12,light,a-12);
-        text(cost,u+6,v+b*.81-6,13,ok?price>spare?gold:cyan:mute,a-12)
+        const y=v+b*(maxed?.5:.18),ink=loss?gold:ok?cyan:mute;
+        text(T.shop[i],u+6,y-6,13,ok?white:mute,a-60);
+        text('L'+d.shop[i],u+a-21,y-6,12,T.rankTint(d.shop[i],30),30,1);
+        mark(u+a-11,y,maxed,ok);
+        if(maxed)continue;
+        text(effect,u+6,v+b*.5-6,12,light,a-12);
+        const line=v+b*.81;
+        if(loss){
+          pic('nut',u+5,line-7,14,ink);
+          text('-'+price,u+20,line-6,12,ink,24);
+          text(after,u+a-5,line-6,12,light,a-52,1)
+        }else text(cost,u+6,line-6,13,ink,a-12)
       }
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
