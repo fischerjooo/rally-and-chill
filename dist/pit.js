@@ -96,8 +96,9 @@ const Pit=(()=>{
       if(!commit||menu!=='pit')return;
       b.used=true;
       if(delta>greenZone){miss(rpm<target()?'too early • hold longer':'too late • release sooner');return}
+      const gain=S.gain(S.state.selected);
       if(S.test(delta<=perfectZone)){
-        effect={kind:'test',start:time()};sound('test');updateMenu()
+        effect={kind:'test',start:time(),gain};sound('test');updateMenu()
       }
     }
     b.addEventListener('pointerdown',e=>{
@@ -247,7 +248,7 @@ const Pit=(()=>{
     g.index=i;g.since=time();g.x=p.ex;g.y=p.ey
   }
   function hook(L,a,i,tray=false){
-    const b=buttons[buttons.length-1],track=path(i,L,a);
+    const b=buttons.at(-1),track=path(i,L,a);
     b.style.touchAction='none';b.style.cursor='grab';
     const pos=e=>[(e.clientX-hudBounds.left)/k,(e.clientY-hudBounds.top)/k];
     const begin=(id,x,y)=>{
@@ -675,7 +676,7 @@ const Pit=(()=>{
         if(btn.used||drag||rev||a!==S.task()||r!==S.record())return;
         fn();if(menu==='pit')updateMenu()
       },id);
-      btn=buttons[buttons.length-1]
+      btn=buttons.at(-1)
     }
     function press(id,label,R,fn,c,aria=label){
       control(id,aria,R,fn);
@@ -684,6 +685,7 @@ const Pit=(()=>{
       rect(x,y,w,h,active?white:c||'#3d354d');
       type(label,x+w/2,y+h/2-min(15,h*.37)*.5,min(15,h*.37),active||c?ink:white,w-12,.5)
     }
+    const resume=()=>{setPause(false);switchMenu('home')};
     const slim=W<580,small=W<395;
     const closeX=x+W-44,header=y+top/2;
     control('leave','Back to drive',[closeX,y,44,top],()=>switchMenu('home'));
@@ -767,15 +769,15 @@ const Pit=(()=>{
       },canFill&&low?green:null,'Refuel');
       const fillButton=controlById('refuel');
       if(fillButton){
-        if(!draw&&!canFill)fillButton.setAttribute('aria-disabled','true');
+        if(!draw&&!canFill)disableControl(fillButton,'true');
         const label=gain?(low?'Free fill. ':'Tank full. ')+gain+'. '+remaining:!canFill?'Tank full':'Optional free top-up';
-        if(fillButton.getAttribute?.('aria-description')!==label)fillButton.setAttribute('aria-description',label)
+        describeControl(fillButton,label)
       }
       if(due>=0&&!low){
         const part=S.jobs[due];
         press('next','fix '+part.short,[sx+bw*.55,bottom,bw*.45,height],()=>open(due),gold,'Next repair');
-        if(!draw)describeLast('Repair '+part.name+'. Wear can reduce income even with fuel above reserve.')
-      }else if(drive.pause)press('drive','resume',[sx+bw*.55,bottom,bw*.45,height],()=>{if(drive.pause)setPause(false);switchMenu('home')},null,'Resume drive');
+        if(!draw)describeLast(part.name+' +'+T.dec(S.gain(due))+' CR/s')
+      }else if(drive.pause)press('drive','resume',[sx+bw*.55,bottom,bw*.45,height],resume,null,'Resume drive');
       return
     }
     if(!draw&&a){
@@ -794,10 +796,10 @@ const Pit=(()=>{
     if(draw){
       if(slot)tray(L,now);
       const fs=compact?min(15,h*.174):min(21,bh*.05);
-      const title=r.paid?r.perfect?'perfect • wear fixed':'wear fixed':testing?'test run':job.name;
-      type(title,X,sy+2,fs,r.paid?green:live?gold:white,w*.74);
+      const title=r.paid?S.jobs[j].short+(r.perfect?' perfect':' fixed'):testing?'test run':job.name;
+      type(title,X,sy+2,fs,r.paid?green:live?gold:white,w*.68);
       const many=a&&a.points.length>1;
-      const amount=many?S.count()+'/'+a.points.length:Math.round(S.health(j)*100)+'%';
+      const amount=r.paid?S.pending()+' left':many?S.count()+'/'+a.points.length:Math.round(S.health(j)*100)+'%';
       type(amount,X+w,sy+4,fs*.81,S.color(j),w*.245,1);
       const units=r.bench?job.tasks[0].points.length:job.tasks.length;
       const seg=(w+4)/units,py=sy+(compact?h*.26:bh*.102);
@@ -815,7 +817,7 @@ const Pit=(()=>{
         a.mode==='pump'&&drag?.primed?'push down':a.part==='lead'||r.bench?a.title:actions[a.mode];
       const guide=compact&&a&&!slot&&!r.bench&&a.mode==='pull'&&a.part==='plug'&&!drag&&!keyboard&&!GamepadInput.active;
       const cue=guide?'Drag the plug up':sub;
-      const loss=S.loss(),cause=live&&loss?'Wear  -'+loss+'% CR':'';
+      const gain=live?S.gain(j):effect?.gain;
       const space=guide?min(w*.25,h*.9):0;
       if(guide)demo(L,a,now,X+w-space/2,sy+h*.64,min(56,space));
       type(cue,X,sy+(compact?h*.41:bh*.143),compact?min(15,h*.164):min(18,bh*.042),bad?pink:drag?.index>=0?green:white,w-space);
@@ -825,17 +827,17 @@ const Pit=(()=>{
         else icon(job.symbol,X+w/2-size/2,mid-size/2,size,muted)
       }
       const v=sy+(compact?h*.72:bh*.68),sz=compact?min(13,h*.145):min(16,bh*.04);
-      const reward='+'+(r.bench?'2 kits':'1 kit');
-      const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':can?'  •  fit a part':'  •  save for parts'):
+      const reward=(gain?'+'+T.dec(gain)+' CR/s • ':'')+(r.bench?'+2 kits':'+1 kit');
+      const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':can?'':'  •  save for parts'):
         !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
-        keyboard&&a?'space + arrows':(cause?cause+'  •  ':'')+reward+' for parts';
+        keyboard&&a?'space + arrows':reward;
       if(T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
       else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w-space)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;
     if(testing){
       press('test',rev?'release':'hold to rev',[sx,yb,bw,bhit],()=>miss('hold • release in green'),green,'Start engine');
-      if(!draw)throttle(buttons[buttons.length-1])
+      if(!draw)throttle(buttons.at(-1))
     }else if(r.paid&&!fitted&&can){
       const garageW=min(47,bw*.17);
       press('garage','',[sx,yb,garageW-4,bhit],()=>Book.open(0),null,'Open garage');
@@ -844,7 +846,7 @@ const Pit=(()=>{
     }else{
       press('garage','garage',[sx,yb,!live&&next>=0||drive.pause?ww-5:bw,bhit],()=>Book.open(0),null,'Open garage');
       if(!live&&next>=0)press('next','next repair',[sx+ww,yb,bw-ww,bhit],()=>open(next),gold,'Next repair');
-      else if(drive.pause)press('drive','resume',[sx+ww,yb,bw-ww,bhit],()=>{if(drive.pause)setPause(false);switchMenu('home')},live?gold:green,'Resume drive')
+      else if(drive.pause)press('drive','resume',[sx+ww,yb,bw-ww,bhit],resume,live?gold:green,'Resume drive')
     }
     if(draw&&a&&!r.bench&&drag?.moved){
       const g=drag,which=a.part||'lead',f=min(1,Math.hypot(g.x-g.x0,g.y-g.y0)/48);

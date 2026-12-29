@@ -476,3 +476,38 @@ test('a first tour reaches all eleven orders through ordinary fault assignment',
   assert.equal(seen.size, 11);
   assert.ok(S.crew() > 0);
 });
+
+test('one repair restores only its own wear and remaining training bonus at the current fuel and boost',()=>{
+  for(const fuel of [0,7.2,48])for(const boost of [0,5])for(const total of [0,59,60,81]){
+    const g=game({unlocked:true}),{Trip:t,Service:s}=g;
+    s.tick(1200);s.state.legacy=total;
+    Object.assign(t.data,{fuel,boost});
+    const j=s.recommend();s.select(j);
+    while(s.task())assert(s.act(s.targets()[0]));
+    const before=t.rate(),quoted=s.gain(j);
+    assert(quoted>0);assert(s.test());
+    assert(Math.abs(t.rate()-before-quoted)<1e-7);
+    assert.equal(s.gain(j),0);
+    assert.equal(s.loss(),32);
+    assert.equal(s.state.kits,1)
+  }
+});
+
+test('blocked repair and kit spending preserve the order and payout through retry and reload',()=>{
+  const g=game({unlocked:true}),{Trip:t,Service:s}=g,store=g.window.localStorage,write=store.setItem;
+  s.tick(1200);s.select(0);
+  while(s.task())assert(s.act(s.targets()[0]));
+  const balances=()=>[t.rate(),s.gain(0),s.state.kits,t.data.wallet,t.data.bolts,s.record().paid];
+  const before=balances(),block=()=>{throw Error('quota')};
+  store.setItem=block;
+  assert.equal(s.test(),false);assert.deepEqual(balances(),before);
+  store.setItem=write;
+  assert(s.test());assert(!s.test());assert.equal(s.state.kits,1);
+  const part=s.suggested(),level=t.data.level[part];
+  store.setItem=block;
+  assert(!s.fit(part));assert.equal(s.state.kits,1);assert.equal(t.data.level[part],level);
+  store.setItem=write;assert(s.fit(part));
+  const back=g.reload();
+  assert.equal(back.Service.state.kits,0);assert.equal(back.Trip.data.level[part],level+1);
+  assert(!back.Service.test())
+});

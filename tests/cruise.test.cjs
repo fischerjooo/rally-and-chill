@@ -907,8 +907,10 @@ test('a full tank leaves only the actual wear penalty on the Pit control',()=>{
   const a=g.reload(3600),t=a.Trip,s=a.Service;
   a.placeButtons();a.button('Refuel free').click();a.placeButtons();
   assert.equal(t.fuelFactor(),1);assert.equal(s.loss(),40);
-  assert.equal(a.button('Pit stop')['aria-description'],'Wear -40% CR');
+  assert.equal(a.button('Pit stop')['aria-description'],'Wear -40% CR. '+s.jobs[0].short+' +'+t.dec(s.gain(0))+' CR/s');
   assert.equal(t.rate(),t.baseRate()*s.output());
   for(const r of s.state.records)r.wear=0;
+  a.placeButtons();assert.doesNotMatch(a.button('Pit stop')['aria-description'],/Wear/);
+  for(const r of s.state.records)r.active=false;
   a.placeButtons();assert.equal(a.button('Pit stop')['aria-description'],'')
 });
