@@ -101,19 +101,15 @@ const League=(()=>{
       b.award=award;b.level=L.tier();
       b.setAttribute('aria-description',forecast()+' before car and part bonuses. '+d.medals+' held plus '+award+' on ascension gives '+medals(d.medals+award)+'. '+L.prizes().map(([name,n])=>name+' +'+n).join(', ')+'. '+benefits()+'. Resets wallet and skills, parts, tasks, crew, kits, bolts, Cups, workshop XP, routes, FM and print progress. Keeps Diamonds, permanent upgrades, cars, purchased songs, photos and records. No undo.')
     }
-    const tourHint=()=>L.nextStop()!==L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextStop()-d.tourCR))+' CR for a stronger reset':L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextTour()-d.tourCR))+' CR for +1 NG+ Diamond':
+    const tourHint=()=>L.nextStop()!==L.nextTour()?'Earn '+T.fmt(L.pace().left)+' CR for a stronger reset':L.nextTour()?'Earn '+T.fmt(Math.ceil(L.nextTour()-d.tourCR))+' CR for +1 NG+ Diamond':
       'Season CR  +'+medals(L.tourBonus())+' included';
     function stretch(x,y,w,h){
       if(featured<0)return poster(x,y,w,h,tools,'champion','8/8  •  +'+medals(L.award()));
       night(x,y,w,h);
-      const goal=L.nextStop(),tier=L.tier(),mid=x+w/2,training=S.training();
+      const goal=L.nextStop(),mid=x+w/2,training=S.training();
       const activated=T.notice.training&&performance.now()<T.notice.until;
       const font=min(14,h*.16);
-      if(goal&&tier>=1){
-        text('Leg '+(L.tourBonus()+1)+'  '+L.step()%5+'/5',x+7,y+h*.04,font,cyan,w*.39);
-        text(T.fmt(L.nextTour())+' CR  +1',x+w-24,y+h*.04,font,gold,w*.43,1);
-        pic('diamond',x+w-21,y+h*.02,min(16,h*.21),cyan)
-      }else text(activated?'Reward earned':training?'Champion  •  '+S.driveFactor().toFixed(1)+'× drive CR':'Champion  •  '+(goal?'Checkpoint '+L.step()+'/5':tier>d.tourBest?'First-time bonus':'All goals met'),mid,y+h*.04,font,gold,w-10,.5);
+      text(activated?'Reward earned':training?'Champion  •  '+S.driveFactor().toFixed(1)+'× drive CR':goal?'Ascend now  +'+medals(L.award()):'All goals met',mid,y+h*.04,font,cyan,w-10,.5);
       if(!goal){
         const size=min(44,h*.48);
         pic('diamond',x+w*.06,y+h*.35,size,cyan);
@@ -121,38 +117,22 @@ const League=(()=>{
         text(forecast(),mid,y+h*.67,font,white,w*.69,.5);
         return
       }
-      const left=T.fmt(Math.ceil(goal-d.tourCR));
-      text(activated?T.notice.training:training?(3-S.count()%3)+' stage'+(S.count()%3===2?'':'s')+' > '+S.nextSet():left+' CR to go',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
-      text(training?left+' CR to '+L.forecast(L.nextTier()).toFixed(2)+'× reset':'Reset now '+L.forecast(tier).toFixed(2)+'× • later '+L.forecast(L.nextTier()).toFixed(2)+'×',mid,y+h*.55,font,gold,w-12,.5);
-      text('Ascend now  +'+medals(L.award()),mid,y+h*.76,font,cyan,w-12,.5);
-      const total=training?3:5,reached=training?S.count()%3:L.step()%5;
-      const pitch=(w+4)/total;
-      for(let i=0;i<total;i++){
-        const u=x+i*pitch,done=i<reached;
-        bar(u,y+h-4,pitch-4,done?1:i===reached?training?d.stageProgress[d.stage]/S.target(d.stage):L.fraction():0,done?cyan:gold);
-        if(done&&i===reached-1&&!reduce&&elapsed<.8){
-          const k=elapsed/.8;
-          box(u+(pitch-4)*k,y+h-6,3,6,white)
-        }
-      }
+      const p=L.pace(),left=T.fmt(p.left)+' CR',now=L.forecast().toFixed(2);
+      text(activated?T.notice.training:training?(3-S.count()%3)+' stage'+(S.count()%3===2?'':'s')+' > '+S.nextSet():now+'× career CR',mid,y+h*.24,min(24,h*.24),white,w-18,.5);
+      text(training?'Ascend now  +'+medals(L.award()):'Keep driving',mid,y+h*.55,font,cyan,w-12,.5);
+      text(left+' more  >  '+p.quote+'× on reset',mid,y+h*.76,font,gold,w-12,.5);
+      bar(x,y+h-4,w,training?(S.count()%3+d.stageProgress[d.stage]/S.target(d.stage))/3:p.part,gold)
     }
     function checkpoint(){
-      const y=layout.iy,h=by-y-4,i=L.step()%5,first=L.tier()>d.tourBest;
-      if(h<44)return desc(first?'First-time bonus':'Away CR counts','Diamond at '+T.fmt(L.nextTour())+' CR','',gold);
+      const y=layout.iy,h=by-y-4,goal=L.nextTour(),label=T.fmt(d.tourCR)+' / '+T.fmt(goal)+' CR';
+      if(h<46)return desc('Next Diamond',label,'',gold);
       night(ix,y,iw,h);
-      const a=ix+20,b=ix+iw-16,v=y+h*.69;
-      text(first?'New best':'Away CR',ix+6,y+4,12,cyan,iw*.5-18);
-      text(T.fmt(L.nextTour())+' CR +1',ix+iw-25,y+4,12,white,iw*.5-22,1);
-      pic('diamond',ix+iw-20,y+2,16,cyan);
-      box(a,v,b-a,2,'#6578a6');
-      for(let j=1;j<=5;j++){
-        const u=a+(b-a)*j/5;
-        box(u-4,v-4,9,9,'#161c38');
-        box(u-2,v-2,5,5,j<=i?cyan:j===i+1?gold:muted)
-      }
-      const position=(i+L.fraction())/5;
-      const progress=reduce?1:smooth(elapsed*1.4);
-      badge(box,a+(b-a)*position*progress,v-4,1,d.model,reduce?0:min(.72,elapsed))
+      text(label,ix+8,y+5,13,white,iw-50);
+      pic('diamond',ix+iw-25,y+3,17,cyan);
+      const t=reduce?1:smooth(elapsed*1.4),v=y+h-12;
+      bar(ix+18,v,iw-36,d.tourCR/goal,cyan);
+      badge(box,ix+18+(iw-36)*d.tourCR/goal*t,v-4,1,d.model,reduce?0:min(.72,elapsed))
+
     }
     function scenic(i){
       const y=layout.iy,h=by-y-4,w=Math.min(iw*.39,h*1.9);
@@ -318,7 +298,7 @@ const League=(()=>{
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
       if(!tools.draw){
         const preview=controlById('again'),describe=()=>preview.setAttribute('aria-description',
-          (proto?'Proto: '+L.traits[4]+'. ':'')+medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
+          (proto?'Proto: '+L.traits[4]+'. ':'')+medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.pace().quote+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
       secondary('goal','Finish','view finish',[ix,by,history,bh],()=>open(7));

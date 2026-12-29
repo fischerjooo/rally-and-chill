@@ -22,15 +22,32 @@ function createSeason(d,saveChange) {
   const sponsor = () => featured()>=0 && d.finishes[featured()]>=2 ? 2 : 0;
   // Count spending too. Only the existing retirement transaction pays it.
   const targets=[250e9,2.5e12,25e12];
-  const tourBonus=()=>d.season>=3&&d.cup===8?targets.findLastIndex(n=>d.tourCR>=n)+1:0;
+  const tourBonus=()=>Math.floor(step()/5);
   const nextTour=()=>targets[tourBonus()];
   // Each leg ends at the original Diamond threshold. Intermediate
   // stops interpolate only the permanent income component.
   const stops=[2e9,12e9,45e9,120e9,targets[0],
     500e9,1e12,1.5e12,2e12,targets[1],
     5e12,10e12,15e12,20e12,targets[2]];
-  const step=()=>d.season>=3&&d.cup===8?stops.findLastIndex(n=>d.tourCR>=n)+1:0;
-  const tier=()=>step()/5;
+  const step=()=>champion()?stops.findLastIndex(n=>d.tourCR>=n)+1:0;
+  // Between the first record and the Diamond chase, retire with
+  // progress in fifths of a stop. No floating-point boundary tests.
+  function segment(){
+    const i=step(),start=stops[i-1]||0,n=i>0&&i<4?5:1;
+    const span=(stops[i]-start)/n;
+    const earned=n===1?0:Math.floor((d.tourCR-start)/span);
+    return {level:(5*i+earned)/25,end:start+(earned+1)*span,span,n}
+  }
+  const tier=()=>segment().level;
+  function pace(){
+    if(!nextStop())return;
+    const {level,end,span,n}=segment(),left=end-d.tourCR;
+    const quote=forecast(level+.2/n).toFixed(2);
+    // A veteran's single increment may round away. Point to the full stop.
+    if(n>1&&quote===forecast(level).toFixed(2))
+      return {part:fraction(),left:Math.ceil(nextStop()-d.tourCR),quote:forecast(nextTier()).toFixed(2)};
+    return {part:1-left/span,left:Math.ceil(left),quote}
+  }
   const nextTier=()=>Math.min(3,(step()+1)/5);
   const nextStop=()=>stops[step()];
   const fraction=()=>{
@@ -46,8 +63,8 @@ function createSeason(d,saveChange) {
   // earning the three records separately gives the same record bonus as
   // reaching the last one directly. Neither advances the car unlock index.
   const depth=tier=>tier<=1?tier:tier<=2?1+2*(tier-1):3+6*(tier-2);
-  const fifths=n=>Math.round(n*5)/5;
-  const growth=tier=>fifths(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
+  const rounded=n=>Math.round(n*25)/25;
+  const growth=tier=>rounded(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
   const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
   const forecast=(level=tier())=>careerFactor(d.season+1,d.perks[0],growth(level));
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
@@ -97,7 +114,7 @@ function createSeason(d,saveChange) {
   // One optional sponsor. Two clears, each with its own banked progress.
   function offer(){
     const i=featured();
-    if(!champion()||extra()<3||sponsor()||i!==d.stage&&(tourBonus()||fraction()>=.95))return;
+    if(!champion()||extra()<3||sponsor()||i!==d.stage&&(tourBonus()||pace().part>=.9))return;
     const done=d.finishes[i],n=d.stageProgress[i],need=target(i);
     // The target grows only after two clears, when this offer ends.
     const unit=['km','perfect shots','wins','repairs'][i];
@@ -147,8 +164,8 @@ function createSeason(d,saveChange) {
     d.pastCR=num(s.pastCR);
     d.model=int(s.model,unlocked());
     // Read the stored balance, never reconstruct it from seasons or past spending.
-    d.tourBest=d.season?fifths(num(s.tourBest,3)):0;
-    d.tourGrowth=d.season?fifths(num(s.tourGrowth,Number.MAX_SAFE_INTEGER)):0;
+    d.tourBest=d.season?rounded(num(s.tourBest,3)):0;
+    d.tourGrowth=d.season?rounded(num(s.tourGrowth,Number.MAX_SAFE_INTEGER)):0;
     d.medals=d.season?int(s.medals,Number.MAX_SAFE_INTEGER):0;
     d.perks=limits.map((limit,i)=>d.season?int(s.perks?.[i],limit):0);
     d.trophies=int(s.trophies,d.season*8);
@@ -176,7 +193,7 @@ function createSeason(d,saveChange) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction},
+    legacy:{models,traits,perks,effect,limits,train,cost,bonus,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
     stages:{offer,receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

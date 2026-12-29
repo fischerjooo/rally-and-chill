@@ -1001,3 +1001,61 @@ test('a failed sponsor selection cannot redirect saved distance, and viewing cou
   assert.equal(g.Trip.career.hud().quest[0],'1 win left');
   assert.equal(g.Trip.data.bolts,9);assert(!g.Rally.running());
 });
+
+test('income steps pay only at retirement and never advance Diamond or sponsor eligibility',()=>{
+  const g=game({data:{season:3,cup:8,won:true,finishes:[9],tourCR:2e9,earned:2e9,medals:7}});
+  const t=g.Trip,L=t.legacy;
+  for(const span of [2e9,6.6e9,15e9]){
+    for(let j=0;j<5;j++){
+      const before=L.forecast(),quote=L.pace().quote;
+      assert.equal(L.pace().left,span);
+      t.credit(span-1,true);
+      near(L.forecast(),before);
+      assert.equal(L.pace().left,1);
+      t.credit(1,true);
+      assert.equal(L.forecast().toFixed(2),quote);
+      assert(L.forecast()>before);
+      assert.equal(L.award(),6);
+      assert.equal(t.data.medals,7);
+      assert.equal(t.data.tourGrowth,0)
+    }
+  }
+  assert.equal(L.pace().left,130e9);
+  assert.equal(L.tier(),.8)
+  t.credit(25e12,true);
+  assert.equal(L.pace(),undefined);
+  assert.equal(L.tier(),3)
+});
+
+test('daily record can retry a failed ascension and reload with exactly the quoted benefit',()=>{
+  const g=game({data:{season:3,cup:8,won:true,finishes:[9,0,2],tourCR:24.8e9,earned:24.8e9,medals:7}});
+  const t=g.Trip,L=t.legacy,quote=L.forecast(),storage=g.window.localStorage,write=storage.setItem;
+  assert.equal(L.pace().left,4e8);
+  assert.equal(L.tier(),.44);
+  assert(t.save());
+  storage.setItem=()=>{throw Error('quota')};
+  assert(!t.prestige());
+  assert.equal(t.data.tourGrowth,0);
+  storage.setItem=write;
+  assert(t.prestige());
+  assert(!t.prestige());
+  const r=g.reload().Trip;
+  near(r.legacy.bonus(),quote);
+  assert.equal(r.data.tourBest,.44);
+  assert.equal(r.data.tourGrowth,2.2);
+  assert.equal(r.data.medals,15);
+  assert.equal(r.data.tourCR,0);
+  assert.equal(r.legacy.tier(),0);
+  const repeat=game({data:{season:4,cup:8,won:true,tourCR:24.8e9,earned:24.8e9,tourBest:.44,tourGrowth:2.2}});
+  assert(repeat.Trip.prestige());
+  assert.equal(repeat.reload().Trip.data.tourGrowth,2.64)
+});
+
+test('a close income step hands back to the optional sponsor without changing the tracked activity',()=>{
+  const t=game({data:{season:3,cup:8,won:true,finishes:[9],earned:24.8e9,tourCR:24.8e9}}).Trip;
+  assert.equal(t.career.hud().id,'plus');
+  t.credit(4e8,true);
+  assert.equal(t.career.hud().quest[0],'Track sponsor');
+  assert.equal(t.data.stage,0);
+  assert.equal(t.legacy.award(),6)
+});
