@@ -64,15 +64,21 @@ function createSeason(d,saveChange) {
   const growth=tier=>rounded(d.tourGrowth+depth(tier)+4*Math.max(0,depth(tier)-depth(d.tourBest)));
   const careerFactor = (season,power=d.perks[0],growth=d.tourGrowth) => 1+.35*Math.sqrt(season+growth)+.15*power;
   const forecast=(level=tier())=>careerFactor(d.season+1,d.perks[0],growth(level));
-  // Use extra digits only when two distinct choices would look identical.
+  // Price each outcome at the same precision before and after crossing it.
   function comparison(){
-    const {level,n}=segment(),retire=forecast(level),current=careerFactor(d.season);
-    const next=champion()&&nextStop()?forecast(level+.2/n):retire;
-    const previous=level?forecast(level-(level>.2&&level<=.8?.04:.2)):retire;
-    let digits=2;
-    const format=x=>x.toFixed(digits);
-    while(digits<12&&[current,next,previous].some(x=>x!==retire&&format(x)===format(retire)))digits++;
-    return [current,retire,next].map(format)
+    const current=careerFactor(d.season);
+    function quote(i){
+      const value=forecast(i/25);
+      let gap=value-current;
+      if(champion()){
+        if(i>0)gap=Math.min(gap,value-forecast((i-(i>5&&i<=20?1:5))/25));
+        if(i<75)gap=Math.min(gap,forecast((i+(i>=5&&i<20?1:5))/25)-value)
+      }
+      const digits=gap>0?Math.min(12,Math.max(2,Math.ceil(-Math.log10(gap)))):2;
+      return [current.toFixed(digits),value.toFixed(digits)]
+    }
+    const {level,n}=segment(),i=Math.round(level*25),now=quote(i);
+    return [...now,champion()&&nextStop()?quote(i+5/n)[1]:now[1]]
   }
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);

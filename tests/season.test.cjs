@@ -1092,3 +1092,16 @@ test('tiny veteran income increments remain distinct through the decision and re
   assert(t.notice.diamonds.includes('×'+p.quote));
   near(L.bonus(),1+.35*Math.sqrt(25+216.48))
 });
+
+test('the quoted career multiplier keeps its precision on arrival at every veteran stop',()=>{
+  for(const season of [3,24,1000]){
+    const t=game({data:{season,cup:8,won:true,tourBest:3,tourGrowth:season*9}}).Trip;
+    for(let i=0;i<27;i++){
+      const {left,now,quote}=t.legacy.pace();
+      assert(Number(quote)>Number(now));
+      t.credit(left,true);
+      assert.equal(t.legacy.comparison()[1],quote)
+    }
+    assert(!t.legacy.pace())
+  }
+});
