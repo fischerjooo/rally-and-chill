@@ -524,15 +524,15 @@ test('a failed extended payout keeps the complete career and allows one retry',(
   assert.equal(g.reload().Trip.data.medals,12)
 });
 
-test('tuning preview quotes relative drive and future trip changes without touching active work',()=>{
+test('tuning preview quotes drive and trip changes without spending until confirmed',()=>{
   const g=game({data:{season:4,perks:[18,0,9],medals:20,run:2,left:500}});
   const t=g.Trip,before=t.rate(),seconds=t.journeyTime(2);
   assert.equal(t.legacy.effect(0),'Drive +3.41%');
-  assert.equal(t.legacy.effect(2),'Next trips -6.25%');
-  assert.ok(t.legacy.train(0)&&t.legacy.train(2));
+  assert.equal(t.legacy.effect(2),'Trips -6.25%');
+  assert.ok(t.legacy.train(0));assert.equal(t.data.left,500);assert.ok(t.legacy.train(2));
   near(t.rate()/before,4.55/4.4);
   near(t.journeyTime(2)/seconds,.9375);
-  assert.equal(t.data.left,500);
+  assert.equal(t.data.left,356);
   assert.equal(t.legacy.effect(2),'Max level');
 });
 
@@ -1165,15 +1165,15 @@ test('Endurance previews real away efficiency and cap, then pays only after conf
   near(away(24*3600,true),away(9*3600,true))
 });
 
-test('Pit Crew quotes the next Recon, leaves a live trip alone and earns only completed cargo',()=>{
+test('Pit Crew quotes Recon, speeds up a live trip and earns only completed cargo',()=>{
   const g=game({data:{season:1,cup:1,full:true,medals:1}}),t=g.Trip;
   assert(t.send(0));
-  assert.equal(t.legacy.outlook(2),'Next Recon 120s > 115.2s');
+  assert.equal(t.legacy.outlook(2),'Recon 120s > 115.2s');
   assert(t.legacy.train(2));
-  assert.equal(t.data.left,120);
-  t.dispatch(116);
+  near(t.data.left,115.2);
+  t.dispatch(115.19);
   assert.equal(t.data.crate,0);
-  t.dispatch(4);
+  t.dispatch(.02);
   assert.equal(t.data.crate,2);
   assert(t.collect());
   const r=g.reload().Trip;
@@ -1192,5 +1192,47 @@ test('permanent upgrade receipts match the owned value while the next quote adva
     assert(t.legacy.train(i));
     assert.equal(t.legacy.outlook(i,0),after);
     assert.notEqual(t.legacy.outlook(i,1),after)
+  }
+});
+
+test('manual and Alpine Recon keep equal elapsed time through Pit Crew and reload',()=>{
+  const g=game({data:{season:2,cup:1,full:true,medals:2}}),t=g.Trip;
+  assert(t.send(0));t.dispatch(60);
+  assert(t.legacy.train(2));
+  const r=g.reload().Trip,d=r.data;
+  near(d.left,55.2);near(d.scout,60);
+  const pay=Math.ceil(r.baseRate()*r.rewards[0]*r.payout());
+  r.dispatch(55.19);assert.equal(d.crate,0);
+  r.dispatch(.02);assert.equal(d.crate,4);assert.equal(d.haul,2*pay);
+  assert(r.collect());assert(!r.collect());
+  const saved=r.data.bolts;
+  assert.equal(saved,4);assert.equal(d.medals,1);
+  assert.equal(d.run,-1)
+});
+
+test('a failed Pit Crew purchase cannot accelerate cargo and a retry pays once at the boundary',()=>{
+  const g=game({data:{season:2,cup:1,full:true,medals:1}}),t=g.Trip,d=t.data;
+  assert(t.send(0));t.dispatch(119);
+  const store=g.window.localStorage,write=store.setItem;
+  store.setItem=()=>{throw Error('quota')};
+  assert(!t.legacy.train(2));near(d.left,1);near(d.scout,119);
+  assert.equal(d.medals,1);assert.equal(d.crate,0);
+  store.setItem=write;assert(t.legacy.train(2));assert(!t.legacy.train(2));
+  const r=g.reload().Trip;
+  r.dispatch(.01);r.dispatch(.01);
+  assert.equal(r.data.trips,2);assert.equal(r.data.crate,4);
+  assert.equal(r.data.medals,0);assert.equal(r.data.run,-1)
+});
+
+test('Scout and Pit Crew preserve elapsed time on longer manual routes in either order',()=>{
+  for(const route of [1,2])for(const first of [true,false]){
+    const t=game({unlocked:true,data:{full:true,season:1,cup:4,medals:3,earned:1e9,builds:[[1,1,1]]}}).Trip;
+    assert(t.send(route));t.dispatch(100);
+    if(first)assert(t.train(5));
+    assert(t.legacy.train(2));
+    if(!first)assert(t.train(5));
+    near(t.data.left,t.journeyTime(route)-100);
+    t.dispatch(t.data.left-.1);assert.equal(t.data.crate,0);
+    t.dispatch(.2);assert.equal(t.data.crate,t.bolts[route])
   }
 });

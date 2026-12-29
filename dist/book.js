@@ -270,11 +270,11 @@ const Book=(()=>{
       text(label+' >',X+width-10,cy-6,12,color,width*.32-6,1);
       if(!draw)describeLast(name+' level '+level)
     }
-    function desc(name,sub,extra='',c=color,bottom=by){
+    function desc(name,sub,extra='',c=color,bottom=by,ink=white){
       const extent=bottom-iy-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
       text(name,ix,iy+p,extent>76?17:extra&&extent<61?13:15,c,iw-([4,5].includes(tab)?60:0));
-      text(sub,ix,iy+p+(extra?extent*.35:extent*.49),extent>76?14:12.5,white,iw);
+      text(sub,ix,iy+p+(extra?extent*.35:extent*.49),extent>76?14:12.5,ink,iw);
       if(extra)text(extra,ix,iy+p+extent*.68,extent>76?13:11.8,mute,iw)
     }
     function landscape(i,x,cy,size){
@@ -734,6 +734,9 @@ const Book=(()=>{
         if(!draw)describeLast(loss);
         return
       }
+      const auto=d.season>=2&&!delivery&&!browse,eta=()=>Math.max(0,Math.ceil(T.journeyTime(0)-d.scout));
+      const scouting=()=>'Auto recon  +'+T.bolts[0]+' bolts  '+timeText(eta());
+      const first=auto&&curr>=0&&eta()<Math.ceil(d.left);
       const height=mh-(shop?carAction+gap:0);
       const bolts=T.fmt(d.bolts)+' bolts available',pay=T.fmt(d.haul)+' CR + '+T.fmt(d.crate)+' bolts';
       if(shop)press('confirmShop',browse?delivery?'< Delivery':'< Crew trips':'Crew upgrades >',()=>{
@@ -778,17 +781,17 @@ const Book=(()=>{
           button.setAttribute('aria-description',(on?'On tour':time)+earn);
           if(on)button.addEventListener('focus',()=>button.setAttribute('aria-description',timeText(Math.ceil(d.left))+' left'+earn))
         }
-        text(T.runs[i],u+a/2,v+b*.18-6,14,c,a-8,.5);
-        text(time,u+a/2,v+b*.39-6,13,c,a-8,.5);
+        text((on&&auto?'My ':'')+T.runs[i],u+a/2,v+b*.18-6,14,c,a-8,.5);
+        text(time,u+a/2,v+b*.39-6,13,on&&first?white:c,a-8,.5);
         text(pay,u+a/2,v+b*.64-6,13,cyan,a-8,.5);
         text('+CR',u+a/2,v+b*.82-6,12,gold,a-8,.5);
         if(on)bar(u+3,v+b-4,a-3,1-d.left/T.journeyTime(i),gold)
       }
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
-      const sub=curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed';
+      const sub=auto?scouting():curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed';
       desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':bolts,
-        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan);
+        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan,by,first&&!paid?gold:white);
       if(paid&&!reduce){
         const pulse=sin(Math.PI*clamp((now-reward.at)/540));
         box(ix,by-4,iw*pulse,2,cyan);
@@ -806,6 +809,11 @@ const Book=(()=>{
           busy?'Crew on tour':'Trip collected. Choose a route');
         if(!draw)buttons.at(-1).setAttribute('aria-disabled','true')
       }else if(!browse)action('dispatch','send recon',()=>T.send(0),true,null,'Dispatch recon')
+      if(!draw&&auto){
+        const button=buttons.at(-1);
+        describeLast(sub);
+        button.addEventListener('focus',()=>button.setAttribute('aria-description',scouting()))
+      }
     }else if(tab===4){
       const scenes=routes(),name=drive.places[road],here=drive.scene===road;
       // Keep mounted controls stable across star thresholds and automatic photos.
