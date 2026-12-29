@@ -269,12 +269,12 @@ const Book=(()=>{
       if(done)pic('check',x-6,y-6,12,white);
       else text(ready?'+':'-',x,y-6,13,ready?green:mute,12,.5)
     }
-    function desc(name,sub,extra='',c=color,bottom=by,ink=white){
-      const extent=bottom-iy-4,p=extent<70?1:6;
+    function desc(name,sub,extra='',c=color,bottom=by,ink=white,start=iy){
+      const extent=bottom-start-4,p=extent<70?1:6;
       // Lowercase g, p and y extend two pixels below the seven-row font.
-      text(name,ix,iy+p,extent>76?17:extra&&extent<61?13:15,c,iw-([4,5].includes(tab)?60:0));
-      text(sub,ix,iy+p+(extra?extent*.35:extent*.49),extent>76?14:12.5,ink,iw);
-      if(extra)text(extra,ix,iy+p+extent*.68,extent>76?13:11.8,mute,iw)
+      text(name,ix,start+p,extent>76?17:extra&&extent<61?13:15,c,iw-([4,5].includes(tab)?60:0));
+      text(sub,ix,start+p+(extra?extent*.35:extent*.49),extent>76?14:12.5,ink,iw);
+      if(extra)text(extra,ix,start+p+extent*.68,extent>76?13:11.8,mute,iw)
     }
     function landscape(i,x,cy,size){
       if(draw)panorama(i,x,cy-size/2,size,size)
@@ -312,7 +312,7 @@ const Book=(()=>{
     const workshop=()=>d.cup>=2&&T.fuelFactor()===1&&C.has('shop')&&!T.shopFull(0)&&spare>=T.shopCost(0);
     const gainText=()=> '+'+percent(.22/(1+.22*d.shop[0]))+' drive CR';
     const quote=()=>T.shopCost(0)+' bolts  •  '+gainText();
-    function review(){open(3);confirm='shop'}
+    function review(){open(3)}
     const eta=()=>Math.max(0,Math.ceil(T.journeyTime(0)-d.scout));
     const arrivals=()=>[d.run>=0&&T.runs[d.run]+' '+timeText(Math.ceil(d.left)),d.season>=2&&'Auto '+timeText(eta())].filter(Boolean).join('  •  ');
     function cargo(left,top,width,height){
@@ -736,7 +736,7 @@ const Book=(()=>{
       League.draw(L,{draw,rows,gap,box,pic,text,tile,bar,press,desc,action,by,bh,go,muted:mute,low,workshop,quote,review,
         visit(i,j=0){if(i===0)part=j;if(i===1)skill=j;open(i,false,i===6?j:-1);if(i===4&&C.scene(j))road=j;if(i===5&&j){owned=false;band=floor(records.indexOf(j)/recordPage)}}})
     }else if(tab===3){
-      const shop=C.has('shop'),curr=d.run,delivery=d.crate>0,browse=shop&&confirm==='shop';
+      const shop=C.has('shop'),curr=d.run,delivery=d.crate>0;
       const trips=d.trips;
       if(curr>=0&&confirm==='end'+trips){
         const name=T.runs[curr],loss='Lose trip CR and '+T.bolts[curr]+' bolts';
@@ -752,24 +752,43 @@ const Book=(()=>{
         if(!draw)describeLast(loss);
         return
       }
-      const auto=d.season>=2&&!delivery&&!browse;
+      const auto=d.season>=2&&!delivery;
       const scouting=()=>'Auto recon  +'+T.bolts[0]+' bolts  '+timeText(eta());
       const first=auto&&curr>=0&&eta()<Math.ceil(d.left);
-      const height=mh-(shop?carAction+gap:0);
-      const split=browse&&fee?T.series[d.cup]+' '+fee+' bolts • '+(spare<0?-spare+' short':T.fmt(spare)+' spare'):'';
+      const height=shop?floor((mh-gap*2)/3):mh,span=shop?w:mw;
+      const rate=delivery?0:T.baseRate()*T.payout();
+      const split=shop&&fee?T.series[d.cup]+' '+fee+' bolts • '+(spare<0?-spare+' short':T.fmt(spare)+' spare'):'';
       const bolts=T.fmt(d.bolts)+' bolts available',pay=T.fmt(d.haul)+' CR + '+T.fmt(d.crate)+' bolts';
-      if(shop)press('confirmShop',browse?delivery?'< Delivery':'< Crew trips':'Crew upgrades >',()=>{
-        confirm=browse?'':'shop'
-      },[X,top+height+gap,mw,carAction],cyan,false,browse?delivery?'Review delivery':'Crew trips':'Crew upgrades');
       let detail='';
-      if(delivery&&!browse){
-        box(X,top,mw,height,'#252037');
-        text((flat||curr>=0)&&d.autoBolts&&d.crate>d.autoBolts?pay:'Ready to collect',X+mw/2,top+height*.14-6,14,green,mw-12,.5);
-        detail=cargo(X,top+height*.28,mw,height*.68)
-      }else if(browse)for(let i=0;i<4;i++){
-        const R=rows(i,2,2,0,height),[u,v,a,b]=R,price=T.shopCost(i);
+      if(delivery){
+        box(X,top,span,height,'#252037');
+        text((flat||curr>=0)&&d.autoBolts&&d.crate>d.autoBolts?pay:'Ready to collect',X+span/2,top+height*.14-6,14,green,span-12,.5);
+        detail=cargo(X,top+height*.28,span,height*.68)
+      }else for(let i=0;i<3;i++){
+        const R=rows(i,1,3,0,height,span),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0?mute:white;
+        const time=on?timeText(Math.ceil(d.left)):Math.round(T.journeyTime(i)/6)/10+' min';
+        const estimate=T.fmt(Math.ceil(rate*T.rewards[i]));
+        tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
+        if(!draw){
+          const button=buttons.at(-1),earn='. Earn CR and '+T.bolts[i]+' bolts';
+          disableControl(button,String(curr>=0));
+          const tail=()=>earn+'. Estimated '+estimate+' CR'+(!shop?'. Workshop at '+C.gates.shop+' km':auto&&!i?'. '+scouting():'');
+          describeControl(button,(on?'On tour':time)+tail());
+          if(on||auto&&!i)button.addEventListener('focus',()=>describeControl(button,(on?timeText(Math.ceil(d.left))+' left':time)+tail()))
+        }
+        text((on&&auto?'My ':curr<0?'Send ':'')+T.runs[i],u+a/2,v+b*.18-6,13,c,a-6,.5);
+        text(time,u+5,v+b*.49-6,12,on&&first?white:c,a-46);
+        pic('nut',u+a-39,v+b*.49-7,14,cyan);
+        text('+'+T.bolts[i],u+a-4,v+b*.49-6,12,cyan,22,1);
+        text('est '+estimate+' CR',u+a/2,v+b*.78-6,12,gold,a-8,.5);
+        if(on)bar(u+3,v+b-4,a-3,1-d.left/T.journeyTime(i),gold)
+      }
+      if(shop)for(let i=0;i<4;i++){
+        const R=rows(i,2,2,height+gap,mh-height-gap),[u,v,a,b]=R,price=T.shopCost(i);
         const maxed=T.shopFull(i),ok=!maxed&&d.bolts>=price;
-        const effect=[gainText(),'+25% photo CR','Away '+percent(T.awayRate())+(maxed?'':' > '+percent(min(1,T.awayRate()+.025))),'+20% reward CR'][i];
+        const factor=i===1?T.photoFactor:T.payout;
+        const effect=i===2?'Away '+percent(T.awayRate())+(maxed?'':' > '+percent(min(1,T.awayRate()+.025))):
+          maxed?'':!i?gainText():'+'+percent(factor(d.shop[i]+1)/factor()-1)+(i===1?' photo CR':' reward CR');
         const cost=maxed?'Capped':(ok?'Spend ':'Need ')+T.fmt(price)+' bolts';
         tile(R,'shop'+i,'Invest in '+T.shop[i],()=>{
           if(T.invest(i)){
@@ -777,57 +796,38 @@ const Book=(()=>{
             investment=T.notice.until;
             $('receipt').textContent=T.notice.text
           }
-          confirm='shop'
-        },!i&&workshop(),cyan);
+        },!delivery&&!i&&workshop(),cyan);
         if(!draw){
           disableControl(buttons.at(-1),!ok);
-          describeLast(cost+'. '+effect+(split?'. '+split:''))
+          describeLast('Level '+d.shop[i]+'. '+cost+'. '+effect+(split?'. '+split:''))
         }
-        text(T.shop[i]+' L'+d.shop[i],u+8,v+b*.18-6,13,white,a-16);
-        text(effect,u+8,v+b*.5-6,12,light,a-16);
-        text(cost,u+8,v+b*.82-6,13,ok?price>spare?gold:cyan:mute,a-16)
-      }else for(let i=0;i<3;i++){
-        const R=rows(i,1,3,0,height),[u,v,a,b]=R,on=curr===i,c=on?gold:curr>=0?mute:white;
-        const time=on?timeText(Math.ceil(d.left)):Math.round(T.journeyTime(i)/6)/10+' min',pay='+'+T.bolts[i]+' bolts';
-        tile(R,'trip'+i,'Send '+T.runs[i],()=>{if(T.send(i))collected=false},on,gold);
-        if(!draw){
-          const button=buttons.at(-1),earn='. Earn CR and '+T.bolts[i]+' bolts';
-          disableControl(button,String(curr>=0));
-          describeControl(button,(on?'On tour':time)+earn);
-          if(on)button.addEventListener('focus',()=>describeControl(button,timeText(Math.ceil(d.left))+' left'+earn))
-        }
-        text((on&&auto?'My ':'')+T.runs[i],u+a/2,v+b*.18-6,14,c,a-8,.5);
-        text(time,u+a/2,v+b*.39-6,13,on&&first?white:c,a-8,.5);
-        text(pay,u+a/2,v+b*.64-6,13,cyan,a-8,.5);
-        text('+CR',u+a/2,v+b*.82-6,12,gold,a-8,.5);
-        if(on)bar(u+3,v+b-4,a-3,1-d.left/T.journeyTime(i),gold)
+        const c=T.rankTint(d.shop[i],30);
+        text(T.shop[i],u+6,v+b*.18-6,13,white,a-60);
+        text('L'+d.shop[i],u+a-21,v+b*.18-6,12,c,30,1);
+        mark(u+a-11,v+b*.18,maxed,ok);
+        if(effect)text(effect,u+6,v+b*.5-6,12,light,a-12);
+        text(cost,u+6,v+b*.81-6,13,ok?price>spare?gold:cyan:mute,a-12)
       }
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
-      const sub=delivery&&arrivals()||(auto?scouting():curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed');
+      const sub=delivery&&arrivals()||(auto?scouting():d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':'');
       desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':split||bolts,
-        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'':sub,'',paid?green:cyan,by,first&&!paid?gold:white);
+        paid?reward.bank?.line||bolts:now<investment&&investment===T.notice.until?T.notice.text:sub,'',paid?green:cyan,by,first&&!paid?gold:white,flat&&shop?top+height+gap:iy);
       if(paid&&!reduce){
         const pulse=sin(Math.PI*clamp((now-reward.at)/540));
         box(ix,by-4,iw*pulse,2,cyan);
         box(X,y+head-3,min(112,mw*.35)*pulse,2,gold)
       }
       const alt=curr>=0?['confirmEnd','recall',()=>{confirm='end'+trips},pink]:null;
-      // Keep the receipt under the collecting finger. Route tiles remain available.
-      const busy=curr>=0&&!d.crate,receipt=collected&&!busy&&!d.crate;
+      // Reserve the collection area. Never replace the claim with a dispatch.
       if(delivery){
-        action('collect',alt||flat&&!browse?'Collect cargo':'Collect '+pay,()=>{if(T.collect())collected=true},true,alt,'Collect trip');
+        action('collect',alt||flat?'Collect cargo':'Collect '+pay,()=>{if(T.collect())collected=true},true,alt,'Collect trip');
         if(!draw)describeLast(pay+'. '+bolts+'. '+detail+'. '+sub)
       }
-      else if(busy||receipt&&!browse){
-        action('collect',busy?'on tour':'choose a route',()=>{},false,alt,
-          busy?'Crew on tour':'Trip collected. Choose a route');
-        if(!draw)disableControl(buttons.at(-1),'true')
-      }else if(!browse)action('dispatch','send recon',()=>T.send(0),true,null,'Dispatch recon')
-      if(!draw&&auto){
-        const button=buttons.at(-1);
-        describeLast(sub);
-        button.addEventListener('focus',()=>describeControl(button,scouting()))
+      else if(alt)press(alt[0],alt[1],alt[2],[ix,by,min(118,iw),bh],pink);
+      else if(!shop){
+        pic('lock',ix,by+12,16,mute);
+        text('Workshop  '+C.gates.shop+' km',ix+22,by+14,13,light,iw-24)
       }
     }else if(tab===4){
       const scenes=routes(),name=drive.places[road],here=drive.scene===road;
@@ -1137,7 +1137,7 @@ const Book=(()=>{
     if(draw){
       const gapTop=portrait?y-(T.notice.plate?42:36):hh-50;
       if(T.notice.away&&performance.now()<T.notice.until)return;
-      if(!(tab===1&&skillPulse&&now-skillPulse.at<2800&&T.notice.reward)&&!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||confirm==='shop'&&investment===T.notice.until&&!d.crate&&d.run<0))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
+      if(!(tab===1&&skillPulse&&now-skillPulse.at<2800&&T.notice.reward)&&!(tab===2&&League.received())&&!(tab===3&&(collected&&T.notice.reward||investment===T.notice.until))&&!flat&&gapTop>10&&(tab!==0||!portrait||y>=270))toast(performance.now(),portrait?hw/2:x*.5,gapTop,min(332,portrait?hw-24:x-24))
     }
   }
   function mount(){drag=null;lastKey=signature();compose(false)}
