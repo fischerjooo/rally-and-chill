@@ -970,11 +970,13 @@ test('nine stages reveal an optional two-clear choice with saved partial work an
     assert.equal(s.offer().prize,8);
     assert.equal(t.legacy.award(),6);
     assert.equal(t.data.medals,7);
+    assert.equal(t.career.hud().quest[0],'Track sponsor');
     assert.match(t.career.hud().quest[1],/2 Diamonds at reset/);
     g.placeButtons();click(g,'Open quests');
     assert(g.button('Track sponsor stage')['aria-description'].includes(total+' left'));
     click(g,'Track sponsor stage');
     assert.equal(g.saved().stage,i);
+    assert.equal(t.career.hud().quest[0],total+' left');
     assert.equal(t.data.stageProgress[(i+1)%4],1);
     for(let n=1;n<=2;n++){
       s.advance(i,s.target(i));assert(s.claim());assert(!s.claim());

@@ -560,7 +560,7 @@ function createCareer(d,saveChange){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
       const offer=s.offer();
       if(offer){
-        const label=d.stage===l.featured()?offer.title:'Sponsor '+offer.done+'/2';
+        const label=d.stage===l.featured()?offer.title:'Track sponsor';
         return {id:'stage',label,quest:[d.stage===l.featured()?offer.left+' left':label,'+2 Diamonds at reset'],ratio:offer.ratio,ready:false}
       }
       if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){

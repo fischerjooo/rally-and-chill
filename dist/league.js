@@ -264,9 +264,9 @@ const League=(()=>{
       }else if(offer){
         const a=h-row-gap,mid=x+w/2;
         night(x,y,w,a);
-        text('Sponsor  '+offer.done+'/2 stages',mid,y+a*.06,13,cyan,w-10,.5);
+        text(tracking?'Sponsor  '+offer.done+'/2 stages':offer.ratio?'Track to resume':'Track to start',mid,y+a*.06,13,cyan,w-10,.5);
         const reward=T.notice.training&&performance.now()<T.notice.until;
-        text(reward?T.notice.training:offer.left+' left',mid,y+a*.29,min(22,a*.23),white,w-12,.5);
+        text(reward?T.notice.training:offer.left+(tracking?' left':' for sponsor'),mid,y+a*.29,min(22,a*.23),white,w-12,.5);
         pic('diamond',x+6,y+a*.65-2,16,cyan);
         text(L.award()+' now • '+offer.prize+' after sponsor',mid+9,y+a*.65,14,gold,w-34,.5);
         for(let i=0;i<2;i++)bar(x+i*(w+4)/2,y+a-5,(w-4)/2,2*offer.ratio-i,cyan)
