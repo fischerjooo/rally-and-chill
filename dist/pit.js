@@ -96,7 +96,7 @@ const Pit=(()=>{
       if(!commit||menu!=='pit')return;
       b.used=true;
       if(delta>greenZone){miss(rpm<target()?'too early • hold longer':'too late • release sooner');return}
-      const gain=S.gain(S.state.selected);
+      const gain=S.quote(S.state.selected);
       if(S.test(delta<=perfectZone)){
         effect={kind:'test',start:time(),gain};sound('test');updateMenu()
       }
@@ -776,7 +776,7 @@ const Pit=(()=>{
       if(due>=0&&!low){
         const part=S.jobs[due];
         press('next','fix '+part.short,[sx+bw*.55,bottom,bw*.45,height],()=>open(due),gold,'Next repair');
-        if(!draw)describeLast(part.name+' +'+T.dec(S.gain(due))+' CR/s')
+        if(!draw)describeLast(part.name+' +'+T.dec(S.quote(due))+' CR/s')
       }else if(drive.pause)press('drive','resume',[sx+bw*.55,bottom,bw*.45,height],resume,null,'Resume drive');
       return
     }
@@ -793,6 +793,8 @@ const Pit=(()=>{
     const live=S.available(j),next=S.recommend(),testing=live&&!a;
     const spare=a&&fromTray(a),slot=spare||testing||r.paid;
     const X=compact&&slot?sx+bw*.32:sx,w=sx+bw-X,h=bh-bhit-6;
+    const footer=live&&!testing&&!drive.pause;
+    let rewardLine;
     if(draw){
       if(slot)tray(L,now);
       const fs=compact?min(15,h*.174):min(21,bh*.05);
@@ -817,7 +819,7 @@ const Pit=(()=>{
         a.mode==='pump'&&drag?.primed?'push down':a.part==='lead'||r.bench?a.title:actions[a.mode];
       const guide=compact&&a&&!slot&&!r.bench&&a.mode==='pull'&&a.part==='plug'&&!drag&&!keyboard&&!GamepadInput.active;
       const cue=guide?'Drag the plug up':sub;
-      const gain=live?S.gain(j):effect?.gain;
+      const gain=live?S.quote(j):effect?.gain;
       const space=guide?min(w*.25,h*.9):0;
       if(guide)demo(L,a,now,X+w-space/2,sy+h*.64,min(56,space));
       type(cue,X,sy+(compact?h*.41:bh*.143),compact?min(15,h*.164):min(18,bh*.042),bad?pink:drag?.index>=0?green:white,w-space);
@@ -827,22 +829,25 @@ const Pit=(()=>{
         else icon(job.symbol,X+w/2-size/2,mid-size/2,size,muted)
       }
       const v=sy+(compact?h*.72:bh*.68),sz=compact?min(13,h*.145):min(16,bh*.04);
-      const reward=(gain?'+'+T.dec(gain)+' CR/s • ':'')+(r.bench?'+2 kits':'+1 kit');
+      const reward=(gain?'+'+T.dec(gain)+(d.boost?' CR/s base • ':' CR/s • '):'')+(r.bench?'+2 kits':'+1 kit');
       const msg=r.paid&&fitted?T.upgrades[r.installed]+' fitted':r.paid?reward+(r.shortcut?'  •  -20% km':can?'':'  •  save for parts'):
         !live?'':GamepadInput.active?testing?'hold A':'hold A + D-pad':
         keyboard&&a?'space + arrows':reward;
       if(T.notice.failed&&now<T.notice.until)type(T.notice.text,X,v,sz,pink,w);
+      else if(footer&&msg===reward)rewardLine=reward;
       else type(msg,X,v,sz,r.paid&&fitted?green:cyan,w-space)
     }
     const yb=sy+bh-bhit,ww=compact?bw*.354:bw*.375;
     if(testing){
       press('test',rev?'release':'hold to rev',[sx,yb,bw,bhit],()=>miss('hold • release in green'),green,'Start engine');
       if(!draw)throttle(buttons.at(-1))
-    }else if(r.paid&&!fitted&&can){
-      const garageW=min(47,bw*.17);
+    }else if(r.paid&&!fitted&&can||footer){
+      const garageW=48;
       press('garage','',[sx,yb,garageW-4,bhit],()=>Book.open(0),null,'Open garage');
       if(draw)icon('garage',sx+(garageW-4)*.5-9,yb+bhit*.5-9,18,hot==='garage'?ink:green);
-      press('fit','fit '+T.upgrades[part]+'  '+S.cost(part)+(S.cost(part)===1?' kit':' kits'),[sx+garageW,yb,bw-garageW,bhit],()=>S.fit(part),gold,'Fit '+T.upgrades[part]+' with kits')
+      if(live){
+        if(draw&&rewardLine)type(rewardLine,sx+garageW+6,yb+bhit/2-7,14,cyan,bw-garageW-10)
+      }else press('fit','fit '+T.upgrades[part]+'  '+S.cost(part)+(S.cost(part)===1?' kit':' kits'),[sx+garageW,yb,bw-garageW,bhit],()=>S.fit(part),gold,'Fit '+T.upgrades[part]+' with kits')
     }else{
       press('garage','garage',[sx,yb,!live&&next>=0||drive.pause?ww-5:bw,bhit],()=>Book.open(0),null,'Open garage');
       if(!live&&next>=0)press('next','next repair',[sx+ww,yb,bw-ww,bhit],()=>open(next),gold,'Next repair');

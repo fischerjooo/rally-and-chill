@@ -322,3 +322,18 @@ test('direct focus on Skip intro preserves native Enter and Space without a prio
     assert.equal(g.menu(),'home')
   }
 });
+
+test('the lesson keeps one deliberate engine purchase separate from navigating tips',()=>{
+  const g=boot(game({reducedMotion:true})),d=g.Trip.data;
+  g.tap('Show me');g.tap('Next');g.tap('Next');
+  d.earned=d.wallet=11;g.tick(.1);
+  assert.throws(()=>g.button('Fit engine 12 CR'));
+  d.earned=d.wallet=12;g.tick(.1);
+  assert.equal(d.level[0],0);
+  const buy=g.button('Fit engine 12 CR');
+  assert.match(buy['aria-description'],/0[.]65 CR[/]s.*6 km/);
+  buy.click();buy.click();
+  assert.equal(g.menu(),'home');
+  assert.equal(d.wallet,0);
+  assert.equal(g.reload().Trip.data.level[0],1)
+});

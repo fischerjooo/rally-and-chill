@@ -154,17 +154,19 @@ const Guide=(()=>{
     const w=min(hw-2*margin,wide?486:418),x=floor((hw-w)/2);
     const h=hh<390?44:46,y=floor(hh-mb-h-5);
     const a=wide?138:109,skipWidth=86,mid=hw*.5;
-    const back=slide>0;
+    const back=slide>0,fit=back&&Trip.can(0),yy=mt+16;
     const play=splash?'Show me':done?'Drive':'Next';
     if(!ink){
       const side=min(90,floor((w-a-18)/2)),left=mid-a/2-side-9;
       button(play,back?mid-a/2+side+9:mid+(skipWidth-a)/2+9,y,a,h,next,'learn');
       if(back){
+        if(fit){button('Fit engine 12 CR',mid-95,yy,190,46,()=>{if(!d.level[0]){announce('');Trip.buy(0);switchMenu('home')}},'fit');describeLast(engineBenefit())}
         button('Previous tip',left,y,side,h,previous,'prev');
-        button('Skip intro',left+side+9,y,side,h,skip,'skip')
+        if(!done)button('Skip intro',left+side+9,y,side,h,skip,'skip')
       }else button('Skip intro',mid-(skipWidth+a)/2-9,y,skipWidth,h,skip,'skip');
       return
     }
+    if(fit&&!controlById('fit')){since=now-450;updateMenu()}
     const age=max(0,now-since);
     if(!manual&&age>=duration&&!document.hidden&&(splash||!reduce)){if(splash)skip();else next();return}
     const reveal=reduce?1:smooth(age/430);
@@ -194,28 +196,28 @@ const Guide=(()=>{
       type(floor(12*run)+' / 12 CR   engine +6 km/h',mid,y-26,15,run===1?green:gold,w-12,.5)
     }else{
       const color=[gold,green,cyan][slide-1],s=hh<390?18:22;
-      const py=bottom+2,left=mid-82;
-      for(let j=1;j<=3;j++){
-        const xx=left+(j-1)*82,done=j<=slide;
-        if(j>1)rect(xx-62,py+s/2,43,2,done?color:'#706577');
-        icon(slides[j][0],xx-s*.5,py,s,j===slide?color:done?white:'#908397')
-      }
+      const py=bottom+2;
+      icon(image,mid-s/2,py,s,color);
       ui.globalAlpha=reduce?1:.6+.4*reveal;
       type(title,mid,py+s+5,hh<390?15:18,color,w,.5);
       type(hint,mid,py+s+(hh<390?28:34),wide?14:13,white,w,.5);
       ui.globalAlpha=1;
-      const ratio=done?clamp(d.km):clamp(d.wallet/12),barW=min(240,w);
-      const marker=done?floor(ratio*1000)+' / 1000 m':floor(ratio*12)+' / 12 CR';
-      const yy=mt+16;
-      type(marker,mid,yy,15,color,barW,.5);
-      driveMeter(mid-barW/2,yy+36,barW,ratio,done?'nut':'garage',now)
+      if(fit){
+        rect(mid-95,yy,190,46,hot==='fit'?white:gold);
+        type('Fit engine 12 CR',mid,yy+6,15,'#21172b',175,.5);
+        type(engineBenefit(),mid,yy+26,12,'#21172b',175,.5)
+      }else{
+        type(floor(d.wallet)+' / 12 CR',mid,yy,15,color,240,.5);
+        driveMeter(mid-120,yy+36,240,d.wallet/12,'garage',now)
+      }
     }
     for(const b of buttons){
       const {id,cx,cy,w:width}=b.padBox,ok=id==='learn';
-      const tint=hot===id?white:ok?gold:'#393049';
+      if(id==='fit')continue;
+      const tint=hot===id?white:ok&&!fit?gold:'#393049';
       const u=cx-width/2;
       rect(u+3,y,width-6,h,tint);rect(u,y+3,width,h-6,tint);
-      const shade=ok||hot===id?'#21172b':white;
+      const shade=ok&&!fit||hot===id?'#21172b':white;
       type(ok?play:id==='prev'?'Back':'Skip',cx-(ok?8:0),cy-7,14,shade,width-(ok?29:12),.5);
       if(ok)icon(done?'flag':'next',u+width-24,cy-7,14,shade)
     }
