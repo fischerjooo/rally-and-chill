@@ -960,3 +960,44 @@ test('a multi-stage bank quotes the next rate in order and a rejected bank keeps
   assert.equal(t.legacy.award(),5);
   assert.match(g.window.document.getElementById('receipt').textContent,/1.2× drive CR active.*5 Diamonds total on ascension/)
 });
+
+test('nine stages reveal an optional two-clear choice with saved partial work and no advance payment',()=>{
+  for(const [season,i,total] of [[3,2,'4 wins'],[4,0,'8 km'],[5,1,'10 perfect shots'],[6,3,'4 repairs']]){
+    const finishes=[0,0,0,0];finishes[(i+1)%4]=9;
+    const g=game({unlocked:true,data:{season,cup:8,won:true,finishes,stage:(i+1)%4,stageProgress:finishes.map(n=>n?1:0),medals:7,earned:5e8,tourCR:5e8}});
+    const t=g.Trip,s=t.stages;
+    assert.equal(s.offer().left,total);
+    assert.equal(s.offer().prize,8);
+    assert.equal(t.legacy.award(),6);
+    assert.equal(t.data.medals,7);
+    assert.equal(t.career.hud().quest[0],'Track sponsor');
+    assert.match(t.career.hud().quest[1],/2 Diamonds at reset/);
+    g.placeButtons();click(g,'Open quests');
+    assert(g.button('Track sponsor stage')['aria-description'].includes(total+' left'));
+    click(g,'Track sponsor stage');
+    assert.equal(g.saved().stage,i);
+    assert.equal(t.career.hud().quest[0],total+' left');
+    assert.equal(t.data.stageProgress[(i+1)%4],1);
+    for(let n=1;n<=2;n++){
+      s.advance(i,s.target(i));assert(s.claim());assert(!s.claim());
+      assert.equal(t.data.medals,7);assert.equal(t.legacy.award(),n===1?6:8)
+    }
+    assert(!s.offer());assert.match(g.window.document.getElementById('receipt').textContent,/Sponsor.*8 Diamonds total/);
+    const back=g.reload().Trip;
+    assert.equal(back.stages.driveFactor(),1.3);assert(back.prestige());assert(!back.prestige());
+    assert.equal(back.data.medals,15);assert.equal(back.stages.driveFactor(),1)
+  }
+});
+
+test('a failed sponsor selection cannot redirect saved distance, and viewing courses never spends bolts',()=>{
+  const g=game({unlocked:true,data:{season:3,cup:8,won:true,finishes:[9,0,1],stageProgress:[3,0,1],bolts:9,earned:5e8,tourCR:5e8}});
+  const s=g.Trip.stages,ls=g.window.localStorage,write=ls.setItem;
+  assert.equal(s.offer().left,'1 win');
+  ls.setItem=()=>{throw Error('quota')};
+  assert(!s.choose(2));assert.equal(g.Trip.data.stage,0);assert.equal(g.saved().stage??0,0);
+  ls.setItem=write;
+  g.placeButtons();click(g,'Open quests','Track sponsor stage','Browse rally courses');
+  assert.match(g.button('Free practice')['aria-description'],/Practice does not count.*1 win left/);
+  assert.equal(g.Trip.career.hud().quest[0],'1 win left');
+  assert.equal(g.Trip.data.bolts,9);assert(!g.Rally.running());
+});

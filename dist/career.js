@@ -558,6 +558,11 @@ function createCareer(d,saveChange){
     }
     if(g.id==='finish'&&stages()&&l.featured()>=0){
       if(s.pending()>=0)return {id:'stage',label:'claim stage',ratio:1,ready:true};
+      const offer=s.offer();
+      if(offer){
+        const label=d.stage===l.featured()?offer.title:'Track sponsor';
+        return {id:'stage',label,quest:[d.stage===l.featured()?offer.left+' left':label,'+2 Diamonds at reset'],ratio:offer.ratio,ready:false}
+      }
       if(l.sponsor()||d.stage!==l.featured()&&l.nextStop()){
         const j=l.sponsor()?nextStar():-1;
         const task=j>=0&&routeTask(j),target=l.nextStop();
