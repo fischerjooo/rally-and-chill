@@ -572,7 +572,10 @@ function createCareer(d,saveChange){
           const title=i?['','Perfect','Wins','Repairs'][i]+' '+n+'/'+total:'Drive '+(Math.ceil((total-n)*10)/10)+' km';
           return {id:'stage',checkpoint:l.step(),label:title,quest:[title,s.count()%3+'/3 > '+s.nextSet()],ratio:n/total,ready:false}
         }
-        if(target)return {checkpoint:l.step(),quest:[Trip.fmt(Math.ceil(target-d.tourCR))+' CR left',l.forecast(l.nextTier()).toFixed(2)+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:l.fraction(),ready:false};
+        if(target){
+          const p=l.pace();
+          return {checkpoint:l.tier()*5,quest:[Trip.fmt(p.left)+' CR left',p.quote+'× after reset'],id:'plus',label:'NG+ '+l.award()+' Diamonds',ratio:p.part,ready:false}
+        }
         return {quest:task?[(Trip.visible()===j?'':'Drive ')+drive.places[j].split(' ')[0]+' '+Math.ceil(remaining(d.visits[j]))+'s',task.detail]:null,id:'plus',label:j<0?'NG+ '+l.award()+' Diamonds':Trip.visible()===j?'star in '+Math.ceil(remaining(d.visits[j]))+'s':drive.places[j]+' star',ratio:j<0?1:d.visits[j]/(d.visits[j]+remaining(d.visits[j])),ready:false}
       }
       const i=l.featured(),tracked=i===d.stage;
