@@ -182,7 +182,7 @@ const League=(()=>{
       const points=T.availablePoints();
       if(!fn())return;
       const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':'s'):'';
-      banked={amounts:T.notice.text,cup:d.cup,until:T.notice.until,at:performance.now(),stars};
+      banked={bank:T.notice.bank,amounts:T.notice.text,cup:d.cup,until:T.notice.until,at:performance.now(),stars};
       if(stars)document.getElementById('receipt').textContent+='. '+stars
     };
     const payout=()=> '+'+T.fmt(T.quoteAll())+' CR  +'+T.fmt(rewards.bolts)+(rewards.bolts===1?' bolt':' bolts')+(rewards.kits?'  +'+rewards.kits+(rewards.kits===1?' kit':' kits'):'');
@@ -362,7 +362,7 @@ const League=(()=>{
       const help=next&&g.next,review=()=>T.fuelFactor()<1?Pit.open():visit(0,0);
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
-        const line=bank?rewards.list:banked.stars||'Added to your balance';
+        const line=bank?rewards.list:banked.stars||banked.bank?.line||'Added to your balance';
         const outcome=T.notice.failed&&performance.now()<T.notice.until?T.notice.text:'After collection • '+need;
         const lift=reduce?0:bank?(elapsed<3?sin(elapsed*6)*2:0):6*sin(Math.PI*clamp((performance.now()-banked.at)/540));
         pic(bank?'jobs':'check',x+10,base+space*.14-lift,size,green);
@@ -557,7 +557,7 @@ const League=(()=>{
         if(!done)bar(u+3,v+b-3,a-6,d.progress[i]/num)
       }
       const receipt=balance=>{
-        desc('Collected  '+T.notice.text,stars?stars+(C.tab(1)?'  •  View Skills':d.cup?'  •  Skills at 12 km':'  •  Saved for Skills'):T.notice.reward?.tip||balance,'',green);
+        desc('Collected  '+T.notice.text,stars?stars+(C.tab(1)?'  •  View Skills':d.cup?'  •  Skills at 12 km':'  •  Saved for Skills'):banked.bank?.line||T.notice.reward?.tip||balance,'',green);
         const t=reduce?1:smooth(clamp(age/450)),size=14+pop*5;
         box(ix,by-5,iw*t,2,green);
         if(stars)pic('skills',ix+iw-size,by-size-7,size,lavender)
