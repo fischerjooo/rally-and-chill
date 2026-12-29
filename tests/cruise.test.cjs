@@ -970,3 +970,56 @@ test('Crew quotes marginal photo and reward factors after other upgrades',()=>{
     assert(quote.includes('+'+Math.round(1000*(factor()/before-1))/10+'%'),quote)
   }
 });
+
+test('Crew previews the exact Cup shortfall without reserving bolts or counting a pending delivery',()=>{
+  for(const [cup,held,short] of [[4,12,7],[4,16,3],[4,18,1],[4,19,0],[4,2,null],[8,3,0]]){
+    const g=game({unlocked:true,data:{full:true,cup,won:cup===8,bolts:held,crate:30,haul:2500,earned:1e9}});
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();
+    const buy=g.button('Invest in workshop'),quote=buy['aria-description'];
+    assert.equal(buy['aria-disabled'],short===null);
+    if(short)assert(quote.includes('After purchase Cup '+short+' short'),quote);
+    else assert.doesNotMatch(quote,/After purchase/);
+    buy.click();
+    const d=g.Trip.data;
+    assert.equal(d.bolts,held-(short===null?0:3));
+    assert.equal(d.crate,30);
+    assert.equal(d.cup,cup)
+  }
+});
+
+test('each direct Crew route pays the displayed estimate at unchanged rates and can only be collected once',()=>{
+  for(let i=0;i<3;i++){
+    const g=game({unlocked:true,data:{full:true,earned:1e8,cup:4,bolts:12,shop:[1,2,3,4],level:[12,5]}});
+    const t=g.Trip,d=t.data;
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();
+    const send=g.button('Send '+t.runs[i]),quote=send['aria-description'];
+    send.click();assert.equal(d.run,i);
+    t.dispatch(d.left);
+    assert(d.haul>0);
+    assert(quote.includes('Estimated '+t.fmt(d.haul)+' CR'),quote);
+    const held=d.wallet,amount=d.haul;
+    g.placeButtons();const claim=g.button('Collect trip');claim.click();claim.click();
+    assert.deepEqual([d.bolts,d.wallet,d.crate,d.run],[12+t.bolts[i],held+amount,0,-1])
+  }
+});
+
+test('completed Workshop keeps all levels inspectable and releases space for the road',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,earned:1e9,cup:4,shop:[30,30,30,29],bolts:1e7}});
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();
+    const before=g.button('Back to drive').padBox.cy;
+    const buy=g.button('Invest in sponsors'),price=g.Trip.shopCost(3);
+    assert(buy['aria-description'].includes('Spend '+price+' bolts'));
+    buy.click();
+    assert.equal(g.Trip.data.bolts,1e7-price);
+    assert(g.Trip.notice.text.includes('-'+price+' bolts'));
+    assert.equal(g.Trip.data.shop[3],30);
+    if(width<height)assert(g.button('Back to drive').padBox.cy>before+65);
+    for(const name of g.Trip.shop){
+      const choice=g.button('Invest in '+name);
+      assert.equal(choice['aria-disabled'],true);
+      assert.match(choice['aria-description'],/Level 30. Capped/)
+    }
+    g.button('Send recon').click();assert.equal(g.Trip.data.run,0)
+  }
+});
