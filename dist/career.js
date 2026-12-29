@@ -133,8 +133,10 @@ function createCareer(d,saveChange){
   // always means real distance. A failed challenge never takes distance away.
   const tasks=['repair','star shots','road wins','Rally win'];
   const count=()=>[1,3,2,1][chapter()];
+  // A new season can offer the win shortcut before this run unlocks Rally.
+  const rallyLocked=()=>chapter()===3&&!has('rally');
   const shortcut=()=>d.cut>=count()?'shortcut  •  -20% km':
-    tasks[chapter()]+' '+d.cut+'/'+count()+'  •  -20% km';
+    rallyLocked()?'Rally needs Club + '+gates.rally+' km':tasks[chapter()]+' '+d.cut+'/'+count()+'  •  -20% km';
   function mark(which,quiet=false){
     if(which!==chapter()||d.cut>=count()||++d.cut!==count())return false;
     if(!quiet)Trip.show('shortcut  •  -20% km','#ffda89');
@@ -481,7 +483,7 @@ function createCareer(d,saveChange){
         t.upgrades[part]+'  •  '+t.fmt(t.cost(part))+' CR','raise your income or save up','view '+t.upgrades[part],visit=>visit(0,part),t.series[i]+' fund');
       return item('save',cup+' fund',d.wallet,price,'CR',wait<=120?'save  •  about '+Math.ceil(wait)+'s at cruise':'save for the entry fee',teaser,'milestones',(_,open)=>open(2),t.series[i]+' fund')
     }
-    const n=chapter(),attempt=d.cut<count()&&(n!==0||Service.pending());
+    const n=chapter(),attempt=d.cut<count()&&!rallyLocked()&&(n!==0||Service.pending());
     const route=['open pit','show camera',null,'open Rally'];
     const tip=['Repair for a '+Trip.dec(km*.8)+' km target','tap camera on green','follow the road prompts','win a paid race'][n];
     const action=(_,open,go)=>{
@@ -490,7 +492,7 @@ function createCareer(d,saveChange){
       if(n===3)return RallyUI.open();
       if(n===1){go();t.aimCamera()}
     };
-    return item('drive','drive for '+cup,d.km,km,'km',attempt?shortcut():'Cruise '+Math.ceil(km-d.km)+' km',attempt?tip+' or cruise':teaser,
+    return item('drive','drive for '+cup,d.km,km,'km',attempt?shortcut():'Cruise '+Math.ceil(km-d.km)+' km',attempt?tip+' or cruise':rallyLocked()?shortcut():teaser,
       attempt?route[n]:'milestones',action,t.series[i]+' '+Math.floor(d.km)+' km')
   }
   const remaining=t=>([60,300,1200][Trip.grade(t)]||Infinity)-t;
