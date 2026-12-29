@@ -314,12 +314,13 @@ function createCareer(d,saveChange){
   }
   function goal(){
     const t=Trip, i=d.cup, target=t.targets();
-    if(i===8&&done())return item('finish','World champion',8,8,'cups','Gold trim unlocked','Keep driving or race another year','view finish',(_,open)=>open(7),'champion');
-    if(stages()&&(!t.eligible()||t.canPrestige())){
+    const champion=i===8&&done();
+    if((!champion||d.crate&&!t.reporting()&&t.stages.pending()>=0)&&stages()&&(!t.eligible()||t.canPrestige())){
       const r=rewards();
       if(r.total>1)return item('bank','rewards ready',d.bolts,target[3][2],'bolts held',r.list,
         '+'+t.fmt(r.bolts)+' bolts'+(r.kits?' + '+r.kits+' kit':''),'Collect all',()=>t.collectAll(),'collect '+r.total)
     }
+    if(champion)return item('finish','World champion',8,8,'cups','Gold trim unlocked','Keep driving or race another year','view finish',(_,open)=>open(7),'champion');
     if(t.canPrestige()&&(!d.early||i===8)){
       const [unit,have,need]=i<8&&target[gaps(target)[0]]||['',1,1];
       const g=item('plus',seriesName(),have,need,unit,'','',i<8?'New Game+':'ascension',(_,open)=>open(3));
@@ -522,7 +523,7 @@ function createCareer(d,saveChange){
     if(id.startsWith('part'))return [g.action,id==='part7'?'+1h away':'Raise CR/s • '+cup];
     if(id==='bank'){
       const r=rewards();
-      return ['Collect '+r.total,'+'+fmt(r.bolts)+' bolts • '+cup]
+      return ['Collect '+r.total,'+'+fmt(r.bolts)+' bolts'+(d.cup===8?' +'+r.kits+(r.kits===1?' kit':' kits'):' • '+cup)]
     }
     if(id==='trips'&&d.run>=0)return ['Crew • '+Math.ceil(d.left)+'s','+'+t.bolts[d.run]+' bolts pending'];
     return ({
@@ -596,7 +597,7 @@ function createCareer(d,saveChange){
         quest:[g.have<g.need?'Club '+g.have+'/'+g.need:'Club trip',waiting?Math.ceil(d.left)+'s • +'+Trip.bolts[0]+' pending':
           send?'Recon +'+Trip.bolts[0]+' bolts':id==='collect'?'Collect +'+Trip.fmt(d.crate):'Claim task +1']}
     }
-    return {quest:objective(g),id:g.id,label:g.label,ratio:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
+    return {quest:objective(g),id:g.id,label:g.label,ratio:g.id==='bank'?1:Math.min(1,g.have/g.need),ready:g.id==='bank'||g.have>=g.need}
   }
   return {nextPrint,gaps,guided,nextTune,clubForecast,cupGain,routeTask,photoTarget,remaining,nextStar,rewards,clubView,explore,gates,has,part,scene,nextSceneHint,station,pitCount,events,trail,roads,pack,fitPack,chapters,gifts,chapter,done,finish,restore,tab,stages,prize,mark,distance,shortcut,mail,goal,quest,canFollowTest,hud}
 }

@@ -986,7 +986,7 @@ const Trip=(()=>{
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
   document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
   return {data,capacity,reserve,consumption,rangeKm,fuelFactor,canRefuel,refuel,cruiseSpeed,speedStep,ownsSong,songKm,songPrice,buySong,career,motor,torque,stations,frequencies,dial,radioTier,albumSize,upgrades,steps,musicAt,routeAt,notice,show,next,cost,can,ready,rate,fmt,dec,litres,credit,install,commitFit,credits:()=>fmt(data.wallet),
-    tier,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
+    tier,reporting,gallery,stars,setCount,fullSets,maxLevel:i=>limit[i],autoPeriod:period,save,restore,buy,pin,tune,aimCamera,frameShot,snap,visible,photo,photograph,sweep,perfect,tick,get stored(){return storage},
     parts,fitted,gain,payback,rankTint,nextFit,tints,grades,tierFor,paints,at,limit,actions,tasks,runs,bolts,rewards,shop,skills,caps,grade,mastery,rank,skillTotal,spare,veteran,veteranPercent,availablePoints,needed,jobsDone,skillCapacity,rankProgress,cap,awayRate,reserveFull,reserveBlocked,duration,surge,recharge,photoFactor,payout,
     retime,journeyTime,shopCost,shopFull,goal,claimable,reward,quoteAll,baseRate,starGain,paint,autoNext,mechanic,train,claim,send,dispatch,recall,collect,collectAll,bankReward,invest,boost,band,focusMs,pace,follow,series,targets,eligible,promote,stages,legacy,canPrestige,requiredCups,prestige,reset}
 })();

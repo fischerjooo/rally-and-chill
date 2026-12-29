@@ -401,7 +401,10 @@ function homeBoxes(){
   const dock=pending||tasks?walletWidth()+12:0;
   if(!early||Trip.data.season)items.push(['Open quests',cashX,mt-6,right-cashX+6-dock,56,()=>{const g=C.hud();Book.open(2,false,-1,null,g.direct?4:g.task?0:6)},'cash']);
   if(fill)items.push(['Refuel free',...fill,()=>{
-    if(returnActions()?.fill&&Trip.refuel())placeButtons()
+    if(returnActions()?.fill&&Trip.refuel()){
+      if(!Trip.data.crate||combined())Trip.notice.until=performance.now()+1500;
+      placeButtons()
+    }
   },'fill']);
   if(tasks)items.push(['Review task rewards',right+6-dock,mt-6,dock,64,()=>Book.open(2,false,-1,null,0),'payout']);
   if(cargo||pending)items.push(['Review crew cargo',...(cargo||[right+6-dock,mt-6,dock,64]),()=>{
@@ -507,8 +510,7 @@ function money(r,y,maxW,mini=false,heading){
   }
   const pulse=reduce?0:sin(Math.PI*clamp((max(flash,Trip.notice.scenic||0)-performance.now())/720));
   if(!mini){
-    rect(r-maxW-5,y-5,maxW+10,h+26,'#100c22df');
-    rect(r-maxW-5,y-5,maxW+10,2,gold)
+    rect(r-maxW-5,y-5,maxW+10,48,'#100c22e8')
   }
   if(pulse)rect(r-maxW,y+h+2,maxW*pulse,2,cyan);
   const held=(n,key)=>', '+n+' '+key+(n===1?'':'s');
@@ -535,9 +537,10 @@ function money(r,y,maxW,mini=false,heading){
   const link=buttons.find(b=>b.padBox.id==='payout'||b.padBox.id==='cargo'&&b.padBox.cy<mt+50);
   if(link){
     const left=r-maxW-5;
-    const waiting=Trip.fuelFactor()<1&&hot!==link.padBox.id;
-    rect(left,ty+14,maxW+10,15,waiting?'#223448':hot===link.padBox.id?white:green);
-    type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+5,ty+16,11,waiting?cyan:'#142124',maxW)
+    const hint=hot===link.padBox.id?white:cyan;
+    rect(left,ty+15,maxW+10,17,'#173043');
+    icon(d.crate?'crew':'jobs',left+4,ty+17,12,hint);
+    type(d.crate?'Cargo '+Trip.fmt(d.crate)+' bolts >':'Tasks ready >',left+20,ty+18,11,hint,maxW-14)
   }
   const goal=Trip.career.hud(),tint=hot==='cash'?white:goal.ready?green:gold;
   let [title,prize]=goal.quest||[goal.label,Trip.fitted.test?'1 km road test':goal.id==='stage'?'Kit + bolts':'View quests'];
@@ -556,9 +559,8 @@ function money(r,y,maxW,mini=false,heading){
   if(side)rect(x+3,top+3,side,38,goal.ready?'#104244':'#313856');
   if(side)icon(Guide.symbol(goal.id),x+3+side*.15-beat/2,top+22-side*.35-beat/2,side*.7+beat,tint);
   const lead=side+5;
-  const single=prize?.endsWith('if won');
-  type(title,x+lead,top+(single?15:7),size,tint,w-lead-4);
-  if(!single)type(prize,x+lead,top+26,13,white,w-lead-4);
+  type(title,x+lead,top+6,size,tint,w-lead-4);
+  type(prize,x+lead,top+26,13,white,w-lead-4);
   rect(x,top+45,w,3,'#544960');
   const fill=w*clamp(goal.ratio);
   rect(x,top+45,fill,3,tint);
@@ -641,7 +643,7 @@ function toast(now,x,y,w){
     type('+'+Trip.fmt(reward.bolts)+(reward.bolts===1?' bolt':' bolts'),x+30,top+9,14,cyan,width/2-36)
   }else{
     if(Trip.notice.scenic&&!str.includes('\n'))str=str.replace('  +','\n+');
-    const [line,hint]=str.split('\n');
+    const [line,hint]=str.split('\n',drive.burstCooldown&&str.endsWith('Tap car to burst')?1:2);
     if(hint)y=min(y,hh-mb-46);
     rect(x-b/2,y-9,b,hint?51:32,'#140f20e6');
     if(Trip.notice.road!=null&&b>200){
@@ -716,27 +718,14 @@ function conditionButton(x,y,w,h,small,filling){
     if(Service.state.kits)rect(cx+cw*.35,y+h/2-cw*.224-4,5,5,cyan)
   }
 }
-function rallyButton(x,y,w,h,hover){
-  const wide=w>70,W=w-(wide?8:4),H=min(W,36),X=x+(w-W)/2,Y=y+(h-H)/2-1;
-  const tint=hover?white:gold;
-  // A cut-corner brass start plate, the one solid control on the road.
-  shadow(false);
-  rect(X+3,Y,W-6,H,tint);rect(X,Y+3,W,H-6,tint);
-  rect(X+3,Y,W-6,2,'#fff0c8');rect(X+3,Y+H-2,W-6,2,'#c38352');
-  const side=min(24,H-7);
-  const u=wide?X+8:X+(W-side)/2,v=Y+(H-side)/2+1;
-  icon('flag',u,v,side,'#23172a');
-  if(wide)type('rally',u+side+6,Y+H/2-9,15,'#23172a',W-44);
-  shadow()
-}
 let controlEvent=null,clearEventControl=null;
-function roadBox(){
-  const room=headerRoom();
+function roadBox(e){
+  const room=headerRoom(),limit=Service.gate(e)?275:212;
   if(room>=250){
-    const W=min(room,275);
+    const W=min(room,limit);
     return {W,X:headerStart()+(room-W)/2,Y:mt}
   }
-  const W=min(hw-2*margin,250);
+  const W=min(hw-2*margin,250,limit);
   return {W,X:splitRoad()?10:(hw-W)/2,Y:mt+64}
 }
 function burstLabel(){
@@ -752,7 +741,7 @@ function sprintAction(){
 // cockpit view, where the driver's car can't be grabbed from outside.
 function eventControl(e){
   controlEvent=e;
-  const {W,X,Y}=roadBox(),target=Service.gate(e);
+  const {W,X,Y}=roadBox(e),target=Service.gate(e);
   const live=()=>Service.event()===e&&!e.won&&driving();
   if(!target){
     const sprint=e.kind==='sprint';
@@ -803,7 +792,7 @@ function roadPrompt(e){
   const inside=target&&steer.x>=target[0]&&steer.x<=target[1];
   const sign=steer.held||steer.keys?steer.sign:cos(look.yaw)<0?-1:1;
   const word=target?lineCue(target,coast,sign):'photo';
-  const {W,X,Y}=roadBox();
+  const {W,X,Y}=roadBox(e);
   const sprint=!e.won&&e.kind==='sprint';
   const h=e.won?35:target?53:roadHeight();
   const win=e.won;
@@ -921,12 +910,6 @@ function shortcutHint(boxes){
 function home(now){
   const boxes=homeBoxes(),small=hw<600,d=Trip.data;
   const box=id=>boxes.find(item=>item[6]===id);
-  // Pool contrast under the controls without darkening the whole road.
-  if(!hidden&&!screenMode&&box('boost')){
-    const strip=ui.createLinearGradient(0,hh-mb-76,0,hh);
-    strip.addColorStop(0,'#100d1c00');strip.addColorStop(.64,'#100d1c9e');strip.addColorStop(1,'#100d1cd9');
-    rect(0,hh-mb-76,hw,mb+76,strip)
-  }
   shadow();money(hw-margin,mt+4,walletWidth());
   if(hidden||screenMode){if(screenMode)icon('exit',hw-43,hh-43,24);return}
   songCard(now,boxes);
@@ -959,8 +942,20 @@ function home(now){
     else if(!GamepadInput.active&&Trip.stored)icon('settings',margin+sw-16,versionY-1,12,lavender);
   }
   const r=hw-margin;
-  const icons={garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
-  const colors={garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:white,cockpit:drive.cam===5?green:cyan};
+  // Separate the controls from the scene only under their actual hit areas.
+  const dock=box('rally')||box('garage');
+  if(dock&&box('boost')){
+    const [,x,y]=dock;
+    shadow(false);
+    const seat=box('cockpit'),last=box('full');
+    const end=last&&last[2]===y?last[1]+last[3]:r+6;
+    rect(x,y,end-x,dock[4],'#100d1cd9');
+    if(end<r-6)rect(...box('boost').slice(1,5),'#100d1cd9');
+    if(seat&&seat[2]<y)rect(seat[1],seat[2],96,44,'#100d1cd9');
+    shadow()
+  }
+  const icons={rally:'flag',garage:'garage',fm:'FM',shot:'camera',full:isFull()?'exit':'full',cockpit:'cockpit'};
+  const colors={rally:gold,garage:green,fm:lavender,shot:d.shot>.01?ash:white,full:ash,cockpit:drive.cam===5?green:ash};
   for(const [,x,y,w,h,,key] of boxes){
     if(key==='cargo'||key==='payout'||key==='fill')continue;
     const hover=hot===key,cx=x+w/2,cy=y+h/2;
@@ -982,17 +977,13 @@ function home(now){
       type(job?'+'+Trip.fmt(Trip.reward(0))+' CR  +1 bolt':'+'+Trip.dec(Trip.gain(0))+' CR/s  +6 km/h',x+36,cy+3,12,'#142124',w-43);
       shadow();continue
     }
-    if(key==='rally'){rallyButton(x,y,w,h,hover);continue}
     if(key!=='pit'&&!icons[key])continue;
-    if((key==='full'||key==='cockpit')&&h===44){
-      shadow(false);rect(x+2,y+2,w-4,h-4,'#19152bdf');shadow()
-    }
     if(hover){shadow(false);rect(x+2,y+2,w-4,h-4,'#352640b8');shadow()}
     if(key==='pit'){conditionButton(x,y,w,h,small,box('fill'));continue}
     const size=min(27,w-9,small?23:27),top=cy-size/2-2;
-    const xx=cx-size/2;
+    const xx=key==='rally'&&w>70?x+8:cx-size/2;
     icon(icons[key],xx,top,size,hover?white:colors[key]);
-    if(key==='garage'&&Trip.career.tab(1)&&Trip.availablePoints()>0)rect(xx+size-2,top-5,5,5,gold);
+    if(key==='rally'&&w>70)type('Rally',xx+size+5,cy-9,15,hover?white:gold,w-46);
     if(key==='shot'){
       const aim=Trip.notice.camera;
       if(aim&&now<aim.until&&aim.id===10*d.station+drive.scene&&drive.weights[drive.scene]>=.8&&d.shot<=.01){
@@ -1063,9 +1054,12 @@ function home(now){
     rect(x+pad,y+2,w-pad-5,17,call?green:gold);
     type(test,mid,y+4,13,'#171125',w-pad-8,.5);
     type(speed+' km/h',mid,y+21,11,white,w-pad-6,.5)
+  }else if(small){
+    type(speed,x+w/2+7,y+1,18,col,w-21,.5);
+    type('km/h',x+w/2+7,y+21,10,white,w-21,.5)
   }else{
-    type(speed,x+(small?19:30),cy-sz*.5-5,sz,col,small?w-51:67);
-    type('km/h',r,cy-2,small?10:15,col,small?26:49,1)
+    type(speed,x+30,cy-sz*.5-5,sz,col,67);
+    type('km/h',r,cy-2,15,col,49,1)
   }
   if(active||bonus){
     const label=active?Trip.dec(Trip.surge())+'x '+Math.ceil(d.boost)+'s':bonus;
@@ -1078,7 +1072,7 @@ function home(now){
   // Four ticks under the bolt refill over four seconds. Keep the earned
   // boost meter independent and remove these ticks as soon as taps work.
   if(drive.burstCooldown>0){
-    if(!active&&!bonus&&!cue)type(burst,r,cy-sz*.5-23,12,green,w,1);
+    if(!active&&!bonus&&!cue)type(burst,r,cy-sz*.5-29,12,green,w,1);
     const piece=small?4:6;
     for(let i=0;i<4;i++){
       const progress=clamp(4-drive.burstCooldown-i);
@@ -1090,10 +1084,7 @@ function home(now){
   if(controlEvent!==(e&&!e.won?e:null))placeButtons();
   if(e){
     roadPrompt(e);
-    if(!e.won&&!Service.gate(e)&&(e.kind!=='sprint'||sprintAction()==='boost')){
-      const [,ux,uy,uw]=box(e.kind==='sprint'?'boost':'shot');
-      rect(ux+4,uy+3,uw-8,2,e.kind==='sprint'?gold:cyan)
-    }
+
   }
   if(e||Trip.notice.away)toast(now,...reportBox());
   else toast(now,hw/2,mt+86,min(315,hw-32))
