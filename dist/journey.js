@@ -173,7 +173,8 @@ const Trip=(()=>{
   function showReward(cr,bolts,tip=''){
     show('+'+fmt(cr)+' CR  +'+fmt(bolts)+(bolts===1?' bolt':' bolts'),'#ffdb93');
     if(data.cup===1&&career.guided()&&data.bolts>=3&&data.bolts-bolts<3)tip='Club  •  3 of 3 bolts';
-    notice.reward={cr,bolts,tip,at:performance.now()};
+    if(data.autos.length)notice.until+=2700;
+    notice.reward={cr,bolts,tip,bank:notice.bank,at:performance.now()};
     document.getElementById('receipt').textContent=notice.text+(tip?'. '+tip:'')
   }
   const torque=n=>1+.16*n;
@@ -297,9 +298,19 @@ const Trip=(()=>{
       if(!automatic)show(data.level[i]>=limit[i]?'fully upgraded':data.earned<at[i]?'at '+fmt(at[i])+' total CR':'need '+fmt(Math.ceil(cost(i)-data.wallet))+' CR','#ffe09e');
       return false
     }
-    const wallet=data.wallet;
-    data.wallet-=cost(i);
+    const wallet=data.wallet,price=cost(i);
+    data.wallet-=price;
     if(!commitFit(i,automatic)){data.wallet=wallet;return false}
+    // Sum committed debits only. Passive income changes the wallet between fits.
+    const bank=notice.bank;
+    if(automatic&&bank){
+      bank.spent+=price;
+      bank.fit=++bank.count===1?upgrades[i]+' L'+data.level[i]:bank.count+' upgrades';
+      bank.debit=' -'+fmt(bank.spent)+' CR';
+      bank.line='Auto'+bank.debit+'  •  '+bank.fit;
+      bank.pulse=performance.now();
+      if((bank.pulse-bank.at<6400||typeof menu!=='undefined'&&menu==='book'&&Book.tab()===3)&&!reporting())document.getElementById('receipt').textContent=bank.line
+    }
     if(!automatic&&i===0&&data.level[0]===1)drive.pickup=.8;
     return true
   }
@@ -317,6 +328,7 @@ const Trip=(()=>{
   function announceFit(i,automatic=false){
     const level=data.level[i],tier=tierFor(i);
     const speed=i===4&&level<=6&&career.has('rally')?'  Grip '+level+'/6':fitted.i===i&&fitted.speed?'  +'+fitted.speed+' km/h':'';
+    if(automatic&&notice.bank&&!notice.bank.open&&performance.now()-notice.bank.at<6400)return;
     if(automatic&&reporting())return milestone(upgrades[i]+'  L'+level+' fitted',tints[tier],1.9);
     if(i===0&&level===1)show('cruise  '+cruiseSpeed()+' km/h'+speed+(career.has('boost')?'':'\nTap car to burst'),tints[tier],3.5);
     else if(i===0&&level===2&&!automatic&&!career.has('camera'))show('engine L2  '+dec(rate())+' CR/s',tints[tier],2.5);
@@ -445,7 +457,11 @@ const Trip=(()=>{
     for(const key of ['jobs','progress','finishes','stageProgress'])before[key]=data[key].slice();
     apply();
     if(data.bolts===before.bolts)return false;
-    if(saveChange(allowGuest))return true;
+    if(saveChange(allowGuest)){
+      if(!notice.bank?.open)notice.bank={spent:0,count:0};
+      notice.bank.open=false;notice.bank.at=performance.now();
+      return true
+    }
     Object.assign(data,before);Service.state.kits=kits;
     return false
   }
@@ -826,6 +842,7 @@ const Trip=(()=>{
         notice.until=performance.now()+ms;
         // The drive payout is historical. Crew trips may finish while it is visible.
         const arriving=data.run>=0&&data.left<=ms/1000||data.season>=2&&journeyTime(0)-data.scout<=ms/1000;
+        notice.bank={spent:0,count:0,open:true,returned:true,at:performance.now()};
         notice.waiting=typeof Service!=='undefined'&&Service.state.event;
         notice.away={title,gains,fuel,crew,get pending(){return cargo()},arriving,low,ms};
         document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Crew total. '+pending,pending&&(career.hud().id==='bank'?'Review all rewards in Quests':'Collect in Crew'),fuel].filter(Boolean).join('. ')
@@ -919,7 +936,7 @@ const Trip=(()=>{
     drive.speed=cruiseSpeed();
     drive.weights=drive.places.map((_,i)=>+(i===drive.scene));
     Guide.restore(state);
-    notice.camera=null;boostBonus=null;notice.launch=0;notice.bonus=undefined;
+    notice.bank=null;notice.camera=null;boostBonus=null;notice.launch=0;notice.bonus=undefined;
     if(!candidate)settle(now)
   }
   function leave(){

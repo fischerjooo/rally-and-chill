@@ -314,36 +314,42 @@ const Book=(()=>{
       const barH=max(50,carAction),bottom=y+H-pad-barH;
       const mid=X+w/2,area=bottom-top-6;
       const failed=!!r.error;
-      const prompt=paid?'Collected':failed?r.error:'Crew cargo ready';
+      const prompt=r.error||'Crew cargo ready';
       const lift=reduce?0:sin(Math.PI*clamp((now-r.at)/650))*5;
       box(X,top,w,area,'#1c203a');
       if(draw){
         routeCard(T.visible(),X,top,w,area*.34);
         box(X,top,w,area*.34,'#0d1122c7')
       }
+      const auto=paid?paid.bank:T.notice.bank,spent=auto?.line;
       const held=r.gains||T.credits()+' CR  '+T.fmt(d.bolts)+' bolts';
-      text(r.gains?'Already banked':'Your balance',mid,top+area*.055,13,cyan,w-18,.5);
-      text(held,mid,top+area*.19,14,white,w-16,.5);
+      text(paid?'Collected':r.gains?'Already banked':'Your balance',mid,top+area*.055,13,cyan,w-18,.5);
+      text(paid?'+'+cr+'  +'+bolts:held,mid,top+area*.19,14,paid?green:white,w-16,.5);
       const row=top+area*.34;
       if(paid){
         const next=T.career.hud(),stage=next.id==='stage'&&next.ready?T.stages.pending():-1;
         const action=stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
         const prize=stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
-        text(prompt+'  +'+cr+'  +'+bolts,mid,row+area*.065,14,green,w-14,.5);
+        const pop=spent&&!reduce?4*sin(Math.PI*clamp((now-auto.pulse)/480)):0;
+        const scope=spent?(auto.returned?'Auto since return':'Auto since collection')+auto.debit:'';
+        text(scope,mid,row+area*.065-pop,14,gold,w-14,.5);
         const target=[X+5,row+area*.24,w-10,area*.42-4];
         tile(target,'goal','Continue to quest',()=>{
           if(T.notice.reward===paid)T.notice.until=0;
           open(2)
-        },false,gold,'#44304a');
-        text('Quest  •  '+action+' >',mid,target[1]+target[3]*.21,16,gold,w-26,.5);
+        },false,cyan,'#252f47');
+        text('Quest  •  '+action+' >',mid,target[1]+target[3]*.21,14,cyan,w-26,.5);
         text(prize,mid,target[1]+target[3]*.61,13,white,w-24,.5);
         if(!draw)buttons.at(-1).setAttribute('aria-description',action+'. '+prize);
         hit('banked','Crew cargo added to balance',[X,bottom,w,barH],()=>{});
-        text('Added to balance',mid,bottom+barH/2-7,14,green,w-16,.5);
-        if(!draw)buttons.at(-1).setAttribute('aria-disabled','true');
+        text(auto.fit||'Added to balance',mid,bottom+barH/2-7,13,white,w-16,.5);
+        if(!draw){
+          buttons.at(-1).setAttribute('aria-disabled','true');
+          buttons.at(-1).setAttribute('aria-description',cr+' + '+bolts+'. '+scope+' '+(auto.fit||''))
+        }
         if(lift)box(X,y+head-3,w*lift/5,3,green)
       }else{
-        text(prompt,mid,row+area*.07,15,failed?pink:green,w-16,.5);
+        text(r.error||spent||prompt,mid,row+area*.07,14,failed?pink:spent?gold:green,w-16,.5);
         for(let j=0;j<2;j++){
           const u=X+w*(j?.75:.25),color=j?cyan:gold;
           pic(j?'nut':'coin',u-10,row+area*.26-lift,20,color);
@@ -353,7 +359,7 @@ const Book=(()=>{
           if(T.collect()){r.paid=T.notice.reward;r.at=performance.now()}
           else r.error=T.notice.text||'Cargo kept'
         },[X,bottom,w,barH],green,true,'Collect trip');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',(r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts)
+        if(!draw)buttons.at(-1).setAttribute('aria-description',(r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts+'. '+(spent||''))
       }
       return
     }
@@ -782,7 +788,7 @@ const Book=(()=>{
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
       const sub=curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed';
       desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':bolts,
-        paid?bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan);
+        paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan);
       if(paid&&!reduce){
         const pulse=sin(Math.PI*clamp((now-reward.at)/540));
         box(ix,by-4,iw*pulse,2,cyan);

@@ -715,3 +715,70 @@ test('compact pickers keep all twelve Skills reachable and repeats cannot spend 
     assert.equal(t.skills.length,12)
   }
 });
+
+test('Crew receipt separates two saved Auto costs from the gross claim and passive income',()=>{
+  const g=game({unlocked:true,data:{cup:8,won:true,season:3,crate:224,haul:36300000,earned:1e8,wallet:0,bolts:15,
+    level:[26,24,6,12,12,12],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0,1]}});
+  const t=g.Trip,d=t.data,prices=[t.cost(0),t.cost(1)];
+  assert(t.collect());
+  const {bank,cr,bolts}=t.notice.reward;
+  assert.deepEqual([cr,bolts,bank.spent],[36300000,224,0]);
+  assert(!t.collect());
+  g.play(3.1);
+  assert.equal(bank.spent,prices[0]);
+  assert.match(bank.line,/engine L27/);
+  g.play(3.1);
+  assert.equal(bank.spent,prices[0]+prices[1]);
+  assert.match(bank.line,/2 upgrades/);
+  assert(d.wallet>cr-bank.spent);
+  const a=g.reload(),saved=a.Trip.data;
+  assert.deepEqual([saved.level[0],saved.level[1],saved.bolts,saved.crate],[27,25,239,0]);
+  assert(!a.Trip.notice.bank);
+  assert(!a.Trip.collect())
+});
+
+test('failed fitting cannot add a debit or rotate Auto assignments on a paid receipt',()=>{
+  const g=game({unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:36300000,earned:1e8,level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0,1]}});
+  const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+  assert(t.collect());
+  const {bank}=t.notice.reward;
+  store.setItem=()=>{throw Error('quota')};
+  g.play(3.1);
+  store.setItem=write;
+  assert.equal(bank.spent,0);
+  assert.deepEqual([...d.autos],[0,1]);
+  assert.equal(d.level[0],26);
+  g.play(3.1);
+  assert.equal(bank.count,1);
+  assert.equal(d.level[0],27)
+});
+
+test('Auto off and manual spending leave the claim intact without reporting an automatic debit',()=>{
+  const g=game({unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:36300000,earned:1e8,level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]],autos:[]}});
+  const t=g.Trip;
+  assert(t.collect());
+  const {bank}=t.notice.reward;
+  assert(t.buy(0));
+  g.play(6.2);
+  assert.equal(bank.spent,0);
+  assert(!bank.line);
+  assert.equal(t.data.level[0],27)
+});
+
+test('the first claim after return includes Auto fits from both sides of the tap',()=>{
+  const g=game({unlocked:true,data:{cup:8,won:true,season:3,crate:4,haul:36300000,earned:1e8,wallet:5e6,level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0,1]}});
+  g.Trip.save();
+  const a=g.reload(16),t=a.Trip,first=t.cost(0),second=t.cost(1);
+  a.play(3.1);
+  assert.equal(t.notice.bank.spent,first);
+  a.placeButtons();a.button('Review crew cargo').click();
+  const collect=a.button('Collect trip');
+  assert.match(collect['aria-description'],/Auto.*engine/);
+  collect.click();
+  a.play(3.1);a.placeButtons();
+  assert.equal(t.notice.reward.bank.spent,first+second);
+  assert.match(a.button('Crew cargo added to balance')['aria-description'],/since return.*2 upgrades/);
+  t.data.crate=1;t.data.haul=100;
+  assert(t.collect());
+  assert.equal(t.notice.reward.bank.spent,0)
+});
