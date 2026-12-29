@@ -3146,3 +3146,15 @@ Matched Chromium captures at 320 reduced motion, 390, 568 landscape and 1280. Co
 A three-day suggested-action simulation caught an initial pricing regression. Preserved the existing ordering for automatic versus manual trip rank credit. All 482 traced checkpoints match the prior build. Exercised failed collection, retry, reload, offline legacy cargo, simultaneous arrivals and duplicate taps. No physical device, human comprehension or spoken screen-reader assessment. Whole-game score unverified.
 
 Candidate 189 / 347. Local 544 passed. Pending exact independent review, CI and public replay. Next reassess the full journey and immediate useful purchases after collection instead of always returning to a distant Quest.
+
+### S190 · A useful decision after collection
+
+S189 verified in #271 at c1ce94ecc94c9ac2dbfb96548d7d57253c61e8e0. Main 52466328770 and Pages 52467465213 green, public replay passed. 189 verified / 347 improvements.
+
+High impact for returning drivers. A distant CR goal hid an affordable investment and an inert Tank full button competed with collection. Share return actions, retire that button after filling and offer one optional Workshop review on eligible receipts. Preserve the Cup bolt fee, urgent service and existing priority actions. Show the actual marginal drive gain. Opening the offer spends nothing.
+
+Independent matched Chromium sample, prior → revised. Fresh 390×844 Engine 12 CR, 1 → 1.65 CR/s. Returning 568×320 free fill restored 1,885 CR/s and Collect all credited 78 bolts once, 15 → 93. Review opened Workshop with 93 intact, 3 bolts for +22%. Veteran 1280×720 earned six bolts and one kit. Controlled 320 reduced motion, 390, 568 landscape and 1280 replays covered failed save, retry, repeated input, manual and automatic trips, reload and deliberate purchase 21 → 18. The first prototype displaced three priority actions and was revised before submission. Shared rendering cut local compressed code from 204381 prototype to 204208, baseline 204148 excluding production inventory. No budget change.
+
+Independent sampled overall 8.3 → 8.4/10, clarity 7.5 → 8, progression 8 → 8.2, fun 8, art 9, motion 8.2. Other categories unscored. No physical phone, human comprehension or assistive speech testing. Next investigate lingering −40% after filling, ambiguous held/required bolts and competing veteran goals.
+
+Candidate 190 / 349. Local 546 passed. Independent exact review, CI and live replay pending.

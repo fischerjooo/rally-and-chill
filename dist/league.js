@@ -358,20 +358,21 @@ const League=(()=>{
       if(bank||received){
         const amounts=bank?payout():banked.amounts;
         const line=bank?rewards.list:banked.stars||banked.bank?.line||'Added to your balance';
-        const outcome=T.notice.failed&&performance.now()<T.notice.until?T.notice.text:'After collection • '+need;
+        const outcome=T.notice.failed&&performance.now()<T.notice.until?T.notice.text:need;
+        const offer=received&&!help&&!T.eligible()&&tools.workshop();
         const lift=reduce?0:bank?(elapsed<3?sin(elapsed*6)*2:0):6*sin(Math.PI*clamp((performance.now()-banked.at)/540));
         pic(bank?'jobs':'check',x+10,base+space*.14-lift,size,green);
         text(line,x+size+17,base+space*.13,13,white,w-size-26);
         text(amounts,x+10,base+space*.52-(bank?0:lift),size,green,w-20);
         const [,have,goal]=target[gapToCup??3];
         if(cup)bar(x+10,y+h-6,w-20,bank?held/fee:have/goal,cyan);
-        desc(bank?T.fmt(held)+(cup?' / '+fee:'')+' bolts held':need,bank?outcome:cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
+        desc(bank?T.fmt(held)+(cup?' / '+fee:'')+' bolts held':need,bank?outcome:offer?tools.quote():cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
         if(bank){
           action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
           if(!tools.draw)describeLast(line+'. '+amounts+'. '+held+' bolts held. '+outcome)
         }else{
-          action('goal',help||details,help?review:()=>open(2),true,null,help||details);
-          if(!tools.draw)describeLast(need)
+          action('goal',offer?'Review workshop':help||details,offer?tools.review:help?review:()=>open(2));
+          if(!tools.draw)describeLast(offer?tools.quote():need)
         }
         return
       }

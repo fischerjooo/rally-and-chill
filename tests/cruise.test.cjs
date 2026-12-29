@@ -848,3 +848,42 @@ test('collecting a return does not hide the remaining manual delivery',()=>{
   assert.match(a.button('Crew cargo added to balance')['aria-description'],/recon 01:15/);
   assert.equal(a.Trip.data.run,0)
 });
+
+test('a champion can review surplus bolts without spending and buy only on a successful write',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,season:3,cup:8,won:true,finishes:[9,0,2],earned:24.8e9,tourCR:24.8e9,bolts:1,crate:2,haul:820}});
+    const t=g.Trip,d=t.data,store=g.window.localStorage,write=store.setItem;
+    g.placeButtons();g.button('Review crew cargo').click();g.button('Collect trip').click();
+    const link=g.button('Review workshop');
+    assert.match(link['aria-description'],/3 bolts.*22% drive CR/);
+    const before=t.rate(),held=d.wallet;
+    link.click();link.click();
+    assert.equal(d.bolts,3);assert.equal(d.shop[0],0);
+    store.setItem=()=>{throw Error('quota')};g.button('Invest in workshop').click();
+    assert.equal(d.bolts,3);assert.equal(d.shop[0],0);store.setItem=write;
+    g.button('Invest in workshop').click();
+    assert.equal(d.bolts,0);assert.equal(d.wallet,held);
+    assert(Math.abs(t.rate()/before-1.22)<1e-9);
+    assert.match(g.button('Invest in workshop')['aria-description'],/18% drive CR/);
+    const saved=g.reload().Trip.data;
+    assert.deepEqual([saved.shop[0],saved.bolts,saved.crate],[1,0,0])
+  }
+});
+
+test('batch recommendations leave enough bolts for Sport and retire the fuel control after recovery',()=>{
+  for(const bolts of [0,15]){
+    const g=game({width:568,height:320,unlocked:true,data:{full:true,cup:3,km:120,earned:1e6,wallet:500000,bolts,crate:7,haul:120,progress:[12],fuel:1}});
+    g.Trip.save();
+    const a=g.reload(60),t=a.Trip;
+    a.placeButtons();a.button('Refuel free').click();a.placeButtons();
+    assert.throws(()=>a.button('Refuel free'));
+    a.button('Open quests').click();a.button('Collect all').click();
+    const before=t.data.bolts;
+    if(before<12)assert.throws(()=>a.button('Review workshop'));
+    else{
+      a.button('Review workshop').click();assert.equal(t.data.bolts,before);
+      a.button('Invest in workshop').click();assert.equal(t.data.bolts,before-3);
+      assert(t.data.bolts>=t.targets()[3][2])
+    }
+  }
+});
