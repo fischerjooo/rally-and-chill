@@ -820,7 +820,7 @@ test('Tasks docks below collection and separates pending payouts from Crew dispa
     assert.equal(g.button('Boost').padBox.cx<action.cx,true);
     tap(g.button('View crew'),1600);
     assert.equal(d.run,-1);
-    g.button('Dispatch recon');
+    g.button('Send recon');
     assert.equal(g.reload().Trip.data.bolts,15)
   }
 });

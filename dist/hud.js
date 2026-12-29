@@ -273,8 +273,8 @@ function button(label,x,y,w,h,action,id){
     const held=ev.detail&&repeat!=null&&(ev.pointerId==null||repeat===ev.pointerId);
     repeat=null;
     if(held||repeatedReview(ev,false,id))return;
-    if((/^(part|skill)[0-9]/.test(id)||['garage','all','repair','target','setup','fitPack','viewEngine','cupGuide','cup','entryFee','rally','rally-second',
-      'rally-unlock','rally-first','dispatch','sponsor','claimStage','goal','cargo','fit','firstBolt','payRecord','endTrip'].includes(id)||
+    if((/^(part|skill|shop)[0-9]/.test(id)||['garage','all','repair','target','setup','fitPack','viewEngine','cupGuide','cup','entryFee','rally','rally-second',
+      'rally-unlock','rally-first','dispatch','collect','sponsor','claimStage','goal','cargo','fit','firstBolt','payRecord','endTrip'].includes(id)||
       id==='cancel'&&Book.tab()===0||id==='boost'&&(drive.pause||Trip.pace.window&&Trip.data.charge<100))&&ev.detail){
       // Rally can put a paid entry under the same finger after a slow scene change.
       reviewUntil=(ev.timeStamp??performance.now())+480;paidUntil=id.startsWith('rally')?reviewUntil+620:0;reviewX=ev.clientX;reviewY=ev.clientY

@@ -87,22 +87,25 @@ test('Journey tells the driver exactly which postcard the button targets',()=>{
 test('crew dispatch starts once and collect has a separate state',()=>{
   const g=game({unlocked:true,data:{km:40,earned:50000}});
   g.placeButtons();g.button('Garage').click();g.button('crew').click();
-  g.button('Dispatch recon').click();
+  g.button('Send recon').click();
   assert.equal(g.Trip.data.run,0);
-  assert.equal(g.button('Crew on tour')['aria-disabled'],'true');
+  assert.equal(g.button('Send recon')['aria-disabled'],'true');
   g.play(121,1);g.placeButtons();const collect=g.button('Collect trip');
   collect.click();
   const paid=g.Trip.data.bolts;
   collect.click();
   g.placeButtons();
-  const receipt=g.button('Trip collected. Choose a route');
-  assert.equal(receipt['aria-disabled'],'true');
-  receipt.click();
+  const {cx,cy}=collect.padBox;
+  for(const b of g.window.document.getElementById('controls').children){
+    const r=b.padBox;
+    assert(Math.abs(cx-r.cx)>r.w/2||Math.abs(cy-r.cy)>r.h/2)
+  }
+  collect.click();
   assert.equal(g.Trip.data.run,-1);
   assert.equal(g.Trip.data.bolts,paid);
   g.button('Send recon').click();
   assert.equal(g.Trip.data.run,0);
-  assert.equal(g.button('Crew on tour')['aria-disabled'],'true');
+  assert.equal(g.button('Send recon')['aria-disabled'],'true');
   assert.equal(g.Trip.data.trips,1);assert.equal(g.Trip.data.crate,0);
 });
 
@@ -232,13 +235,10 @@ test('Crew separates available bolts from delivery and completed trips',()=>{
   const claim=g.button('Collect trip');
   assert.match(claim['aria-description'],/36.3m CR.*224 bolts.*2 bolts available/);
   assert.throws(()=>g.button('Send recon'),/Missing button/);
-  tap('Crew upgrades');
   g.button('Invest in workshop');
-  tap('Review delivery');
   const current=g.button('Collect trip');current.click();current.click();
   const d=g.Trip.data;
   assert.deepEqual([d.wallet,d.bolts,d.trips,d.run],[74000000,226,102,-1]);
-  tap('Crew upgrades');
   tap('Invest in workshop');
   assert.equal(g.reload().Trip.data.bolts,222);
 });
@@ -249,16 +249,15 @@ test('Crew keeps trip rewards apart from upgrade costs and guards capped Logisti
   const tap=name=>g.button(name).click();
   tap('Garage');tap('crew');
   assert.match(g.button('Send recon')['aria-description'],/Earn.*2 bolts/);
-  assert.throws(()=>g.button('Invest in logistics'),/Missing button/);
-  tap('Crew upgrades');
-  assert.throws(()=>g.button('Send recon'),/Missing button/);
+  assert.throws(()=>g.button('Crew upgrades'),/Missing button/);
+  g.button('Send recon');
   assert.equal(g.button('Invest in logistics')['aria-disabled'],true);
   tap('Invest in logistics');
   assert.equal(g.Trip.invest(2),false);
   assert.equal(g.Trip.data.bolts,50);
   tap('Invest in workshop');
   assert.equal(g.Trip.data.bolts,47);
-  tap('Crew trips');tap('Send recon');
+  tap('Send recon');
   g.play(10,1);
   assert.match(g.button('Send recon')['aria-description'],/^On tour\. Earn/);
   g.button('Send recon').emit('focus');
@@ -886,7 +885,7 @@ test('batch recommendations leave enough bolts for Sport and retire the fuel con
 test('Workshop compares the current Cup fee with banked bolts without locking spending',()=>{
   for(const [cup,bolts,status] of [[3,12,'sport 9 bolts • 3 spare'],[3,9,'sport 9 bolts • 0 spare'],[4,12,'pro 16 bolts • 4 short'],[8,12,'']]){
     const g=game({unlocked:true,data:{full:true,season:2,cup,won:cup===8,bolts,crate:30,haul:1000,earned:1e9}});
-    g.placeButtons();g.button('Garage').click();g.button('crew').click();g.button('Crew upgrades').click();
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();
     const buy=g.button('Invest in workshop');
     if(status)assert(buy['aria-description'].endsWith(status));
     else assert.doesNotMatch(buy['aria-description'],/spare|short/);
@@ -929,5 +928,45 @@ test('Skills opens on a trainable rank, keeps inspection deliberate and never as
     assert.equal(g.button('torque')['aria-pressed'],true);
     assert.deepEqual([...d.tree],before);
     assert.equal(t.availablePoints(),points)
+  }
+});
+
+test('direct Crew keeps prices stable, separates pending bolts and rejects a fast second debit',()=>{
+  for(const [width,height] of [[320,568],[390,844],[480,320],[568,320],[844,390],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,cup:4,bolts:20,shop:[0,1,30,8],earned:1e8,level:[26,24]}});
+    const t=g.Trip,d=t.data;
+    g.placeButtons();g.button('Garage').click();g.button('crew').click();
+    const buy=()=>g.button('Invest in workshop');
+    const r=buy().padBox;
+    for(const name of [...t.shop.map(n=>'Invest in '+n),...t.runs.map(n=>'Send '+n)]){
+      const a=g.button(name).padBox;
+      assert(Math.min(a.w,a.h)*g.scale>=44,width+' '+name)
+    }
+    assert.match(g.button('Invest in logistics')['aria-description'],/Capped/);
+    assert.equal(g.button('Invest in sponsors')['aria-disabled'],true);
+    assert.match(buy()['aria-description'],/Spend 3 bolts.*4 spare/);
+    const tap=timeStamp=>buy().emit('click',{timeStamp,detail:1,clientX:r.cx,clientY:r.cy});
+    tap(1000);tap(1140);
+    assert.deepEqual([d.bolts,d.shop[0],d.run],[17,1,-1]);
+    g.button('Send recon').click();t.dispatch(121);g.placeButtons();
+    assert.deepEqual([d.crate,d.bolts],[2,17]);
+    assert.deepEqual(buy().padBox,r);
+    assert.match(buy()['aria-description'],/Spend 4 bolts.*1 spare/);
+    const claim=g.button('Collect trip');claim.click();claim.click();
+    assert.deepEqual(buy().padBox,r);
+    const saved=g.reload().Trip.data;
+    assert.deepEqual([saved.crate,saved.bolts,saved.shop[0],saved.run],[0,19,1,-1])
+  }
+});
+
+test('Crew quotes marginal photo and reward factors after other upgrades',()=>{
+  const g=game({unlocked:true,data:{full:true,earned:1e9,bolts:4000,level:[25,2,3,8,2,2,2,1,7],shop:[0,3,0,6]}});
+  g.placeButtons();g.button('Garage').click();g.button('crew').click();
+  const t=g.Trip;
+  for(const [i,factor] of [[1,t.photoFactor],[3,t.payout]]){
+    const buy=g.button('Invest in '+t.shop[i]),before=factor(),quote=buy['aria-description'];
+    buy.click();
+    assert(factor()>before);
+    assert(quote.includes('+'+Math.round(1000*(factor()/before-1))/10+'%'),quote)
   }
 });

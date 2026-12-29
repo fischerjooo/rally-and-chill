@@ -767,9 +767,9 @@ test('a second recall confirmation tap cannot dispatch Recon',()=>{
   roadbook(g.window).open(3);
   const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,clientX:200,clientY:530,timeStamp});
   g.button('recall').click();tap('Recall enduro',1000);
-  tap('Dispatch recon',1100);
+  tap('Send recon',1100);
   assert.equal(g.Trip.data.run,-1);
-  tap('Dispatch recon',1600);
+  tap('Send recon',1600);
   assert.equal(g.Trip.data.run,0)
 });
 

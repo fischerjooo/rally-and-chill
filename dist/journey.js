@@ -132,8 +132,8 @@ const Trip=(()=>{
   const surge=()=>2+.12*data.level[6]+(data.model===3?.8:0);
   const recharge=()=>100/(48-5*data.tree[6]);
   const period=()=>data.level[2]?28-4*data.level[2]:data.season&&(!data.newRun||career.has('photo'))?28:0;
-  const photoFactor=()=>(1+.13*data.level[3]+.25*data.shop[1])*(data.model===1?1.5:1);
-  const payout=()=>(1+.14*data.level[8]+.2*data.shop[3])*(data.model===4?1.25:1);
+  const photoFactor=(level=data.shop[1])=>(1+.13*data.level[3]+.25*level)*(data.model===1?1.5:1);
+  const payout=(level=data.shop[3])=>(1+.14*data.level[8]+.2*level)*(data.model===4?1.25:1);
   const journeyTime=(i,crew=data.perks[2])=>minutes[i]*60*(1-.1*data.tree[5])*(1-.04*crew);
   const cost=(i,level=data.level[i])=>i===0&&level<3?[12,16,28][level]:Math.ceil(prices[i]*growth[i]**level*(1+.043*Math.min(8,level)));
   const shopCost=i=>Math.round([3,5,7,9][i]*1.48**data.shop[i]);
