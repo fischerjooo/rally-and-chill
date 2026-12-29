@@ -52,7 +52,7 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('league'),['Quests','Tasks']);
   assert(t.claim(0));
   right();button('Review reset');
-  assert.deepEqual(list('setting'),['drive pause']);
+  assert.deepEqual(list('setting'),[]);
   play(28,1);
   book.draw();
   button('Auto camera');
@@ -67,7 +67,6 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('More').click();
   assert.deepEqual(list('tab'),['Photos','Drive settings']);
   button('Back to main tabs').click();
-  button('Choose parts').click();
   assert.deepEqual(list('part'),['engine','navigator','dash cam']);
   right();right();
   assert.equal(list('card').length,1);
@@ -87,7 +86,6 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   left();left();assert.equal(list('skill').length,3);
   assert.deepEqual(list('build'),[]);
   button('Learn torque').click();
-  button('Choose skills').click();
   assert.equal(list('skill').length,6);
   left();button('Pit stop');
   assert.deepEqual(list('tab'),['garage','skills','Career','crew','routes']);
@@ -186,7 +184,7 @@ test('settings let a first-time driver cancel or erase without exposing Journey 
   w.RallyApp={action:()=>'install',apply(){}};
   placeButtons();
   tap('Drive settings');
-  const initial=['Back to drive','drive pause','Install Rally & Chill','Review reset'];
+  const initial=['Back to drive','Install Rally & Chill','Review reset'];
   assert.deepEqual(labels(),initial);
   tap('Review reset','Cancel reset');
   assert.deepEqual(labels(),initial);
@@ -284,7 +282,6 @@ test('skills expose selection, dependency and point availability to assistive te
   assert(t.train(0));
   assert(t.train(3));
   roadbook(w).open(1);
-  button('Choose skills').click();
   assert.equal(button('torque')['aria-pressed'],true);
   assert.match(button('torque')['aria-description'],/Level 1 of 5/);
   assert.match(button('Learn torque')['aria-description'],/ascension/i);
@@ -343,10 +340,10 @@ test('first bolt separates settings from the return to the road without spending
   const labels=()=>g.window.document.getElementById('controls').children.map(b=>b.title);
   assert.equal(new Set(labels()).size,labels().length);
   g.button('Drive settings').click();assert.equal(book.tab(),7);
-  g.button('drive pause').click();g.button('Career').click();
+  assert.throws(()=>g.button('drive pause'));g.window.setPause(true);g.button('Career').click();
   assert(!labels().includes('View road'));
   assert(labels().includes('Back to drive'));
-  g.button('Drive settings').click();g.button('drive resume').click();
+  g.button('Drive settings').click();g.window.setPause(false);
   g.button('Career').click();g.button('Back to drive').click();
   assert.equal(vm.runInContext('menu',g.window),'home');
   assert.equal(g.Trip.data.bolts,1);
@@ -356,7 +353,7 @@ test('first bolt separates settings from the return to the road without spending
 test('keyboard return to a paused road focuses Resume without starting the car',()=>{
   const g=game({data:{earned:75,km:1.1,level:[1],jobs:[1],bolts:1}});
   g.window.bindHUDKeys();g.placeButtons();
-  g.button('Drive settings').click();g.button('drive pause').click();
+  g.button('Drive settings').click();assert.throws(()=>g.button('drive pause'));g.window.setPause(true);
   g.button('Career').click();g.window.emit('keydown',{key:'Tab'});
   const road=g.button('Back to drive');
   road.focus();road.click();
@@ -377,7 +374,6 @@ test('one skill tree opens on the saved allocation and preserves alternative pre
     assert.throws(()=>button(label),/Missing button/);
   assert.equal(JSON.stringify(d.builds),before);
   assert.equal(t.spare(),total-4);
-  button('Choose skills').click();
   button('focus').click();button('Learn focus').click();
   const back=g.reload().Trip;
   assert.equal(back.data.build,1);assert.equal(back.spare(),total-5);
@@ -403,7 +399,6 @@ test('pre-career skill saves retain the active third preset and all allocations'
   const saved=g.Trip;
   roadbook(g.window).open(1);
   assert.throws(()=>g.button('Skill presets'),/Missing button/);
-  g.button('Choose skills').click();
   assert.match(g.button('reserve')['aria-description'],/Level 2/);
   saved.save();
   const next=g.reload().Trip;
@@ -417,8 +412,7 @@ test('compact Garage keeps the pit strip, parts and purchase independently tappa
     const g=game({width,height,unlocked:true,data:{wallet:5000,earned:2e6,level:[4,1]}});
     roadbook(g.window).open();
     const rect=name=>g.button(name).padBox;
-    for(const name of ['Pit stop','Choose parts','engine','Buy engine']){
-      if(name==='engine')g.button('Choose parts').click();
+    for(const name of ['Pit stop','navigator','engine','Buy engine']){
       const {w,h}=rect(name);
       assert(Math.min(w,h)*g.scale>=44,width+' '+name)
     }
@@ -459,7 +453,6 @@ test('capped Reserve remains available for explicit tree completion',()=>{
   t.data.tree=Array.from(t.caps);
   t.data.tree[2]--;
   roadbook(g.window).open(1);
-  g.button('Choose skills').click();
   g.button('reserve').click();
   assert.match(g.button('Learn reserve')['aria-description'],/completion only/);
   g.button('Learn reserve').click();
@@ -469,11 +462,11 @@ test('capped Reserve remains available for explicit tree completion',()=>{
 test('a completed part reports Garage mastery without offering a purchase',()=>{
   const g=game({unlocked:true,data:{full:true,earned:1e12,wallet:1e12,level:[49,50,6,12,12,12,12,12,12,8]}});
   roadbook(g.window).open(0);
-  g.button('Choose parts').click();g.button('navigator').click();
+  g.button('navigator').click();
   assert.equal(g.button('navigator fully fitted')['aria-disabled'],true);
   assert.match(g.button('navigator fully fitted')['aria-description'],/9 of 10/);
   assert.throws(()=>g.button('View navigator'),/Missing button/);
-  g.button('Choose parts').click();g.button('engine').click();
+  g.button('engine').click();
   g.button('Buy engine').click();
   assert.throws(()=>g.button('Buy engine'),/Missing button/);
   const balance=g.Trip.data.wallet;
@@ -481,7 +474,7 @@ test('a completed part reports Garage mastery without offering a purchase',()=>{
   assert.match(status['aria-description'],/10 of 10/);
   status.click();
   assert.equal(g.Trip.data.wallet,balance);
-  g.button('Choose parts').click();g.button('livery').click();
+  g.button('livery').click();
   g.button('Change paint').click();
   assert.equal(g.reload().Trip.data.paint,g.Trip.data.paint);
 });
@@ -688,13 +681,14 @@ test('rapid pointer repeats neither undo pause nor spend boost on resume',()=>{
   const {Trip:t,window:w,button,drive}=game({width:320,height:568,unlocked:true,data:{charge:100,earned:2e6}});
   roadbook(w).open(7);
   const tap=(name,timeStamp)=>button(name).emit('click',{detail:1,clientX:105,clientY:350,timeStamp});
-  tap('drive pause',1000);
-  tap('drive resume',1100);
-  assert(drive.pause);
-  button('drive resume').click();
-  assert(!drive.pause);
-  button('drive pause').click();
+  assert.throws(()=>button('drive pause'));
   button('Back to drive').click();
+  w.bindHUDKeys();
+  const space=repeat=>w.emit('keydown',{key:' ',repeat});
+  space(false);space(true);
+  assert(drive.pause);
+  space(false);assert(!drive.pause);
+  space(false);
   tap('Resume drive',2000);
   tap('Boost',2100);
   assert.equal(t.data.charge,100);
@@ -908,7 +902,7 @@ test('Club compares an affordable engine with Torque and protects the last minut
   d.boost=3;
   assert.equal(preview(),normal);
   book.open(0);
-  g.button('Choose parts').click();g.button('navigator').click();
+  g.button('navigator').click();
   book.open(1);
   g.button('Car: view engine').click();
   assert.match(g.button('Buy engine')['aria-description'],/16 CR/);
