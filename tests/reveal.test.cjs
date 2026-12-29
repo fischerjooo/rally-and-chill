@@ -1075,3 +1075,21 @@ test('Dash cam advances only an unfinished guided preview and respects manual ca
     assert.equal(d.pin,manual?1:2)
   }
 });
+
+test('a guided Sport finish returns to fee review without changing route or buying on repeat',()=>{
+  for(const automatic of [false,true]){
+    const g=game({width:320,height:568,unlocked:true,data:{full:true,cup:3,earned:1e9,wallet:74e6,bolts:22,km:180,trips:4,cards:[0,1,1,1,1,1,1,1]}});
+    const t=g.Trip,d=t.data,book=roadbook(g.window);
+    book.open(2);g.button('Milestones').click();g.button('Find missing print').click();
+    assert.match(g.button('Drive for print')['aria-description'],/sport 7\/8 prints/);
+    const pin=d.pin;
+    assert.ok(t.snap(automatic));
+    assert.match(t.notice.text,/sport prints 8\/8/);
+    const paid=d.wallet;
+    assert.equal(t.snap(),false);t.photograph();book.draw();
+    const tap=(name,timeStamp)=>g.button(name).emit('click',{detail:1,timeStamp,clientX:200,clientY:530});
+    tap('Milestones',1000);tap('Buy cup',1080);
+    assert.deepEqual([d.pin,d.wallet,d.bolts,d.cup],[pin,paid,22,3]);
+    assert.equal(g.reload().Trip.gallery(),8)
+  }
+});
