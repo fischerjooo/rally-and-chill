@@ -424,7 +424,7 @@ function fuelGap(){
 function nameFuel(button){
   if(!button)return;
   const wear=Service.loss(),j=Service.recommend();
-  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':j<0?'':(wear?'Wear -'+wear+'% CR. ':'')+Service.jobs[j].short+' +'+Trip.dec(Service.gain(j))+' CR/s';
+  const note=Trip.fuelFactor()<1?'Low fuel. A free refuel restores '+fuelGap()+' CR/s':j<0?'':(wear?'Wear -'+wear+'% CR. ':'')+Service.jobs[j].short+' +'+Trip.dec(Service.quote(j))+' CR/s';
   describeControl(button,note)
 }
 let fuelLow=false;
@@ -706,7 +706,7 @@ function conditionButton(x,y,w,h,small,filling){
     rect(x+1,y+1,w-2,h-2,lit?white:low?gold:'#171628');
     icon(low?'fuel':Service.jobs[j].symbol,cx-19,y+3,11,ink);
     type(low?'Free':'Fix',cx+6,y+3,11,ink,w-16,.5);
-    type('+'+(low?fuelGap():Trip.dec(Service.gain(j))),cx,y+h/2-6,13,ink,w-4,.5);
+    type('+'+(low?fuelGap():Trip.dec(Service.quote(j))),cx,y+h/2-6,13,ink,w-4,.5);
     type('CR/s',cx,y+h-14,11,ink,w-4,.5);
     shadow();
     return

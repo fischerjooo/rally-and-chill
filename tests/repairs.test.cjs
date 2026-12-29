@@ -511,3 +511,17 @@ test('blocked repair and kit spending preserve the order and payout through retr
   assert.equal(back.Service.state.kits,0);assert.equal(back.Trip.data.level[part],level+1);
   assert(!back.Service.test())
 });
+
+test('maintenance quote survives Boost expiry at every fuel level and agrees with the repaired car',()=>{
+  for(const fuel of [0,7,48])for(const j of [0,1,2,3,4]){
+    const g=game({unlocked:true}),{Trip:t,Service:s}=g;
+    s.tick(1200);s.select(j);t.data.fuel=fuel;
+    while(s.task())assert(s.act(s.targets()[0]));
+    const before=t.rate(),normal=s.quote(j);
+    assert(normal>0);
+    t.data.boost=8;
+    assert(Math.abs(s.quote(j)-normal)<1e-7);
+    assert(s.test());t.data.boost=0;
+    assert(Math.abs(t.rate()-before-normal)<1e-7)
+  }
+});
