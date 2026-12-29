@@ -416,6 +416,19 @@ const Trip=(()=>{
     }
     data.run=-1;data.left=0;return false
   }
+  // The original crate and haul remain authoritative. Only split cargo
+  // whose origin we observed, never infer a prior delivery from its value.
+  function deliver(i,n,fm,auto){
+    // Auto trips count toward veteran rank before pricing. Manual trips
+    // have always priced against the departing rank.
+    if(auto)data.trips+=n;
+    const count=n*bolts[i],pay=n*Math.ceil(baseRate(fm)*rewards[i]*payout());
+    if(auto){
+      data.autoBolts+=count;data.autoPay+=pay
+    }else if(data.crate===data.autoBolts)data.sent=i+1;
+    if(!auto)data.trips+=n;
+    data.crate+=count;data.haul+=pay
+  }
   function dispatch(dt,fm,km=0){
     if(!dt)return;
     // The Alpine crew surveys independently of the player's chosen trip.
@@ -428,8 +441,7 @@ const Trip=(()=>{
       if(data.scout>=seconds){
         const n=Math.floor(data.scout/seconds);
         data.scout-=n*seconds;
-        data.crate+=n*bolts[0];data.trips+=n;
-        data.haul+=n*Math.ceil(baseRate(fm)*rewards[0]*payout())
+        deliver(0,n,fm,true)
       }
     }
     if(data.run<0)return;
@@ -438,7 +450,7 @@ const Trip=(()=>{
     if(data.left>0)return;
     const repeat=data.tree[11],duration=journeyTime(i);
     const n=repeat?1+Math.floor(-data.left/duration):1;
-    data.haul+=n*Math.ceil(baseRate(fm)*rewards[i]*payout());data.crate+=n*bolts[i];data.trips+=n;
+    deliver(i,n,fm);
     if(repeat)data.left+=n*duration;
     else{data.left=0;data.run=-1}
   }
@@ -457,7 +469,7 @@ const Trip=(()=>{
       showReward(haul,crate);return true
     }
     data.bolts+=crate;credit(haul,true);
-    data.crate=data.haul=0;return true
+    data.sent=data.autoBolts=data.autoPay=data.crate=data.haul=0;return true
   }
   // Each banked reward grants bolts. Publish receipts only after a durable write.
   function bankReward(apply,allowGuest=false){
@@ -903,6 +915,9 @@ const Trip=(()=>{
     data.shop=arr('shop',4,30).map(Math.floor);
     for(const k of ['bolts','trips','crate','haul'])data[k]=int(state[k]);
     data.seenBolts=state.seenBolts===true||data.jobs.some(Boolean)||data.records.some(Boolean);
+    data.autoBolts=int(state.autoBolts,data.crate);
+    data.autoPay=data.autoBolts?int(state.autoPay,data.haul):0;
+    data.sent=int(state.sent,3);
     data.run=runs[state.run]&&Number.isInteger(state.run)?state.run:-1;
     data.left=number(state.left,3600);data.dj=number(state.dj,44);data.service=0;
     data.charge=number(state.charge,100);data.boost=number(state.boost,24);

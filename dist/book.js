@@ -308,6 +308,21 @@ const Book=(()=>{
     }
     const hovering=hit('close','Back to drive',[x+W-47,y,44,head],go);
     pic('close',x+W-35,y+head/2-10,21,hovering?pink:white);
+    const eta=()=>Math.max(0,Math.ceil(T.journeyTime(0)-d.scout));
+    const arrivals=()=>[d.run>=0&&T.runs[d.run]+' '+timeText(Math.ceil(d.left)),d.season>=2&&'Auto '+timeText(eta())].filter(Boolean).join('  •  ');
+    function cargo(left,top,width,height){
+      const lines=[],b=d.autoBolts,c=d.autoPay;
+      if(d.crate>b)lines.push([T.runs[d.sent-1]||'Crew',d.haul-c,d.crate-b]);
+      if(b)lines.push(['Auto',c,b]);
+      return lines.map(([name,cr,bolts],i)=>{
+        const y=top+height*(i+.5)/lines.length-7;
+        const pay=T.fmt(cr)+' CR',parts=T.fmt(bolts)+' bolts';
+        text(name,left+6,y,13,white,width*.26);
+        text(pay,left+width*.61,y,15,gold,width*.33,1);
+        text(parts,left+width-6,y,15,cyan,width*.34,1);
+        return name+' '+pay+' '+parts
+      }).join('. ')
+    }
     if(deliveryReview){
       const r=deliveryReview,paid=r.paid,now=performance.now();
       const cr=T.fmt(paid?paid.cr:d.haul)+' CR',bolts=T.fmt(paid?paid.bolts:d.crate)+' bolts';
@@ -331,7 +346,7 @@ const Book=(()=>{
         const action=stage>=0?T.stages.names[stage]:next.quest?.[0]||next.label;
         const prize=stage>=0?'Collect '+T.fmt(T.stages.reward(stage))+' CR + '+T.stages.bolts[stage]+' bolts + 1 kit':next.quest?.[1]||'View quests';
         const pop=spent&&!reduce?4*sin(Math.PI*clamp((now-auto.pulse)/480)):0;
-        const scope=spent?(auto.returned?'Auto since return':'Auto since collection')+auto.debit:'';
+        const scope=spent?(auto.returned?'Auto since return':'Auto since collection')+auto.debit:arrivals();
         text(scope,mid,row+area*.065-pop,14,gold,w-14,.5);
         const target=[X+5,row+area*.24,w-10,area*.42-4];
         tile(target,'goal','Continue to quest',()=>{
@@ -350,16 +365,13 @@ const Book=(()=>{
         if(lift)box(X,y+head-3,w*lift/5,3,green)
       }else{
         text(r.error||spent||prompt,mid,row+area*.07,14,failed?pink:spent?gold:green,w-16,.5);
-        for(let j=0;j<2;j++){
-          const u=X+w*(j?.75:.25),color=j?cyan:gold;
-          pic(j?'nut':'coin',u-10,row+area*.26-lift,20,color);
-          text(j?bolts:cr,u,row+area*.46,17,color,w*.46,.5)
-        }
+        const detail=cargo(X,row+area*.20-lift,w,area*.32);
+        text(arrivals(),mid,row+area*.53,13,white,w-16,.5);
         press('collect','Collect '+cr+' + '+bolts,()=>{
           if(T.collect()){r.paid=T.notice.reward;r.at=performance.now()}
           else r.error=T.notice.text||'Cargo kept'
         },[X,bottom,w,barH],green,true,'Collect trip');
-        if(!draw)describeLast((r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts+'. '+(spent||''))
+        if(!draw)describeLast((r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts+'. '+(spent||'')+' '+detail+'. '+arrivals())
       }
       return
     }
@@ -734,7 +746,7 @@ const Book=(()=>{
         if(!draw)describeLast(loss);
         return
       }
-      const auto=d.season>=2&&!delivery&&!browse,eta=()=>Math.max(0,Math.ceil(T.journeyTime(0)-d.scout));
+      const auto=d.season>=2&&!delivery&&!browse;
       const scouting=()=>'Auto recon  +'+T.bolts[0]+' bolts  '+timeText(eta());
       const first=auto&&curr>=0&&eta()<Math.ceil(d.left);
       const height=mh-(shop?carAction+gap:0);
@@ -742,15 +754,11 @@ const Book=(()=>{
       if(shop)press('confirmShop',browse?delivery?'< Delivery':'< Crew trips':'Crew upgrades >',()=>{
         confirm=browse?'':'shop'
       },[X,top+height+gap,mw,carAction],cyan,false,browse?delivery?'Review delivery':'Crew trips':'Crew upgrades');
+      let detail='';
       if(delivery&&!browse){
         box(X,top,mw,height,'#252037');
-        text('Ready to collect',X+mw/2,top+height*.14-6,14,green,mw-12,.5);
-        for(let i=0;i<2;i++){
-          const cx=X+mw*(i?.75:.25),ink=i?cyan:gold,size=min(26,height*.2);
-          pic(i?'nut':'coin',cx-size/2,top+height*.29,size,ink);
-          text(i?T.fmt(d.crate)+' bolts':T.fmt(d.haul)+' CR',cx,top+height*.58-7,18,ink,mw*.48,.5);
-          text(i?'Cup entry':'Car upgrades',cx,top+height*.83-6,12,light,mw*.47,.5)
-        }
+        text((flat||curr>=0)&&d.autoBolts&&d.crate>d.autoBolts?pay:'Ready to collect',X+mw/2,top+height*.14-6,14,green,mw-12,.5);
+        detail=cargo(X,top+height*.28,mw,height*.68)
       }else if(browse)for(let i=0;i<4;i++){
         const R=rows(i,2,2,0,height),[u,v,a,b]=R,price=T.shopCost(i);
         const maxed=T.shopFull(i),ok=!maxed&&d.bolts>=price;
@@ -789,7 +797,7 @@ const Book=(()=>{
       }
       const warning=!T.stored&&now<T.notice.until&&/save/.test(T.notice.text);
       const reward=collected&&T.notice.reward,paid=reward&&now<T.notice.until;
-      const sub=auto?scouting():curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed';
+      const sub=delivery&&arrivals()||(auto?scouting():curr>=0?T.runs[curr]+'  '+timeText(Math.ceil(d.left)):d.cup===1&&!d.trips?'Club  •  1 trip + 3 bolts':T.fmt(d.trips)+' trips completed');
       desc(warning?T.notice.text:paid?'Collected  +'+T.fmt(reward.cr)+' CR  +'+T.fmt(reward.bolts)+' bolts':bolts,
         paid?reward.bank?.line||bolts:browse&&!delivery&&curr<0?now<investment&&investment===T.notice.until?T.notice.text:'Tap an upgrade to spend':sub,'',paid?green:cyan,by,first&&!paid?gold:white);
       if(paid&&!reduce){
@@ -802,7 +810,7 @@ const Book=(()=>{
       const busy=curr>=0&&!d.crate,receipt=collected&&!busy&&!d.crate;
       if(delivery){
         action('collect',alt||flat&&!browse?'Collect cargo':'Collect '+pay,()=>{if(T.collect())collected=true},true,alt,'Collect trip');
-        if(!draw)describeLast(pay+'. '+bolts+'. '+sub)
+        if(!draw)describeLast(pay+'. '+bolts+'. '+detail+'. '+sub)
       }
       else if(busy||receipt&&!browse){
         action('collect',busy?'on tour':'choose a route',()=>{},false,alt,

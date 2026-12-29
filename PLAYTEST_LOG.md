@@ -3134,3 +3134,15 @@ Matched ascended saves, controlled game clock, 320 reduced motion, 390, 568 land
 Regression coverage includes season one, automatic season two, Scout stacking on Service and Enduro, cancellation, failed purchase, retry at 119s, reload, one claim for both cargoes and no repeat. First-rank saving 4.8s per full Recon, 24s Service, 144s Enduro before Scout. No sustained rate change versus starting the next trip with the upgrade already owned. No physical device, spoken assistive technology or human comprehension evidence. Whole-game score unchanged pending broader testing.
 
 Candidate 188 / 345. Check independent final review, exact CI, deployment and public replay before counting. Next inspect collecting the first of two staggered deliveries while the other remains in progress.
+
+### S189 · Staggered Crew deliveries
+
+S188 verified in #270 at 3778f389775a10d6f70c21d72dd82af2dbe7fcad. Main 52462378270 and Pages 52463372217 green, live replay passed. 188 verified / 345 improvements.
+
+The same two bolts could be from either crew. On manual arrival the panel lost Auto's countdown, while return review lost both timers. Medium severity for reward comprehension. Replaced two generic uses with source rows for ready CR and bolts. The held balance and countdown stay separate from the amount to collect. A single claim still banks everything. Legacy cargo keeps its total under Crew, without guessing its origin. Automatic share and route metadata are optional and never determine payout.
+
+Matched Chromium captures at 320 reduced motion, 390, 568 landscape and 1280. Controlled clocks with advanced saves. Auto delivered 836k CR and two bolts with manual Recon 22 seconds away. Manual first left 47 seconds to Auto. Both ready showed 1.67m CR and four bolts combined. Independent no-hint screenshot review 7.5 → 8.5/10 scoped. Added the missing combined amount in short landscape and retained arrivals after collection when no Auto purchase receipt needs that space. No extra interactive targets.
+
+A three-day suggested-action simulation caught an initial pricing regression. Preserved the existing ordering for automatic versus manual trip rank credit. All 482 traced checkpoints match the prior build. Exercised failed collection, retry, reload, offline legacy cargo, simultaneous arrivals and duplicate taps. No physical device, human comprehension or spoken screen-reader assessment. Whole-game score unverified.
+
+Candidate 189 / 347. Local 544 passed. Pending exact independent review, CI and public replay. Next reassess the full journey and immediate useful purchases after collection instead of always returning to a distant Quest.

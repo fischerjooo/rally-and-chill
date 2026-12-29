@@ -801,3 +801,50 @@ test('the road wallet describes only a committed Auto fit, then restores the ord
   assert(!read().includes('Auto spent'));
   assert(!g.reload().Trip.fitted.debit)
 });
+
+test('staggered Crew cargo keeps both sources across failed collection, retry and reload',()=>{
+  const g=game({unlocked:true,data:{full:true,season:2,cup:1,bolts:3,scout:80}});
+  const t=g.Trip,d=t.data;
+  assert(t.send(0));t.dispatch(41);
+  const first=d.haul;
+  assert.deepEqual([d.crate,d.autoBolts,d.autoPay,d.left],[2,2,first,79]);
+  t.dispatch(80);assert(t.save());
+  const a=g.reload(),r=a.Trip,v=r.data,store=a.window.localStorage,write=store.setItem;
+  const status=()=>[v.crate,v.autoBolts,v.autoPay,v.sent,v.bolts,v.haul,v.wallet];
+  const expected=[4,2,first,1,3,d.haul,d.wallet];
+  assert.deepEqual(status(),expected);
+  store.setItem=()=>{throw Error('quota')};
+  assert(!r.collect());assert.deepEqual(status(),expected);
+  store.setItem=write;assert(r.collect());assert(!r.collect());
+  assert.deepEqual(status(),[0,0,0,0,7,0,d.wallet+d.haul]);
+  assert.equal(a.reload().Trip.data.bolts,7)
+});
+
+test('unattributed legacy cargo survives an offline Auto delivery and remains distinct',()=>{
+  const g=game({unlocked:true,data:{season:2,cup:1,full:true,crate:7,haul:300}});
+  g.Trip.save();
+  const a=g.reload(125),d=a.Trip.data;
+  assert.equal(d.crate,9);assert.equal(d.autoBolts,2);
+  assert.equal(d.haul-d.autoPay,300);assert.equal(d.sent,0);
+  a.placeButtons();a.button('Review crew cargo').click();
+  assert.match(a.button('Collect trip')['aria-description'],/Crew 300 CR 7 bolts.*Auto .*2 bolts/);
+});
+
+test('simultaneous Recon trips show distinct pay and keep the next automatic arrival visible',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{season:2,cup:1,full:true,bolts:8}});
+  const t=g.Trip,d=t.data;assert(t.send(0));t.dispatch(120);
+  assert.equal(d.haul,2*d.autoPay);assert.equal(d.crate,4);
+  g.placeButtons();g.button('Garage').click();g.button('crew').click();
+  assert.match(g.button('Collect trip')['aria-description'],/4 bolts.*8 bolts available.*recon .*2 bolts.*Auto .*2 bolts.*Auto 02:00/)
+});
+
+test('collecting a return does not hide the remaining manual delivery',()=>{
+  const g=game({unlocked:true,data:{season:2,cup:1,full:true,scout:90}});
+  assert(g.Trip.send(0));g.Trip.save();
+  const a=g.reload(45);
+  a.placeButtons();a.button('Review crew cargo').click();
+  assert.match(a.button('Collect trip')['aria-description'],/Auto .*2 bolts.*recon 01:15/);
+  a.button('Collect trip').click();
+  assert.match(a.button('Crew cargo added to balance')['aria-description'],/recon 01:15/);
+  assert.equal(a.Trip.data.run,0)
+});
