@@ -685,20 +685,22 @@ const League=(()=>{
       if(ready)describeReset('review')
     }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
-      const hint=perk===1&&!maxed?(T.reserveFull()?'Helps after NG+':'Away time and income rate'):'';
-      const quote=medals(cost)+' • '+L.effect(perk)+' • '+hint+' permanent, no refund';
+      const capped=perk===1&&T.reserveFull();
+      const hint=capped?'Helps after NG+':perk===2&&!C.has('crew')?'Crew: Rookie + '+C.gates.crew+' km':perk===2?d.run>=0?'Current trip unchanged':'Faster trips • Recon +'+T.bolts[0]+' bolts':'';
+      const gain=L.outlook(perk);
+      const quote=medals(cost)+' • '+gain+' • '+hint+' permanent, no refund';
       if(page===4){
         for(let i=0;i<3;i++){
           const R=slot(i,3),[x,y,w,h]=R;
           const tint=T.rankTint(d.perks[i],L.limits[i]);
           tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,tint);
-          if(!tools.draw)describeLast(L.effect(i));
+          if(!tools.draw)describeLast(L.outlook(i));
           pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,tint);
           text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-56);
-          text(L.effect(i),x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
+          text(L.outlook(i,0),x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
           bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],tint)
         }
-        desc(medals(d.medals)+' held',hint||'Next permanent gain','',cyan);
+        desc(medals(d.medals)+(perk&&!maxed?' • Next upgrade':' held'),perk?gain:'Next permanent gain',maxed?'':hint,cyan);
         press('back','Free cars',()=>open(3),[ix,by,iw*.48,bh],white);
         press('upgrade',maxed?'MAX':(ok?'review ':'need ')+medals(cost),()=>{if(ok)open(11)},
           [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
@@ -712,12 +714,12 @@ const League=(()=>{
         night(x,y,w,h);
         pic(['bolt','timer','crew'][perk],center-14,y+h*.15,28,gold);
         text(L.perks[perk]+'  '+d.perks[perk]+' > '+(d.perks[perk]+1),center,y+h*.45,17,white,w-20,.5);
-        text(L.effect(perk)+(hint?' • '+hint:''),center,y+h*.68,15,green,w-20,.5);
-        desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  Diamonds kept','',T.stored?gold:pink);
+        text(gain,center,y+h*.68,15,green,w-20,.5);
+        desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  Diamonds kept',hint,T.stored?gold:pink);
         confirm('train','upgrade',()=>{
-          const gain=L.effect(perk);
+          const applied=L.outlook(perk,1);
           if(L.train(perk)){
-            T.show('Applied • '+gain,green);
+            T.show(capped?hint:'Applied • '+applied,green);
             $('receipt').textContent=L.perks[perk]+'. '+T.notice.text+'. '+medals(d.medals)+' held';
             open(4)
           }

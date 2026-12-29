@@ -547,7 +547,7 @@ function createCareer(d,saveChange){
       const i=l.affordable();
       if(i>=0){
         const cost=l.cost(i),label=cost+(cost===1?' Diamond':' Diamonds');
-        return {id:'tune',direct:true,label:'Review '+l.perks[i],quest:[l.effect(i),'Cost '+label],ratio:1,ready:true}
+        return {id:'tune',direct:true,label:'Review '+l.perks[i],quest:[l.outlook(i,1),'Cost '+label],ratio:1,ready:true}
       }
     }
     if(lap&&lap.job===d.jobs[0]&&canFollowTest()){

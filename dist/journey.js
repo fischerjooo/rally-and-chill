@@ -126,8 +126,8 @@ const Trip=(()=>{
     return {remaining:Math.max(1,Math.ceil(end-data.tourCR)),
       fraction:Math.max(0,Math.min(1,(data.tourCR-start)/(end-start)))}
   }
-  const cap=()=>Math.min(24,8+data.level[7]+data.tree[2]+data.perks[1]);
-  const awayRate=()=>Math.min(1,.35+.03*data.level[7]+.07*data.tree[2]+.025*data.shop[2]+.04*data.perks[1]+(data.model===2?.2:0));
+  const cap=(rank=data.perks[1])=>Math.min(24,8+data.level[7]+data.tree[2]+rank);
+  const awayRate=(rank=data.perks[1])=>Math.min(1,.35+.03*data.level[7]+.07*data.tree[2]+.025*data.shop[2]+.04*rank+(data.model===2?.2:0));
   const duration=()=>15+3*data.tree[3];
   const surge=()=>2+.12*data.level[6]+(data.model===3?.8:0);
   const recharge=()=>100/(48-5*data.tree[6]);

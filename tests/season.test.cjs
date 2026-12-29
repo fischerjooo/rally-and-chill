@@ -1144,3 +1144,53 @@ test('the Diamond shortcut respects the price tier, capped purchases and claim p
     assert.equal(r.career.hud().id,'job0')
   }
 });
+
+test('Endurance previews real away efficiency and cap, then pays only after confirmation',()=>{
+  const seed={season:4,newRun:true,cup:1,km:10,explored:10,full:true,model:4,medals:1,level:[1],fuel:100};
+  function away(seconds,buy){
+    const g=game({data:seed}),t=g.Trip;
+    assert.equal(t.legacy.outlook(1),'Away CR 35% 8h > 39% 9h');
+    assert.equal(t.data.medals,1);
+    if(buy)assert(t.legacy.train(1));
+    assert(t.save());
+    const r=g.reload(seconds).Trip;
+    assert.equal(r.data.medals,buy?0:1);
+    assert.equal(r.cap(),buy?9:8);
+    near(r.awayRate(),buy?.39:.35);
+    return r.data.wallet
+  }
+  near(away(3600,true)/away(3600,false),39/35);
+  near(away(9*3600,false),away(8*3600,false));
+  assert(away(9*3600,true)>away(8*3600,true));
+  near(away(24*3600,true),away(9*3600,true))
+});
+
+test('Pit Crew quotes the next Recon, leaves a live trip alone and earns only completed cargo',()=>{
+  const g=game({data:{season:1,cup:1,full:true,medals:1}}),t=g.Trip;
+  assert(t.send(0));
+  assert.equal(t.legacy.outlook(2),'Next Recon 120s > 115.2s');
+  assert(t.legacy.train(2));
+  assert.equal(t.data.left,120);
+  t.dispatch(116);
+  assert.equal(t.data.crate,0);
+  t.dispatch(4);
+  assert.equal(t.data.crate,2);
+  assert(t.collect());
+  const r=g.reload().Trip;
+  assert(r.send(0));
+  near(r.data.left,115.2);
+  r.dispatch(115.19);assert.equal(r.data.crate,0);
+  r.dispatch(.02);assert.equal(r.data.crate,2);
+  assert.equal(r.data.medals,0)
+});
+
+test('permanent upgrade receipts match the owned value while the next quote advances',()=>{
+  const t=game({data:{season:3,medals:2}}).Trip;
+  for(const i of [1,2]){
+    const before=t.legacy.outlook(i,0),after=t.legacy.outlook(i,1);
+    assert.notEqual(before,after);
+    assert(t.legacy.train(i));
+    assert.equal(t.legacy.outlook(i,0),after);
+    assert.notEqual(t.legacy.outlook(i,1),after)
+  }
+});
