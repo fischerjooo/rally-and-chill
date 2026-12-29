@@ -15,7 +15,7 @@ function chunk(type,data){
 
 // One indexed PNG, with palette index zero reserved for transparency.
 // Keep the original drawing functions in dist for direct local play.
-module.exports=function engineArt(source,icons=[]){
+module.exports=function engineArt(source,icons=[],bands){
   const start=source.indexOf('// Begin engine painters');
   const end=source.indexOf('// End engine painters');
   assert(start>0&&end>start);
@@ -32,18 +32,25 @@ module.exports=function engineArt(source,icons=[]){
     x+=w
   }
   // Each scanline starts with PNG filter 0.
+  const wheelY=height;
+  if(bands)height+=48;
   const iconY=height;
   if(icons.length)height+=14;
   const data=Buffer.alloc((width+1)*height),palette=new Map([[0,0]]);
-  for(const [name,sprite] of rows){
-    const [u,v,w,h]=rects[name],rgba=Buffer.alloc(w*h*4);
-    pixels(sprite,{data:rgba});
+  function stamp(rgba,u,v,w,h){
+    assert.equal(rgba.length,w*h*4);
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
       const color=rgba.readUInt32BE((j*w+i)*4);
       if(!palette.has(color))palette.set(color,palette.size);
       data[(v+j)*(width+1)+1+u+i]=palette.get(color)
     }
   }
+  for(const [name,sprite] of rows){
+    const [u,v,w,h]=rects[name],rgba=Buffer.alloc(w*h*4);
+    pixels(sprite,{data:rgba});
+    stamp(rgba,u,v,w,h)
+  }
+  if(bands)stamp(bands,0,wheelY,width,48);
   // Pair a tintable mask with fixed accent pixels on the last strip.
   assert(icons.length*28<=width);
   icons.forEach((pixels,index)=>pixels.forEach((ink,i)=>{

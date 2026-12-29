@@ -782,3 +782,22 @@ test('the first claim after return includes Auto fits from both sides of the tap
   assert(t.collect());
   assert.equal(t.notice.reward.bank.spent,0)
 });
+
+test('the road wallet describes only a committed Auto fit, then restores the ordinary goal',()=>{
+  const g=game({width:320,height:568,unlocked:true,data:{cup:8,won:true,season:3,earned:1e8,wallet:5e6,
+    level:[26,24],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0,1]}});
+  const t=g.Trip,cost=t.fmt(t.cost(0)),store=g.window.localStorage,write=store.setItem;
+  const read=()=>{
+    g.placeButtons();
+    require('node:vm').runInContext('icon=()=>{};money(hw-margin,mt+4,walletWidth())',g.window);
+    return g.button('Open quests')['aria-description']
+  };
+  store.setItem=()=>{throw Error('quota')};
+  g.play(3.1);store.setItem=write;
+  assert(!t.fitted.debit);
+  g.play(3.1);
+  assert(read().includes('Auto spent '+cost+' CR on engine'));
+  g.play(1.5);
+  assert(!read().includes('Auto spent'));
+  assert(!g.reload().Trip.fitted.debit)
+});

@@ -106,7 +106,7 @@ function createSeason(d) {
     if(!batch){
       if(!Trip.bankReward(()=>claim(i,true)))return false;
       Trip.show('+'+Trip.fmt(pay)+' CR  +'+bolts()[i]+' bolts  +1 kit','#ffda89');
-      document.getElementById('receipt').textContent=Trip.notice.text;
+      $('receipt').textContent=Trip.notice.text;
       return true;
     }
     d.stageProgress[i]=0;d.finishes[i]++;d.bolts+=bolts()[i];

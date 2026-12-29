@@ -175,7 +175,7 @@ const Trip=(()=>{
     if(data.cup===1&&career.guided()&&data.bolts>=3&&data.bolts-bolts<3)tip='Club  •  3 of 3 bolts';
     if(data.autos.length)notice.until+=2700;
     notice.reward={cr,bolts,tip,bank:notice.bank,at:performance.now()};
-    document.getElementById('receipt').textContent=notice.text+(tip?'. '+tip:'')
+    $('receipt').textContent=notice.text+(tip?'. '+tip:'')
   }
   const torque=n=>1+.16*n;
   function motor(l,tierFM=radioTier[data.station]){
@@ -215,7 +215,7 @@ const Trip=(()=>{
     if(typeof fitCar==='function')fitCar(true);
     show(career.prize(),'#ffda89',4);
     notice.plate=data.cup;
-    document.getElementById('receipt').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
+    $('receipt').textContent=notice.text+'. Cup bonus '+25*data.cup+' percent.';
     return true
   }
   // Compute both thresholds once in centilitres. Keep the tank itself
@@ -233,7 +233,7 @@ const Trip=(()=>{
     if(reporting()){
       notice.away.fuel='Tank full';
       if(notice.away.pending)notice.until=performance.now()+notice.away.ms;
-      document.getElementById('receipt').textContent='Tank full. '+dec(rate())+' CR/s'
+      $('receipt').textContent='Tank full. '+dec(rate())+' CR/s'
     }
     return true
   }
@@ -289,7 +289,7 @@ const Trip=(()=>{
       data.recordsBought.pop();data.wallet=before;show('purchase could not be saved');return false
     }
     show('-'+fmt(price)+' CR  •  '+Radio.tracks[i].title+' added');
-    document.getElementById('receipt').textContent=notice.text;
+    $('receipt').textContent=notice.text;
     return true
   }
   function buy(i,automatic=false){
@@ -301,6 +301,7 @@ const Trip=(()=>{
     const wallet=data.wallet,price=cost(i);
     data.wallet-=price;
     if(!commitFit(i,automatic)){data.wallet=wallet;return false}
+    if(automatic)fitted.debit=fmt(price);
     // Sum committed debits only. Passive income changes the wallet between fits.
     const bank=notice.bank;
     if(automatic&&bank){
@@ -309,7 +310,7 @@ const Trip=(()=>{
       bank.debit=' -'+fmt(bank.spent)+' CR';
       bank.line='Auto'+bank.debit+'  •  '+bank.fit;
       bank.pulse=performance.now();
-      if((bank.pulse-bank.at<6400||typeof menu!=='undefined'&&menu==='book'&&Book.tab()===3)&&!reporting())document.getElementById('receipt').textContent=bank.line
+      if((bank.pulse-bank.at<6400||typeof menu!=='undefined'&&menu==='book'&&Book.tab()===3)&&!reporting())$('receipt').textContent=bank.line
     }
     if(!automatic&&i===0&&data.level[0]===1)drive.pickup=.8;
     return true
@@ -341,7 +342,7 @@ const Trip=(()=>{
   function install(i,defer=false){
     const before=cruiseSpeed();
     data.level[i]++;
-    Object.assign(fitted,{i,speed:cruiseSpeed()-before,level:data.level[i],at:performance.now()});
+    Object.assign(fitted,{i,debit:'',speed:cruiseSpeed()-before,level:data.level[i],at:performance.now()});
     if(i===9&&data.level[i]<=4)data.paint=data.level[i];
     if(data.level[i]>=limit[i])data.autos=data.autos.filter(j=>j!==i);
     if(!defer&&typeof fitCar==='function'&&grades(i).includes(data.level[i]))fitCar(!i||i===9)
@@ -380,7 +381,7 @@ const Trip=(()=>{
     if(saveChange()){
       const rank=skills[i]+' '+data.tree[i]+'/'+caps[i];
       if(notice.text===retrySave&&performance.now()<notice.until)show(rank);
-      document.getElementById('receipt').textContent=rank+'. '+availablePoints()+' unspent.';
+      $('receipt').textContent=rank+'. '+availablePoints()+' unspent.';
       return true
     }
     data.tree[i]--;
@@ -475,7 +476,7 @@ const Trip=(()=>{
     }))return false;
     const bolts=data.bolts-initial,parts=Service.state.kits-kits;
     show('+'+fmt(Math.round(data.wallet-wallet))+' CR  +'+fmt(bolts)+' bolts'+(parts?'  +'+parts+(parts===1?' kit':' kits'):''),'#ffdb93',4);
-    document.getElementById('receipt').textContent=notice.text;
+    $('receipt').textContent=notice.text;
     return true
   }
   const shopFull=i=>data.shop[i]>=30||i===2&&awayRate()>=1-1e-9;
@@ -501,7 +502,7 @@ const Trip=(()=>{
     boostBonus=auto?null:0;
     notice.launch=auto?0:duration();
     notice.bonus=undefined;
-    if(!auto)document.getElementById('receipt').textContent='Boost. '+dec(surge())+' times driving income for '+duration()+' seconds.';
+    if(!auto)$('receipt').textContent='Boost. '+dec(surge())+' times driving income for '+duration()+' seconds.';
     data.boost=duration();data.charge=0;data.progress[2]++;if(!auto&&typeof Service!=='undefined')Service.challenge('boost');save();return true
   }
   // The reader looks 34 metres ahead along the actual road. One call per
@@ -530,7 +531,7 @@ const Trip=(()=>{
     credit(gift,true);
     if(exit)quickBurst();
     show((exit?'Burst  +':'+')+fmt(gift)+' CR  '+(gain<.01?'full charge':'+'+dec(gain)+'% charge'),'#ffda89',1.7);
-    document.getElementById('receipt').textContent=notice.text;
+    $('receipt').textContent=notice.text;
     save();return true
   }
   function tune(i,automatic=false){
@@ -598,7 +599,7 @@ const Trip=(()=>{
       show(receipt,sharp?'#ffda89':'#8de4e4',fresh&&!automatic?3:1.75);
       if(fresh&&!automatic){
         notice.print=id;
-        document.getElementById('receipt').textContent=drive.places[scene]+'. '+receipt
+        $('receipt').textContent=drive.places[scene]+'. '+receipt
       }
     }
     if(manual)credit(amount);
@@ -679,7 +680,7 @@ const Trip=(()=>{
       }
     }
     const message=spendBoost(over);
-    if(message)document.getElementById('receipt').textContent=message;
+    if(message)$('receipt').textContent=message;
     // Earn four points over a full burst. Reloading cancels any unearned time.
     const bonus=Math.max(0,burstTime-over)*4/2.4;
     if(career.has('boost'))data.charge=Math.min(100,data.charge+(dt-over)*recharge()+bonus);
@@ -748,7 +749,7 @@ const Trip=(()=>{
     const waiting=performance.now()<notice.until&&notice.waiting;
     if(persist(next,true)){state=next;return true}
     notice.waiting=waiting;notice.failed=true;
-    document.getElementById('receipt').textContent=notice.text;return false
+    $('receipt').textContent=notice.text;return false
   }
   function save(now=Date.now()){
     if(!loadedAt||document.hidden&&stamp)return;
@@ -822,7 +823,7 @@ const Trip=(()=>{
       const prints=career.mail(active);
       if(career.has('boost'))data.charge=Math.min(100,data.charge+(active-boosted)*recharge());
       const message=spendBoost(boosted);
-      if(message&&active<=4)document.getElementById('receipt').textContent=message;
+      if(message&&active<=4)$('receipt').textContent=message;
       data.chain=Math.max(0,data.chain-active);
       if(!data.chain)data.streak=0;
       if(active>4){
@@ -845,7 +846,7 @@ const Trip=(()=>{
         notice.bank={spent:0,count:0,open:true,returned:true,at:performance.now()};
         notice.waiting=typeof Service!=='undefined'&&Service.state.event;
         notice.away={title,gains,fuel,crew,get pending(){return cargo()},arriving,low,ms};
-        document.getElementById('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Crew total. '+pending,pending&&(career.hud().id==='bank'?'Review all rewards in Quests':'Collect in Crew'),fuel].filter(Boolean).join('. ')
+        $('receipt').textContent=[title,pending?'Banked '+gains:gains,message,crew,pending&&'Crew total. '+pending,pending&&(career.hud().id==='bank'?'Review all rewards in Quests':'Collect in Crew'),fuel].filter(Boolean).join('. ')
       }
       data.shot=Math.max(0,data.shot-active)
     }
@@ -853,7 +854,7 @@ const Trip=(()=>{
   }
   function restore(candidate){
     if(loadedAt)return;
-    fitted.i=-1;fitted.star=fitted.finish=fitted.test=fitted.lap=null;
+    fitted.debit='';fitted.i=-1;fitted.star=fitted.finish=fitted.test=fitted.lap=null;
     const now=loadedAt=Date.now();
     try{
       if(!candidate)lastWrite=window.localStorage.getItem(key);

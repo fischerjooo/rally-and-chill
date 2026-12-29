@@ -111,7 +111,10 @@ function build(out = '_site', env = process.env) {
   const hud=path.join(out,'hud.js');
   const icons=require('./glyphs.cjs')(fs.readFileSync(hud,'utf8'));
   fs.writeFileSync(hud,icons.code);
-  const engine=require('./engine-art.cjs')(fs.readFileSync(bay,'utf8'),icons.frames);
+  const wheel=path.join(out,'wheelbay.js');
+  const scenery=require('./wheel-art.cjs')(fs.readFileSync(wheel,'utf8'));
+  fs.writeFileSync(wheel,scenery.code);
+  const engine=require('./engine-art.cjs')(fs.readFileSync(bay,'utf8'),icons.frames,scenery.bands);
   fs.writeFileSync(bay,engine.code);
   fs.writeFileSync(path.join(out,'engine.png'),engine.png);
   change('drive.js',"pano:'horizons.webp'","pano:'horizons.webp',engine:'engine.png'");

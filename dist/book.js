@@ -110,7 +110,7 @@ const Book=(()=>{
     if(!T.train(i))return;
     const benefit=capped?(d.tree[2]===1?'Scout unlocked':'Completion only'):i===0?'Cruise '+T.dec(T.rate()/(d.boost>0?T.surge():1))+' CR/s':i===1?'Photo '+T.focusMs()+' ms':i===2?'Away '+percent(T.awayRate())+' '+T.cap()+'h':T.skills[i]+' L'+d.tree[i];
     skillPulse={i,at:performance.now(),benefit};
-    document.getElementById('receipt').textContent+='. Skill star spent. '+benefit
+    $('receipt').textContent+='. Skill star spent. '+benefit
   }
   function reset(){more=false;rallyReturn=false;deliveryReview=null;collected=false;skillPulse=null;tab=part=skill=road=page=card=0;band=null;songs=true;owned=false;confirm=lastKey=''}
   const choosing=()=>confirm==='pick';
@@ -268,7 +268,7 @@ const Book=(()=>{
       if(size>30)pic(tab?skillArt(skill):part===0?'engine':part===2?'camera':T.actions[part],X+(width-size)/2,cy-size-12,size,color);
       text(name+' L'+level,X+9,cy-7,14,white,width*.64-13);
       text(label+' >',X+width-10,cy-6,12,color,width*.32-6,1);
-      if(!draw)buttons.at(-1).setAttribute('aria-description',name+' level '+level)
+      if(!draw)describeLast(name+' level '+level)
     }
     function desc(name,sub,extra='',c=color,bottom=by){
       const extent=bottom-iy-4,p=extent<70?1:6;
@@ -340,12 +340,12 @@ const Book=(()=>{
         },false,cyan,'#252f47');
         text('Quest  •  '+action+' >',mid,target[1]+target[3]*.21,14,cyan,w-26,.5);
         text(prize,mid,target[1]+target[3]*.61,13,white,w-24,.5);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',action+'. '+prize);
+        if(!draw)describeLast(action+'. '+prize);
         hit('banked','Crew cargo added to balance',[X,bottom,w,barH],()=>{});
         text(auto.fit||'Added to balance',mid,bottom+barH/2-7,13,white,w-16,.5);
         if(!draw){
           buttons.at(-1).setAttribute('aria-disabled','true');
-          buttons.at(-1).setAttribute('aria-description',cr+' + '+bolts+'. '+scope+' '+(auto.fit||''))
+          describeLast(cr+' + '+bolts+'. '+scope+' '+(auto.fit||''))
         }
         if(lift)box(X,y+head-3,w*lift/5,3,green)
       }else{
@@ -359,7 +359,7 @@ const Book=(()=>{
           if(T.collect()){r.paid=T.notice.reward;r.at=performance.now()}
           else r.error=T.notice.text||'Cargo kept'
         },[X,bottom,w,barH],green,true,'Collect trip');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',(r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts+'. '+(spent||''))
+        if(!draw)describeLast((r.gains?'Already banked ':'Your balance ')+held+'. '+prompt+'. '+cr+' and '+bolts+'. '+(spent||''))
       }
       return
     }
@@ -406,11 +406,11 @@ const Book=(()=>{
       pic(names[i],center-side/2-(i===1?8:0),ty+max(4,(th-37)/2)+raise,side,i===1?lavender:raise?gold:ink);
       if(count||i===1){
         text(T.fmt(count),center+4,ty+8,12,i===1?lavender:cyan,tw/2-6);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',count+' skill points'+(earned?'. Preview upgrades without spending':''))
+        if(!draw)describeLast(count+' skill points'+(earned?'. Preview upgrades without spending':''))
       }
       if(tab===2&&i===3){
         if(d.crate)pic('nut',center+10,ty+5,12,green);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',d.crate?T.fmt(d.crate)+' bolts ready to collect':d.run>=0?'Trip underway':'Send a trip for bolts and CR')
+        if(!draw)describeLast(d.crate?T.fmt(d.crate)+' bolts ready to collect':d.run>=0?'Trip underway':'Send a trip for bolts and CR')
       }
       text(shortTabs[i],center,ty+th-16,12,ink,tw-6,.5)
     }
@@ -479,7 +479,7 @@ const Book=(()=>{
       if(!draw){
         const info=full?'Fully fitted':price+' credits. Engine level '+next+' adds '+extra+' credits per second. '+
           T.cruiseSpeed()+' kilometres per hour now.'+(bump?' Level '+bump.level+' adds '+bump.gain+' kilometre'+(bump.gain===1?'':'s')+' per hour.':'');
-        buttons.at(-1).setAttribute('aria-description',info+(first&&!job?' First task: '+Math.ceil((1-d.progress[0])*1000)+' m to a bolt.':''))
+        describeLast(info+(first&&!job?' First task: '+Math.ceil((1-d.progress[0])*1000)+' m to a bolt.':''))
       }
       if(!level&&ready&&draw){
         const offset=reduce?0:Math.round(3*sin(now*.007));
@@ -561,7 +561,7 @@ const Book=(()=>{
         const rule='Every 3s buy one affordable part with CR',fee='Keeps the fee once a Cup is ready';
         desc('Auto • '+T.upgrades[j],rule,fee,gold);
         action('target','Enable Auto',toggle,true,['cancel','Cancel',()=>{}],'Enable Auto for '+T.upgrades[j]);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',rule+'. '+fee);
+        if(!draw)describeLast(rule+'. '+fee);
         return
       }
       const next=T.nextFit(j),shade=maxed?gold:tint(j),goal=maxed?green:T.tints[T.tierFor(j,next)];
@@ -617,7 +617,7 @@ const Book=(()=>{
         const on=hit('repair',title,[x,auxY,w,bh],()=>active?Service.fit(j):Pit.open(pick>=0?pick:Service.state.selected));
         const ink=active||on?dark:gold;
         box(x,auxY,w,bh,on?white:active?gold:'#3b324e');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',active?'Spend '+kit+(kit===1?' kit':' kits')+' instead of CR'+(j===4&&l<6?'. Increases Rally grip to '+(l+1)+' of 6':''):owned+' of '+kit+' kits • earn more in Pit');
+        if(!draw)describeLast(active?'Spend '+kit+(kit===1?' kit':' kits')+' instead of CR'+(j===4&&l<6?'. Increases Rally grip to '+(l+1)+' of 6':''):owned+' of '+kit+' kits • earn more in Pit');
         text(active?'Use '+kit+(kit===1?' kit':' kits'):'Earn kits',x+w/2,auxY+bh*.5-13,11,ink,w-8,.5);
         text(active?'0 CR':T.fmt(owned)+'/'+kit,x+w/2,auxY+bh*.5+2,11,ink,w-8,.5)
       }
@@ -644,7 +644,7 @@ const Book=(()=>{
         if(pulse(j))box(ix,iy,iw*pulse(j),3,green);
         if(!draw){
           const message=(l?'Upgrade':'Fit')+' for '+price+' CR';
-          buttons.at(-1).setAttribute('aria-description',message+'. '+effect+(gain?' at cruise':'')+(club==='save'?'. '+saveClub:'')+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
+          describeLast(message+'. '+effect+(gain?' at cruise':'')+(club==='save'?'. '+saveClub:'')+(preview?'. '+preview:'')+(payback?'. Estimated payback '+payback:'')+(next?'. Next model at level '+next:''))
         }
       }
     }else if(tab===1){
@@ -731,7 +731,7 @@ const Book=(()=>{
         press('endTrip','Recall '+name,()=>{
           if(d.run===curr&&d.trips===trips)T.recall()
         },[ix+cut,by,iw-cut,bh],pink);
-        if(!draw)buttons.at(-1).setAttribute('aria-description',loss);
+        if(!draw)describeLast(loss);
         return
       }
       const height=mh-(shop?carAction+gap:0);
@@ -757,13 +757,13 @@ const Book=(()=>{
           if(T.invest(i)){
             T.show(T.shop[i]+' L'+d.shop[i]+'  -'+T.fmt(price)+' bolts');
             investment=T.notice.until;
-            document.getElementById('receipt').textContent=T.notice.text
+            $('receipt').textContent=T.notice.text
           }
           confirm='shop'
         },false,cyan);
         if(!draw){
           buttons.at(-1).setAttribute('aria-disabled',!ok);
-          buttons.at(-1).setAttribute('aria-description',cost+'. '+effect)
+          describeLast(cost+'. '+effect)
         }
         text(T.shop[i]+' L'+d.shop[i],u+8,v+b*.18-6,13,white,a-16);
         text(effect,u+8,v+b*.5-6,12,light,a-16);
@@ -799,7 +799,7 @@ const Book=(()=>{
       const busy=curr>=0&&!d.crate,receipt=collected&&!busy&&!d.crate;
       if(delivery){
         action('collect',alt||flat&&!browse?'Collect cargo':'Collect '+pay,()=>{if(T.collect())collected=true},true,alt,'Collect trip');
-        if(!draw)buttons.at(-1).setAttribute('aria-description',pay+'. '+bolts+'. '+sub)
+        if(!draw)describeLast(pay+'. '+bolts+'. '+sub)
       }
       else if(busy||receipt&&!browse){
         action('collect',busy?'on tour':'choose a route',()=>{},false,alt,
@@ -876,7 +876,7 @@ const Book=(()=>{
           T.show(status,color,2.5);
           T.notice.road=drive.scene
         }
-        document.getElementById('receipt').textContent=status;
+        $('receipt').textContent=status;
         go()
       };
       if(!drive.auto&&here)action('tour','Resume auto tour',()=>setRoute(-1),true,null,'Resume auto tour');
@@ -940,7 +940,7 @@ const Book=(()=>{
             if(have){confirm='';owned=true;listen(()=>Radio.choose(i))}
             else{confirm=i;band=sheet}
           },confirm===i,tint);
-          if(!draw&&!have)buttons.at(-1).setAttribute('aria-description','Review price. No charge until confirmed.');
+          if(!draw&&!have)describeLast('Review price. No charge until confirmed.');
           const font=min(13,b*.35);
           text(name,u+7,v+b*.25-font/2,font,light,a-14);
           text(have?'Owned':cost,u+7,v+b*.75-font/2,font,tint,a-14);
@@ -1017,7 +1017,7 @@ const Book=(()=>{
         function range(id,title,x,y,width,height,read,write,step,tint){
           if(!draw)slider(id,title,x,y-height/2,width,height,read,write,step);
           const f=drag?.b.padBox.id===id?drag.fraction:read();
-          if(draw)buttons.find(b=>b.padBox.id===id)?.setAttribute('aria-valuenow',Math.round(f*100));
+          if(draw)controlById(id)?.setAttribute('aria-valuenow',Math.round(f*100));
           bar(x,y-2,width,f,tint);
           box(x+(width-6)*f,y-6,6,11,hot===id?white:tint);
           return f
@@ -1093,7 +1093,7 @@ const Book=(()=>{
       desc(drive.places[card]+'  •  '+status(id),guide,
         rank===2?'New shots still pay CR':rank?'Star adds a CR bonus':'New prints boost income');
       action(pair?'pair':'back',label,()=>{if(T.frameShot(card,page))go()},true);
-      if(!draw)buttons.at(-1).setAttribute('aria-description',
+      if(!draw)describeLast(
         'Drive '+drive.places[card]+(pair?' with '+T.stations[page]:'')+'. '+guide)
     }else{
       // A deliberately short dashboard. The second group contains only
@@ -1102,7 +1102,7 @@ const Book=(()=>{
       const [u,v,w,h]=rows(0,camera?2:1,1);
       const note=paused?'Offline income stopped':'Stops offline income';
       tile([u,v,w,h],'setting5',paused?'drive resume':'drive pause',()=>setPause(!paused),paused,green);
-      if(!draw)buttons.at(-1).setAttribute('aria-description',note);
+      if(!draw)describeLast(note);
       pic(paused?'play':'pause',u+10,v+h/2-9,18,green);
       text(paused?'Resume':'Pause',u+35,v+h/2-7,14,green,w*.28);
       text(note,u+w-9,v+h/2-6,12,light,w*.58,1);

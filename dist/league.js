@@ -96,7 +96,7 @@ const League=(()=>{
     }
     const benefits=()=> '+'+L.support(d.trophies+d.cup)+' base CR/s  •  2x away km';
     function describeReset(id){
-      const b=buttons.find(b=>b.padBox.id===id),award=L.award();
+      const b=controlById(id),award=L.award();
       if(!b||b.award===award&&b.level===L.tier())return;
       b.award=award;b.level=L.tier();
       b.setAttribute('aria-description',forecast()+' before car and part bonuses. '+d.medals+' held plus '+award+' on ascension gives '+medals(d.medals+award)+'. '+L.prizes().map(([name,n])=>name+' +'+n).join(', ')+'. '+benefits()+'. Resets wallet and skills, parts, tasks, crew, kits, bolts, Cups, workshop XP, routes, FM and print progress. Keeps Diamonds, permanent upgrades, cars, purchased songs, photos and records. No undo.')
@@ -183,7 +183,7 @@ const League=(()=>{
       if(!fn())return;
       const n=T.availablePoints()-points,stars=n>0?'+'+n+' Skill star'+(n===1?'':'s'):'';
       banked={bank:T.notice.bank,amounts:T.notice.text,cup:d.cup,until:T.notice.until,at:performance.now(),stars};
-      if(stars)document.getElementById('receipt').textContent+='. '+stars
+      if(stars)$('receipt').textContent+='. '+stars
     };
     const payout=()=> '+'+T.fmt(T.quoteAll())+' CR  +'+T.fmt(rewards.bolts)+(rewards.bolts===1?' bolt':' bolts')+(rewards.kits?'  +'+rewards.kits+(rewards.kits===1?' kit':' kits'):'');
     const nav=['Tasks','Rally stages','Milestones','New Game+'];
@@ -258,7 +258,7 @@ const League=(()=>{
         const headline=receipt?T.notice.text:more&&S.count()%3===2?'Stage clear  •  +1 NG+ Diamond':'Stage complete';
         poster(x,y,w,h-row-gap,tools,S.names[pending],headline,d.model,true);
         press('claimStage','Collect '+amount,()=>claimStage(pending),[x,y+h-row,w,row],green,true,'Claim stage');
-        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',S.names[pending]+'. '+headline+'. '+amount)
+        if(!tools.draw)describeLast(S.names[pending]+'. '+headline+'. '+amount)
       }else stretch(x,y,w,h-row-gap);
       const cruising=track&&d.stage!==featured&&L.nextStop();
       const resume=!track&&d.stage!==0;
@@ -285,7 +285,7 @@ const League=(()=>{
         text((d.stage===featured?'View ':'Track ')+S.names[featured]+' >',u+10,v+b*.27-6,13,primary?cyan:white,a-16);
         text('Sponsor '+d.finishes[featured]+'/2  +2',u+10,v+b*.72-6,12,gold,a-39);
         pic('diamond',u+a-22,v+b*.71-7,14,cyan);
-        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',sponsor+' on ascension')
+        if(!tools.draw)describeLast(sponsor+' on ascension')
       }else press('sponsor',star>=0?'route star':resume?'long road':'rally >',stageAction,sponsorBox,cyan,!ready&&star>=0,
         star>=0?'Preview '+drive.places[star]:resume?'Track Long Road':'Browse rally courses');
       if(ready){
@@ -305,7 +305,7 @@ const League=(()=>{
       else desc(track?'Sponsor':L.nextTour()?'Away CR counts too':'Earnings complete',
         track?sponsor.replace('+2 Diamonds','+2 NG+ Diamonds'):tourHint(),'',gold);
       if(!tools.draw){
-        const preview=buttons.find(b=>b.padBox.id==='again'),describe=()=>preview.setAttribute('aria-description',
+        const preview=controlById('again'),describe=()=>preview.setAttribute('aria-description',
           (proto?'Proto: '+L.traits[4]+'. ':'')+medals(L.award())+' on ascension. '+forecast()+'. '+(L.nextTour()?tourHint()+' and '+L.forecast(L.nextTier()).toFixed(2)+'× career CR. ':'')+(L.tier()>d.tourBest?'First-time bonus included. ':'')+(L.nextTour()?'Checkpoint '+L.step()%5+' of 5. Away income counts. One Diamond at '+T.fmt(L.nextTour())+' CR. ':'')+(track?sponsor:more?stageHint():''));
         describe();preview.addEventListener('focus',describe)
       }
@@ -320,7 +320,7 @@ const League=(()=>{
         if(tools.draw)RallyUI.route(0,x,y+high,w,h-high,track.color);
         desc(g.hint+'  •  Red Mesa',g.next+'  •  '+track.limit+'s','',green);
         action('rally-unlock',g.action,g.run);
-        if(!tools.draw)buttons.at(-1).setAttribute('aria-description',track.name+'. '+g.next+'. '+track.limit+'s. '+g.hint+' and Red Mesa.');
+        if(!tools.draw)describeLast(track.name+'. '+g.next+'. '+track.limit+'s. '+g.hint+' and Red Mesa.');
         return
       }
       const build=g.offer;
@@ -373,10 +373,10 @@ const League=(()=>{
         desc(bank?T.fmt(held)+(cup?' / '+fee:'')+' bolts held':need,bank?outcome:cup?cup+' cup  •  '+C.cupGain()+' CR':'', '',cyan);
         if(bank){
           action('all','Collect all',()=>collect(T.collectAll),true,null,'Collect all');
-          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',line+'. '+amounts+'. '+held+' bolts held. '+outcome)
+          if(!tools.draw)describeLast(line+'. '+amounts+'. '+held+' bolts held. '+outcome)
         }else{
           action('goal',help||details,help?review:()=>open(2),true,null,help||details);
-          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',need)
+          if(!tools.draw)describeLast(need)
         }
         return
       }
@@ -414,10 +414,10 @@ const League=(()=>{
         action('setup','Review tune',()=>open(8),true,side,g.id==='skill'?'Review tune-up':g.action);
         {
           const note='Net CR in one minute and estimated time to '+cup+' funds at cruise including tune cost. '+lines.map(([name,n,,net])=>name+': '+(net>0?'+':'')+net+' CR, '+amount(n)).join('. ');
-          const setup=buttons.find(b=>b.padBox.id==='setup');
+          const setup=controlById('setup');
           if(setup&&setup.getAttribute?.('aria-description')!==note){
             setup.setAttribute('aria-description',note);
-            if(side)buttons.find(b=>b.padBox.id==='goal')?.setAttribute('aria-description',note+'. Torque is fixed until ascension or new game.')
+            if(side)controlById('goal')?.setAttribute('aria-description',note+'. Torque is fixed until ascension or new game.')
           }
         }
         return
@@ -447,7 +447,7 @@ const League=(()=>{
       if(g.action)action(g.id==='cup'?'entryFee':g.id==='send'?'dispatch':'goal',g.action,g.id==='stage'?()=>claimStage(d.stage):()=>advance(()=>{
         if(g.run(visit,open,go)&&g.id==='collect'&&d.cup===1)banked={cargo:T.notice.reward}
       }),true,side);
-      if(g.action&&(g.unit==='bolts held'||g.id==='rookie')&&!tools.draw)buttons.at(-1).setAttribute('aria-description',g.hint+'. '+T.fmt(g.have)+' of '+g.need+' '+g.unit+'. '+g.next)
+      if(g.action&&(g.unit==='bolts held'||g.id==='rookie')&&!tools.draw)describeLast(g.hint+'. '+T.fmt(g.have)+' of '+g.need+' '+g.unit+'. '+g.next)
     }else if(page===12){
       // One earned step, the next gate, and one glimpse ahead.
       const path=Guide.path,N=path.length,start=max(0,min(N-3,stepIndex-1));
@@ -521,7 +521,7 @@ const League=(()=>{
         }else if(!T.notice.failed)open(6)
       },[ix,by,iw*.48,bh],green,true,'Fit team build');
       if(offer&&f){
-        const fit=buttons.find(b=>b.padBox.id==='fitPack');
+        const fit=controlById('fitPack');
         const note=summary?summary+'. '+cost:'Review the changed car before fitting.';
         if(fit&&fit.getAttribute?.('aria-description')!==note)fit.setAttribute('aria-description',note)
       }
@@ -578,7 +578,7 @@ const League=(()=>{
           desc(paid?'Collected  '+T.notice.text:rewards.list,paid?'Ready  '+amount:amount,'',green);
           action('all',rewards.total===1?'Collect':'Collect all',()=>collect(T.collectAll),true,
             ['boost',charge,()=>T.boost(),ready?green:muted,false,'Boost'],'Collect all');
-          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',rewards.list+'. '+amount)
+          if(!tools.draw)describeLast(rewards.list+'. '+amount)
         }else{
           const crew=C.tab(3),away=d.run>=0;
           if(paid)receipt(balance);
@@ -587,7 +587,7 @@ const League=(()=>{
             ['boost',charge,()=>T.boost(),ready?green:muted,!paid&&ready,'Boost'],'View crew');
           else action('boost',charge,()=>T.boost(),!paid&&ready,null,'Boost')
         }
-        if(!tools.draw)buttons.find(b=>b.padBox.id==='boost').setAttribute('aria-disabled',!ready);
+        if(!tools.draw)controlById('boost').setAttribute('aria-disabled',!ready);
         return
       }
       if(paid)receipt(balance);
@@ -643,9 +643,9 @@ const League=(()=>{
         else action('cup','Entry locked',()=>{},false,null,'Buy cup')
       }
       if(!tools.draw){
-        const b=buttons.find(b=>b.padBox.id==='cup'),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
+        const b=controlById('cup'),describe=()=>b.setAttribute('aria-description',pay+'. '+hint()+'. '+C.cupGain()+' CR.');
         b.setAttribute('aria-disabled',!ready);
-        if(!ready&&buttons.at(-1)!==b)buttons.at(-1).setAttribute('aria-description',hint());
+        if(!ready&&buttons.at(-1)!==b)describeLast(hint());
         describe();
         b.addEventListener('focus',describe)
       }
@@ -692,7 +692,7 @@ const League=(()=>{
           const R=slot(i,3),[x,y,w,h]=R;
           const tint=T.rankTint(d.perks[i],L.limits[i]);
           tile(R,'perk'+i,'Select '+L.perks[i],()=>{perk=i},i===perk,tint);
-          if(!tools.draw)buttons.at(-1).setAttribute('aria-description',L.effect(i));
+          if(!tools.draw)describeLast(L.effect(i));
           pic(['bolt','timer','crew'][i],x+10,y+h*.5-10,19,tint);
           text(L.perks[i]+' '+d.perks[i],x+37,y+h*.5-7,min(15,h*.32),white,w*.56-56);
           text(L.effect(i),x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
@@ -704,7 +704,7 @@ const League=(()=>{
           [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
         if(!tools.draw){
           buttons.at(-1).setAttribute('aria-disabled',!ok);
-          buttons.at(-1).setAttribute('aria-description',maxed?'Max level':quote)
+          describeLast(maxed?'Max level':quote)
         }
       }else{
         const [x,y,w,h]=slot(0,1);

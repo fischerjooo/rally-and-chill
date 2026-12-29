@@ -50,6 +50,7 @@ const WheelBay=(()=>{
         for(let i=1;i<hits.length;i+=2)box(hits[i-1],y,hits[i]-hits[i-1],1,c)
       }
     }
+    // Begin service lettering
     const letters={
       C:[15,24,16,16,16,24,15],a:[0,0,30,3,31,19,31],s:[0,0,15,24,14,3,30],
       t:[0,8,30,8,8,9,6],r:[0,0,22,25,16,16,16],o:[0,0,14,17,17,17,14],l:[12,4,4,4,4,4,6],
@@ -64,10 +65,13 @@ const WheelBay=(()=>{
         x+=6*size
       }
     }
+    // End service lettering
     draw({dot,box,disk,line,poly,noise,text});
-    g.putImageData(image,0,0);cache.set(key,src);return src
+    g.putImageData(image,0,0);
+    // Stamp fixed service scenery here in the packed build.
+    cache.set(key,src);return src
   }
-  function body({dot,box,disk,line,poly,noise,text},paint){
+  function body({box,line,poly},paint){
     const [white,red,green]=liveries[paint];
     // Warm overhead pit light on lacquer and the striped sill.
     box(0,0,360,236,0x141321);
@@ -83,41 +87,10 @@ const WheelBay=(()=>{
     poly(tone(green,.92),243,121,258,54,299,36,314,35,284,64,270,115);
     poly(tone(red,.85),254,173,263,101,301,72,318,65,289,102,279,171);
     poly(tone(red,.62),265,135,289,105,279,171,265,172);
-    // Lamp housing and a multi-cell amber indicator.
-    poly(0x342b30,0,23,30,20,45,24,51,44,0,49);
-    poly(0x14141b,0,25,31,22,43,26,48,42,0,46);
-    poly(0x834326,0,29,30,25,39,28,43,39,0,42);
-    for(let i=0;i<10;i++){
-      const y=29-Math.floor(i*.36);
-      box(4*i,y+(i===9?2:0),3,9,i<7?0xcf722b:0xae5929);
-      box(4*i,y+1+(i===9?2:0),3,3,i<7?0xffbe61:0xff9f40);
-      dot(4*i,y+6,0xffd285)
-    }
-    line(0,24,30,21,0xdfb790);
-    line(0,64,98,57,0x55403b,1);line(0,67,98,60,white);
-    line(0,102,99,97,0xa38470);line(0,103,99,98,0xe4c6a9);
-    line(0,108,99,103,0x664a46);line(0,109,99,104,0x8e685b);
-    // Castrol patch on bumper, black rub strip, lower extractor slots.
-    box(14,72,52,25,0x755446);box(15,73,50,23,0xe9d2b1);
-    box(17,74,46,5,0x17513b);box(17,89,46,5,0x17513b);
-    text('Castrol',18,80,1,0x8e1c25);
-    for(let i=0;i<3;i++){
-      const y=118+i*8;
-      poly(0x15131d,0,y,48-i*4,y,44-i*4,y+5,0,y+5);
-      box(0,y+5,44-i*4,1,0xae8874)
-    }
-    poly(0x42353a,0,152,82,158,103,175,0,170);
-    poly(0x1e1b23,0,157,92,162,100,182,0,176);
-    line(0,158,81,162,0x836254);line(0,165,80,169,0x3e3338);
-    // Door seam and period car number.
-    line(306,0,303,164,0x3e302f,1);line(308,0,305,164,white);
-    box(317,20,53,110,0x302529);box(319,22,49,105,0xd6c3a9);
-    box(319,22,49,16,0x152a27);text('RALLYE 91',320,26,1,0xfce6c8);
-    poly(0x18131a,328,47,359,47,359,59,343,119,330,119,348,58,328,58);
-    box(333,80,14,6,0x18131a);
-    box(278,148,82,4,0x47343a);box(278,152,82,3,0xa48774);
-    box(277,162,83,12,0x392c35);box(270,164,90,3,0xa69282);
-    box(280,176,80,18,0x090917);
+    line(0,67,98,60,white);line(308,0,305,164,white);
+  }
+  function arch({dot,disk},paint){
+    const white=liveries[paint][0];
     // Wheel arch. A chamfered lip projects in front of the inner liner.
     for(let y=0;y<180;y++)for(let x=51;x<308;x++){
       const u=x-180,v=Math.min(y-122,0),r=hypot(u,v);
@@ -136,6 +109,46 @@ const WheelBay=(()=>{
       const a=i*Math.PI/10,x=180+108*cos(a),y=122-108*sin(a);
       disk(x,y,2,0x695a56);dot(x-1,y-1,0xffdec5);dot(x,y,0x25212b)
     }
+  }
+  // Begin fixed wheel scenery
+  function trim({dot,box,line,poly,text}){
+    // Lamp housing and a multi-cell amber indicator.
+    poly(0x342b30,0,23,30,20,45,24,51,44,0,49);
+    poly(0x14141b,0,25,31,22,43,26,48,42,0,46);
+    poly(0x834326,0,29,30,25,39,28,43,39,0,42);
+    for(let i=0;i<10;i++){
+      const y=29-Math.floor(i*.36);
+      box(4*i,y+(i===9?2:0),3,9,i<7?0xcf722b:0xae5929);
+      box(4*i,y+1+(i===9?2:0),3,3,i<7?0xffbe61:0xff9f40);
+      dot(4*i,y+6,0xffd285)
+    }
+    line(0,24,30,21,0xdfb790);
+    line(0,64,98,57,0x55403b,1);
+    line(0,102,99,97,0xa38470);line(0,103,99,98,0xe4c6a9);
+    line(0,108,99,103,0x664a46);line(0,109,99,104,0x8e685b);
+    // Castrol patch on bumper, black rub strip, lower extractor slots.
+    box(14,72,52,25,0x755446);box(15,73,50,23,0xe9d2b1);
+    box(17,74,46,5,0x17513b);box(17,89,46,5,0x17513b);
+    text('Castrol',18,80,1,0x8e1c25);
+    for(let i=0;i<3;i++){
+      const y=118+i*8;
+      poly(0x15131d,0,y,48-i*4,y,44-i*4,y+5,0,y+5);
+      box(0,y+5,44-i*4,1,0xae8874)
+    }
+    poly(0x42353a,0,152,82,158,103,175,0,170);
+    poly(0x1e1b23,0,157,92,162,100,182,0,176);
+    line(0,158,81,162,0x836254);line(0,165,80,169,0x3e3338);
+    // Door seam and period car number.
+    line(306,0,303,164,0x3e302f,1);
+    box(317,20,53,110,0x302529);box(319,22,49,105,0xd6c3a9);
+    box(319,22,49,16,0x152a27);text('RALLYE 91',320,26,1,0xfce6c8);
+    poly(0x18131a,328,47,359,47,359,59,343,119,330,119,348,58,328,58);
+    box(333,80,14,6,0x18131a);
+    box(278,148,82,4,0x47343a);box(278,152,82,3,0xa48774);
+    box(277,162,83,12,0x392c35);box(270,164,90,3,0xa69282);
+    box(280,176,80,18,0x090917);
+  }
+  function stand({box,disk,line,poly,noise}){
     // Speckled road grime on lower edges.
     for(let i=0;i<210;i++){
       const x=noise()>.36?22+noise()*53:283+noise()*20,y=126+noise()*43;
@@ -167,6 +180,7 @@ const WheelBay=(()=>{
       box(x-2,208,3,1,0xc39684)
     }
   }
+  // End fixed wheel scenery
   function brake({dot,box,disk,line,poly,noise}){
     // Spring strut and driveshaft in the shadow of the inner wing.
     for(let y=28;y<180;y++)for(let x=87;x<=273;x++){
@@ -291,7 +305,7 @@ const WheelBay=(()=>{
     const id=s.paint??(typeof Trip==='undefined'?0:Trip.data.paint);
     const index=liveries[id]?id:0;
     ctx.save();ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(cel(ctx,'panel'+index,360,236,g=>body(g,index)),0,0);
+    ctx.drawImage(cel(ctx,'panel'+index,360,236,g=>{body(g,index);trim(g);arch(g,index);stand(g)}),0,0);
     ctx.drawImage(cel(ctx,'brake',360,236,brake),0,0);
     if(s.tyre!==1){
       ctx.translate(180,122);

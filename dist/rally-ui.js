@@ -421,14 +421,14 @@ const RallyUI=(()=>{
       if(!ink){
         const report=result.win?result.time/1000+'s, '+Rally.count(stars)+' of 3 stars. Gates '+result.marks+' of 2. '+(result.hits?result.hits+'s penalty. ':'')+result.cr+' CR, '+unit(result.bolts)+', kits '+result.kit+'.':
           'Time up, '+result.remaining+' metres left.';
-        buttons[buttons.length-1].setAttribute('aria-description',track.name+'. '+report+' '+result.coach+'. '+(compare?' Previous best '+result.old/1000+' seconds, '+(gates==null?'gates unknown':'gates '+gates+' of 2')+'. '+pace+'.':'')+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
+        describeLast(track.name+'. '+report+' '+result.coach+'. '+(compare?' Previous best '+result.old/1000+' seconds, '+(gates==null?'gates unknown':'gates '+gates+' of 2')+'. '+pace+'.':'')+(result.win?' +'+gain+'% permanent Rally CR. '+payoff:''))
       }
       if(offer){
         const w=both?third:width;
         touch('second','View '+name+' in Garage',r-w,foot,w,46,()=>{Rally.dismiss();Book.previewKit(part,track.name)},cyan,both?name:'View '+name);
         if(!ink){
           const cost=Service.cost(part);
-          buttons.at(-1).setAttribute('aria-description','Review upgrade for '+cost+(cost===1?' kit':' kits')+' instead of CR. Nothing spent yet.')
+          describeLast('Review upgrade for '+cost+(cost===1?' kit':' kits')+' instead of CR. Nothing spent yet.')
         }
       }
       if(result.unlocked){
@@ -436,7 +436,7 @@ const RallyUI=(()=>{
         const next=()=>{selected=i+1;open()};
         if(both)touch('unlock','Next course',x+third+6,foot,third,46,next,'#332c45',name+' >');
         else second('Next course',next,name+' >');
-        if(!ink)buttons.at(-1).setAttribute('aria-description',name+' unlocked')
+        if(!ink)describeLast(name+' unlocked')
       }else if(!offer)second('Retry free practice',()=>{selected=i;begin(false)},'Retry free');
 
       return
@@ -481,10 +481,10 @@ const RallyUI=(()=>{
     }
     if(unlocked){
       first('Free practice',()=>begin(false),'Free practice',firstWin||!ready?green:'#332c45');
-      if(!ink)buttons[buttons.length-1].setAttribute('aria-description',
+      if(!ink)describeLast(
         practice+'. '+(target?'Aim for '+target+'. ':'')+track.name+'. '+track.surface+', '+track.length+' metres, '+track.limit+' seconds. '+Rally.count(stars)+' of 3 stars. '+rule());
       touch('paid','Enter Rally for '+unit(fee),r-width,foot,width,46,ready?()=>begin(true):null,ready&&!firstWin?gold:'#332c45',ready?'Race -'+unit(fee):'Need '+unit(fee));
-      if(!ink&&ready)buttons[buttons.length-1].setAttribute('aria-description',
+      if(!ink&&ready)describeLast(
         track.name+'. Win '+prize.cr+' CR and '+unit(prize.bolts)+'. Clean wins add 25% CR and one kit. Both gold gates add another kit independently. Kits replace CR on Garage upgrades. '+rule())
     }else{
       touch('locked','Previous Rally',x,foot,inner,46,()=>choose(-1),'#332c45','previous course')
