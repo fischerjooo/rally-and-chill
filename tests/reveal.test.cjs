@@ -63,7 +63,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   assert.deepEqual(list('tab'),['garage','Career','Drive settings']);
   assert(t.promote());
   book.draw();
-  assert.deepEqual(list('tab'),['garage','Career','album','Drive settings']);
+  assert.deepEqual(list('tab'),['garage','Career']);
+  button('More').click();
+  assert.deepEqual(list('tab'),['Photos','Drive settings']);
+  button('Back to main tabs').click();
   button('Choose parts').click();
   assert.deepEqual(list('part'),['engine','navigator','dash cam']);
   right();right();
@@ -87,7 +90,10 @@ for(const device of ['keyboard','gamepad'])test(device+' follows the visible boo
   button('Choose skills').click();
   assert.equal(list('skill').length,6);
   left();button('Pit stop');
-  assert.deepEqual(list('tab'),['garage','skills','Career','crew','routes','radio','album','Drive settings']);
+  assert.deepEqual(list('tab'),['garage','skills','Career','crew','routes']);
+  button('More').click();
+  assert.deepEqual(list('tab'),['FM radio','Photos','Drive settings']);
+  button('Back to main tabs').click();
   left();assert.deepEqual(list('ascend'),[]);
 });
 
@@ -203,9 +209,9 @@ test('late game controls and pixel labels fit narrow views even with an availabl
     window.RallyApp={action:()=>'update',apply:()=>{}};
     const book=roadbook(window);
     placeButtons();button('Garage').click();
-    for(const name of ['garage','skills','crew','routes','radio','Next page',
+    for(const name of ['garage','skills','crew','routes','More','FM radio','Next page',
       'Get songs','Keep It Up • Buy 100 CR','Cancel purchase','Next page',
-      'FM dial','Next page','Next page','Play songs','album','Drive settings']){
+      'FM dial','Next page','Next page','Play songs','More','Photos','More','Drive settings']){
       button(name).click();
       const ink=[];
       window.Pixel.draw=(_,text,x,y,advance,h)=>{
@@ -1031,4 +1037,33 @@ test('Club inspection is free and the open tune quote warns when saving becomes 
   assert.match(g.button('Fit team build')['aria-description'],/Save for Club first/);
   g.button('Cancel team build').click();
   assert.deepEqual([d.wallet,t.spare(),d.bolts],[19990,points,3])
+});
+
+test('the side panel keeps the road visible and the utility switch stays free',()=>{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,720]]){
+    const g=game({width,height,unlocked:true,data:{full:true,cup:4,km:180,earned:1e8,wallet:628000,bolts:15,
+      level:[26,24,6,12,12,12],builds:[[1,1,1,1,1,1,1,1,2]],autos:[0],autoKnown:true}});
+    const book=roadbook(g.window);
+    g.placeButtons();g.button('Garage').click();
+    for(const page of ['garage','skills','Career']){
+      g.button(page).click();
+      const {x,flat}=book.layout();
+      if(width>height){assert(!flat);assert(x*g.scale>width*.38)}
+      const b=g.button('More');
+      assert.equal(b['aria-expanded'],'false');
+      assert.match(b['aria-description'],/FM, Photos, Settings/);
+      assert(b.padBox.h*g.scale>=44);
+      b.click();
+      assert.equal(g.button('Back to main tabs')['aria-expanded'],'true');
+      for(const target of ['FM radio','Photos','Drive settings']){
+        const {w,h}=g.button(target).padBox;
+        assert(Math.min(w,h)*g.scale>=44)
+      }
+      g.button('Back to main tabs').click();
+      assert.equal(g.button(page)['aria-current'],'page');
+      assert.equal(g.Trip.data.wallet,628000);
+      assert.deepEqual([...g.Trip.data.autos],[0]);
+      assert.equal(g.Trip.data.tree[0],1)
+    }
+  }
 });

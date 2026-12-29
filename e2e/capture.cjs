@@ -749,6 +749,7 @@ async function mobile(browser, site) {
   await tap('Choose parts')
   await tap('aero wing')
   await capture(page,site,'Mobile','wing','Garage · rear wing inspection')
+  await tap('More')
   await tap('Drive settings')
   await capture(page,site,'Mobile','options','Settings · small phone')
   await tap('Ascension')
