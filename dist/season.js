@@ -82,6 +82,7 @@ function createSeason(d,saveChange) {
   }
   const bonus = power => careerFactor(d.season,power)*(d.season&&d.model===0?1.15:1);
   const cost = i => 1+Math.floor(d.perks[i]/3);
+  const affordable=()=>perks.findIndex((_,i)=>d.perks[i]<limits[i]&&cost(i)<=d.medals);
   function effect(i) {
     const level=d.perks[i],pct=n=>Math.round(n*10000)/100;
     if(level>=limits[i])return 'Max level';
@@ -206,7 +207,7 @@ function createSeason(d,saveChange) {
   }
   return {
     restore,restart,requiredCups,canPrestige,
-    legacy:{models,traits,perks,effect,limits,train,cost,bonus,comparison,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
+    legacy:{models,traits,perks,affordable,effect,limits,train,cost,bonus,comparison,careerFactor,forecast,select,unlocked,support,award,prizes,extra,featured,sponsor,nextTour,tourBonus,step,tier,nextTier,nextStop,fraction,pace},
     stages:{offer,receipt,training,driveFactor,nextSet,names,tasks,target,ready,pending:()=>ready()?d.stage:names.findIndex((_,i)=>ready(i)),get bolts(){return bolts()},reward,choose,advance,claim,count:stageCount}
   };
 }

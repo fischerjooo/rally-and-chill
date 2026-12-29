@@ -1105,3 +1105,42 @@ test('the quoted career multiplier keeps its precision on arrival at every veter
     assert(!t.legacy.pace())
   }
 });
+
+test('an ascended first engine offers one optional Diamond review until the first task is ready',()=>{
+  for(const season of [0,3]){
+    const g=game({data:{season,cup:season?8:3,earned:24.8e9,won:!!season}});
+    const t=g.Trip;
+    assert(t.prestige());
+    g.play(1);g.placeButtons();
+    assert.equal(t.career.hud().id,'garage0');
+    click(g,'Buy engine');
+    const held=t.data.medals,rate=t.rate();
+    assert(t.career.hud().direct);
+    assert(t.career.hud().quest.includes(t.legacy.effect(0)));
+    g.placeButtons();click(g,'Open quests','Upgrade power','Cancel tuning');
+    assert.equal(t.data.medals,held);
+    near(t.rate(),rate);
+    click(g,'Free cars','Drive Works');
+    assert.equal(t.data.medals,held);
+    assert.equal(t.data.model,0);
+    near(t.rate(),rate*1.15);
+    click(g,'Back to drive');
+    assert.equal(t.career.hud().id,'job0');
+    assert(g.reload().Trip.data.medalTip)
+  }
+});
+
+test('the Diamond shortcut respects the price tier, capped purchases and claim priority',()=>{
+  const seed={season:4,newRun:true,model:4,medals:1,perks:[3,0,0],level:[1],km:.1,earned:100};
+  const g=game({data:seed}),t=g.Trip;
+  assert.equal(t.career.hud().label,'Review endurance');
+  g.placeButtons();click(g,'Open quests','Upgrade endurance','Confirm endurance');
+  assert.equal(g.saved().medals,0);
+  assert.equal(g.saved().perks[1],1);
+  assert.equal(t.data.perks[0],3);
+  assert.match(g.window.document.getElementById('receipt').textContent,/endurance.*0 Diamonds/);
+  for(const patch of [{medals:0},{perks:[20,8,10]},{progress:[1],km:1}]){
+    const r=game({data:{...seed,...patch}}).Trip;
+    assert.equal(r.career.hud().id,'job0')
+  }
+});

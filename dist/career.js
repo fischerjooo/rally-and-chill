@@ -385,7 +385,7 @@ function createCareer(d,saveChange){
           'Torque  •  1 point, no CR','view skills',view,'Club fund',pack());
       return item('skill','first skill',t.spare(),1,'pt','pick torque for more CR','1 Skill star','view skills',view,'pick a skill')
     }
-    if(!i&&(d.km<1||d.newRun)&&!d.medalTip&&d.medals&&t.legacy.perks.some((_,k)=>d.perks[k]<t.legacy.limits[k]&&t.legacy.cost(k)<=d.medals))
+    if(!i&&(d.km<1||d.newRun)&&!d.medalTip&&t.legacy.affordable()>=0)
       return item('tune','tune your career',d.medals,d.medals,'Diamonds','spend Diamonds or save them','kept through every ascension','legacy tuning',(_,open)=>{d.medalTip=true;open(4)},'legacy tuning');
     if(d.crate&&(d.trips<trips||d.bolts<fee||d.wallet<price))
       return item('collect','crew returned',d.crate,d.crate,'bolts','+'+t.fmt(d.haul)+' CR in the crate',
@@ -542,6 +542,14 @@ function createCareer(d,saveChange){
     const {test,lap}=Trip.fitted;
     if(test)return {quest:['Test '+Math.floor(test.km*1000)+'/1000m','Drive +'+Trip.fmt(test.cr)+' CR'],id:'drive',label:'earned '+Trip.fmt(test.cr)+' CR',ratio:test.km,ready:false};
     const g=quest(),s=Trip.stages,l=Trip.legacy;
+    // Spend nothing. The first kilometre continues while comparing options.
+    if(g.id==='job0'&&d.newRun&&!d.medalTip&&!g.action&&Trip.fuelFactor()===1){
+      const i=l.affordable();
+      if(i>=0){
+        const cost=l.cost(i),label=cost+(cost===1?' Diamond':' Diamonds');
+        return {id:'tune',direct:true,label:'Review '+l.perks[i],quest:[l.effect(i),'Cost '+label],ratio:1,ready:true}
+      }
+    }
     if(lap&&lap.job===d.jobs[0]&&canFollowTest()){
       const elapsed=d.tourTime-lap.time;
       if(elapsed<5&&performance.now()-lap.at<5000)

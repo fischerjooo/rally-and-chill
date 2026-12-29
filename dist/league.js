@@ -10,7 +10,10 @@ const League=(()=>{
     quote=index===8?Trip.career.pack():null;
     page=index===8&&!quote?6:index;entered=performance.now();
     if(index===12)stepIndex=Guide.pathStart();
-    if(index!==11&&index!==4)perk=0
+    if(index===4&&Trip.data.newRun&&!Trip.data.medalTip&&Trip.data.level[0]){
+      Trip.data.medalTip=true;
+      perk=Math.max(0,Trip.legacy.affordable())
+    }else if(index!==11&&index!==4)perk=0
   }
   function record(){
     return Trip.career.tab(5)?Radio.tracks.findIndex((_,i)=>Trip.songPrice(i)<=Trip.data.wallet&&!Trip.ownsSong(i)):-1
@@ -650,14 +653,14 @@ const League=(()=>{
       if(song>=0)tile([x,y,w,high],'reviewSongs','Review permanent songs',()=>visit(5,song),false,green);
       else box(x,y,w,high,'#302541');
       if(ready)night(x+2,y+2,w-4,high-4);
-      const target=next,accent=paint[target];
+      const owned=d.newRun&&!d.cup,target=owned?d.model:next,accent=paint[target];
       const unit=max(1,min(4,floor(min(w*.42/36,(high-7)/17))));
       const shift=reduce?0:10*(1-smooth(elapsed*3));
       badge(box,x+w*.75+shift,y+high*.46,unit,target,elapsed);
-      text(song>=0?'Keep songs >':unlocked<next?'next car':'season '+(d.season+2),x+10,y+high*.15,12,accent,w*.46);
+      text(owned?'Driving':song>=0?'Keep songs >':unlocked<next?'next car':'season '+(d.season+2),x+10,y+high*.15,12,accent,w*.46);
       text(L.models[target],x+10,y+high*.45-4,min(18,high*.21),white,w*.46);
       if(ready)pic('diamond',x+9,y+high*.76-6,15,cyan);
-      text(ready?'+'+medals(L.award()):d.cup+'/'+need+' cups',x+(ready?29:10),y+high*.76-4,12,ready?cyan:gold,w*.44);
+      text(owned?L.traits[target]:ready?'+'+medals(L.award()):d.cup+'/'+need+' cups',x+(ready?29:10),y+high*.76-4,12,ready?cyan:gold,w*.44);
       bar(x,y+high-3,w,d.cup/need,ready?green:lavender);
       for(let i=0;i<n;i++){
         const R=rows(i,1,n,high+gap,rail),[u,v,a,b]=R;
@@ -666,16 +669,19 @@ const League=(()=>{
           if(lock)T.show(L.models[i]+'  •  NG+ '+i,lavender);
           else if(L.select(i))nextCamera(0)
         },current,co);
-        if(!tools.draw&&lock&&i===next&&ready)describeLast('Unlock on ascension. '+L.traits[i]);
+        if(!tools.draw)describeLast((lock?'NG+ '+i+'. ':'Free switch. ')+L.traits[i]);
         const mid=u+a/2,sz=min(17,b*.42);
         pic(lock?'lock':current?'check':'grip',mid-sz/2,v+b*.29-sz/2,sz,co);
         text(L.models[i].split(' ')[0],mid,v+b*.71-6,11,co,a-4,.5)
       }
-      desc(ready?forecast():gift?'NG+  •  '+gift:forecast(),
+      if(owned){
+        const other=d.model?0:unlocked;
+        desc('Free switch  •  '+L.models[other],L.traits[other],'',cyan)
+      }else desc(ready?forecast():gift?'NG+  •  '+gift:forecast(),
         ready&&next>unlocked?'Ascend for '+L.models[next]+'  '+L.traits[next]:L.models[d.model]+'  •  '+L.traits[d.model],ready?(song>=0?'Keep a song  '+T.songPrice(song)+' CR':T.credits()+' CR resets'):'',lavender);
       const tune=C.has('tune');
       pair('review',ready?'ascend':'milestones',ready?'Review New Game+':'View milestone details',()=>open(ready?5:2),
-        tune&&'perks','tune '+medals(d.medals),'Legacy tuning',()=>open(4),gold)
+        tune&&'perks','Upgrades >','Legacy tuning',()=>open(4),gold)
       if(ready)describeReset('review')
     }else if(page===4||page===11){
       const cost=L.cost(perk),maxed=d.perks[perk]>=L.limits[perk],ok=!maxed&&d.medals>=cost;
@@ -692,8 +698,8 @@ const League=(()=>{
           text(L.effect(i),x+w-9,y+h*.5-6,min(13,h*.29),gold,w*.42,1);
           bar(x+3,y+h-3,w-6,d.perks[i]/L.limits[i],tint)
         }
-        desc(medals(d.medals),hint||'Permanent • no refund','',cyan);
-        press('back','back',()=>open(3),[ix,by,iw*.48,bh],white);
+        desc(medals(d.medals)+' held',hint||'Next permanent gain','',cyan);
+        press('back','Free cars',()=>open(3),[ix,by,iw*.48,bh],white);
         press('upgrade',maxed?'MAX':(ok?'review ':'need ')+medals(cost),()=>{if(ok)open(11)},
           [ix+iw*.5,by,iw*.5,bh],ok?gold:muted,ok,'Upgrade '+L.perks[perk])
         if(!tools.draw){
@@ -708,7 +714,14 @@ const League=(()=>{
         text(L.perks[perk]+'  '+d.perks[perk]+' > '+(d.perks[perk]+1),center,y+h*.45,17,white,w-20,.5);
         text(L.effect(perk)+(hint?' • '+hint:''),center,y+h*.68,15,green,w-20,.5);
         desc('spend '+medals(L.cost(perk))+'?',T.stored?'permanent  •  no refund':'save failed  •  Diamonds kept','',T.stored?gold:pink);
-        confirm('train','upgrade',()=>{if(L.train(perk))open(4)},()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
+        confirm('train','upgrade',()=>{
+          const gain=L.effect(perk);
+          if(L.train(perk)){
+            T.show('Applied • '+gain,green);
+            $('receipt').textContent=L.perks[perk]+'. '+T.notice.text+'. '+medals(d.medals)+' held';
+            open(4)
+          }
+        },()=>open(4),'Confirm '+L.perks[perk],'Cancel tuning',gold)
         if(!tools.draw){
           buttons.at(-2).setAttribute('aria-description',quote);
           buttons.at(-1).returnTo='perk'+perk
